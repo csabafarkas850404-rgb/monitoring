@@ -5,11 +5,11 @@ nem azonnal futnak le, hanem egy queue-ba kerülnek (jellemzően Redis - lásd
 lent) - ezeket a
 <code class="doc-ref" title="docker-compose.yml">docker-compose.yml</code>-ben definiált
 <code>base-saas-queue-worker</code> szolgáltatás dolgozza fel a háttérben
-(<code>php artisan queue:work --queue=mail,default,audit-logs,cross-region-messages,external --sleep=3 --tries=3 --timeout=120</code>).
+(<code>php artisan queue:work --queue=mail,default,audit-logs,external --sleep=3 --tries=3 --timeout=120</code>).
 Ugyanazt a PHP image-et használja, mint a <code>base-saas-php</code>, csak ezt a parancsot
 futtatja php-fpm helyett - lásd <code class="doc-ref" title="start-docker.sh">start-docker.sh</code> 4.
 lépését.</p>
-<p>Öt queue-ja van (a nevek egy helyen: <code class="doc-ref" title="app/Support/Queues.php">App\Support\Queues</code>):</p>
+<p>Négy queue-ja van (a nevek egy helyen: <code class="doc-ref" title="app/Support/Queues.php">App\Support\Queues</code>):</p>
 <ul>
 <li><code>mail</code> - a levelek, amikre a user a képernyő előtt vár: belépési link, MFA- és
 azonosító kód, email-aktiválás, jelszó-visszaállítás, email-csere
@@ -28,8 +28,6 @@ streamként tölti fel az <code>s3_exports</code> diszkre. Beállításai a <cod
 trait és az auth-listenerek által indított <code>RecordHybridAuditLogJob</code>,
 külön queue-ban, hogy egy esetleges audit-log torlódás ne lassítsa a többi
 jobot.</li>
-<li><code>cross-region-messages</code> - a multi-region üzenetküldés címzett-oldali írása
-(<code>WriteCrossRegionMessageJob</code>).</li>
 <li><code>external</code> - a lassú külső API-t hívó jobok (Billingo-számlázás, Claude,
 push-küldés, a visszatérítés utáni Stripe-lemondás újrapróbálása - <code>CancelSubscriptionJob</code> -, az appon kívüli
 visszatérítések helyesbítése - <code>DocumentExternalRefundsJob</code>): egy-egy job másodpercekig is futhat, és újrapróbálkozik.</li>
@@ -54,7 +52,6 @@ lépést, vagy le van állva):</p>
 <pre class="doc-code"><code class="language-bash">docker exec base-saas-redis-container redis-cli LLEN bk:queues:mail
 docker exec base-saas-redis-container redis-cli LLEN bk:queues:default
 docker exec base-saas-redis-container redis-cli LLEN bk:queues:audit-logs
-docker exec base-saas-redis-container redis-cli LLEN bk:queues:cross-region-messages
 docker exec base-saas-redis-container redis-cli LLEN bk:queues:external
 </code></pre>
 <p>A leghasznosabb a <code>docker logs -f</code> - ha nyitva hagyod egy terminálban
@@ -91,7 +88,7 @@ nevével).
 Élesben <code>QUEUE_CONNECTION=sqs</code> az alapértelmezett (booker-infra
 <code>queue_connection</code>, a production workflow <code>QUEUE_CONNECTION</code> változója, üresen
 <code>sqs</code>) - ez az egész queue-t érinti, a <code>queue:work</code> parancsokat viszont
-nem, csak azt, melyik backendről olvasnak. Mind az öt sor külön SQS-sor
+nem, csak azt, melyik backendről olvasnak. Mind a négy sor külön SQS-sor
 <code>&lt;sor&gt;&lt;SQS_SUFFIX&gt;</code> néven (pl. <code>mail-booker-production</code>): a Laravel az
 <code>SQS_PREFIX</code> URL-hez fűzi a sornevet és az <code>SQS_SUFFIX</code>-et
 (<code class="doc-ref" title="config/queue.php">config/queue.php</code> <code>sqs</code>), az <code>SQS_QUEUE</code> (<code>default</code>)

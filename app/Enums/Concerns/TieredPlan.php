@@ -7,11 +7,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * A két csomag-létra (App\Enums\SubscriptionPlan, App\Enums\EventInvitePlan)
- * közös része - mindkettő ugyanaz a négy szint (Free, Standard, Premium,
+ * A csomag-létrák (App\Enums\SubscriptionPlan és minden további, hasonló
+ * enum) közös része - ugyanaz a négy szint (Free, Standard, Premium,
  * Platinum), ugyanazzal a sorrenddel, címkével és a Cashier-előfizetésből
- * való feloldással. Korábban mindkét enum szó szerint ugyanezt a hét
- * metódust tartalmazta. Az enumok csak a saját keretüket, a Stripe price
+ * való feloldással. Az enumok csak a saját korlátaikat, a Stripe price
  * ID-jukat és a subscriptionType()-ot adják meg (lásd App\Contracts\
  * PurchasablePlan).
  */
@@ -84,11 +83,10 @@ trait TieredPlan
 
     /**
      * A forUser() eredménye cache-elve (memón át, legfeljebb 1 napig): a
-     * csomagot kérésenként többször és gyakran kérdezzük (lájk-keret,
-     * Platinum kézi helyzet a helyzet-heartbeaten, QR-keret, esemény-meghívó
-     * keret), a forUser() pedig minden alkalommal az előfizetés-sorokat
+     * csomagot kérésenként többször és gyakran kérdezzük (funkció-korlátok,
+     * jogosultságok), a forUser() pedig minden alkalommal az előfizetés-sorokat
      * olvassa. Az előfizetés mentése/törlése (App\Models\Subscription
-     * booted()) és a Stripe webhook (QrService::forgetCachedPlan()) törli. A
+     * booted()) és a Stripe webhook (StripeWebhookController) törli. A
      * lejárat a lemondott/próbaidős előfizetés végénél nem lehet később, mert
      * az a sor változása nélkül is Free-re váltana.
      *

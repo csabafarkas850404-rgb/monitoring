@@ -216,28 +216,6 @@ return [
             ],
         ],
 
-        'locations_db' => [
-            'title' => 'Locations database (PostgreSQL + PostGIS)',
-            'role' => 'A separate Postgres database (the "locations" connection) holding the users\' last known position, serving the Discover proximity filter (ST_DWithin).',
-            'watch' => [
-                'CPU: loaded by proximity searches and the location heartbeat writes.',
-                'Freeable memory: below 256 MB queries spill to disk and slow down.',
-                'Free storage: when it runs out, the database becomes read-only.',
-                'Connection count.',
-            ],
-            'scenarios' => [
-                ['when' => 'High CPU', 'do' => 'Check that the user_locations.geo column has a GiST index (EXPLAIN the Discover query). If the writes cause it, raise min_update_interval_minutes in config/location.php (less frequent heartbeat).'],
-                ['when' => 'Storage is running out', 'do' => 'Enable storage autoscaling on the RDS instance and check for unnecessarily growing tables or WAL files (e.g. a stuck replication slot).'],
-                ['when' => 'Low freeable memory', 'do' => 'Move to a bigger instance class. This means a short, 1-2 minute interruption (with failover on Multi-AZ), so do it in a low-traffic period.'],
-            ],
-            'capacity' => 'There is a single row per user, updated by the heartbeat every few minutes. 10,000 active users with a 5-minute heartbeat is about 33 writes/s, which even a small (db.t4g.medium) instance handles. The bottleneck is rather the number of Discover searches.',
-            'scaling' => [
-                'Vertical scaling (bigger instance class) with a short interruption.',
-                'A read replica for Discover searches if reads drive the CPU.',
-                'Less frequent heartbeat (min_update_interval_minutes): fewer writes in exchange for less fresh positions.',
-            ],
-        ],
-
         'redis' => [
             'title' => 'ElastiCache (Redis)',
             'role' => 'Stores the cache, sessions, presence (who is online), rate limits and Redis-backed queues. If it is unreachable, users get logged out and the site slows down.',

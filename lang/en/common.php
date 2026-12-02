@@ -16,7 +16,6 @@ return [
     'toggle_navigation' => 'Toggle navigation',
     'close' => 'Close',
     'save' => 'Save',
-    'invite_qr' => 'Invite with QR code',
     'home_link' => 'Home',
     'toggle_theme' => 'Toggle dark/light mode',
     'skip_to_content' => 'Skip to content',
@@ -41,15 +40,8 @@ return [
     'account_state_changed' => 'Your account status has changed, so we are redirecting you.',
 
     'webpush' => [
-        'description' => 'Enable push notifications to get notified about new messages right away.',
+        'description' => 'Enable push notifications to get notified right away.',
         'button' => 'Enable push notifications',
     ],
 
-    'location_sharing' => [
-        'menu_label' => 'Share location',
-        'error' => 'Could not access your location. Check your browser permissions.',
-        'not_saved' => 'Your location could not be saved - please try again.',
-        'position_unavailable' => "The browser has permission but could not determine your location. Check your device's location services and network.",
-        'timeout' => 'Locating you took too long - please try again.',
-    ],
 ];

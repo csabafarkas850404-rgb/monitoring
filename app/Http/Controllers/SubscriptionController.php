@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\PurchasablePlan;
-use App\Enums\EventInvitePlan;
 use App\Enums\SubscriptionPlan;
 use App\Enums\VoluntaryRefundOutcome;
 use App\Models\User;
@@ -35,26 +34,6 @@ class SubscriptionController extends Controller
         $onGracePeriod = $hasActiveSubscription && $subscription->onGracePeriod();
         $currentPlanPrice = $this->formattedPlanPrice($currentPlan, $priceService, $user);
 
-        // Az event_invites egy a "default"-tól (meccs-csomag) teljesen
-        // független Cashier subscription "type" (lásd EventInvitePlan
-        // docblockja) - itt csak MEGJELENÍTVE, a lemondás/visszatérítés
-        // (cancel()/refund() lentebb) továbbra is csak a "default"
-        // csomaghoz van bekötve; az event_invites előfizetés kezelése a
-        // "Fizetési mód kezelése" gombbal elért Stripe portálon keresztül
-        // történik (az MINDEN, a customerhez tartozó előfizetést listáz,
-        // type-tól függetlenül).
-        $eventInviteSubscription = $user->subscription(EventInvitePlan::subscriptionType());
-        $currentEventInvitePlan = EventInvitePlan::forUser($user);
-        $hasActiveEventInviteSubscription = $eventInviteSubscription && $eventInviteSubscription->valid();
-        $onEventInviteGracePeriod = $hasActiveEventInviteSubscription && $eventInviteSubscription->onGracePeriod();
-
-        // Kikapcsolt esemény-meghívó csomagoknál (lásd config/services.php
-        // stripe.event_invites_enabled) a kártya rejtett - kivéve, ha a usernek
-        // már van aktív event_invites előfizetése: azt továbbra is kezelnie
-        // kell tudni (Stripe portál).
-        $showEventInvites = config('services.stripe.event_invites_enabled') || $hasActiveEventInviteSubscription;
-        $currentEventInvitePlanPrice = $showEventInvites ? $this->formattedPlanPrice($currentEventInvitePlan, $priceService, $user) : null;
-
         // Az "Elállok" gomb (14 napon belül, még nem beadott nyilatkozat) és a legutóbbi
         // nyilatkozat állapota - lásd WithdrawalRequestService.
         $withdrawableSubscription = $withdrawals->eligibleSubscription($user);
@@ -69,8 +48,7 @@ class SubscriptionController extends Controller
         return response()->view('subscription.index', compact(
             'hasStripeId',
             'withdrawableSubscription', 'withdrawalDeadline', 'recentWithdrawal',
-            'subscription', 'currentPlan', 'hasActiveSubscription', 'onGracePeriod', 'currentPlanPrice',
-            'showEventInvites', 'eventInviteSubscription', 'currentEventInvitePlan', 'hasActiveEventInviteSubscription', 'onEventInviteGracePeriod', 'currentEventInvitePlanPrice'
+            'subscription', 'currentPlan', 'hasActiveSubscription', 'onGracePeriod', 'currentPlanPrice'
         ));
     }
 

@@ -4,15 +4,11 @@ namespace Tests\Feature;
 
 use App\Contracts\SubscriptionRepository;
 use App\DTOs\SubscriptionData;
-use App\Enums\Gender;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserLike;
-use App\Models\DynamoUserMatch;
 use App\Models\ErrorSubscription;
 use App\Models\ReportedError;
 use App\Models\User;
 use App\Services\AccountExportService;
-use App\Services\MatchesService;
 use App\Services\PaymentRecordService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -35,8 +31,6 @@ class AccountExportServiceTest extends TestCase
 
     protected function tearDown(): void
     {
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-        DynamoUserLike::all()->each(fn (DynamoUserLike $like) => $like->delete());
         DynamoPaymentRecord::all()->each(fn (DynamoPaymentRecord $record) => $record->delete());
 
         parent::tearDown();
@@ -59,13 +53,12 @@ class AccountExportServiceTest extends TestCase
     public function test_export_includes_the_profile(): void
     {
         $user = User::factory()->create(['name' => 'Teszt Elek']);
-        $user->profile->update(['gender' => Gender::Female, 'birthdate' => '1990-05-15']);
+        $user->profile->update(['birthdate' => '1990-05-15']);
 
         $data = $this->export($user);
 
         $this->assertSame('Teszt Elek', $data['profil']['nev']);
         $this->assertSame($user->email, $data['profil']['email']);
-        $this->assertSame('female', $data['profil']['neme']);
         $this->assertSame('1990-05-15', $data['profil']['szuletesi_datum']);
     }
 
@@ -77,31 +70,6 @@ class AccountExportServiceTest extends TestCase
         $data = $this->export($user);
 
         $this->assertCount(1, $data['fizetesi_elozmenyek']);
-    }
-
-    public function test_export_includes_matches(): void
-    {
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
-        app(MatchesService::class)->createMatch($userA->id, $userB->id);
-
-        $data = $this->export($userA);
-
-        $this->assertCount(1, $data['matchek_es_uzenetek']);
-        $this->assertSame($userB->id, $data['matchek_es_uzenetek'][0]['matchelt_felhasznalo_id']);
-    }
-
-    public function test_export_includes_the_likes_the_user_sent(): void
-    {
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
-        DynamoUserLike::record($userA->id, $userB->id);
-        DynamoUserLike::record($userB->id, $userA->id);
-
-        $data = $this->export($userA);
-
-        $this->assertCount(1, $data['leadott_lajkok']);
-        $this->assertSame($userB->id, $data['leadott_lajkok'][0]['lajkolt_felhasznalo_id']);
     }
 
     public function test_export_only_includes_the_given_users_data(): void

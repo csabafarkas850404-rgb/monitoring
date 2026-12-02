@@ -132,7 +132,7 @@ class AdminDocControllerTest extends TestCase
             'queue-ok kiosztása' => ['restartPolicy', ['queue', 'deploy-production']],
             'admin jogosultságok' => ['EnsureUserHasAdminPermission', ['deploy-production', 'invoicing']],
             'OPcache éles alapértékek' => ['validate_timestamps=0', ['opcache', 'deploy-production']],
-            'régió-fogalmak' => ['UserRegion.region_code', ['databases', 'chat']],
+            'régió-fogalmak' => ['UserRegion.region_code', ['databases', 'expansion-region']],
             'AWS környezetek' => ['Az AWS infra felállítása környezetenként', ['aws', 'deploy']],
             'Anthropic-kulcsok' => ['GENUINEN KÜLÖN', ['ai-integrations', 'deploy-production']],
             'jogi figyelmeztetés' => ['Ez nem jogi vagy könyvelési tanácsadás', ['login-privacy-checklist', 'refund-aszf-checklist', 'refund-prelaunch-legal-checklist']],

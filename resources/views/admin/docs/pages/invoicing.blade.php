@@ -17,7 +17,7 @@ névtérből (a Billingo SDK-ból) - kizárólag az <code>App\Contracts\*</code>
 interfészeket és az <code>App\DTOs\*</code> value objecteket ismeri. Az egyetlen
 hely, ami a Billingo SDK-t importálja: <code>App\Services\BillingoInvoiceProvider</code>.</p>
 <h3>1.2 Miért MySQL, nem DynamoDB?</h3>
-<p>A projektben korábban épült <code>matches</code>/<code>payments</code>/<code>messages</code> DynamoDB táblák
+<p>A projektben korábban épült <code>payments</code>/<code>audit_logs</code>/<code>notifications</code> DynamoDB táblák
 mind <code>user_id</code>-alapú, nem-relációs naplók/eseménysorok. A számla ezzel szemben
 egy <strong>relációs, könyvelési jelentőségű core business record</strong>: kapcsolódik a
 userhez, a Cashier <code>subscriptions</code> SQL táblájához, tételekhez, sztornókhoz,

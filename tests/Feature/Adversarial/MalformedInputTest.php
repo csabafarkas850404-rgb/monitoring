@@ -4,17 +4,11 @@ namespace Tests\Feature\Adversarial;
 
 use App\Http\Middleware\LightThrottle;
 use App\Http\Middleware\ThrottleByEmail;
-use App\Models\DynamoMessage;
-use App\Models\DynamoUserLike;
-use App\Models\DynamoUserMatch;
 use App\Models\DynamoUserNotification;
 use App\Models\User;
-use App\Models\UserLocation;
-use App\Services\MatchesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redis;
@@ -46,25 +40,19 @@ class MalformedInputTest extends TestCase
         Http::preventStrayRequests();
         Http::fake();
         Notification::fake();
-        Artisan::call('locations:create-table');
         $this->withoutMiddleware([LightThrottle::class, ThrottleByEmail::class, ThrottleRequests::class, ThrottleRequestsWithRedis::class]);
         $this->seedLegalCompliance();
 
         $this->user = User::factory()->create(['email' => 'tesztelo@example.com']);
         $this->partner = User::factory()->create();
-        app(MatchesService::class)->createMatch($this->user->id, $this->partner->id);
     }
 
     protected function tearDown(): void
     {
-        UserLocation::query()->delete();
-        DynamoMessage::all()->each(fn (DynamoMessage $message) => $message->delete());
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-        DynamoUserLike::all()->each(fn (DynamoUserLike $like) => $like->delete());
         DynamoUserNotification::all()->each(fn (DynamoUserNotification $notification) => $notification->delete());
 
         foreach (User::withTrashed()->pluck('id') as $userId) {
-            Redis::del("chat:unread_count:{$userId}", "notifications:unread_count:{$userId}");
+            Redis::del("notifications:unread_count:{$userId}");
         }
 
         parent::tearDown();
@@ -147,36 +135,26 @@ class MalformedInputTest extends TestCase
             'password forgot' => ['POST', '/api/v1/auth/password/forgot', ['email' => 'tesztelo@example.com'], 'guest'],
             'password reset' => ['POST', '/api/v1/auth/password/reset', ['token' => 'x', 'email' => 'tesztelo@example.com', 'encrypted_email' => 'x', 'password' => 'Password123!', 'password_confirmation' => 'Password123!'], 'guest'],
             'phone verify' => ['POST', '/api/v1/auth/phone/verify', ['challenge_id' => str_repeat('a', 40), 'code' => '123456'], 'guest'],
-            'phone complete' => ['POST', '/api/v1/auth/phone/complete', ['registration_token' => str_repeat('a', 64), 'name' => 'Elek', 'email' => 'uj@example.com', 'birthdate' => '1990-01-01', 'gender' => 'male', 'country_code' => 'HU', 'terms' => 1], 'guest'],
-            'social complete' => ['POST', '/api/v1/auth/social/complete', ['registration_token' => str_repeat('a', 64), 'name' => 'Elek', 'email' => 'uj@example.com', 'birthdate' => '1990-01-01', 'gender' => 'male', 'country_code' => 'HU', 'terms' => 1], 'guest'],
+            'phone complete' => ['POST', '/api/v1/auth/phone/complete', ['registration_token' => str_repeat('a', 64), 'name' => 'Elek', 'email' => 'uj@example.com', 'birthdate' => '1990-01-01', 'country_code' => 'HU', 'terms' => 1], 'guest'],
+            'social complete' => ['POST', '/api/v1/auth/social/complete', ['registration_token' => str_repeat('a', 64), 'name' => 'Elek', 'email' => 'uj@example.com', 'birthdate' => '1990-01-01', 'country_code' => 'HU', 'terms' => 1], 'guest'],
             'link send' => ['POST', '/api/v1/auth/link/send', ['email' => 'tesztelo@example.com'], 'guest'],
             'link consume' => ['POST', '/api/v1/auth/link/consume', ['token' => str_repeat('a', 64), 'challenge_id' => str_repeat('a', 40)], 'guest'],
             'confirm' => ['POST', '/api/v1/auth/confirm', ['password' => 'password', 'code' => '123456']],
             'logout' => ['POST', '/api/v1/auth/logout', ['all_devices' => false, 'push_token' => 'x']],
             'locale' => ['PUT', '/api/v1/account/locale', ['locale' => 'hu']],
-            'profile' => ['PATCH', '/api/v1/profile', ['name' => 'Elek', 'gender' => 'male', 'birthdate' => '1990-01-01']],
-            'illustrated avatar' => ['POST', '/api/v1/profile/avatar/illustrated', ['key' => 'male-1']],
+            'profile' => ['PATCH', '/api/v1/profile', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
             'avatar upload' => ['POST', '/api/v1/profile/avatar', ['avatar' => 'x']],
-            'onboarding' => ['POST', '/api/v1/onboarding/details', ['name' => 'Elek', 'birthdate' => '1990-01-01', 'gender' => 'male']],
-            'location' => ['POST', '/api/v1/location', ['latitude' => 47.49, 'longitude' => 19.04, 'explicit' => true]],
-            'manual location' => ['POST', '/api/v1/location/manual', ['city_id' => 1]],
-            'discover filter' => ['PUT', '/api/v1/discover/filter', ['looking_for' => 'everyone', 'age_min' => 18, 'age_max' => 40, 'distance_max' => 10]],
+            'onboarding' => ['POST', '/api/v1/onboarding/details', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
             'report' => ['POST', '/api/v1/users/{partner}/report', ['reason' => 'spam', 'description' => 'x']],
-            'chat send' => ['POST', '/api/v1/chat/{partner}/messages', ['body' => 'Szia!']],
             'legal region' => ['POST', '/api/v1/legal/region', ['location_type' => 'default']],
             'legal accept' => ['POST', '/api/v1/legal/accept', ['terms' => true, 'terms_version' => 1, 'marketing_consent' => true, 'marketing_consent_version' => 1]],
             'account email' => ['PATCH', '/api/v1/account/email', ['email' => 'masik@example.com'], 'confirmed'],
             'account password' => ['PATCH', '/api/v1/account/password', ['password' => 'Password123!'], 'confirmed'],
             'email confirm' => ['POST', '/api/v1/account/email/confirm', ['id' => 1, 'hash' => str_repeat('a', 40), 'expires' => 1, 'signature' => 'x']],
-            'location sharing' => ['PATCH', '/api/v1/account/location-sharing', ['enabled' => true]],
             'account phone verify' => ['POST', '/api/v1/account/phone/verify', ['challenge_id' => str_repeat('a', 40), 'code' => '123456'], 'confirmed'],
             'support ticket' => ['POST', '/api/v1/support/tickets', ['category_key' => null, 'subject' => 'Tárgy', 'body' => 'Szöveg', 'chat_transcript' => [['role' => 'user', 'content' => 'x']]]],
-            'matches list' => ['GET', '/api/v1/matches', ['cursor' => 'x', 'limit' => 10]],
             'notifications list' => ['GET', '/api/v1/notifications', ['cursor' => 'x', 'limit' => 10]],
             'tickets list' => ['GET', '/api/v1/support/tickets', ['cursor' => 'x', 'limit' => 10]],
-            'chat list' => ['GET', '/api/v1/chat/{partner}/messages', ['before' => 'x', 'after' => 'y']],
-            'cities' => ['GET', '/api/v1/location/cities', ['country' => 'HU']],
-            'avatars' => ['GET', '/api/v1/profile/avatars', ['gender' => 'male']],
         ];
     }
 
@@ -208,23 +186,16 @@ class MalformedInputTest extends TestCase
             'login link' => ['POST', '/login/link', ['email' => 'tesztelo@example.com'], true],
             'guest support report' => ['POST', '/support/report', ['guest_email' => 'vendeg@example.com', 'subject' => 'Tárgy', 'body' => 'Szöveg', 'category_key' => '', 'chat_transcript' => '[{"role":"user","content":"x"}]'], true],
             'support report' => ['POST', '/support/report', ['subject' => 'Tárgy', 'body' => 'Szöveg', 'category_key' => '', 'chat_transcript' => '[{"role":"user","content":"x"}]']],
-            'profile' => ['PATCH', '/profile', ['name' => 'Elek', 'gender' => 'male', 'birthdate' => '1990-01-01']],
-            'onboarding' => ['POST', '/onboarding/details', ['name' => 'Elek', 'birthdate' => '1990-01-01', 'gender' => 'male']],
+            'profile' => ['PATCH', '/profile', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
+            'onboarding' => ['POST', '/onboarding/details', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
             'billing' => ['POST', '/billing', ['name' => 'Teszt Elek', 'email' => 'szamla@example.com', 'country_code' => 'HU', 'post_code' => '1011', 'city' => 'Budapest', 'address_line' => 'Fő utca 1.', 'state' => '']],
-            'discover filter' => ['PUT', '/discover/filter', ['looking_for' => 'everyone', 'age_min' => 18, 'age_max' => 40, 'distance_max' => 10]],
-            'location' => ['POST', '/location', ['latitude' => 47.49, 'longitude' => 19.04, 'explicit' => 1]],
-            'manual location' => ['POST', '/location/manual', ['city_id' => 1]],
             'report' => ['POST', '/users/{partner}/report', ['reason' => 'spam', 'description' => 'x']],
-            'chat send' => ['POST', '/chat/{partner}/messages', ['body' => 'Szia!']],
-            'chat list' => ['GET', '/chat/{partner}/messages', ['before' => 'x', 'after' => 'y']],
             'subscription checkout' => ['POST', '/payment/subscription', ['plan' => 'nincs-ilyen', 'immediate_performance' => 1]],
-            'event invite checkout' => ['POST', '/payment/event-invite-subscription', ['plan' => 'nincs-ilyen', 'immediate_performance' => 1]],
             'payment status' => ['GET', '/payment/success', ['payment_record_id' => 'x']],
             'payment cancel' => ['GET', '/payment/cancel', ['payment_record_id' => 'x']],
             'appeal' => ['POST', '/appeal', ['message' => 'x']],
             'account password' => ['PATCH', '/account/password', ['current_password' => 'password', 'password' => 'Password123!', 'password_confirmation' => 'Password123!']],
             'account email' => ['PATCH', '/account/email', ['email' => 'masik@example.com', 'email_confirmation' => 'masik@example.com', 'current_password' => 'password']],
-            'location sharing' => ['PATCH', '/account/location-sharing', ['enabled' => 1]],
             'compliance accept' => ['POST', '/compliance/accept', ['terms' => 1, 'marketing_consent' => 1]],
             'compliance region' => ['POST', '/compliance/region', ['location_type' => 'default']],
             'password confirm' => ['POST', '/password/confirm', ['password' => 'password', 'code' => '123456']],
@@ -252,17 +223,11 @@ class MalformedInputTest extends TestCase
     public static function endpointsWithAnIdInThePath(): array
     {
         return [
-            'like' => ['POST', '/api/v1/matches/%s'],
-            'unmatch' => ['POST', '/api/v1/matches/%s/unmatch'],
             'block' => ['POST', '/api/v1/users/%s/block'],
             'unblock' => ['DELETE', '/api/v1/users/%s/block'],
-            'chat list' => ['GET', '/api/v1/chat/%s/messages'],
-            'chat read' => ['POST', '/api/v1/chat/%s/read'],
             'ticket' => ['GET', '/api/v1/support/tickets/%s'],
             'notification read' => ['POST', '/api/v1/notifications/%s/read'],
             'social account' => ['DELETE', '/api/v1/account/social/%s'],
-            'qr show' => ['GET', '/api/v1/qr/invitations/%s'],
-            'qr accept' => ['POST', '/api/v1/qr/invitations/%s/accept'],
         ];
     }
 
@@ -298,9 +263,7 @@ class MalformedInputTest extends TestCase
             'register' => ['POST', '/api/v1/auth/register'],
             'refresh' => ['POST', '/api/v1/auth/refresh'],
             'profile' => ['PATCH', '/api/v1/profile'],
-            'chat send' => ['POST', '/api/v1/chat/{partner}/messages'],
             'support ticket' => ['POST', '/api/v1/support/tickets'],
-            'discover filter' => ['PUT', '/api/v1/discover/filter'],
             'stripe webhook' => ['POST', '/stripe/webhook'],
         ];
     }

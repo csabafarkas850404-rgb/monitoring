@@ -8,9 +8,8 @@ use App\Services\UnreadCountsService;
 use Illuminate\Http\Request;
 
 /**
- * Az olvasatlan chat-üzenetek és értesítések száma egy kéréssel (a webes
- * UnreadCountsController megfelelője) - az app ikonjelvényéhez és a fülek
- * jelvényeihez, főleg a websocket nélküli (polling) üzemmódhoz.
+ * Az olvasatlan értesítések száma (a webes UnreadCountsController
+ * megfelelője) - az app ikonjelvényéhez és a jelvényeihez (polling).
  */
 class UnreadCountsController extends Controller
 {

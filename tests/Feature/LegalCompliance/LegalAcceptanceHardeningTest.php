@@ -167,7 +167,6 @@ class LegalAcceptanceHardeningTest extends TestCase
         $checkpoint = route('legal-compliance::checkpoint');
 
         $this->actingAs($user)->get('/account/blocked-users')->assertRedirect($checkpoint);
-        $this->actingAs($user)->patch('/account/location-sharing')->assertRedirect($checkpoint);
 
         $this->actingAs($user)->get('/account')->assertOk();
         $this->actingAs($user)->get('/subscription')->assertOk();

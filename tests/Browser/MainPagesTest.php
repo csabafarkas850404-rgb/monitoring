@@ -17,11 +17,11 @@ class MainPagesTest extends DuskTestCase
      * @var list<string>
      */
     private const array PAGES = [
-        '/home', '/discover', '/matches', '/chat', '/notifications', '/account',
+        '/home', '/notifications', '/account',
         '/profile', '/billing', '/billing/invoices', '/payment', '/payment/history', '/subscription',
         '/support/report', '/support/my-tickets', '/faq',
         '/impresszum', '/account/blocked-users', '/account/phone', '/payment/success', '/appeal',
-        '/qr/invite', '/qr/invite/confirm', '/compliance', '/compliance/history',
+        '/compliance', '/compliance/history',
         '/compliance/documents/privacy_policy', '/compliance/region-check', '/mfa/totp', '/password/confirm',
     ];
 
@@ -44,26 +44,6 @@ class MainPagesTest extends DuskTestCase
 
                 $this->assertSame([], $this->javascriptErrors($browser), "JS-hiba a(z) {$path} oldalon.");
             }
-        });
-    }
-
-    /**
-     * A három legtöbb JS-t futtató oldal a tartalmát maga rajzolja ki egy API-
-     * hívás után - egy új user mindháromnál az üres állapotot kapja.
-     */
-    public function test_the_discover_matches_and_chat_pages_render_their_content_from_the_api(): void
-    {
-        $user = $this->createCompliantUser();
-
-        $this->browse(function (Browser $browser) use ($user) {
-            $browser->loginAs($user)->visit('/discover');
-            $this->acceptCookies($browser);
-
-            $browser->waitForText(__('discover.location_required'));
-            $browser->visit('/matches')->waitForText(__('matches.empty_state'));
-            $browser->visit('/chat')->waitForText(__('chat.no_new_matches'));
-
-            $this->assertSame([], $this->javascriptErrors($browser));
         });
     }
 }

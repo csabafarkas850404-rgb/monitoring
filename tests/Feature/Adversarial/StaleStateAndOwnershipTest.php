@@ -111,9 +111,6 @@ class StaleStateAndOwnershipTest extends TestCase
         return [
             'account' => ['/api/v1/account'],
             'profile' => ['/api/v1/profile'],
-            'discover' => ['/api/v1/discover'],
-            'discover filter' => ['/api/v1/discover/filter'],
-            'matches' => ['/api/v1/matches'],
             'notifications' => ['/api/v1/notifications'],
             'unread counts' => ['/api/v1/unread-counts'],
             'subscription' => ['/api/v1/subscription'],
@@ -149,12 +146,8 @@ class StaleStateAndOwnershipTest extends TestCase
     public static function actionsOnAnotherUser(): array
     {
         return [
-            'like' => ['POST', '/api/v1/matches/%d', []],
             'block' => ['POST', '/api/v1/users/%d/block', []],
             'report' => ['POST', '/api/v1/users/%d/report', ['reason' => 'spam']],
-            'chat list' => ['GET', '/api/v1/chat/%d/messages', []],
-            'chat send' => ['POST', '/api/v1/chat/%d/messages', ['body' => 'Szia!']],
-            'chat read' => ['POST', '/api/v1/chat/%d/read', []],
         ];
     }
 

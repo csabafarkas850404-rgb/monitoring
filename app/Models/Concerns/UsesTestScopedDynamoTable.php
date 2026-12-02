@@ -16,12 +16,11 @@ namespace App\Models\Concerns;
  * -sharedDb miatt VALÓJÁBAN ugyanazokat a táblákat látja, pusztán a
  * connection nevének cseréje NEM oldotta volna meg az elkülönítést.
  *
- * Ez volt a valódi oka annak, hogy a dev-userhez (csaba@oninflo.hu) kézzel/
- * seederrel hozzáadott matchek és üzenetek ismételten "eltűntek" - a teszt-
+ * Ez volt a valódi oka annak, hogy a dev-adatok ismételten "eltűntek" - a teszt-
  * suite factory-userei a SQLite (:memory:) teszt-DB saját, alacsonyról
  * induló auto-increment ID-sorozatában könnyen egybeesnek a VALÓDI MySQL
- * user ID-kkal (pl. 19), és egy olyan teszt, ami ezen az ID-n match-et hoz
- * létre/töröl (pl. "block removes an existing match on both sides"), a
+ * user ID-kkal (pl. 19), és egy olyan teszt, ami ezen az ID-n rekordot hoz
+ * létre/töröl, a
  * VALÓDI dev-adatot módosítja/törli a közös DynamoDB táblában.
  *
  * A megoldás: teszt-módban (APP_ENV=testing) minden Dynamo-tábla nevéhez

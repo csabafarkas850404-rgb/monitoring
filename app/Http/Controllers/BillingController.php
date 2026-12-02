@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\BillingAddressData;
-use App\Http\Requests\CheckoutEventInviteSubscriptionRequest;
 use App\Http\Requests\CheckoutPlanRequest;
 use App\Http\Requests\CheckoutSubscriptionRequest;
 use App\Http\Requests\UpdateBillingAddressRequest;
@@ -81,10 +80,6 @@ class BillingController extends Controller
 
             if (($checkoutIntent['type'] ?? null) === 'subscription' && isset($checkoutIntent['plan'])) {
                 return $paymentController->checkoutSubscription($this->resumedCheckoutRequest(CheckoutSubscriptionRequest::class, $request, $checkoutIntent), $paymentRecordService, $priceService);
-            }
-
-            if (($checkoutIntent['type'] ?? null) === 'event_invite_subscription' && isset($checkoutIntent['plan'])) {
-                return $paymentController->checkoutEventInviteSubscription($this->resumedCheckoutRequest(CheckoutEventInviteSubscriptionRequest::class, $request, $checkoutIntent), $paymentRecordService, $priceService);
             }
 
             if (($checkoutIntent['type'] ?? null) === 'one_time' && config('services.stripe.one_time_payment_enabled')) {

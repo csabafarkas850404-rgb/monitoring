@@ -5,9 +5,7 @@ namespace App\Services;
 use App\Models\DynamoFcmToken;
 use App\Models\User;
 use App\Support\DynamoBatchDelete;
-use App\Support\RealtimeClient;
 use Google\Auth\Cache\FileSystemCacheItemPool;
-use Illuminate\Support\Facades\Cache;
 use Kreait\Firebase\Contract\Messaging;
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Http\HttpClientOptions;
@@ -19,27 +17,15 @@ use Kreait\Firebase\Messaging\WebPushConfig;
 use Throwable;
 
 /**
- * Web push (FCM) fallback küldés a chathoz - lásd /admin/docs/chat 3.5.
- *
- * A booker-node real-time réteg akkor hívja a
- * App\Http\Controllers\Internal\ChatPushController-t (ami ezt a service-t
- * használja), amikor egy "new_message" eseményt NEM sikerült websocketen
- * kézbesítenie (a címzett nincs éppen csatlakozva) - ez a "bevett" minta
- * nagyobb rendszerekben: a real-time gateway (ami ismeri a tényleges
- * kézbesítési sikert/hibát) dönt a fallback push-ról, a core backend (itt:
- * ez a Laravel modul) pedig felelős a hogyanért - ő tárolja a
- * device/FCM tokeneket és ő birtokolja a Firebase service-account titkot,
- * hogy azt ne kelljen egy másik (Node.js) szolgáltatásnak is ismernie.
+ * Push (FCM) küldés az értesítésekhez - lásd App\Services\UserNotificationService.
  *
  * A tokenek platformja (DynamoFcmToken::$platform: web, ios, android)
  * szerint külön-külön csomagolt üzenet megy (egy multicast platformonként):
  * web - WebPushConfig és a data-ban az 'url' (a böngésző erre navigál);
- * android - AndroidConfig (magas prioritás a chatnél, notification channel a
- * configból, collapse key és tag beszélgetésenként); ios - ApnsConfig
- * (apns-priority 10, alapértelmezett hang, thread-id és apns-collapse-id
- * beszélgetésenként, badge az olvasatlanok számával). A data app-semleges:
- * type, match_id, sender_id (chat), illetve az értesítés típusa és
- * notification_id-ja; url nélkül.
+ * android - AndroidConfig (notification channel a configból); ios -
+ * ApnsConfig (apns-priority 10, alapértelmezett hang, thread-id, badge az
+ * olvasatlan értesítések számával). A data app-semleges: az értesítés
+ * típusa és notification_id-ja; url nélkül.
  */
 class PushNotificationService
 {
@@ -60,82 +46,9 @@ class PushNotificationService
     }
 
     /**
-     * Push küldése a recipient regisztrált eszközeire (a $platforms szerinti
-     * platformokra; üres lista = mind). Az időközben
-     * érvénytelenné vált (törölt/visszavont) tokeneket automatikusan törli.
-     *
-     * Beszélgetésenként legfeljebb config('chat.push_coalesce_seconds')-onként
-     * egy push megy: egy offline címzettnek küldött üzenetsorozat (pl. tíz
-     * rövid üzenet egy perc alatt) különben tíz értesítést és tíz
-     * FCM-hívást jelentett. Az első push után a user úgyis megnyitja a
-     * beszélgetést, ahol minden üzenetet lát. A Cache::add() atomi, így két
-     * párhuzamos worker sem küld duplán.
-     *
-     * @param  list<string>  $platforms  csak ezekre az FCM-platformokra (web/ios/android) megy a push; üres = mind
-     */
-    public function sendNewMessageNotification(User $recipient, User $sender, string $matchId, array $platforms = []): void
-    {
-        $platforms = $this->withoutCoalescedClients($recipient->id, $matchId, $platforms);
-
-        if ($platforms === []) {
-            return;
-        }
-
-        $this->sendToUserTokens(
-            $recipient->id,
-            FirebaseNotification::create(
-                __('notifications.new_message_title', ['name' => $sender->name], $recipient->preferredLocale()),
-                __('notifications.new_message_body', [], $recipient->preferredLocale()),
-            ),
-            [
-                'type' => 'new_message',
-                'match_id' => $matchId,
-                'sender_id' => (string) $sender->id,
-            ],
-            webUrl: '/chat',
-            conversationId: $matchId,
-            androidChannel: 'chat',
-            highPriority: true,
-            platforms: $platforms,
-        );
-    }
-
-    /**
-     * Az összevonás kliens-osztályonként (web / app) külön ablakot tart: a
-     * webre menő push ne nyelje el az appra menőt, ha a kettő egymás után,
-     * külön döntéssel érkezik. Visszaadja a platformokat azokból az
-     * osztályokból, amelyek ablaka épp nyílt.
-     *
-     * @param  list<string>  $platforms  üres = minden platform
-     * @return list<string>
-     */
-    private function withoutCoalescedClients(int $recipientId, string $matchId, array $platforms): array
-    {
-        $platforms = $platforms === [] ? [DynamoFcmToken::PLATFORM_WEB, ...DynamoFcmToken::MOBILE_PLATFORMS] : $platforms;
-        $coalesceSeconds = (int) config('chat.push_coalesce_seconds');
-
-        if ($coalesceSeconds <= 0) {
-            return $platforms;
-        }
-
-        $allowed = [];
-
-        foreach (RealtimeClient::cases() as $client) {
-            $clientPlatforms = array_values(array_intersect($platforms, $client->pushPlatforms()));
-
-            if ($clientPlatforms !== [] && Cache::add("chat_push:{$recipientId}:{$matchId}:{$client->value}", true, $coalesceSeconds)) {
-                $allowed = [...$allowed, ...$clientPlatforms];
-            }
-        }
-
-        return $allowed;
-    }
-
-    /**
      * Push küldése tetszőleges (admin által küldött, vagy rendszer-
-     * esemény, pl. új match) értesítéshez - lásd App\Services\
-     * UserNotificationService. Ugyanaz a kézbesítési/takarítási logika, mint
-     * a chat-push-nál, csak a cím/szöveg/típus paraméterezhető. Az $url csak
+     * esemény) értesítéshez - lásd App\Services\
+     * UserNotificationService. A cím/szöveg/típus paraméterezhető. Az $url csak
      * a webes tokenekhez kerül a data-ba; a natív appok a típusból és a
      * $notificationId-ból (a DynamoUserNotification sort_key-e) navigálnak.
      *
@@ -164,7 +77,6 @@ class PushNotificationService
      *
      * @param  array<string, string>  $data  app-semleges, csupa string érték
      * @param  ?string  $webUrl  csak a webes tokenek data-jába kerül
-     * @param  ?string  $conversationId  beszélgetésenkénti collapse key / thread-id / collapse-id
      * @param  string  $androidChannel  a services.firebase.android_channels kulcsa
      * @param  ?string  $threadId  iOS thread-id, ha nincs beszélgetés-azonosító
      * @param  list<string>  $platforms  csak ezekre a platformokra megy a push; üres = mind
@@ -174,9 +86,7 @@ class PushNotificationService
         FirebaseNotification $notification,
         array $data,
         ?string $webUrl = null,
-        ?string $conversationId = null,
         string $androidChannel = 'default',
-        bool $highPriority = false,
         ?string $threadId = null,
         array $platforms = [],
     ): void {
@@ -202,8 +112,8 @@ class PushNotificationService
                 ->withData($platform === DynamoFcmToken::PLATFORM_WEB ? array_filter([...$data, 'url' => $webUrl]) : $data);
 
             $message = match ($platform) {
-                DynamoFcmToken::PLATFORM_ANDROID => $message->withAndroidConfig($this->androidConfig($androidChannel, $conversationId, $highPriority)),
-                DynamoFcmToken::PLATFORM_IOS => $message->withApnsConfig($this->apnsConfig($userId, $conversationId ?? $threadId, $conversationId)),
+                DynamoFcmToken::PLATFORM_ANDROID => $message->withAndroidConfig($this->androidConfig($androidChannel)),
+                DynamoFcmToken::PLATFORM_IOS => $message->withApnsConfig($this->apnsConfig($userId, $threadId)),
                 default => $message->withWebPushConfig(WebPushConfig::new()->withHighUrgency()),
             };
 
@@ -236,38 +146,28 @@ class PushNotificationService
     }
 
     /**
-     * Magas prioritás (azonnali kézbesítés Doze alatt is) a chatnél; a
-     * notification channel a configból; a beszélgetés azonosítója collapse
-     * key és tag is, így egy beszélgetés értesítései egymást váltják, nem
-     * halmozódnak.
+     * Normál prioritású Android-üzenet, a notification channel a configból.
      */
-    private function androidConfig(string $channel, ?string $conversationId, bool $highPriority): AndroidConfig
+    private function androidConfig(string $channel): AndroidConfig
     {
-        return AndroidConfig::fromArray(array_filter([
-            'priority' => $highPriority ? 'high' : 'normal',
-            'collapse_key' => $conversationId,
+        return AndroidConfig::fromArray([
+            'priority' => 'normal',
             'notification' => array_filter([
                 'channel_id' => config("services.firebase.android_channels.{$channel}"),
-                'tag' => $conversationId,
             ]),
-        ]));
+        ]);
     }
 
     /**
      * apns-priority 10 (azonnali), alapértelmezett hang; a thread-id csoportosítja
-     * az értesítéseket, az apns-collapse-id (legfeljebb 64 bájt) a beszélgetés
-     * ismételt értesítéseit egybe vonja. A badge az olvasatlanok összege.
+     * az értesítéseket. A badge az olvasatlan értesítések száma.
      */
-    private function apnsConfig(int $userId, ?string $threadId, ?string $collapseId): ApnsConfig
+    private function apnsConfig(int $userId, ?string $threadId): ApnsConfig
     {
         $config = ApnsConfig::new()->withImmediatePriority()->withDefaultSound();
 
         if ($threadId !== null) {
             $config = $config->withApsField('thread-id', $threadId);
-        }
-
-        if ($collapseId !== null) {
-            $config = $config->withHeader('apns-collapse-id', $collapseId);
         }
 
         $badge = $this->badgeCount($userId);
@@ -276,8 +176,7 @@ class PushNotificationService
     }
 
     /**
-     * Az iOS-ikon badge-e: az olvasatlan üzenetek + értesítések száma.
-     * Olcsó: a chat-számláló a küldéskor már frissült (egy Redis-olvasás); az
+     * Az iOS-ikon badge-e: az olvasatlan értesítések száma. Olcsó: az
      * értesítés-számláló hiányában egyetlen DynamoDB Query számolja újra (és
      * cache-eli), amit a user app-megnyitáskor úgyis lekérne. Csak iOS
      * tokennel rendelkező címzettnél fut, a háttérben (external queue). Ha
@@ -298,7 +197,7 @@ class PushNotificationService
             return null;
         }
 
-        return $counts['chat'] + $counts['notifications'];
+        return $counts['notifications'];
     }
 
     /**

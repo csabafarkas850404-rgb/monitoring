@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AbuseSignalKind;
+use App\Enums\SubscriptionPlan;
 use App\Jobs\CreatePendingInvoiceJob;
 use App\Jobs\DocumentExternalRefundsJob;
 use App\Models\Refund;
@@ -11,7 +12,6 @@ use App\Models\User;
 use App\Notifications\PaymentFailedNotification;
 use App\Services\AbuseSignalService;
 use App\Services\PaymentRecordService;
-use App\Services\QrService;
 use App\Services\VatRateResolver;
 use App\Services\WithdrawalRefundService;
 use App\Support\OpenCheckoutSession;
@@ -52,7 +52,6 @@ class StripeWebhookController extends CashierWebhookController
 
     public function __construct(
         private readonly PaymentRecordService $paymentRecordService,
-        private readonly QrService $qrService,
         private readonly AbuseSignalService $abuseSignalService,
         private readonly VatRateResolver $vatRateResolver,
     ) {
@@ -61,8 +60,8 @@ class StripeWebhookController extends CashierWebhookController
 
     /**
      * Új előfizetés jött létre: a Cashier SQL-állapotkezelését változatlanul
-     * hagyjuk (parent hívás), de a cache-elt csomagot (QrService::
-     * forgetCachedPlan()) itt is töröljük, nem csak a frissüléskor - a Stripe
+     * hagyjuk (parent hívás), de a cache-elt csomagot (SubscriptionPlan::
+     * forgetCachedForUser()) itt is töröljük, nem csak a frissüléskor - a Stripe
      * nem mindig küld utána customer.subscription.updated eseményt, és a
      * friss előfizető addig az "ingyenes" csomagot látná a cache lejártáig.
      */
@@ -74,7 +73,7 @@ class StripeWebhookController extends CashierWebhookController
         $user = $this->getUserByStripeId($subscription['customer'] ?? null);
 
         if ($user) {
-            $this->qrService->forgetCachedPlan($user);
+            SubscriptionPlan::forgetCachedForUser($user->id);
             $this->reportDuplicateSubscriptions($user, $subscription['metadata']['type'] ?? null);
         }
 
@@ -85,9 +84,9 @@ class StripeWebhookController extends CashierWebhookController
      * Előfizetés létrejött/frissült (pl. csomagváltás, megújulás, vagy a
      * lemondás beütemezése cancel_at_period_end-del) - a Cashier saját (SQL)
      * állapotkezelését változatlanul hagyjuk (parent hívás), csak
-     * kiegészítjük a QrService által cache-elt csomag (lásd QrService::
-     * getPlanForUser() docblockja) törlésével, hogy a napi/havi QR-keret
-     * azonnal a friss csomagot tükrözze, ne a régit a cache lejártáig.
+     * kiegészítjük a cache-elt csomag (SubscriptionPlan::cachedForUser())
+     * törlésével, hogy a csomag-függő korlátok azonnal a friss csomagot
+     * tükrözzék, ne a régit a cache lejártáig.
      */
     protected function handleCustomerSubscriptionUpdated(array $payload): Response
     {
@@ -97,7 +96,7 @@ class StripeWebhookController extends CashierWebhookController
         $user = $this->getUserByStripeId($subscription['customer'] ?? null);
 
         if ($user) {
-            $this->qrService->forgetCachedPlan($user);
+            SubscriptionPlan::forgetCachedForUser($user->id);
             // Egy korábban nem érvényes (pl. past_due) előfizetés itt válik újra
             // érvényessé, ha a Stripe utólag beszedi a számláját - a dupla
             // előfizetés ekkor jön létre, nem a created eseménynél.
@@ -583,9 +582,9 @@ class StripeWebhookController extends CashierWebhookController
             }
 
             // Lásd handleCustomerSubscriptionUpdated() docblockja - a
-            // megszűnés a usert visszaviszi Free-re, ez is friss QR-keretet
+            // megszűnés a usert visszaviszi Free-re, ez is friss csomagot
             // igényel a cache lejárta előtt.
-            $this->qrService->forgetCachedPlan($user);
+            SubscriptionPlan::forgetCachedForUser($user->id);
         }
 
         return $response;

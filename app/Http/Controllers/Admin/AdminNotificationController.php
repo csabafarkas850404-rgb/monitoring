@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Admin-küldött értesítés egy konkrét usernek vagy mindenkinek - lásd
  * App\Services\UserNotificationService docblockja a kézbesítési útról
- * (booker-node real-time réteg + offline push + perzisztens előzmény).
+ * (push + perzisztens előzmény).
  */
 class AdminNotificationController extends Controller
 {

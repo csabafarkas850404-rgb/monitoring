@@ -177,8 +177,6 @@ return [
         'password_confirmation' => 'Passwort bestätigen',
         'current_password' => 'Aktuelles Passwort',
         'birthdate' => 'Geburtsdatum',
-        'gender' => 'Geschlecht',
-        'looking_for' => 'Ich suche',
         'avatar' => 'Profilbild',
         'country_code' => 'Land',
         'post_code' => 'Postleitzahl',

@@ -3,13 +3,9 @@
 namespace Tests\Feature\Api;
 
 use App\Enums\ReportReason;
-use App\Models\DynamoUserMatch;
 use App\Models\User;
 use App\Models\UserBlock;
-use App\Models\UserLocation;
-use App\Services\MatchesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Tests\Concerns\IssuesApiTokens;
 use Tests\TestCase;
 
@@ -21,31 +17,15 @@ class UserSafetyControllerTest extends TestCase
 {
     use IssuesApiTokens, RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Artisan::call('locations:create-table');
-    }
-
-    protected function tearDown(): void
-    {
-        UserLocation::query()->delete();
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-
-        parent::tearDown();
-    }
-
     private function bearer(User $user): array
     {
         return ['Authorization' => 'Bearer '.$this->accessTokenFor($user)['token']];
     }
 
-    public function test_block_creates_the_block_dissolves_the_match_and_is_idempotent(): void
+    public function test_block_creates_the_block_and_is_idempotent(): void
     {
         $user = User::factory()->create();
         $target = User::factory()->create();
-        app(MatchesService::class)->createMatch($user->id, $target->id);
         $headers = $this->bearer($user);
 
         $this->postJson("/api/v1/users/{$target->id}/block", [], $headers)->assertNoContent();
@@ -53,7 +33,6 @@ class UserSafetyControllerTest extends TestCase
 
         $this->assertDatabaseCount('user_blocks', 1);
         $this->assertDatabaseHas('user_blocks', ['blocker_id' => $user->id, 'blocked_id' => $target->id]);
-        $this->assertNull(DynamoUserMatch::find(['user_id' => $user->id, 'matched_user_id' => $target->id]));
     }
 
     public function test_a_user_cannot_block_themselves_and_an_unknown_user_is_a_404(): void
@@ -143,11 +122,10 @@ class UserSafetyControllerTest extends TestCase
         $this->postJson("/api/v1/users/{$target->id}/block", [], $this->bearer($user))->assertForbidden()->assertJsonPath('error', 'profile_incomplete');
     }
 
-    public function test_report_creates_a_report_for_a_matched_user(): void
+    public function test_report_creates_a_report(): void
     {
         $user = User::factory()->create();
         $target = User::factory()->create();
-        app(MatchesService::class)->createMatch($user->id, $target->id);
 
         $response = $this->postJson("/api/v1/users/{$target->id}/report", ['reason' => 'harassment', 'description' => 'Zaklató üzenetek.'], $this->bearer($user))
             ->assertCreated()
@@ -167,22 +145,10 @@ class UserSafetyControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $target = User::factory()->create();
-        app(MatchesService::class)->createMatch($user->id, $target->id);
 
         $this->postJson("/api/v1/users/{$target->id}/report", ['reason' => 'underage'], $this->bearer($user))->assertCreated();
 
         $this->assertNotNull($target->fresh()->restricted_at);
-    }
-
-    public function test_reporting_a_stranger_is_refused(): void
-    {
-        $user = User::factory()->create();
-        $stranger = User::factory()->create();
-
-        $this->postJson("/api/v1/users/{$stranger->id}/report", ['reason' => 'spam'], $this->bearer($user))
-            ->assertForbidden()
-            ->assertExactJson(['message' => __('safety.cannot_report_unknown_user'), 'error' => 'report_not_allowed']);
-        $this->assertDatabaseCount('user_reports', 0);
     }
 
     public function test_report_validates_the_input_and_refuses_self_reports(): void
@@ -203,7 +169,7 @@ class UserSafetyControllerTest extends TestCase
         $headers = $this->bearer($user);
 
         for ($report = 0; $report < 10; $report++) {
-            $this->postJson("/api/v1/users/{$stranger->id}/report", ['reason' => 'spam'], $headers)->assertForbidden();
+            $this->postJson("/api/v1/users/{$stranger->id}/report", ['reason' => 'spam'], $headers)->assertCreated();
         }
 
         $this->postJson("/api/v1/users/{$stranger->id}/report", ['reason' => 'spam'], $headers)->assertTooManyRequests()->assertJsonPath('error', 'too_many_requests');

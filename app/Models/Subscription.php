@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\EventInvitePlan;
 use App\Enums\SubscriptionPlan;
 use App\Traits\HasQueuedAudits;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,7 +27,6 @@ class Subscription extends CashierSubscription
     {
         $forgetCachedPlans = function (Subscription $subscription): void {
             SubscriptionPlan::forgetCachedForUser((int) $subscription->user_id);
-            EventInvitePlan::forgetCachedForUser((int) $subscription->user_id);
         };
 
         static::saved($forgetCachedPlans);

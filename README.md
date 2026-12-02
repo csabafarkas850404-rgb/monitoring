@@ -1,8 +1,13 @@
 # Base SaaS
 
-Helyalapú ismerkedési webalkalmazás: a **Felfedezés** a közelben lévő, egymásnak megfelelő felhasználókat mutatja, a
-kölcsönös lájkból **match** lesz, a matchelt felek **chatelhetnek**. Személyes találkozáskor **QR-meghívóval** azonnal
-összekapcsolódhatnak. Előfizetéses csomagok (Stripe), számlázás (Billingo), öt nyelv (hu, en, de, fr, es; az arab fordítások megvannak, de RTL nélkül nincs engedélyezve).
+Újrahasznosítható alap (közös váz) SaaS-projektekhez: regisztráció és belépés (e-mail/jelszó, belépési link, telefon/SMS,
+Google/Facebook/Apple, MFA), onboarding és profil, előfizetéses csomagok (Stripe), számlázás (Billingo), támogatás
+(GYIK, AI-asszisztens, jegyek), értesítések (harang és push), jogi megfelelőség (ÁSZF/adatvédelmi elfogadás régiónként
+és országonként, süti-hozzájárulás), felhasználó-biztonság (tiltás, jelentés, fellebbezés), GDPR-adatexport és fióktörlés,
+admin felület, hibabejelentő, hat nyelv (hu, en, de, fr, es; az arab fordítások megvannak, de RTL nélkül nincs engedélyezve).
+
+Az üzleti funkciókat (a saját termék moduljait) erre a vázra kell ráépíteni. A csomag-korlátok helye a
+`App\Enums\SubscriptionPlan` enum.
 
 ## Technológia
 
@@ -10,15 +15,12 @@ kölcsönös lájkból **match** lesz, a matchelt felek **chatelhetnek**. Szemé
 | --- | --- |
 | Alkalmazás | Laravel 13, PHP 8.5, Blade + Turbo, Vite, Bootstrap/Tailwind |
 | Relációs adat | MySQL (élesben Aurora), primary/replica |
-| Helyadat | PostgreSQL + PostGIS (`locations` kapcsolat) |
-| Nagy forgalmú adat | DynamoDB (chat, matchek, lájkok, értesítések, fizetési napló, audit, jogi elfogadások) |
-| Cache, session, pub/sub | Redis |
-| Queue | Redis lokálisan, SQS élesben (`mail`, `default`, `audit-logs`, `cross-region-messages`, `external`) |
-| Valós idő | `booker-node` (websocket, külön repó) |
+| Nagy forgalmú adat | DynamoDB (értesítések, fizetési napló, audit, jogi elfogadások, push-tokenek) |
+| Cache, session | Redis |
+| Queue | Redis lokálisan, SQS élesben (`mail`, `default`, `audit-logs`, `external`) |
 | Fizetés, számla | Stripe (Laravel Cashier), Billingo |
 
-Kapcsolódó repók: `booker-node` (real-time réteg), `booker-infra` / `booker-infra-dev` (Terraform), `booker-commands`
-(deploy szkriptek).
+Kapcsolódó repók: `booker-infra` / `booker-infra-dev` (Terraform), `booker-commands` (deploy szkriptek).
 
 ## Helyi indítás röviden
 
@@ -27,13 +29,12 @@ belül van: **`/admin/docs/deploy-local`** (Superadmin belépés kell). A lénye
 
 ```bash
 cp .env.example .env                       # majd APP_URL és a szükséges kulcsok
-./start-docker.sh                          # MySQL primary/replica, Redis, DynamoDB Local, PostGIS, nginx, PHP
+./start-docker.sh                          # MySQL primary/replica, Redis, DynamoDB Local, nginx, PHP
 docker compose exec base-saas-php composer install
 npm ci && npm run build
 docker compose exec base-saas-php php artisan key:generate
 docker compose exec base-saas-php php artisan migrate
 docker compose exec base-saas-php php artisan dynamodb:create-tables
-docker compose exec base-saas-php php artisan locations:create-table
 docker compose exec base-saas-php php artisan db:seed
 ```
 
@@ -54,6 +55,6 @@ Egy fájl: `docker exec base-saas-php-container php artisan test --compact tests
 ## Dokumentáció
 
 A projekt dokumentációja a **`/admin/docs`** oldalakon él (forrás: `resources/views/admin/docs/pages`, jegyzék:
-`config/admin-docs.php`): üzemeltetés és telepítés, adatbázisok, AWS, modulok (Felfedezés, belépés, chat, értesítések,
-fizetés, számlázás, kimenő levelek), jogi ellenőrzőlisták és a nyitott teendők. A fejlesztői és AI-asszisztens
+`config/admin-docs.php`): üzemeltetés és telepítés, adatbázisok, AWS, modulok (belépés, értesítések, fizetés,
+számlázás, kimenő levelek), jogi ellenőrzőlisták és a nyitott teendők. A fejlesztői és AI-asszisztens
 konvenciókat az `AGENTS.md` foglalja össze (a projekt-specifikus rész forrása: `.ai/guidelines/base-saas.md`).

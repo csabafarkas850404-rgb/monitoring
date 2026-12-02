@@ -6,13 +6,10 @@ use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
 /**
- * A mobil API funkció-végpontjainak (profil, felfedezés, match, hely,
- * biztonság, chat, fiók, QR) üzleti hibája: egységes {message, error} válasz, a gépi
- * hibakóddal az 'error' mezőben. A csomaghoz kötött hibák (plan_required,
- * like_quota_exceeded) SZÁNDÉKOSAN nem hordoznak linket vagy árat: az appban
- * nincs fizetés, a csomag csak olvasható.
+ * A mobil API funkció-végpontjainak (profil, biztonság, fiók) üzleti hibája:
+ * egységes {message, error} válasz, a gépi hibakóddal az 'error' mezőben.
  *
- * Az $extra mezői a válasz törzsébe kerülnek (pl. a like_quota kerete).
+ * Az $extra mezői a válasz törzsébe kerülnek.
  */
 class ApiFeatureException extends RuntimeException
 {
@@ -30,43 +27,6 @@ class ApiFeatureException extends RuntimeException
         parent::__construct($errorCode);
     }
 
-    /**
-     * A funkció a user csomagjában nem érhető el (pl. kézi helyzet-választás).
-     */
-    public static function planRequired(): self
-    {
-        return new self('plan_required', 403, 'api-features.plan_required');
-    }
-
-    /**
-     * Elfogyott a havi lájk-keret.
-     *
-     * @param  array{limit: ?int, used: int, remaining: ?int, resets_at: string}  $quota
-     */
-    public static function likeQuotaExceeded(int $limit, array $quota): self
-    {
-        return new self('like_quota_exceeded', 403, 'matches.monthly_limit_reached', ['limit' => $limit], ['like_quota' => $quota]);
-    }
-
-    /**
-     * Letiltás, korlátozás vagy a Felfedezésben nem szereplő user miatt nem
-     * hozható létre match - a válasz nem árul el semmit a másik félről.
-     */
-    public static function matchNotAllowed(): self
-    {
-        return new self('match_not_allowed', 403, 'matches.cannot_match_user');
-    }
-
-    public static function alreadyMatched(): self
-    {
-        return new self('already_matched', 409, 'matches.already_matched');
-    }
-
-    public static function cannotMatchSelf(): self
-    {
-        return new self('cannot_match_self', 422, 'matches.cannot_match_self');
-    }
-
     public static function cannotBlockSelf(): self
     {
         return new self('cannot_block_self', 422, 'safety.cannot_block_self');
@@ -75,59 +35,6 @@ class ApiFeatureException extends RuntimeException
     public static function cannotReportSelf(): self
     {
         return new self('cannot_report_self', 422, 'safety.cannot_report_self');
-    }
-
-    /**
-     * Csak olyan user jelenthető, akivel a jelentő találkozhatott.
-     */
-    public static function reportNotAllowed(): self
-    {
-        return new self('report_not_allowed', 403, 'safety.cannot_report_unknown_user');
-    }
-
-    /**
-     * A chat-partnerrel nincs match (vagy megszűnt).
-     */
-    public static function notMatched(): self
-    {
-        return new self('not_matched', 403, 'chat.errors.not_matched');
-    }
-
-    public static function userBlocked(): self
-    {
-        return new self('user_blocked', 403, 'chat.errors.user_blocked');
-    }
-
-    /**
-     * Ismeretlen, lejárt vagy már felhasznált QR-kód.
-     */
-    public static function invalidQrCode(): self
-    {
-        return new self('invalid_qr_code', 404, 'qr.errors.invalid_code');
-    }
-
-    public static function cannotAcceptOwnQrCode(): self
-    {
-        return new self('cannot_accept_own_qr_code', 422, 'qr.cannot_accept_own');
-    }
-
-    /**
-     * Letiltás vagy korlátozás miatt nem fogadható el a QR-meghívó.
-     */
-    public static function qrConnectNotAllowed(): self
-    {
-        return new self('match_not_allowed', 403, 'qr.cannot_connect_user');
-    }
-
-    /**
-     * Elfogyott a napi vagy a havi QR-meghívó keret.
-     *
-     * @param  'daily'|'monthly'  $period
-     * @param  array<string, mixed>  $quota  lásd QrService::quotaSnapshot()
-     */
-    public static function qrQuotaExceeded(string $period, int $limit, array $quota): self
-    {
-        return new self('qr_quota_exceeded', 403, 'qr.errors.'.$period.'_limit_reached', ['limit' => $limit], ['period' => $period, 'qr_quota' => $quota]);
     }
 
     /**

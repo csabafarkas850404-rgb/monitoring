@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Role;
-use App\Models\Profile;
 use App\Services\AccessGateService;
 use App\Support\GateResponse;
 use Closure;
@@ -15,10 +14,9 @@ use Symfony\Component\HttpFoundation\Response;
  * A EnsureAccountNotSuspended mintáját követve: authentikált userre, ha még
  * nincs kitöltve a profilja (lásd App\Models\Profile::isComplete()), minden
  * más oldalról az onboardingra irányít (App\Http\Controllers\
- * OnboardingController): előbb a személyes adatok (becenév, születési dátum,
- * nem), utána a profilkép oldalára. Kivétel az onboarding.*, a profile.*
- * (az onboarding képválasztója a profilkép mentő végpontjait hívja, és a
- * /profile oldal változatlanul elérhető marad), a süti-hozzájárulás mentése
+ * OnboardingController): a személyes adatok (becenév, születési dátum)
+ * oldalára. Kivétel az onboarding.*, a profile.* (a /profile oldal
+ * változatlanul elérhető marad), a süti-hozzájárulás mentése
  * (cookie-consent.*: különben egy új böngészőben az onboarding alatt a
  * süti sosem állna be, és a felugró ablak minden oldalon újra megjelenne), a
  * nyelvválasztó beküldése (language.update: a láblécben az onboarding alatt is látszik),
@@ -47,7 +45,7 @@ use Symfony\Component\HttpFoundation\Response;
  * egy aktivált, de profil nélküli usernek is járnak.
  * Az admin (role != Regular) userek az /admin/* oldalakat profil nélkül is
  * elérik: üres adatbázisnál a kezdő Superadmin (lásd a
- * create_initial_admin_user migrációt) a társkereső-profil kitöltése nélkül
+ * create_initial_admin_user migrációt) a profil kitöltése nélkül
  * is fel tudja venni a jogi régiókat/országokat és dokumentumokat.
  *
  * Auth::user()->profile helyett Profile::cachedByUserId()-t használ - ez fut
@@ -82,14 +80,12 @@ class EnsureProfileIsComplete
 
         // Magyarázat nélkül úgy tűnne, mintha minden link a profil-oldalra
         // mutatna - különösen egy profil nélküli adminnak, aki az /admin/*
-        // oldalakról a társkereső-oldalakra kattint.
+        // oldalakról a felhasználói oldalakra kattint.
         $message = Auth::user()->role !== Role::Regular
             ? __('profile.complete_profile_first_admin')
             : __('profile.complete_profile_first');
 
         // Ugyanaz a (kérésen belüli memóból olvasott) cache-bejegyzés, amit az isProfileIncomplete() használt.
-        $step = Profile::cachedByUserId(Auth::id())?->hasPersonalDetails() ? 'onboarding.avatar' : 'onboarding.details';
-
-        return GateResponse::redirectTo($request, $step, $message);
+        return GateResponse::redirectTo($request, 'onboarding.details', $message);
     }
 }

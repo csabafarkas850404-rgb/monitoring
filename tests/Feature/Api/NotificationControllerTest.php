@@ -2,11 +2,8 @@
 
 namespace Tests\Feature\Api;
 
-use App\Models\DynamoMessage;
-use App\Models\DynamoUserMatch;
 use App\Models\DynamoUserNotification;
 use App\Models\User;
-use App\Services\MatchesService;
 use App\Services\UserNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Redis;
@@ -29,11 +26,9 @@ class NotificationControllerTest extends TestCase
     protected function tearDown(): void
     {
         DynamoUserNotification::all()->each(fn (DynamoUserNotification $notification) => $notification->delete());
-        DynamoMessage::all()->each(fn (DynamoMessage $message) => $message->delete());
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
 
         foreach ($this->usedUserIds as $userId) {
-            Redis::del("notifications:unread_count:{$userId}", "chat:unread_count:{$userId}", config('presence.key_prefix').'live:'.$userId);
+            Redis::del("notifications:unread_count:{$userId}");
         }
 
         parent::tearDown();
@@ -63,7 +58,6 @@ class NotificationControllerTest extends TestCase
         $this->postJson('/api/v1/notifications/read-all')->assertUnauthorized();
         $this->postJson('/api/v1/notifications/'.urlencode('0000000000000#00000000-0000-0000-0000-000000000000').'/read')->assertUnauthorized();
         $this->getJson('/api/v1/unread-counts')->assertUnauthorized();
-        $this->postJson('/api/v1/presence/heartbeat')->assertUnauthorized();
     }
 
     public function test_the_latest_notifications_come_newest_first_with_a_cursor(): void
@@ -141,19 +135,13 @@ class NotificationControllerTest extends TestCase
         $this->getJson('/api/v1/unread-counts', $this->bearer($user))->assertJsonPath('data.notifications', 0);
     }
 
-    public function test_the_unread_counters_include_chat_and_notifications(): void
+    public function test_the_unread_counter_counts_the_notifications(): void
     {
         $user = $this->userWithNotifications(2);
-        $partner = User::factory()->create();
-        $this->usedUserIds[] = $partner->id;
-        app(MatchesService::class)->createMatch($user->id, $partner->id);
-        $this->postJson("/api/v1/chat/{$user->id}/messages", ['body' => 'Szia'], $this->bearer($partner))->assertCreated();
 
         $this->getJson('/api/v1/unread-counts', $this->bearer($user))
             ->assertOk()
-            ->assertJsonPath('data.chat', 1)
-            // 2 saját értesítés + az "új match" értesítés.
-            ->assertJsonPath('data.notifications', 3);
+            ->assertExactJson(['data' => ['notifications' => 2]]);
     }
 
     public function test_the_unread_counters_stay_available_to_an_unverified_user_with_an_incomplete_profile(): void
@@ -164,7 +152,6 @@ class NotificationControllerTest extends TestCase
         $this->app->forgetScopedInstances();
 
         $this->getJson('/api/v1/unread-counts', $this->bearer($user))->assertOk();
-        $this->postJson('/api/v1/presence/heartbeat', [], $this->bearer($user))->assertNoContent();
     }
 
     public function test_a_suspended_user_is_locked_out_of_the_notifications_and_counters(): void
@@ -175,20 +162,6 @@ class NotificationControllerTest extends TestCase
         foreach (['/api/v1/notifications', '/api/v1/unread-counts'] as $path) {
             $this->getJson($path, $this->bearer($user))->assertForbidden()->assertJsonPath('error', 'account_suspended');
         }
-    }
-
-    public function test_the_heartbeat_writes_the_shared_presence_key(): void
-    {
-        $user = User::factory()->create();
-        $this->usedUserIds[] = $user->id;
-        $redis = Redis::connection(config('presence.redis_connection'));
-        $key = config('presence.key_prefix').'live:'.$user->id;
-        $redis->del($key);
-
-        $this->postJson('/api/v1/presence/heartbeat', [], $this->bearer($user))->assertNoContent();
-
-        // Az app saját tagját írja, így a push-döntés külön látja a webes klienstől.
-        $this->assertSame(['laravel-heartbeat-app'], $redis->zrange($key, 0, -1));
     }
 
     public function test_marking_notifications_read_requires_a_live_session(): void

@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
-use App\Models\DynamoUserMatch;
 use App\Models\User;
 use App\Models\UserBlock;
 use App\Models\UserReport;
@@ -14,34 +13,18 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
-use Throwable;
 
 class UserSafetyService
 {
-    /**
-     * A mayReport() által beolvasott match-sorok ("{jelentő}:{jelentett}" =>
-     * sor vagy null), hogy az utána hívott report() ne olvassa be újra.
-     *
-     * @var array<string, ?DynamoUserMatch>
-     */
-    private array $matchesSeen = [];
-
     public function __construct(
-        private readonly ModerationEvidenceService $moderationEvidenceService,
-        private readonly UserLocationService $userLocationService,
-        private readonly PresenceService $presenceService,
         private readonly AbuseSignalService $abuseSignalService,
         private readonly SuspensionBillingService $suspensionBilling,
     ) {}
 
     /**
      * Egy user letiltása - idempotens (ha már le van tiltva, nem hoz létre
-     * duplikált sort). A letiltással a köztük lévő match is megszűnik
-     * (mindkét oldali DynamoUserMatch sor és a beszélgetés üzenetei is
-     * törlődnek, lásd DynamoUserMatch::dissolveBetween()), hogy a letiltott user
-     * ne maradjon bent a match-listában/beszélgetésekben - lásd
-     * ChatService::sendMessage() és MatchesService::createMatch(), amik
-     * ezután már nem engednek köztük új üzenetet/matchet sem.
+     * duplikált sort). A letiltott user a letiltó oldalán minden
+     * kapcsolatból kizárt (lásd isBlocked()).
      */
     public function block(int $blockerId, int $blockedId): void
     {
@@ -54,17 +37,10 @@ class UserSafetyService
             'blocked_id' => $blockedId,
         ]);
         $this->forgetBlockedUserIds($blockerId, $blockedId);
-
-        DynamoUserMatch::dissolveBetween($blockerId, $blockedId);
-        // A letiltott user a már élő websocket-feliratkozásán keresztül se
-        // láthassa tovább a letiltó online-státuszát.
-        $this->presenceService->revokeMutualWatch($blockerId, $blockedId);
     }
 
     /**
-     * Letiltás visszavonása. Az ehhez tartozó matchet szándékosan NEM
-     * állítja vissza - ha a két user újra egymásra talál, az a rendes
-     * match-folyamaton keresztül történik.
+     * Letiltás visszavonása.
      */
     public function unblock(int $blockerId, int $blockedId): void
     {
@@ -110,9 +86,8 @@ class UserSafetyService
 
     /**
      * Bármelyik irányban fennálló letiltás - ha A letiltotta B-t, vagy B
-     * letiltotta A-t, a kettejük közti interakció (üzenetküldés, match)
-     * egyaránt tiltott. A cache-elt blockedUserIds()-ból dönt: a
-     * ChatService::sendMessage() minden üzenetnél hívja, így ez üzenetenként
+     * letiltotta A-t, a kettejük közti interakció
+     * egyaránt tiltott. A cache-elt blockedUserIds()-ból dönt, így hívásonként
      * egy MySQL-lekérdezés helyett egy cache-olvasás.
      */
     public function isBlocked(int $userIdA, int $userIdB): bool
@@ -122,18 +97,13 @@ class UserSafetyService
 
     /**
      * Minden userId, akivel $userId bármelyik irányban letiltás-kapcsolatban
-     * áll - EGYETLEN lekérdezéssel, egy candidate-lista tömeges szűréséhez
-     * (lásd DiscoverController::list()), ahelyett hogy isBlocked()-et
-     * hívnánk candidate-enként (ez volt az egyik oka annak, hogy a
-     * /discover oldal userszám-arányosan egyre lassabb lett - lásd ott a
-     * teljesítmény-vizsgálat eredményét). Az így kapott ID-halmazt a hívó
-     * egyszerre vonja ki a jelöltlistából.
+     * áll - EGYETLEN lekérdezéssel, egy lista tömeges szűréséhez, ahelyett
+     * hogy isBlocked()-et hívnánk elemenként. Az így kapott ID-halmazt a hívó
+     * egyszerre vonja ki a listából.
      *
      * Cache-elve (a block()/unblock() eldobja mindkét fél kulcsát). A 10
      * perces TTL a régiónkénti cache miatt kell: multi-region deploynál a
-     * másik régió cache-ét a letiltás nem dobja el - ott legfeljebb ennyi
-     * ideig látszhat még a letiltó a Discoverben (üzenni akkor sem tud, mert
-     * a letiltás a matchet is megszünteti).
+     * másik régió cache-ét a letiltás nem dobja el.
      *
      * @return Collection<int, int>
      */
@@ -167,51 +137,15 @@ class UserSafetyService
     }
 
     /**
-     * Bejelentheti-e $reporterId a $reportedUserId-t: csak akkor, ha a
-     * jelentő ténylegesen találkozhatott vele az appban - matchelt vele,
-     * vagy a jelentett a jelentő Discover-körzetében van (ott megjelenhetett,
-     * lásd UserLocationService::isWithinRadius()).
-     *
-     * Enélkül bárki bármelyik user-ID-t bejelenthette volna, és a "kiskorú"
-     * ok azonnali korlátozást vált ki (lásd maybeAutoRestrict()) - egy
-     * szkript az ID-kon végigmenve az egész userbázist korlátozhatta volna.
-     *
-     * A Discoverben megjelent userek listáját szándékosan NEM tároljuk
-     * (hívásonként akár config('location.discover_max_candidates') ID,
-     * userenként több ezer elem a Redisben) - a körzet-ellenőrzés ugyanazt
-     * a kérdést tárolás nélkül, egy indexelt lekérdezéssel válaszolja meg.
-     * A match-ellenőrzés az olcsóbb (egy eventually consistent GetItem),
-     * ezért az fut előbb.
-     */
-    public function mayReport(int $reporterId, int $reportedUserId): bool
-    {
-        $match = $this->matchesSeen["{$reporterId}:{$reportedUserId}"] = DynamoUserMatch::findEventuallyConsistent($reporterId, $reportedUserId);
-
-        if ($match !== null) {
-            return true;
-        }
-
-        return $this->userLocationService->isWithinRadius(
-            $reporterId,
-            $reportedUserId,
-            (float) config('location.discover_radius_km'),
-        );
-    }
-
-    /**
      * Egy user bejelentése. Nem idempotens (ugyanaz a user ugyanazt a
      * másikat többször, akár eltérő indokkal is bejelentheti) - minden
      * bejelentés önálló, "pending" státuszú sor, amit a support/admin bírál
      * el (lásd ReportStatus).
      *
-     * Két mellékhatása van, MIELŐTT a control visszatér a hívóhoz - mindkettő
-     * szándékosan szinkron, ugyanebben a requestben:
-     * 1. Bizonyíték-mentés (lásd ModerationEvidenceService) - a chat
-     *    üzenetek 1 órás TTL-je miatt ezt nem lehet késleltetett job-ba
-     *    tenni, mire lefutna, a bizonyíték már elveszhetne.
-     * 2. Auto-korlátozás (lásd maybeAutoRestrict()) - a "kiskorú" jelzés
-     *    azonnal, más ok esetén küszöbérték (különböző jelentők száma egy
-     *    időablakban) alapján.
+     * Mellékhatás, MIELŐTT a control visszatér a hívóhoz (szándékosan
+     * szinkron, ugyanebben a requestben): auto-korlátozás (lásd
+     * maybeAutoRestrict()) - a "kiskorú" jelzés azonnal, más ok esetén
+     * küszöbérték (különböző jelentők száma egy időablakban) alapján.
      *
      * Az AI-priorizálást (App\Jobs\TriageUserReportJob) SZÁNDÉKOSAN NEM ez
      * indítja el automatikusan - az admin a jelentés részletei oldalon
@@ -225,8 +159,7 @@ class UserSafetyService
         }
 
         // Nem töltünk be teljes User modellt (a users tábla felesleges
-        // terhelése lenne) - a snapshotConversation() csak az ID-kat
-        // használja, az érvényességet pedig a user_reports FK-constraint
+        // terhelése lenne) - az érvényességet a user_reports FK-constraint
         // (reporter_id/reported_user_id -> users.id) garantálja: egy nem
         // létező ID esetén a lenti create() dob majd hibát.
         $report = UserReport::create([
@@ -234,13 +167,6 @@ class UserSafetyService
             'reported_user_id' => $reportedUserId,
             'reason' => $reason,
             'description' => $description,
-            // A mayReport() ebben a kérésben már beolvasta a match-sort - a
-            // bizonyíték-mentés nem olvassa be újra.
-            'evidence_snapshot' => $this->moderationEvidenceService->snapshotConversation(
-                $reporterId,
-                $reportedUserId,
-                array_key_exists("{$reporterId}:{$reportedUserId}", $this->matchesSeen) ? $this->matchesSeen["{$reporterId}:{$reportedUserId}"] : false,
-            ),
         ]);
 
         $this->maybeAutoRestrict($reason, $reportedUserId);
@@ -282,9 +208,7 @@ class UserSafetyService
     }
 
     /**
-     * "Pending review" korlátozás - csak új lájkot és matchet tilt (lásd
-     * MatchesService::likeUser()/createMatchForUser()), a meglévő beszélgetéseket
-     * nem érinti. Idempotens: már korlátozott vagy felfüggesztett userre
+     * "Pending review" korlátozás (restricted_at). Idempotens: már korlátozott vagy felfüggesztett userre
      * nem csinál semmit.
      */
     public function restrict(int $userId): void
@@ -355,8 +279,6 @@ class UserSafetyService
 
         // Felfüggesztés alatt nem terheljük a usert (lásd SuspensionBillingService).
         $this->suspensionBilling->pauseBilling($report->reportedUser);
-
-        $this->forgetPartnersUnreadCounts($report->reportedUser->id);
     }
 
     /**
@@ -383,25 +305,6 @@ class UserSafetyService
         if ($user) {
             $this->abuseSignalService->unblockOnUnsuspension($user);
             $this->suspensionBilling->resumeBilling($user);
-            $this->forgetPartnersUnreadCounts($user->id);
-        }
-    }
-
-    /**
-     * A felfüggesztett user üzenetei a partnerei olvasatlan-számlálójában nem
-     * számítanak (lásd ChatService::forgetUnreadCountCacheOfPartners()) - a
-     * felfüggesztés/feloldás után a partnerek cache-elt számlálója újraszámol.
-     * A ChatService konstruktorban nem kérhető (ő maga is ezt a service-t
-     * kéri), ezért a containerből oldjuk fel, mint az AbuseSignalService ezt.
-     * Egy Redis-hiba a már elmentett felfüggesztést nem akaszthatja meg: a
-     * számláló legkésőbb a lejártakor úgyis újraszámol.
-     */
-    private function forgetPartnersUnreadCounts(int $userId): void
-    {
-        try {
-            app(ChatService::class)->forgetUnreadCountCacheOfPartners($userId);
-        } catch (Throwable $e) {
-            report($e);
         }
     }
 }

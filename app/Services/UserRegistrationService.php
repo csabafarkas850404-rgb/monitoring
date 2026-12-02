@@ -115,7 +115,7 @@ class UserRegistrationService
      * egy tranzakcióban jönnek létre: ha bármelyik lépés elhasal, nem marad
      * félig létrejött fiók.
      *
-     * @param  array<string, mixed>  $data  a validált űrlap (name, birthdate, gender, country_code, jogi checkboxok)
+     * @param  array<string, mixed>  $data  a validált űrlap (name, birthdate, country_code, jogi checkboxok)
      * @param  string|null  $verifiedPhone  a már megerősített telefonszám (telefonos regisztráció)
      * @param  (Closure(User): void)|null  $completeRegistration  a hívó saját írásai, ugyanabban a tranzakcióban
      */
@@ -149,10 +149,9 @@ class UserRegistrationService
             }
             $user->save();
 
-            // A nem és a születési dátum azonnal a Profile-ba kerül.
+            // A születési dátum azonnal a Profile-ba kerül.
             Profile::create([
                 'user_id' => $user->id,
-                'gender' => $data['gender'],
                 'birthdate' => $data['birthdate'],
             ]);
 

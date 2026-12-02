@@ -88,7 +88,7 @@ return [
         ],
 
         'daily_stats' => [
-            'what' => 'Fent egy szabadon választott időszak (elmúlt X perc/óra/nap/hét/hónap/év, dátumtól-dátumig, vagy egy KONKRÉT nap) összesítője (regisztráció, bejelentkezés, pénznemenkénti fizetés, match, fiók-törlés) - az "Adott nap" fülnél pluszban fizetés-státusz szerinti bontás, új előfizetések és visszatérítések is -, lent a daily_stats táblába naponta ütemezve elmentett napi pillanatképek listája, dátum szerint csökkenő sorrendben.',
+            'what' => 'Fent egy szabadon választott időszak (elmúlt X perc/óra/nap/hét/hónap/év, dátumtól-dátumig, vagy egy KONKRÉT nap) összesítője (regisztráció, bejelentkezés, pénznemenkénti fizetés, fiók-törlés) - az "Adott nap" fülnél pluszban fizetés-státusz szerinti bontás, új előfizetések és visszatérítések is -, lent a daily_stats táblába naponta ütemezve elmentett napi pillanatképek listája, dátum szerint csökkenő sorrendben.',
             'how' => 'Válaszd ki a megfelelő fület ("Elmúlt...", "Dátumtól-dátumig" vagy "Adott nap"), add meg az időszakot/dátumot, majd nyomd meg a Megnézem gombot - mindegyik fül alatt egy rövid megjegyzés jelzi, hogy élőben vagy a lenti (előre elmentett) archívumból számol-e. Az alsó lista automatikusan frissül minden nap a stats:collect-daily ütemezett paranccsal (08:15-kor, az előző napra) - azt itt nem lehet kézzel újrafuttatni/szűrni.',
             'when' => 'Trendek (pl. regisztrációs vagy fizetési szám alakulása percek/órák/hetek/hónapok alatt) áttekintéséhez, VAGY egy KONKRÉT nap részletesebb bontásához (fizetési státuszok, visszatérítések, előfizetések) - utóbbihoz az "Adott nap" fület használd. FONTOS: a bejelentkezés-szám forrása (DynamoDB audit log) 30 napos TTL-lel törlődik, 30 napnál régebbi dátumra a bejelentkezés-szám hamisan 0-t fog mutatni.',
         ],
@@ -168,7 +168,7 @@ return [
         'dynamodb_log' => [
             'what' => 'Az SQL/cache napló mintájára: az egyes kérésekhez tartozó DynamoDB-műveleteket (Query, Scan, PutItem, UpdateItem, DeleteItem, GetItem, stb.) naplózza - táblanévvel, paraméterekkel és futási idővel. Csak azok a kérések jelennek meg a listában, amik ténylegesen végrehajtottak legalább egy DynamoDB-műveletet.',
             'how' => 'Egy sor "Megnyitás" gombjával nyithatod meg az adott kéréshez tartozó összes DynamoDB-műveletet, a paraméterekkel és (ha volt) a hibaüzenettel együtt.',
-            'when' => 'DynamoDB-vel kapcsolatos hiba vagy lassúság debuggolásakor (pl. üzenetek, matchek, FCM tokenek, jogi elfogadások, audit napló, fizetési rekordok - ezek mind DynamoDB-ben tárolódnak). Figyelem: a naplózás csak nem-production (dev/staging) környezetben aktív.',
+            'when' => 'DynamoDB-vel kapcsolatos hiba vagy lassúság debuggolásakor (pl. FCM tokenek, jogi elfogadások, audit napló, fizetési rekordok - ezek mind DynamoDB-ben tárolódnak). Figyelem: a naplózás csak nem-production (dev/staging) környezetben aktív.',
         ],
 
         'external_api_log' => [
@@ -202,8 +202,8 @@ return [
         ],
 
         'notifications' => [
-            'what' => 'Élő értesítés küldése egy konkrét usernek vagy mindenkinek - a booker-node real-time rétegen keresztül azonnal megjelenik a usernél, ha épp csatlakozva van (a chat oldalon), egyébként webes push (ha a user engedélyezte) és a user saját "Értesítéseim" oldalán (perzisztens előzmény, olvasottság-jelöléssel) is megjelenik.',
-            'how' => 'Konkrét usernek: keresd meg email vagy ID alapján, add meg a címet/szöveget, opcionálisan egy linket (pl. "/chat"), és küldd el. Mindenkinek: a lenti, külön (piros keretes) űrlappal - ez háttérben, userenként dolgozza fel a listát, eltarthat egy darabig nagyobb userbázisnál.',
+            'what' => 'Élő értesítés küldése egy konkrét usernek vagy mindenkinek - webes push (ha a user engedélyezte) és a user harang ikonjánál (perzisztens előzmény, olvasottság-jelöléssel) is megjelenik.',
+            'how' => 'Konkrét usernek: keresd meg email vagy ID alapján, add meg a címet/szöveget, opcionálisan egy linket (pl. "/subscription"), és küldd el. Mindenkinek: a lenti, külön (piros keretes) űrlappal - ez háttérben, userenként dolgozza fel a listát, eltarthat egy darabig nagyobb userbázisnál.',
             'when' => 'Rendszerüzenet, karbantartási értesítés, promóció vagy egyedi ügyfélszolgálati üzenet kiküldésekor. A "mindenkinek" opciót körültekintően használd - visszavonni nem lehet.',
         ],
 
@@ -246,7 +246,7 @@ return [
 
     'dashboard' => [
         'audit_logs_desc' => 'Egy adott entitás audit előzményeinek keresése típus és azonosító alapján.',
-        'daily_stats_desc' => 'Egy nap, vagy egy szabadon választott időszak összesítője (regisztráció, bejelentkezés, fizetés, match), plusz a naponta elmentett pillanatképek listája trendekhez.',
+        'daily_stats_desc' => 'Egy nap, vagy egy szabadon választott időszak összesítője (regisztráció, bejelentkezés, fizetés), plusz a naponta elmentett pillanatképek listája trendekhez.',
         'compliance_desc' => 'Jogi régiók, országok és dokumentumok (ÁSZF, adatkezelési nyilatkozat) kezelése.',
         'support_tickets_desc' => 'Felhasználók (bejelentkezve vagy vendégként) beküldött hibajegyeinek megválaszolása.',
         'faq_desc' => 'A publikus GYIK oldal és a hibabejelentő "próbáld ezt előbb" listájának szerkesztése.',
@@ -264,7 +264,7 @@ return [
         'expirations_desc' => 'Minden, aminek lejárata van (tanúsítványok, domainek, API-kulcsok, szerződések) - emlékeztető emaillel.',
         'ai_usage_desc' => 'Az AI-funkciók havi Claude token-fogyasztása, funkciónkénti bontásban, a havi kerethez képest.',
         'aws_monitoring_desc' => 'Élő AWS metrikák, szervertípusonkénti üzemeltetési útmutató és AI tanácsadó.',
-        'notifications_desc' => 'Élő értesítés küldése egy usernek vagy mindenkinek (booker-node-on keresztül).',
+        'notifications_desc' => 'Értesítés küldése egy usernek vagy mindenkinek (push + harang).',
         'users_desc' => 'Felhasználó keresése, adatainak megtekintése, fiókjának törlése, aktiválása vagy megszemélyesítése.',
         'open' => 'Megnyitás',
         'groups_title' => 'Funkció-csoportok',
@@ -302,10 +302,6 @@ return [
         'title' => 'Új regisztrációk az elmúlt 14 napban',
         'revenue_title' => 'Bevétel az elmúlt 14 napban (:currency)',
         'reports_title' => 'Új bejelentések az elmúlt 14 napban',
-        'gender_title' => 'Nemek megoszlása',
-        'gender_male' => 'Férfi',
-        'gender_female' => 'Nő',
-        'gender_unset' => 'Még nincs megadva',
         'no_data' => 'Még nincs adat.',
     ],
 
@@ -343,8 +339,6 @@ return [
         'report_title' => 'Jelentés részletei',
         'description_title' => 'Leírás',
         'no_description' => 'Nincs megadva leírás.',
-        'evidence_title' => 'Beszélgetés-előzmény a jelentés pillanatában',
-        'no_evidence' => 'Nincs elmentett beszélgetés-előzmény.',
         'prior_reports' => 'Ez a felhasználó korábban :count alkalommal lett bejelentve.',
 
         'resolution_note_label' => 'Indoklás (a jelentőnek/jelentettnek is ez alapján küldünk értesítést)',
@@ -439,7 +433,6 @@ return [
             'subscription' => 'Előfizetés',
             'refund' => 'Visszatérítés',
             'user_region' => 'Felhasználó régiója',
-            'match' => 'Match',
             'support_ticket' => 'Észrevétel/panasz',
             'support_ticket_reply' => 'Észrevétel/panasz válasz',
             'legal_document_country' => 'Jogi dokumentum (országos szöveg)',
@@ -626,7 +619,6 @@ return [
         'new_registrations' => 'Regisztráció',
         'logins' => 'Bejelentkezés',
         'unique_users' => ':count egyedi',
-        'matches_count' => 'Match',
         'account_deletions' => 'Fiók-törlés',
         'payments' => 'Fizetés pénznemenként',
         'payment_count' => ':count db, :users egyedi user',
@@ -896,8 +888,8 @@ return [
         'send_to_user_title' => 'Értesítés küldése - :name',
         'title_label' => 'Cím',
         'body_label' => 'Szöveg',
-        'url_label' => 'Link (opcionális, pl. /chat)',
-        'url_invalid' => 'Az link csak az alkalmazáson belüli útvonal (pl. /chat) vagy https:// cím lehet.',
+        'url_label' => 'Link (opcionális, pl. /subscription)',
+        'url_invalid' => 'Az link csak az alkalmazáson belüli útvonal (pl. /subscription) vagy https:// cím lehet.',
         'duplicate_broadcast' => 'Ugyanez az üzenet az elmúlt 10 percben már kiment mindenkinek, ezért nem küldtem el újra.',
         'send_to_user_button' => 'Küldés ennek a usernek',
         'send_to_all_title' => 'Küldés MINDENKINEK',
@@ -928,8 +920,7 @@ return [
         'create_name_label' => 'Név',
         'create_email_label' => 'Email',
         'create_country_label' => 'Ország',
-        'create_profile_checkbox' => 'Profil is létrehozása (nem és születési dátum megadásával)',
-        'create_gender_label' => 'Nem',
+        'create_profile_checkbox' => 'Profil is létrehozása (születési dátum megadásával)',
         'create_birthdate_label' => 'Születési dátum',
         'create_button' => 'Létrehozás és jelszó-emlékeztető küldése',
         'created' => 'A felhasználó létrehozva, jelszó-emlékeztető email elküldve neki.',
@@ -952,7 +943,6 @@ return [
         'none' => 'nincs',
 
         'profile_title' => 'Profil',
-        'profile_gender' => 'Nem',
         'profile_birthdate' => 'Születési dátum',
         'profile_none' => 'Ez a felhasználó még nem töltötte ki a profilját.',
 
@@ -1016,7 +1006,7 @@ return [
         'list_dynamodb' => 'DynamoDB (Local): az összes tábla törlődik és üresen újra létrejön.',
         'list_redis' => 'Redis és cache: teljes kiürítés (session, cache, queue).',
         'list_admin' => 'Újraseedelés: a kezdő Superadmin (:email) újra létrejön.',
-        'list_kept' => 'NEM törlődik: a GYIK tartalma (ha üres, a FaqSeeder tölti fel), a Postgres városlista (locations), a feltöltött fájlok, a .env és a kód.',
+        'list_kept' => 'NEM törlődik: a GYIK tartalma (ha üres, a FaqSeeder tölti fel), a feltöltött fájlok, a .env és a kód.',
         'confirm' => 'Biztosan MINDEN adatot törölsz a lokális környezetből?',
         'legal_legend' => 'Jogi alapadatok (régiók, országok, dokumentumok)',
         'legal_keep_label' => 'Megtartás: a törlés előtti tartalom visszatöltése',
@@ -1162,7 +1152,7 @@ return [
         'search_placeholder' => 'Azonosító (ID) vagy deleted-ID@deleted.local',
         'search_button' => 'Ellenőrzés',
         'not_found' => 'Nincs ilyen felhasználó. A törlés után az e-mail-cím anonimizált, ezért azonosító (ID) alapján keress.',
-        'background_note' => 'A DynamoDB-s adatok (matchek, értesítések, push-tokenek) törlése háttérjobban fut: közvetlenül a törlés után még látszódhatnak, frissítsd az oldalt pár másodperc múlva. Nem vizsgáljuk az audit-naplót (kitakarja a RedactUserAuditTrailJob), a visszaélés-jelek hash-eit és a Stripe-nél tárolt adatot.',
+        'background_note' => 'A DynamoDB-s adatok (értesítések, push-tokenek) törlése háttérjobban fut: közvetlenül a törlés után még látszódhatnak, frissítsd az oldalt pár másodperc múlva. Nem vizsgáljuk az audit-naplót (kitakarja a RedactUserAuditTrailJob), a visszaélés-jelek hash-eit és a Stripe-nél tárolt adatot.',
         'link_from_users' => 'Törölt fiók ellenőrzése',
         'summary_ok' => 'Rendben: nincs bent semmi, aminek törlődnie kellett volna.',
         'summary_problems' => ':count tárhelyen maradt bent olyan adat, aminek törlődnie kellett volna.',
@@ -1197,9 +1187,6 @@ return [
             'error_subscriptions' => 'Hibaértesítő feliratkozások',
             'account_exports' => 'Adatexport (állapotsor és S3-fájl)',
             'abuse_signals' => 'Visszaélés-jelek (kártya/telefon, élő fiókhoz kötve)',
-            'locations' => 'Tárolt GPS-pozíció',
-            'matches' => 'Matchek',
-            'likes' => 'Leadott lájkok',
             'notifications' => 'Értesítések',
             'fcm_tokens' => 'Push-tokenek',
             'reports' => 'Bejelentések (bejelentőként vagy bejelentettként)',

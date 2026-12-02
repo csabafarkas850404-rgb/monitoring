@@ -10,11 +10,11 @@ return [
         'items' => [
             'what-is-it' => [
                 'question' => 'À quoi sert ce site ?',
-                'answer' => 'Il s’agit d’une application de rencontre : sur la page <strong>Découvrir</strong>, nous vous montrons les personnes qui se trouvent près de vous (dans un rayon de :radius_km km). Lorsque deux personnes s’aiment mutuellement, un <strong>match</strong> est créé et elles peuvent alors s’envoyer des messages. Avec une personne que vous avez rencontrée en vrai, vous pouvez aussi vous connecter immédiatement grâce à un code QR.',
+                'answer' => 'Il s’agit d’une application web que vous pouvez utiliser après avoir créé un compte. Configurez votre profil, utilisez les fonctionnalités de votre formule et gérez votre compte, votre abonnement et vos informations de facturation depuis le menu du compte.',
             ],
             'is-it-free' => [
                 'question' => 'L’utilisation est-elle gratuite ?',
-                'answer' => 'Oui, l’inscription et les fonctions de base sont gratuites. Avec la formule gratuite (Free), vous pouvez donner :limit_free likes par mois. Si vous avez besoin de plus, vous pouvez choisir une formule payante (Standard, Premium ou Platinum) : elles offrent un quota mensuel plus élevé ou illimité, et Platinum permet en plus de choisir sa position manuellement. Les prix dans votre devise sont visibles en cliquant sur votre nom, puis sur <strong>« Mes abonnements »</strong> et sur le bouton <strong>« Voir les formules »</strong>.',
+                'answer' => 'Oui, l’inscription et les fonctionnalités de base sont gratuites (formule Free). Si vous avez besoin de plus, vous pouvez choisir une formule payante (Standard, Premium ou Platinum) avec des limites plus élevées et des fonctionnalités supplémentaires. Vous pouvez voir les prix dans votre devise sur la page des formules.',
             ],
             'minimum-age' => [
                 'question' => 'Quel âge faut-il avoir pour utiliser le site ?',
@@ -22,7 +22,7 @@ return [
             ],
             'devices' => [
                 'question' => 'Sur quels appareils et navigateurs le site fonctionne-t-il ?',
-                'answer' => 'Le site fonctionne dans un navigateur, sur ordinateur, tablette et téléphone. Nous recommandons une version récente d’un navigateur moderne (Chrome, Firefox, Safari, Edge) avec JavaScript et les cookies activés. Le partage de position et les notifications push nécessitent aussi l’autorisation de votre navigateur, qui vous la demande lors de la première activation.',
+                'answer' => 'Le site fonctionne dans un navigateur web sur ordinateur, tablette et téléphone. Nous recommandons une version à jour d’un navigateur moderne (Chrome, Firefox, Safari, Edge) avec JavaScript et les cookies activés. Les notifications push nécessitent aussi l’autorisation de votre navigateur : il la demande lors de la première activation.',
             ],
             'language' => [
                 'question' => 'Comment changer de langue ?',
@@ -57,10 +57,6 @@ return [
             'how-to-register' => [
                 'question' => 'Comment m’inscrire ?',
                 'answer' => 'Cliquez sur le menu <strong>« Inscription »</strong>. Vous pouvez choisir :<ul><li>un compte Google ou Facebook (<strong>« Connexion Google »</strong>, <strong>« Connexion Facebook »</strong>),</li><li>votre numéro de téléphone, si vous voyez le bouton <strong>« S’inscrire avec un numéro de téléphone »</strong>,</li><li>ou une adresse e-mail et un mot de passe via le formulaire.</li></ul>Dans tous les cas, vous indiquez votre nom, votre date de naissance et le pays dont vous acceptez les documents juridiques. Après une inscription par e-mail, vous devez activer votre compte avec le lien contenu dans l’e-mail que nous vous envoyons.',
-            ],
-            'required-data' => [
-                'question' => 'Quelles informations dois-je fournir ?',
-                'answer' => 'Pour l’inscription : nom, date de naissance, adresse e-mail, mot de passe (en cas d’inscription par e-mail) et pays. Ensuite, lorsque vous complétez votre profil, votre genre est obligatoire, tandis que le réglage « Vous recherchez ? » et la photo de profil sont facultatifs. Les autres utilisateurs ne voient que votre nom et votre photo de profil.',
             ],
             'password-rules' => [
                 'question' => 'Quel mot de passe dois-je choisir ?',
@@ -109,10 +105,6 @@ return [
             'marketing-consent' => [
                 'question' => 'Dois-je obligatoirement accepter le consentement marketing ?',
                 'answer' => 'Non. L’acceptation de la politique de confidentialité et des conditions générales est obligatoire, mais le consentement marketing est facultatif : vous pouvez utiliser pleinement le site sans lui. Si une déclaration marketing est publiée, vous pourrez ensuite la donner ou la retirer à tout moment sur la carte <strong>« Consentement marketing »</strong> de la page <strong>« Mon compte »</strong>.',
-            ],
-            'after-registration' => [
-                'question' => 'Que dois-je faire après l’inscription ?',
-                'answer' => '<ol><li>Confirmez votre adresse e-mail avec le lien contenu dans l’e-mail envoyé (valable :verify_link_minutes minutes).</li><li>Complétez votre profil : l’indication de votre genre est obligatoire, sans elle les autres pages ne sont pas accessibles.</li><li>Activez le partage de position pour voir les personnes près de vous sur la page <strong>Découvrir</strong> et pour qu’elles vous voient aussi.</li></ol>',
             ],
         ],
     ],
@@ -228,17 +220,9 @@ return [
     'profile' => [
         'title' => 'Profil',
         'items' => [
-            'complete-profile-first' => [
-                'question' => 'Pourquoi suis-je toujours redirigé vers la page Profil ?',
-                'answer' => 'Avant d’utiliser le site, vous devez compléter votre profil : indiquez au moins votre genre et enregistrez avec le bouton <strong>« Enregistrer »</strong>. Tant que ce n’est pas fait, toutes les autres pages vous renvoient ici.',
-            ],
-            'what-others-see' => [
-                'question' => 'Que voient les autres de moi ?',
-                'answer' => 'Dans Découvrir, parmi les Matchs et dans les Messages : votre nom et votre photo de profil (ou votre avatar illustré). Vos matchs voient en plus si vous êtes en ligne en ce moment. Personne ne voit votre adresse e-mail, votre numéro de téléphone, votre date de naissance, votre genre ni votre position exacte.',
-            ],
             'change-nickname' => [
                 'question' => 'Comment changer mon nom ?',
-                'answer' => 'Cliquez sur votre nom, puis sur <strong>« Mon profil »</strong>, modifiez le champ <strong>« Nom »</strong> et cliquez sur <strong>« Enregistrer »</strong>. Vous pouvez le changer à tout moment ; vos matchs verront le nouveau nom.',
+                'answer' => 'Cliquez sur votre nom, puis sur <strong>« Mon profil »</strong>, modifiez le champ <strong>« Nom »</strong> et cliquez sur <strong>« Enregistrer »</strong>. Vous pouvez le changer à tout moment.',
             ],
             'upload-photo' => [
                 'question' => 'Comment télécharger une photo de profil ?',
@@ -248,245 +232,13 @@ return [
                 'question' => '« Impossible de charger l’image. » Quel peut être le problème ?',
                 'answer' => '<ul><li>L’image est trop grande : au maximum 8 Mo et 2048 × 2048 pixels. Réduisez-la ou faites-en une capture d’écran.</li><li>Le format n’est pas pris en charge (par exemple les photos HEIC de l’iPhone) : enregistrez-la en JPG.</li><li>Vous avez téléchargé trop d’images en peu de temps : patientez quelques minutes.</li></ul>',
             ],
-            'illustrated-avatar' => [
-                'question' => 'Puis-je choisir un avatar illustré au lieu d’une photo ?',
-                'answer' => 'Oui. Sur la page <strong>« Mon profil »</strong>, dans la section <strong>« ...ou choisissez un avatar illustré »</strong>, vous pouvez choisir parmi les groupes « Classiques » et « Coquins » des onglets « Hommes » et « Femmes » : un clic suffit.',
-            ],
-            'remove-photo' => [
-                'question' => 'Puis-je supprimer ma photo de profil ?',
-                'answer' => 'Oui. Sur la page <strong>« Mon profil »</strong>, cliquez sur <strong>« Supprimer la photo de profil »</strong> sous votre photo et confirmez. Nous supprimons aussi l’image téléchargée de notre stockage, et la première lettre de votre nom s’affiche à la place. Si vous voulez seulement la changer, téléchargez une nouvelle image ou choisissez un avatar illustré : l’ancienne photo est alors supprimée elle aussi.',
-            ],
             'photo-rules' => [
                 'question' => 'Quel type de photo puis-je télécharger ?',
                 'answer' => 'Uniquement une photo convenable de vous-même. Les images montrant de la nudité, de la violence ou un contenu choquant, ainsi que les photos d’autres personnes, sont interdites. Les utilisateurs peuvent signaler de tels profils, et une infraction aux règles peut entraîner la suspension du compte.',
             ],
-            'change-gender' => [
-                'question' => 'Puis-je changer mon genre dans mon profil ?',
-                'answer' => 'Le genre ne peut être indiqué qu’une seule fois, lors de la première complétion du profil ; il ne peut plus être modifié ensuite sur le site. Si vous l’avez mal indiqué, écrivez-nous via la page <strong>« Signaler un problème »</strong>, catégorie « Profil ».',
-            ],
-            'looking-for' => [
-                'question' => 'À quoi sert le réglage « Vous recherchez ? » ?',
-                'answer' => 'Vous y choisissez qui vous souhaitez voir : « Des hommes », « Des femmes » ou « Tout le monde ». Le filtrage est réciproque : nous ne montrons que les personnes dont le genre correspond à votre réglage et dont le réglage accepte aussi votre genre. Avec « Non défini », nous ne filtrons pas de votre côté. Vous pouvez le modifier à tout moment ; Découvrir utilise le nouveau réglage au prochain chargement.',
-            ],
             'change-birthdate' => [
                 'question' => 'Puis-je modifier ma date de naissance ?',
                 'answer' => 'Non, la date de naissance ne peut pas être modifiée après l’inscription. Si vous vous êtes trompé, écrivez-nous via la page <strong>« Signaler un problème »</strong>, catégorie « Profil ».',
-            ],
-            'profile-not-saved' => [
-                'question' => 'Mon profil ne s’enregistre pas. Quel est le problème ?',
-                'answer' => 'Consultez les messages d’erreur sous les champs : le nom est obligatoire, ainsi que le genre lors de la première saisie. Si la page est restée ouverte longtemps, votre session a peut-être expiré : rechargez la page et enregistrez à nouveau.',
-            ],
-        ],
-    ],
-
-    'location' => [
-        'title' => 'Partage de position',
-        'items' => [
-            'why-share' => [
-                'question' => 'Pourquoi dois-je partager ma position ?',
-                'answer' => '<strong>Découvrir</strong> affiche les personnes dans un rayon de :radius_km km autour de votre position enregistrée. Sans position enregistrée, Découvrir reste vide (« Partagez votre position pour voir les personnes à proximité. ») et vous n’apparaissez pas non plus chez les autres. Vos matchs et messages existants ne nécessitent pas le partage de position.',
-            ],
-            'how-to-enable' => [
-                'question' => 'Comment activer le partage de position ?',
-                'answer' => 'Cliquez sur votre nom, ouvrez <strong>« Notifications et partage de position »</strong> et activez l’interrupteur <strong>« Partager la position »</strong>, ou cliquez sur le bouton <strong>« Partager la position »</strong> de la page Découvrir. Votre navigateur vous demande alors l’autorisation : choisissez « Autoriser ».',
-            ],
-            'who-sees-location' => [
-                'question' => 'Qui voit ma position exacte ?',
-                'answer' => 'Personne. Nous utilisons votre position uniquement sur notre serveur pour calculer qui se trouve dans votre rayon. Les autres ne voient ni votre position ni la distance qui les sépare de vous.',
-            ],
-            'update-frequency' => [
-                'question' => 'À quelle fréquence ma position est-elle mise à jour ?',
-                'answer' => 'Tant que le site est ouvert dans votre navigateur et que le partage est activé, nous la vérifions environ toutes les :location_interval_minutes minutes et ne l’enregistrons que si vous vous êtes déplacé d’au moins 1 km (si vous restez au même endroit, nous actualisons sa date une fois par jour). Lorsque le site est fermé, nous ne suivons pas votre position.',
-            ],
-            'per-device' => [
-                'question' => 'Dois-je l’activer séparément sur chaque appareil ?',
-                'answer' => 'Oui, le réglage du partage de position est enregistré par navigateur : vous devez donc l’activer et l’autoriser séparément sur chaque appareil (et navigateur).',
-            ],
-            'browser-blocked' => [
-                'question' => 'Il est indiqué que l’accès à la position est bloqué dans mon navigateur. Que faire ?',
-                'answer' => 'Vous avez refusé l’autorisation auparavant. Cliquez sur l’icône du cadenas (ou des paramètres) à côté de la barre d’adresse, autorisez l’accès à la position dans les paramètres du site, puis rechargez la page. Sur un téléphone, vérifiez aussi que la localisation de l’appareil est activée et que le navigateur peut l’utiliser.',
-            ],
-            'browser-unsupported' => [
-                'question' => '« Votre navigateur ne prend pas en charge le partage de position. » Que faire ?',
-                'answer' => 'Utilisez un navigateur moderne à jour (Chrome, Firefox, Safari, Edge). La géolocalisation ne fonctionne que sur une connexion sécurisée (https://).',
-            ],
-            'turn-off' => [
-                'question' => 'Que se passe-t-il si je désactive le partage de position ?',
-                'answer' => 'Nous supprimons immédiatement votre position enregistrée (y compris une position Platinum définie manuellement) : vous disparaissez de Découvrir chez les autres, et votre propre Découvrir devient vide. Vos matchs et conversations existants sont conservés. L’autorisation de localisation du navigateur reste active ; si vous souhaitez aussi la retirer, utilisez l’icône du cadenas à côté de la barre d’adresse.',
-            ],
-            'not-visible-after-break' => [
-                'question' => 'Je n’ai pas utilisé le site depuis longtemps. Pourquoi les autres ne me voient-ils pas ?',
-                'answer' => 'Les personnes dont la position a été mise à jour pour la dernière fois il y a plus de :location_max_age_days jours n’apparaissent plus dans Découvrir. Ouvrez le site avec le partage de position activé : vous réapparaîtrez dès la prochaine mise à jour.',
-            ],
-            'inaccurate-location' => [
-                'question' => 'Ma position est imprécise. Pourquoi ?',
-                'answer' => 'C’est votre navigateur qui détermine votre position (par GPS, Wi-Fi ou réseau). Sur ordinateur, l’erreur peut atteindre plusieurs kilomètres. L’utilisation d’un VPN peut la fausser. Sur téléphone, activez la localisation précise et autorisez-la pour le navigateur.',
-            ],
-            'manual-location' => [
-                'question' => 'Puis-je indiquer ma position manuellement (par exemple avant un voyage) ?',
-                'answer' => 'Oui, avec la formule Platinum : dans la section <strong>« Changer de position »</strong> de la page <strong>« Notifications et partage de position »</strong>, choisissez un pays, recherchez la ville, sélectionnez-la et cliquez sur <strong>« Définir la position »</strong>. Dès lors, Découvrir et les matchs utilisent le rayon de :radius_km km autour de la ville choisie, et les autres vous y voient aussi. Vous pouvez revenir à tout moment avec le bouton <strong>« Revenir à ma position réelle »</strong>. Avec les autres formules, c’est le bouton <strong>« Voir les formules »</strong> qui s’affiche.',
-            ],
-            'manual-location-after-platinum' => [
-                'question' => 'Qu’advient-il de ma position définie manuellement à la fin de ma formule Platinum ?',
-                'answer' => 'À la prochaine mise à jour de position, votre position réelle s’applique de nouveau automatiquement. Le bouton <strong>« Revenir à ma position réelle »</strong> est toujours disponible, quelle que soit votre formule.',
-            ],
-            'city-not-listed' => [
-                'question' => 'Je ne trouve pas ma ville dans la liste de position manuelle.',
-                'answer' => 'La liste ne contient que les grandes villes. Choisissez la grande ville la plus proche de chez vous : Découvrir cherche de toute façon dans un rayon de :radius_km km.',
-            ],
-        ],
-    ],
-
-    'discover' => [
-        'title' => 'Découvrir',
-        'items' => [
-            'how-it-works' => [
-                'question' => 'Comment fonctionne Découvrir ?',
-                'answer' => 'Sur la page <strong>Découvrir</strong>, vous voyez les cartes des personnes près de vous (nom et photo de profil). Si vous cliquez sur une carte (cœur), vous aimez cette personne et la carte disparaît. Si elle vous a déjà aimé, un match est créé immédiatement (« Nouveau match ! ») ; sinon, vous voyez le message « Liké ! », et le match sera créé lorsqu’elle vous aimera à son tour.',
-            ],
-            'who-appears' => [
-                'question' => 'Qui apparaît dans Découvrir ?',
-                'answer' => 'Les personnes qui :<ul><li>se trouvent à moins de :radius_km km de votre position enregistrée et dont la position a été mise à jour au cours des :location_max_age_days derniers jours,</li><li>ont complété leur profil,</li><li>correspondent mutuellement au réglage « Vous recherchez ? » de l’autre,</li><li>ne sont pas suspendues.</li></ul>N’apparaissent pas les personnes avec qui vous avez déjà un match ou que vous avez déjà aimées, ni celles dont l’un de vous a bloqué l’autre. L’ordre est aléatoire et nous chargeons au maximum :discover_max_candidates profils à la fois.',
-            ],
-            'empty-list' => [
-                'question' => '« Plus aucun profil à découvrir. » Pourquoi la liste est-elle vide ?',
-                'answer' => 'Vous avez probablement déjà aimé toutes les personnes de votre secteur qui remplissent les conditions, ou il y a simplement peu d’utilisateurs près de vous en ce moment. Vérifiez votre réglage « Vous recherchez ? » et revenez plus tard (de nouveaux utilisateurs arrivent en permanence) ; avec la formule Platinum, vous pouvez aussi chercher depuis une autre ville.',
-            ],
-            'location-required' => [
-                'question' => '« Partagez votre position pour voir les personnes à proximité. » Que faire ?',
-                'answer' => 'Vous n’avez pas de position enregistrée. Cliquez sur le bouton <strong>« Partager la position »</strong> en dessous et autorisez l’accès à la position dans votre navigateur. Si vous obtenez un message d’erreur, consultez la section « Partage de position ».',
-            ],
-            'undo-like' => [
-                'question' => 'Puis-je retirer un like ?',
-                'answer' => 'Non, un like ne peut pas être retiré. Si l’autre personne ne le rend pas, il expire après :like_ttl_days jours, après quoi vous pouvez de nouveau vous voir. Si un match a déjà été créé, vous pouvez l’annuler ou bloquer la personne sur la page Matchs.',
-            ],
-            'skip-profile' => [
-                'question' => 'Comment passer quelqu’un qui ne m’intéresse pas ?',
-                'answer' => 'Ne cliquez simplement pas dessus. Il n’y a pas de bouton « Je n’aime pas », et l’autre personne n’en saura rien. Lorsque vous rechargez la page, vous obtenez des candidats dans un ordre aléatoire.',
-            ],
-            'who-liked-me' => [
-                'question' => 'Puis-je savoir qui m’a aimé ?',
-                'answer' => 'Non. Les likes sont confidentiels : vous ne l’apprenez que lorsque c’est réciproque, c’est-à-dire quand un match est créé.',
-            ],
-            'like-notification' => [
-                'question' => 'L’autre personne est-elle prévenue quand je l’aime ?',
-                'answer' => 'Non, elle ne reçoit aucune notification pour le like. Nous ne prévenons que lors de la création d’un match : la personne qui a aimé en premier reçoit une notification (à l’icône de cloche, et en notification push si elle l’a activée), et celle qui a créé le match voit immédiatement le message « Nouveau match ! ».',
-            ],
-            'monthly-limit' => [
-                'question' => '« Vous avez atteint votre limite mensuelle de matchs. » Qu’est-ce que cela signifie ?',
-                'answer' => 'Le quota mensuel compte les likes que vous donnez : chaque nouveau like utilise une unité, même s’il n’aboutit pas à un match (accepter une invitation QR compte aussi pour une unité). Quota par formule : Free :limit_free, Standard :limit_standard, Premium :limit_premium, Platinum illimité. Le compteur est remis à zéro au début de chaque mois civil ; en passant à une formule supérieure, le nouveau quota s’applique immédiatement.',
-            ],
-            'cannot-match' => [
-                'question' => '« Un match ne peut pas être créé avec cet utilisateur. » Pourquoi ?',
-                'answer' => 'Entre-temps, la personne a peut-être quitté votre secteur, modifié son réglage, l’un de vous a bloqué l’autre, ou son compte fait l’objet d’une restriction. Pour des raisons de confidentialité, nous ne précisons pas la raison exacte. Rechargez la page pour obtenir une liste à jour.',
-            ],
-            'same-person-again' => [
-                'question' => 'Pourquoi revois-je quelqu’un que j’ai déjà aimé ou avec qui j’ai eu un match ?',
-                'answer' => 'Il y a deux raisons possibles : votre like non réciproque a expiré après :like_ttl_days jours, ou l’un de vous a annulé le match ; dans ce cas, vous pouvez réapparaître dans le Découvrir de l’autre.',
-            ],
-            'filters' => [
-                'question' => 'Puis-je filtrer par âge ou par distance ?',
-                'answer' => 'Pas pour le moment. Le rayon est de :radius_km km pour tout le monde, et le filtrage par genre se règle avec « Vous recherchez ? » sur la page Profil.',
-            ],
-            'new-candidates' => [
-                'question' => 'Comment obtenir de nouveaux candidats ?',
-                'answer' => 'Rechargez la page Découvrir : à chaque chargement, vous obtenez une nouvelle liste aléatoire des utilisateurs de votre secteur que vous n’avez pas encore aimés.',
-            ],
-        ],
-    ],
-
-    'matches' => [
-        'title' => 'Matchs',
-        'items' => [
-            'what-is-match' => [
-                'question' => 'Qu’est-ce qu’un match ?',
-                'answer' => 'Un match est créé lorsque deux utilisateurs s’aiment mutuellement dans Découvrir, ou lorsque quelqu’un accepte l’invitation QR de l’autre. Vous pouvez ensuite vous envoyer des messages.',
-            ],
-            'where-are-matches' => [
-                'question' => 'Où voir mes matchs ?',
-                'answer' => 'Dans le menu <strong>« Matchs »</strong> : les nouveaux sont signalés par l’étiquette « Nouveau ». Sur la page <strong>« Messages »</strong>, la barre du haut affiche les matchs avec qui vous n’avez pas encore discuté, et la liste de gauche vos conversations en cours.',
-            ],
-            'new-match-notification' => [
-                'question' => 'Comment savoir que j’ai un nouveau match ?',
-                'answer' => 'Si vous avez aimé en premier, vous recevez une notification à l’icône de cloche (et une notification push si vous l’avez activée). Si c’est votre like qui a créé le match, le message « Nouveau match ! » s’affiche immédiatement. Sur la page Matchs, les nouveaux matchs portent l’étiquette « Nouveau ».',
-            ],
-            'unmatch' => [
-                'question' => 'Comment mettre fin à un match ?',
-                'answer' => 'Sur la page <strong>« Matchs »</strong>, ouvrez le menu de la carte, choisissez <strong>« Annuler le match »</strong> et confirmez. Le match et toute votre conversation sont supprimés pour vous deux, et vous ne pouvez plus vous écrire. Vous pourrez vous recroiser plus tard dans Découvrir ; si vous ne le souhaitez pas non plus, choisissez <strong>« Bloquer »</strong>.',
-            ],
-            'unmatch-vs-block' => [
-                'question' => 'Quelle est la différence entre annuler un match et bloquer ?',
-                'answer' => '<ul><li><strong>Annuler le match :</strong> le match prend fin et la conversation est supprimée, mais vous pourrez vous aimer à nouveau plus tard.</li><li><strong>Bloquer :</strong> la même chose et, en plus, vous n’apparaissez plus dans le Découvrir de l’autre et ne pouvez plus avoir de match ni vous écrire, dans les deux sens.</li></ul>Dans aucun des deux cas nous n’envoyons de notification particulière à l’autre personne.',
-            ],
-            'match-disappeared' => [
-                'question' => 'Un de mes matchs a disparu. Que s’est-il passé ?',
-                'answer' => 'L’autre personne a annulé le match ou vous a bloqué, a supprimé son compte, ou son compte a été suspendu. Pour des raisons de confidentialité, nous ne précisons pas ce qui s’est passé. La conversation ne peut pas être restaurée dans ce cas.',
-            ],
-            'match-limit' => [
-                'question' => 'Le nombre de matchs est-il limité ?',
-                'answer' => 'Le nombre de matchs n’est pas limité ; le quota mensuel s’applique aux likes donnés (et à l’acceptation d’invitations QR). Les pages Matchs et Messages affichent vos :max_listed_matches matchs les plus récents selon la dernière activité.',
-            ],
-            'rematch' => [
-                'question' => 'Pouvons-nous avoir un nouveau match après une annulation ?',
-                'answer' => 'Oui, si vous vous aimez de nouveau tous les deux dans Découvrir (et êtes dans le secteur l’un de l’autre). L’ancienne conversation ne revient pas pour autant. Après un blocage, ce n’est pas possible.',
-            ],
-        ],
-    ],
-
-    'chat' => [
-        'title' => 'Messages',
-        'items' => [
-            'who-can-message' => [
-                'question' => 'À qui puis-je envoyer des messages ?',
-                'answer' => 'Uniquement à vos matchs. S’il n’y a pas de match entre vous (ou si l’un de vous a bloqué l’autre), vous ne pouvez pas vous envoyer de messages.',
-            ],
-            'start-conversation' => [
-                'question' => 'Comment commencer une conversation ?',
-                'answer' => 'Ouvrez la page <strong>« Messages »</strong> et, dans la barre du haut, cliquez sur le match avec qui vous n’avez pas encore discuté. Saisissez votre message (« Écrivez un message... ») et cliquez sur <strong>« Envoyer »</strong> ou appuyez sur Entrée.',
-            ],
-            'messages-disappeared' => [
-                'question' => 'Pourquoi mes messages ont-ils disparu ?',
-                'answer' => 'Pour protéger votre vie privée, les messages sont supprimés automatiquement :chat_ttl_minutes minutes après leur envoi ; la liste des conversations affiche alors « Les messages ont expiré ». Une conversation est également supprimée si l’un de vous annule le match ou bloque l’autre. Les messages supprimés ne peuvent pas être restaurés.',
-            ],
-            'save-messages' => [
-                'question' => 'Puis-je enregistrer une conversation ?',
-                'answer' => 'Il n’existe pas de fonction d’enregistrement. <strong>« Télécharger mes données »</strong> (page Mon compte) contient les messages qui existent encore au moment du téléchargement, mais les messages sont de toute façon supprimés après :chat_ttl_minutes minutes.',
-            ],
-            'message-length' => [
-                'question' => 'Quelle peut être la longueur d’un message, et puis-je envoyer des photos ?',
-                'answer' => 'Un message peut contenir au maximum 2000 caractères. Le bouton emoji vous permet d’insérer des émojis. Il n’est pas possible pour le moment d’envoyer des photos, des fichiers ou des messages vocaux.',
-            ],
-            'cannot-send' => [
-                'question' => '« Échec de l’envoi du message. » Que faire ?',
-                'answer' => 'Vérifiez votre connexion internet et rechargez la page. Si l’erreur indique que vous n’êtes pas matchés ou que l’un de vous a bloqué l’autre, le match a pris fin entre-temps : plus aucun message ne peut alors être envoyé.',
-            ],
-            'read-receipts' => [
-                'question' => 'L’autre personne voit-elle que j’ai lu son message ?',
-                'answer' => 'Non, nous n’affichons pas d’accusés de lecture. Vous seul voyez le nombre de vos messages non lus ; lorsque vous ouvrez une conversation, ses messages sont marqués comme lus.',
-            ],
-            'unread-badge' => [
-                'question' => 'Que signifie le nombre à côté du menu Messages ?',
-                'answer' => 'Le nombre de vos messages non lus. Lorsque vous ouvrez la conversation concernée, ce nombre diminue.',
-            ],
-            'online-status' => [
-                'question' => 'Que signifient « En ligne » et « Hors ligne » ?',
-                'answer' => '« En ligne » signifie que votre match a actuellement le site ouvert dans un navigateur (sur n’importe quelle page) ; quelques minutes après la fermeture, l’indication passe à « Hors ligne ». Seuls vos matchs voient votre statut, et il ne peut pas être masqué. Si aucune des deux indications ne s’affiche pour un match, son statut est inconnu, par exemple parce qu’il utilise l’application dans une autre région géographique (p. ex. hors d’Europe) ou parce que le service en temps réel est momentanément indisponible.',
-            ],
-            'realtime-unavailable' => [
-                'question' => '« Le service en temps réel est actuellement indisponible. » Qu’est-ce que cela signifie ?',
-                'answer' => 'La remise instantanée des messages est temporairement indisponible. Les messages peuvent toujours être envoyés et arrivent bien, mais la liste ne se met pas à jour instantanément, seulement environ toutes les 20 secondes, et le statut en ligne n’est pas affiché. Cela se rétablit généralement tout seul : rechargez la page plus tard.',
-            ],
-            'new-message-notification' => [
-                'question' => 'Suis-je averti des nouveaux messages quand je ne suis pas sur le site ?',
-                'answer' => 'Oui, si vous avez activé les notifications push (sur la page <strong>« Notifications et partage de position »</strong>, ou avec le bouton <strong>« Activer les notifications »</strong> de la page Messages). Pour une même conversation, nous envoyons au maximum une notification toutes les :push_coalesce_seconds secondes afin de ne pas vous submerger. Les nouveaux messages n’apparaissent pas à l’icône de cloche, mais sous forme de nombre à côté du menu Messages.',
-            ],
-            'older-messages' => [
-                'question' => 'Comment voir les messages précédents d’une conversation ?',
-                'answer' => 'Faites défiler la conversation vers le haut : les messages précédents se chargent automatiquement. Seuls les messages pas encore expirés (datant de moins de :chat_ttl_minutes minutes) sont disponibles.',
-            ],
-            'report-from-chat' => [
-                'question' => 'Comment signaler ou bloquer quelqu’un depuis une conversation ?',
-                'answer' => 'Ouvrez le menu de la conversation dans son en-tête et choisissez <strong>« Signaler »</strong> ou <strong>« Bloquer »</strong>. Les détails figurent dans la section « Sécurité : blocage et signalement ».',
             ],
         ],
     ],
@@ -494,21 +246,9 @@ return [
     'notifications' => [
         'title' => 'Notifications',
         'items' => [
-            'bell' => [
-                'question' => 'Que montre l’icône de cloche ?',
-                'answer' => 'Vos notifications non lues : nouveaux matchs et messages de notre équipe. Cliquer sur une notification ouvre la page correspondante, et le bouton <strong>« Tout marquer comme lu »</strong> les marque toutes comme lues d’un coup. Les nouveaux messages de chat n’apparaissent pas ici, mais sous forme de nombre à côté du menu Messages.',
-            ],
-            'read-notifications' => [
-                'question' => 'Où trouver les notifications déjà lues ?',
-                'answer' => 'Nous ne conservons pas les notifications lues : dès que vous ouvrez une notification (ou cliquez sur <strong>« Tout marquer comme lu »</strong>), elle est supprimée. Les notifications non lues sont supprimées automatiquement au bout de :notification_ttl_days jours. Vous retrouverez toujours vos nouveaux matchs sur la page <strong>« Matchs »</strong>.',
-            ],
             'enable-push' => [
                 'question' => 'Comment activer les notifications push ?',
-                'answer' => 'Cliquez sur votre nom, ouvrez <strong>« Notifications et partage de position »</strong> et activez l’interrupteur <strong>« Notifications push »</strong> ; votre navigateur demande l’autorisation : choisissez « Autoriser ». Le bouton <strong>« Activer les notifications »</strong> de la page Messages fait la même chose. Le réglage s’applique par navigateur : vous devez l’activer séparément sur chaque appareil.',
-            ],
-            'push-content' => [
-                'question' => 'Pour quoi vais-je recevoir des notifications push ?',
-                'answer' => 'Pour les nouveaux messages (au maximum une toutes les :push_coalesce_seconds secondes par conversation), les nouveaux matchs et les messages de notre équipe, lorsque le site n’est pas ouvert. S’il est ouvert, vous voyez les nouveautés directement sur le site et nous n’envoyons pas de notification push.',
+                'answer' => 'Cliquez sur votre nom, ouvrez <strong>« Notifications »</strong> et activez l’interrupteur <strong>« Notifications push »</strong> ; votre navigateur demande l’autorisation : choisissez « Autoriser ». Le réglage s’applique par navigateur : vous devez l’activer séparément sur chaque appareil.',
             ],
             'push-denied' => [
                 'question' => 'Il est indiqué que les notifications de ce site sont bloquées dans mon navigateur. Que faire ?',
@@ -524,111 +264,11 @@ return [
             ],
             'disable-push' => [
                 'question' => 'Comment désactiver les notifications push ?',
-                'answer' => 'Avec l’interrupteur <strong>« Notifications push »</strong> de la page <strong>« Notifications et partage de position »</strong> : nous n’envoyons ensuite plus de notifications push à cet appareil. L’autorisation du navigateur reste active ; si vous souhaitez aussi la retirer, utilisez l’icône du cadenas à côté de la barre d’adresse. Si vous bloquez les notifications dans le navigateur, l’interrupteur suit automatiquement.',
+                'answer' => 'Avec l’interrupteur <strong>« Notifications push »</strong> de la page <strong>« Notifications »</strong> : nous n’envoyons ensuite plus de notifications push à cet appareil. L’autorisation du navigateur reste active ; si vous souhaitez aussi la retirer, utilisez l’icône du cadenas à côté de la barre d’adresse. Si vous bloquez les notifications dans le navigateur, l’interrupteur suit automatiquement.',
             ],
             'emails' => [
                 'question' => 'Quels e-mails envoyez-vous ?',
                 'answer' => 'Uniquement des e-mails liés à votre compte : confirmation de l’e-mail, lien de connexion, réinitialisation du mot de passe, changement d’adresse e-mail, codes de confirmation, problèmes de paiement et confirmation de paiement, factures, confirmation de rétractation, réponses à vos signalements, résultat de vos signalements, suspension et décisions sur les recours. Ils ne peuvent pas être désactivés. Nous ne pouvons vous envoyer d’e-mails publicitaires qu’avec votre consentement marketing distinct. Vous pouvez retirer votre consentement marketing à tout moment sur la page <strong>« Mon compte »</strong>.',
-            ],
-        ],
-    ],
-
-    'qr' => [
-        'title' => 'Invitation par code QR',
-        'items' => [
-            'what-is-qr' => [
-                'question' => 'À quoi sert l’invitation par code QR ?',
-                'answer' => 'Si vous rencontrez quelqu’un en personne, vous pouvez lui montrer votre code QR : s’il le scanne et l’accepte, vous obtenez immédiatement un match, sans passer par Découvrir et sans tenir compte de la distance ni du réglage « Vous recherchez ? ».',
-            ],
-            'generate-qr' => [
-                'question' => 'Comment créer un code QR ?',
-                'answer' => 'Cliquez sur votre nom, puis sur <strong>« Inviter avec un code QR »</strong>. Vous y voyez combien de codes vous pouvez encore créer aujourd’hui et ce mois-ci ; cliquez sur <strong>« Oui, donnez-moi le code QR »</strong> et le code s’affiche. L’autre personne le scanne avec l’appareil photo de son téléphone.',
-            ],
-            'accept-qr' => [
-                'question' => 'Comment accepter une invitation QR ?',
-                'answer' => 'Scannez le code avec l’appareil photo de votre téléphone et ouvrez le lien. Si vous n’êtes pas connecté, connectez-vous ou inscrivez-vous d’abord : nous vous ramènerons ensuite à l’invitation. Cliquez sur <strong>« Accepter »</strong> : le match est créé et vous arrivez sur la page Matchs.',
-            ],
-            'qr-validity' => [
-                'question' => 'Combien de temps un code QR est-il valable ?',
-                'answer' => '60 minutes, et il ne peut être accepté qu’une seule fois. Vous pouvez en créer un nouveau avec le bouton <strong>« Générer un nouveau code QR »</strong> ; cela consomme aussi une unité de votre quota.',
-            ],
-            'qr-limits' => [
-                'question' => 'Combien de codes QR puis-je créer ?',
-                'answer' => 'Par formule :<ul><li>Free : :qr_daily_free par jour, :qr_monthly_free par mois,</li><li>Standard : :qr_daily_standard par jour, :qr_monthly_standard par mois,</li><li>Premium : :qr_daily_premium par jour, :qr_monthly_premium par mois,</li><li>Platinum : :qr_daily_platinum par jour, illimité par mois.</li></ul>Chaque code créé (y compris les codes régénérés) est compté. Le quota quotidien est remis à zéro à minuit, le quota mensuel le premier jour du mois.',
-            ],
-            'qr-invalid' => [
-                'question' => '« Le code QR est invalide, ou a déjà expiré/été utilisé. » Que faire ?',
-                'answer' => 'Le code a expiré (après 60 minutes), quelqu’un l’a déjà accepté, ou la personne qui invite en a généré un nouveau. Demandez-lui de créer un nouveau code.',
-            ],
-            'own-qr' => [
-                'question' => '« C’est votre propre code QR. » Qu’est-ce que cela signifie ?',
-                'answer' => 'Vous avez scanné votre propre invitation : vous devez la montrer à la personne avec qui vous souhaitez vous connecter. On ne peut pas accepter sa propre invitation.',
-            ],
-            'qr-counts-to-limit' => [
-                'question' => 'Accepter une invitation QR compte-t-il dans mon quota mensuel ?',
-                'answer' => 'Oui, cela consomme une unité du quota mensuel de la personne qui accepte (le même que celui des likes). Si votre quota est épuisé, vous ne pourrez accepter l’invitation qu’après sa remise à zéro le mois suivant ou en passant à une formule supérieure.',
-            ],
-            'already-connected' => [
-                'question' => '« Vous êtes déjà connecté avec cet utilisateur. » Qu’est-ce que cela signifie ?',
-                'answer' => 'Vous avez déjà un match, il n’y a donc rien à accepter : retrouvez la personne sur la page Matchs ou Messages.',
-            ],
-            'cannot-connect' => [
-                'question' => '« Une connexion ne peut pas être créée avec cet utilisateur. » Pourquoi ?',
-                'answer' => 'L’un de vous a bloqué l’autre, ou l’un des comptes fait l’objet d’une restriction. Pour des raisons de confidentialité, nous ne précisons pas la raison exacte.',
-            ],
-        ],
-    ],
-
-    'safety' => [
-        'title' => 'Sécurité : blocage et signalement',
-        'items' => [
-            'how-to-block' => [
-                'question' => 'Comment bloquer quelqu’un ?',
-                'answer' => 'Sur la page <strong>« Matchs »</strong>, dans le menu de la carte, ou dans le menu d’une conversation, choisissez <strong>« Bloquer »</strong> et confirmez.',
-            ],
-            'block-effects' => [
-                'question' => 'Que se passe-t-il quand je bloque quelqu’un ?',
-                'answer' => 'Votre match prend fin, votre conversation est supprimée, et vous ne pouvez plus vous écrire, ni apparaître dans le Découvrir de l’autre, ni avoir de nouveau match, dans les deux sens. La personne ne voit plus non plus votre statut en ligne. Elle ne reçoit aucune notification particulière concernant le blocage. Vous pourrez lever le blocage plus tard dans la section <strong>« Utilisateurs bloqués »</strong> de la page <strong>« Mon compte »</strong>.',
-            ],
-            'unblock' => [
-                'question' => 'Puis-je annuler un blocage ?',
-                'answer' => 'Oui. Cliquez sur votre nom, ouvrez la page <strong>« Mon compte »</strong> et, sur la carte <strong>« Utilisateurs bloqués »</strong>, cliquez sur <strong>« Gérer les utilisateurs bloqués »</strong>. Dans la liste, utilisez le bouton <strong>« Débloquer »</strong> à côté de la personne. Vous pourrez ensuite réapparaître dans le Découvrir de l’autre, mais l’ancien match et la conversation ne sont pas restaurés.',
-            ],
-            'how-to-report' => [
-                'question' => 'Comment signaler quelqu’un ?',
-                'answer' => 'Sur la page <strong>« Matchs »</strong>, avec l’option <strong>« Signaler »</strong> du menu de la carte, ou avec <strong>« Signaler »</strong> dans le menu d’une conversation. Choisissez le motif (spam, harcèlement, faux profil, contenu inapproprié, utilisateur mineur, autre), décrivez brièvement ce qui s’est passé si vous le souhaitez (2000 caractères au maximum), puis cliquez sur <strong>« Envoyer le signalement »</strong>.',
-            ],
-            'who-can-be-reported' => [
-                'question' => 'Qui puis-je signaler ?',
-                'answer' => 'Une personne avec qui vous avez un match, ou qui peut vous apparaître comme utilisateur de votre secteur. Dans les autres cas, vous obtenez le message « Vous ne pouvez signaler qu’une personne avec qui vous avez un match ou qui se trouve près de chez vous. »',
-            ],
-            'after-report' => [
-                'question' => 'Que se passe-t-il après mon signalement ?',
-                'answer' => 'Nos modérateurs l’examinent. Pour qu’il y ait des preuves même si les messages sont supprimés automatiquement entre-temps, nous enregistrons lors du signalement les derniers messages échangés entre vous (au maximum :evidence_limit) pour l’examen. Vous recevrez un e-mail sur le résultat : soit nous avons pris des mesures contre la personne, soit nous n’avons constaté aucune infraction.',
-            ],
-            'is-report-anonymous' => [
-                'question' => 'La personne signalée saura-t-elle que c’est moi qui l’ai signalée ?',
-                'answer' => 'Non. Nous ne révélons pas l’identité de l’auteur du signalement ; en cas de suspension, la personne concernée ne voit que la catégorie du motif du signalement.',
-            ],
-            'block-after-report' => [
-                'question' => 'Le signalement bloque-t-il aussi la personne ?',
-                'answer' => 'Non, le signalement ne bloque pas automatiquement. Si vous ne souhaitez plus être en contact, bloquez-la aussi séparément.',
-            ],
-            'when-reported' => [
-                'question' => 'Que se passe-t-il si quelqu’un me signale ?',
-                'answer' => 'Nos modérateurs examinent le signalement. Si au moins :auto_restrict_reporters utilisateurs différents vous signalent en :auto_restrict_days jours, ou si quelqu’un vous signale comme mineur, votre compte est automatiquement restreint pendant l’examen : vous ne pouvez plus donner de nouveaux likes et aucun nouveau match ne peut être créé, mais vos conversations existantes continuent de fonctionner. Si le signalement est infondé, la restriction est levée ; en cas d’infraction, nous pouvons suspendre votre compte, ce dont vous serez informé par e-mail.',
-            ],
-            'safety-tips' => [
-                'question' => 'Quels conseils de sécurité suivre ?',
-                'answer' => '<ul><li>Ne communiquez jamais à personne votre mot de passe, un lien de connexion ou un code : nous ne vous les demanderons jamais non plus.</li><li>N’envoyez pas d’argent ni de cartes cadeaux à une personne que vous ne connaissez qu’en ligne.</li><li>Organisez la première rencontre dans un lieu public et dites à un proche où vous allez.</li><li>Ne partagez pas trop tôt d’informations personnelles (adresse, lieu de travail).</li><li>Signalez tout comportement suspect et bloquez la personne.</li></ul>',
-            ],
-            'in-danger' => [
-                'question' => 'Que faire si je me sens en danger ?',
-                'answer' => 'En cas de danger immédiat, appelez tout de suite le numéro d’urgence (112 en Europe). Signalez et bloquez ensuite l’utilisateur concerné afin que nous puissions examiner la situation.',
-            ],
-            'scam-suspicion' => [
-                'question' => 'Que faire si je soupçonne un faux profil ou un escroc ?',
-                'answer' => 'Signalez-le avec le motif « faux profil » ou « spam » et bloquez-le. N’envoyez jamais d’argent et ne cliquez pas sur les liens suspects envoyés par un inconnu.',
             ],
         ],
     ],
@@ -686,11 +326,11 @@ return [
             ],
             'export-data' => [
                 'question' => 'Comment télécharger mes données ?',
-                'answer' => 'Avec le bouton <strong>« Télécharger mes données »</strong> de la page <strong>« Mon compte »</strong>, vous obtenez un fichier JSON contenant les données enregistrées pour votre compte : profil, modes de connexion, déclarations juridiques acceptées, coordonnées de facturation, factures, abonnements, historique des paiements, matchs et messages encore existants, ainsi que les likes donnés. Vous pouvez le demander au maximum 3 fois par heure.',
+                'answer' => 'Avec le bouton <strong>« Télécharger mes données »</strong> de la page <strong>« Mon compte »</strong>, vous obtenez un fichier JSON contenant les données enregistrées pour votre compte : profil, modes de connexion, déclarations juridiques acceptées, coordonnées de facturation, factures, abonnements et historique des paiements. Vous pouvez le demander au maximum 3 fois par heure.',
             ],
             'delete-account' => [
                 'question' => 'Comment supprimer mon compte ?',
-                'answer' => 'En bas de la page <strong>« Mon compte »</strong>, dans la section <strong>« Zone de danger »</strong>, cliquez sur <strong>« Supprimer le compte »</strong>, lisez les informations, cochez la case confirmant que vous les avez comprises et validez (nous pouvons vous demander votre mot de passe ou un code par e-mail). Vos données personnelles (nom, adresse e-mail, numéro de téléphone, profil, photo, position) sont supprimées ou anonymisées, vos matchs, messages et likes sont supprimés, et vous ne pouvez plus vous connecter. La suppression est irréversible.',
+                'answer' => 'En bas de la page <strong>« Mon compte »</strong>, dans la section <strong>« Zone de danger »</strong>, cliquez sur <strong>« Supprimer le compte »</strong>, lisez les informations, cochez la case confirmant que vous les avez comprises et validez (nous pouvons vous demander votre mot de passe ou un code par e-mail). Vos données personnelles (nom, adresse e-mail, numéro de téléphone, profil, photo) sont supprimées ou anonymisées, et vous ne pouvez plus vous connecter. La suppression est irréversible.',
             ],
             'delete-what-remains' => [
                 'question' => 'Que conservez-vous à mon sujet après la suppression de mon compte ?',
@@ -704,10 +344,6 @@ return [
                 'question' => 'Puis-je me réinscrire avec la même adresse e-mail après la suppression de mon compte ?',
                 'answer' => 'Oui. Toutefois, si votre compte supprimé avait effectué des achats, nous n’accordons pas de nouveau remboursement en libre-service au nouveau compte pendant :abuse_retention_months mois (votre droit légal de rétractation reste intact : dans ce cas, écrivez au service client).',
             ],
-            'pause-account' => [
-                'question' => 'Puis-je mettre mon compte en pause plutôt que de le supprimer ?',
-                'answer' => 'Il n’existe pas de mise en pause, mais vous obtenez un résultat similaire en désactivant le partage de position (vous disparaissez ainsi de Découvrir chez les autres), en désactivant les notifications push et en annulant votre abonnement. Votre compte et vos matchs sont ainsi conservés.',
-            ],
         ],
     ],
 
@@ -716,7 +352,7 @@ return [
         'items' => [
             'plans' => [
                 'question' => 'Quelles formules existent et que proposent-elles ?',
-                'answer' => '<ul><li><strong>Free</strong> (gratuite) : :limit_free likes par mois, invitations QR :qr_daily_free par jour et :qr_monthly_free par mois.</li><li><strong>Standard :</strong> :limit_standard likes par mois, invitations QR :qr_daily_standard par jour et :qr_monthly_standard par mois.</li><li><strong>Premium :</strong> :limit_premium likes par mois, invitations QR :qr_daily_premium par jour et :qr_monthly_premium par mois.</li><li><strong>Platinum :</strong> likes illimités, invitations QR :qr_daily_platinum par jour et illimitées par mois, ainsi que le choix manuel de la position (vous pouvez aussi chercher depuis une autre ville).</li></ul>Les prix mensuels actuels dans votre devise sont affichés sur la page des formules.',
+                'answer' => '<ul><li><strong>Free :</strong> les fonctionnalités de base.</li><li><strong>Standard</strong>, <strong>Premium</strong> et <strong>Platinum :</strong> des limites de plus en plus élevées et des fonctionnalités supplémentaires.</li></ul>Vous pouvez voir les prix mensuels actuels dans votre devise sur la page des formules.',
             ],
             'how-to-subscribe' => [
                 'question' => 'Comment m’abonner ?',
@@ -744,7 +380,7 @@ return [
             ],
             'subscription-ended' => [
                 'question' => 'Que se passe-t-il à la fin de mon abonnement ?',
-                'answer' => 'Vous revenez aux quotas de la formule Free. Vos matchs et vos conversations sont conservés. Si vous utilisiez une position manuelle avec Platinum, votre position réelle s’applique de nouveau à la prochaine mise à jour de position.',
+                'answer' => 'Vous revenez aux quotas de la formule Free.',
             ],
             'refund' => [
                 'question' => 'Puis-je obtenir un remboursement ?',
@@ -836,7 +472,7 @@ return [
             ],
             'what-can-i-do' => [
                 'question' => 'Que puis-je faire pendant la suspension ?',
-                'answer' => 'Vous ne pouvez accéder qu’à la page de recours : vous pouvez y déposer un recours, vous déconnecter et, si vous y avez droit, vous rétracter de votre abonnement. Pendant la suspension, vous n’apparaissez pas dans le Découvrir des autres et aucun nouveau match ne peut être créé avec vous.',
+                'answer' => 'Vous ne pouvez accéder qu’à la page de recours : vous pouvez y déposer un recours, vous déconnecter et, si vous y avez droit, vous rétracter de votre abonnement.',
             ],
             'how-to-appeal' => [
                 'question' => 'Comment faire un recours ?',
@@ -849,10 +485,6 @@ return [
             'billing-during-suspension' => [
                 'question' => 'Qu’advient-il de mon abonnement pendant la suspension ?',
                 'answer' => 'Tant que la suspension dure, la facturation de votre abonnement est suspendue et nous ne vous débitons pas. Si votre recours est rejeté, ou si la suspension dure plus de :suspension_cancel_days jours sans recours en cours d’examen, nous annulons votre abonnement ; dans ce cas, nous ne remboursons pas la période déjà payée. Dans les :withdrawal_days jours suivant votre achat, votre droit légal de rétractation est maintenu même pendant la suspension (« Lancer la rétractation »).',
-            ],
-            'restricted' => [
-                'question' => 'Je ne peux plus donner de nouveaux likes (« Un match ne peut pas être créé avec cet utilisateur. »), mais mes anciennes conversations fonctionnent. Pourquoi ?',
-                'answer' => 'Votre compte fait probablement l’objet d’une restriction temporaire, car des signalements vous concernant ont été reçus et sont en cours d’examen. Pendant ce temps, aucun nouveau match ne peut être créé, mais vos conversations existantes continuent de fonctionner. Si les signalements s’avèrent infondés, la restriction est levée d’elle-même.',
             ],
         ],
     ],
@@ -876,10 +508,6 @@ return [
                 'question' => 'Comment retirer mon consentement marketing ?',
                 'answer' => 'Cliquez sur votre nom, ouvrez la page <strong>« Mon compte »</strong> et, sur la carte <strong>« Consentement marketing »</strong>, cliquez sur <strong>« Retirer mon consentement »</strong>. Le retrait prend effet immédiatement, est inscrit dans le journal de vos déclarations acceptées et n’a aucune incidence sur votre compte ni sur l’utilisation du service. Au même endroit, vous pourrez de nouveau consentir avec le bouton <strong>« Je consens »</strong>. La carte n’apparaît que si une déclaration marketing est publiée pour votre pays.',
             ],
-            'what-data' => [
-                'question' => 'Quelles données conservez-vous à mon sujet ?',
-                'answer' => 'Vos données d’inscription et de profil (nom, adresse e-mail, date de naissance, genre, préférence, photo de profil, éventuellement numéro de téléphone), votre position (si vous la partagez), vos matchs, vos likes, vos messages non encore expirés, vos acceptations juridiques et, en cas d’achat, vos données de facturation et de paiement. La liste exacte figure dans le fichier <strong>« Télécharger mes données »</strong>, et les détails dans la politique de confidentialité.',
-            ],
             'data-sharing' => [
                 'question' => 'Transmettez-vous mes données ?',
                 'answer' => 'Nous ne vendons pas vos données. Pour faire fonctionner le service, nous faisons appel à des sous-traitants sous contrat (par exemple Stripe pour les paiements par carte, un prestataire de facturation pour les factures et Amazon Web Services pour l’envoi des SMS). Google et Facebook ne nous transmettent que votre identifiant et votre adresse e-mail, et nous ne publions jamais rien en votre nom. Les détails figurent dans la politique de confidentialité.',
@@ -887,40 +515,6 @@ return [
             'gdpr-rights' => [
                 'question' => 'Comment exercer mes droits en matière de protection des données ?',
                 'answer' => '<ul><li><strong>Accès, portabilité :</strong> « Télécharger mes données » sur la page Mon compte.</li><li><strong>Rectification :</strong> sur les pages Profil et Mon compte ; pour ce que vous ne pouvez pas y modifier, via la page de signalement.</li><li><strong>Effacement :</strong> « Supprimer le compte » sur la page Mon compte.</li><li><strong>Opposition, limitation, autres demandes :</strong> écrivez-nous via la page de signalement.</li></ul>Les détails figurent dans la politique de confidentialité.',
-            ],
-            'message-privacy' => [
-                'question' => 'Qui peut voir mes messages ?',
-                'answer' => 'Uniquement vous et votre interlocuteur. Les messages sont supprimés automatiquement après :chat_ttl_minutes minutes. Exception : si l’un de vous signale l’autre, nous enregistrons au moment du signalement les derniers messages (au maximum :evidence_limit) pour les modérateurs.',
-            ],
-        ],
-    ],
-
-    'travel' => [
-        'title' => 'Voyages et changement de région',
-        'items' => [
-            'temporary-or-permanent' => [
-                'question' => 'Je suis à l’étranger et on me demande si je séjourne ici temporairement ou durablement. Que choisir ?',
-                'answer' => 'Les documents juridiques peuvent varier selon la région, c’est pourquoi nous posons la question. Si vous êtes simplement en voyage, choisissez <strong>« Je séjourne ici temporairement. »</strong> : les documents de votre propre région continuent de s’appliquer, et ce réglage est rétabli automatiquement à votre retour. Si vous vous êtes installé ici durablement, choisissez <strong>« Il s’agit de mon lieu de résidence permanent. »</strong> : les documents d’ici s’appliquent alors à vous, et vous devrez peut-être les accepter.',
-            ],
-            'region-blocked' => [
-                'question' => '« Cette région est temporairement indisponible. » Qu’est-ce que cela signifie ?',
-                'answer' => 'L’application fonctionne sur des serveurs distincts selon la région géographique (par exemple en Europe et en Amérique). Si votre compte change de région plus vite que ce qui serait physiquement possible, nous restreignons par précaution l’accès depuis la nouvelle région pendant :region_cooldown_minutes minutes (à compter du dernier changement). La page indique à partir de quand vous pourrez l’utiliser ; d’ici là, vous pouvez utiliser votre région précédente sans restriction. C’est souvent dû à un VPN : désactivez-le.',
-            ],
-            'vpn' => [
-                'question' => 'Puis-je utiliser un VPN ?',
-                'answer' => 'Nous ne l’interdisons pas, mais nous ne le recommandons pas : à cause d’un VPN, nous pouvons détecter un mauvais pays, ce qui peut entraîner des questions de région inutiles, d’autres documents juridiques et une autre devise, une restriction temporaire de région et une position imprécise.',
-            ],
-            'discover-abroad' => [
-                'question' => 'Qui Découvrir affiche-t-il pendant un voyage ?',
-                'answer' => 'Avec le partage de position activé, les personnes dans un rayon de :radius_km km autour de votre position actuelle. Avec la formule Platinum, vous pouvez aussi définir manuellement votre ville de destination avant le voyage, dans la section <strong>« Changer de position »</strong> de la page <strong>« Notifications et partage de position »</strong>.',
-            ],
-            'chat-other-region' => [
-                'question' => 'Puis-je discuter avec un match qui se trouve dans une autre région ?',
-                'answer' => 'Oui, les messages arrivent aussi dans ce cas. Son statut en ligne n’est cependant pas toujours affiché.',
-            ],
-            'currency-abroad' => [
-                'question' => 'À l’étranger, je vois les prix dans une autre devise. Pourquoi ?',
-                'answer' => 'Tant que vous n’avez pas saisi d’adresse de facturation, nous choisissons la devise selon votre position actuelle. Dès que vous enregistrez vos coordonnées de facturation, c’est le pays de votre adresse de facturation qui la détermine.',
             ],
         ],
     ],

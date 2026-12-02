@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Gender;
 use App\Enums\SubscriptionPlan;
 use App\Jobs\RecordHybridAuditLogJob;
 use App\Models\LegalCountry;
@@ -84,13 +83,11 @@ class AdminUserControllerTest extends TestCase
             'email' => 'pal@example.com',
             'country_code' => 'HU',
             'create_profile' => '1',
-            'gender' => Gender::Male->value,
             'birthdate' => '1990-05-17',
         ]);
 
         $profile = User::where('email', 'pal@example.com')->firstOrFail()->profile;
         $this->assertInstanceOf(Profile::class, $profile);
-        $this->assertSame(Gender::Male, $profile->gender);
         $this->assertSame('1990-05-17', $profile->birthdate->toDateString());
     }
 
@@ -100,7 +97,6 @@ class AdminUserControllerTest extends TestCase
     public static function invalidStorePayloads(): array
     {
         return [
-            'profile without a gender' => [['create_profile' => '1'], 'gender'],
             'underage birthdate' => [['birthdate' => now()->subYears(10)->toDateString()], 'birthdate'],
             'country without a legal setup' => [['country_code' => 'XX'], 'country_code'],
         ];
@@ -165,7 +161,7 @@ class AdminUserControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Cél Elek');
-        $response->assertSee($target->profile->gender->label());
+        $response->assertSee($target->profile->birthdate->format('Y.m.d.'));
     }
 
     public function test_search_result_shows_the_clear_cache_button(): void
@@ -353,7 +349,7 @@ class AdminUserControllerTest extends TestCase
     /**
      * Végigmegy App\Services\UserCacheClearingService::clear() minden
      * ismert cache-bejegyzésén (lásd ott a docblokkot a szándékosan
-     * kihagyottakról - QR-token cache, lejárt napi/havi kulcsok), egy-egy
+     * kihagyottakról), egy-egy
      * bejegyzést előre beültetve mindegyikhez, majd ellenőrzi, hogy a
      * "Cache ürítése" admin művelet után egyik sem található meg többé.
      */
@@ -368,14 +364,7 @@ class AdminUserControllerTest extends TestCase
         Cache::put(UserRegion::cacheKey($userId), ['region_code' => 'EU'], 60);
         Cache::put(config('legal-compliance.cache_keys.user_acceptance').$userId, [], 60);
         Cache::put(SubscriptionPlan::planCacheKey($userId), 'free', 60);
-        Cache::put("qr_invitations_count:{$userId}:".now()->format('Y-m-d'), 1, 60);
-        Cache::put("qr_invitations_count:{$userId}:".now()->format('Y-m'), 1, 60);
-        Cache::put("event_invites:sent:daily:{$userId}:".now()->format('Y-m-d'), 1, 60);
-        Cache::put("event_invites:sent:monthly:{$userId}:".now()->format('Y-m'), 1, 60);
-        Cache::put("event_invites:received:daily:{$userId}:".now()->format('Y-m-d'), 1, 60);
-        Cache::put("event_invites:received:monthly:{$userId}:".now()->format('Y-m'), 1, 60);
-        Cache::put("matches_count:{$userId}:".now()->format('Y-m'), 1, 60);
-        Redis::setex("chat:unread_count:{$userId}", 60, 3);
+        Redis::setex("notifications:unread_count:{$userId}", 60, 3);
 
         $response = $this->actingAs($admin)->post("/admin/users/{$userId}/clear-cache");
 
@@ -387,14 +376,7 @@ class AdminUserControllerTest extends TestCase
         $this->assertNull(Cache::get(UserRegion::cacheKey($userId)));
         $this->assertNull(Cache::get(config('legal-compliance.cache_keys.user_acceptance').$userId));
         $this->assertNull(Cache::get(SubscriptionPlan::planCacheKey($userId)));
-        $this->assertNull(Cache::get("qr_invitations_count:{$userId}:".now()->format('Y-m-d')));
-        $this->assertNull(Cache::get("qr_invitations_count:{$userId}:".now()->format('Y-m')));
-        $this->assertNull(Cache::get("event_invites:sent:daily:{$userId}:".now()->format('Y-m-d')));
-        $this->assertNull(Cache::get("event_invites:sent:monthly:{$userId}:".now()->format('Y-m')));
-        $this->assertNull(Cache::get("event_invites:received:daily:{$userId}:".now()->format('Y-m-d')));
-        $this->assertNull(Cache::get("event_invites:received:monthly:{$userId}:".now()->format('Y-m')));
-        $this->assertNull(Cache::get("matches_count:{$userId}:".now()->format('Y-m')));
-        $this->assertNull(Redis::get("chat:unread_count:{$userId}"));
+        $this->assertNull(Redis::get("notifications:unread_count:{$userId}"));
     }
 
     public function test_impersonate_logs_the_admin_in_as_the_target_user(): void

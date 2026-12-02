@@ -3,14 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\PurchasablePlan;
-use App\Enums\EventInvitePlan;
 use App\Enums\SubscriptionPlan;
-use App\Http\Requests\CheckoutEventInviteSubscriptionRequest;
 use App\Http\Requests\CheckoutPlanRequest;
 use App\Http\Requests\CheckoutSubscriptionRequest;
 use App\Models\DynamoPaymentRecord;
 use App\Models\User;
-use App\Services\EventInviteQuotaService;
 use App\Services\LegalComplianceService;
 use App\Services\LocalizedPriceService;
 use App\Services\PaymentRecordService;
@@ -58,23 +55,18 @@ class PaymentController extends Controller
      * értékkel egyezzen (egy elavult/béta-teszthez felvitt hardcode-olt szám
      * könnyen elcsúszna a valós Stripe ártól).
      *
-     * Két, EGYMÁSTÓL FÜGGETLEN csomag-létra jelenik meg: a match-keret
-     * (SubscriptionPlan) és az esemény-meghívás keret (EventInvitePlan,
-     * lásd EventInviteQuotaService) - lásd App\Contracts\PurchasablePlan.
-     * MINDKÉT létránál a Free szint is megjelenik (első helyen, lásd
-     * ::cases() deklarációs sorrendje), nem csak a fizetős szintek.
+     * A csomag-létra (SubscriptionPlan, lásd App\Contracts\PurchasablePlan)
+     * Free szintje is megjelenik (első helyen, lásd ::cases() deklarációs
+     * sorrendje), nem csak a fizetős szintek.
      */
-    public function choose(LocalizedPriceService $priceService, EventInviteQuotaService $eventInviteQuotaService): Response
+    public function choose(LocalizedPriceService $priceService): Response
     {
         $user = auth()->user();
         $currency = $priceService->currencyForUser($user);
 
-        $eventInvitesEnabled = (bool) config('services.stripe.event_invites_enabled');
-
-        // Mindkét létra árai egyetlen cache-olvasással (lásd
-        // LocalizedPriceService::localizedPrices()). Kikapcsolt esemény-meghívó
-        // csomagoknál (lásd config/services.php) azok árait sem kérjük le.
-        $stripePriceIds = collect([...SubscriptionPlan::cases(), ...($eventInvitesEnabled ? EventInvitePlan::cases() : [])])
+        // A létra árai egyetlen cache-olvasással (lásd
+        // LocalizedPriceService::localizedPrices()).
+        $stripePriceIds = collect(SubscriptionPlan::cases())
             ->map(fn (PurchasablePlan $plan) => $plan->stripePriceId())
             ->filter()
             ->unique()
@@ -84,9 +76,6 @@ class PaymentController extends Controller
 
         return response()->view('payment.choose', [
             'planPrices' => $this->localizedPlanPrices(SubscriptionPlan::cases(), $localizedPrices, $priceService),
-            'eventInvitesEnabled' => $eventInvitesEnabled,
-            'eventInvitePlanPrices' => $eventInvitesEnabled ? $this->localizedPlanPrices(EventInvitePlan::cases(), $localizedPrices, $priceService) : collect(),
-            'eventInviteUsage' => $eventInvitesEnabled ? $eventInviteQuotaService->getUsage($user) : null,
             'oneTimePaymentEnabled' => (bool) config('services.stripe.one_time_payment_enabled'),
             'requiresConsent' => app(WithdrawalRefundService::class)->requiresImmediatePerformanceConsent($user),
             'withdrawalWindowDays' => EuWithdrawalRefundPolicy::WITHDRAWAL_WINDOW_DAYS,
@@ -236,22 +225,10 @@ class PaymentController extends Controller
     }
 
     /**
-     * Előfizetés indítása/váltása egy csomagra - a match-keret
-     * (SubscriptionPlan) ÉS az esemény-meghívás keret (EventInvitePlan)
-     * IS ugyanezen a generikus úton megy, lásd checkoutPlan().
+     * Előfizetés indítása/váltása egy csomagra - generikus úton megy,
+     * lásd checkoutPlan().
      */
     public function checkoutSubscription(CheckoutSubscriptionRequest $request, PaymentRecordService $paymentRecordService, LocalizedPriceService $priceService): RedirectResponse
-    {
-        return $this->checkoutPlan($request, $paymentRecordService, $priceService);
-    }
-
-    /**
-     * Ugyanaz, mint checkoutSubscription(), csak az esemény-meghívás
-     * csomagokra (EventInvitePlan) - lásd checkoutPlan(). Alapból kikapcsolt
-     * (404), amíg az esemény-funkció nincs kész - lásd config/services.php
-     * stripe.event_invites_enabled.
-     */
-    public function checkoutEventInviteSubscription(CheckoutEventInviteSubscriptionRequest $request, PaymentRecordService $paymentRecordService, LocalizedPriceService $priceService): RedirectResponse
     {
         return $this->checkoutPlan($request, $paymentRecordService, $priceService);
     }
@@ -295,10 +272,9 @@ class PaymentController extends Controller
 
     /**
      * Közös checkout-logika BÁRMELYIK App\Contracts\PurchasablePlan-t
-     * implementáló csomag-enumhoz (jelenleg: SubscriptionPlan és
-     * EventInvitePlan) - így egy harmadik csomag-létra hozzáadásakor csak
-     * egy új enumot + egy vékony public wrapper metódust kell írni, ezt a
-     * ~60 soros folyamatot nem kell megismételni.
+     * implementáló csomag-enumhoz (jelenleg: SubscriptionPlan) - így egy
+     * további csomag-létra hozzáadásakor csak egy új enumot + egy vékony
+     * public wrapper metódust kell írni, ezt a folyamatot nem kell megismételni.
      *
      * - Ha a usernek még nincs aktív előfizetése (a $planClass::subscriptionType()
      *   Cashier subscription "type"-jából): normál Stripe Checkout Session-ön
@@ -309,9 +285,7 @@ class PaymentController extends Controller
      *   különbözetét ahelyett, hogy a teljes új árat levonná.
      * - Kisebb vagy azonos csomagra váltás nem engedélyezett (ehhez elsőbb le
      *   kell mondani a jelenlegi előfizetést - lásd SubscriptionController::cancel(),
-     *   ami JELENLEG csak a "default" típusú előfizetésre készült - lásd a
-     *   metódus docblockja a bővítendő TODO-ért, ha az event_invites
-     *   előfizetéshez is kell önkiszolgáló lemondás/visszatérítés).
+     *   ami JELENLEG csak a "default" típusú előfizetésre készült).
      *
      * A csomag-enumot ($request->planClass()) és az "intent" nevét
      * ($request->intentType()) a CheckoutPlanRequest adja a route-ból; az

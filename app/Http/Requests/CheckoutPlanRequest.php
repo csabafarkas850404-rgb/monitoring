@@ -8,10 +8,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Közös alap az előfizetés-checkout kéréseihez (lásd CheckoutSubscriptionRequest
- * és CheckoutEventInviteSubscriptionRequest): a leszármazott dönti el, melyik
+ * Közös alap az előfizetés-checkout kéréseihez (lásd CheckoutSubscriptionRequest): a leszármazott dönti el, melyik
  * csomag-enumra (és melyik "intent"-re) vonatkozik. A hibák az intent nevű hibacsomagba kerülnek,
- * mert a két csomag-létra külön panelje külön mutatja őket (lásd
+ * mert minden csomag-létra külön panelje külön mutatja őket (lásd
  * payment/partials/checkout-panel.blade.php).
  */
 abstract class CheckoutPlanRequest extends FormRequest

@@ -4,7 +4,6 @@ namespace Tests\Feature\Api;
 
 use App\Enums\AbuseSignalKind;
 use App\Jobs\RecordHybridAuditLogJob;
-use App\Models\Profile;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Notifications\LoginLinkNotification;
@@ -66,7 +65,6 @@ class SocialLoginControllerTest extends TestCase
             'registration_token' => $registrationToken,
             'name' => 'Teszt Elek',
             'birthdate' => '1990-05-17',
-            'gender' => 'male',
             'country_code' => 'HU',
             'terms' => 1,
         ], $overrides);
@@ -147,7 +145,6 @@ class SocialLoginControllerTest extends TestCase
         $this->assertNull($user->password);
         $this->assertSame('Teszt Elek', $user->name);
         $this->assertDatabaseHas('social_accounts', ['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'google-sub-1']);
-        $this->assertSame('male', Profile::where('user_id', $user->id)->firstOrFail()->gender->value);
         $this->assertDatabaseHas('legal_acceptances', ['user_id' => $user->id, 'type' => 'terms', 'region_code' => 'EU']);
         $this->withToken($response->json('access_token'))->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.id', $user->id);
     }
@@ -202,7 +199,7 @@ class SocialLoginControllerTest extends TestCase
 
         $this->postJson('/api/v1/auth/social/complete', ['registration_token' => $token])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'birthdate', 'gender', 'country_code']);
+            ->assertJsonValidationErrors(['name', 'birthdate', 'country_code']);
         $this->postJson('/api/v1/auth/social/complete', $this->completePayload($token, ['birthdate' => now()->subYears(10)->toDateString()]))
             ->assertJsonValidationErrors('birthdate');
         $payload = $this->completePayload($token);

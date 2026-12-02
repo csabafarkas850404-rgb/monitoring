@@ -61,18 +61,10 @@ return [
     'per_month' => 'hó',
 
     'plans' => [
-        'like_limit' => ':count lájk havonta',
-        'like_limit_unlimited' => 'Korlátlan lájk',
-    ],
-
-    'event_invites' => [
-        'title' => 'Esemény-meghívások',
-        'intro' => 'QR-kód alapján hívhatsz meg másokat egy eseményre - a lenti keret mindkét irányban érvényes: azt is korlátozza, hány embert hívhatsz meg, és azt is, hány eseményre hívhatnak meg téged.',
-        'invite_limit' => ':count meghívás havonta',
-        'invite_limit_unlimited' => 'Korlátlan meghívás havonta',
-        'daily_invite_limit' => 'max. :count naponta',
-        'usage_sent' => 'Küldött: :today ma / :month ebben a hónapban',
-        'usage_received' => 'Kapott: :today ma / :month ebben a hónapban',
+        'description_free' => 'Az alapfunkciók.',
+        'description_standard' => 'Magasabb korlátok és további funkciók.',
+        'description_premium' => 'Még magasabb korlátok.',
+        'description_platinum' => 'A legmagasabb korlátok és minden funkció.',
     ],
 
     'type_labels' => [

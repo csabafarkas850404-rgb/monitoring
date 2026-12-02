@@ -98,47 +98,6 @@
                 </div>
             </div>
 
-            @if ($showEventInvites)
-            <div class="card admin-dash-card">
-                <i class="bi bi-qr-code admin-dash-card-icon"></i>
-                <div class="card-header">{{ __('payment.event_invites.title') }}</div>
-                <div class="card-body">
-                    <p>
-                        {{ __('subscription.current_plan') }}: <strong>{{ $currentEventInvitePlan->label() }}</strong>
-                        @if ($currentEventInvitePlanPrice)
-                            <span class="text-muted">({{ $currentEventInvitePlanPrice }} / {{ __('payment.per_month') }})</span>
-                        @endif
-                        @if ($onEventInviteGracePeriod)
-                            <span class="badge bg-warning text-dark">
-                                {{ __('subscription.grace_period_badge', ['date' => $eventInviteSubscription->ends_at->format('Y.m.d.')]) }}
-                            </span>
-                        @endif
-                    </p>
-
-                    @unless ($hasActiveEventInviteSubscription)
-                        <p class="text-muted">{{ __('subscription.no_event_invite_subscription_intro') }}</p>
-                    @endunless
-
-                    <div class="subscription-actions">
-                        <div class="row g-2 align-items-center mb-3">
-                            <div class="col-12 col-md-4"><a href="{{ route('payment.choose') }}" class="btn btn-outline-primary w-100">{{ __('subscription.change_plan_button') }}</a></div>
-                            <div class="col-12 col-md-8 text-muted small">{{ __('subscription.change_plan_hint') }}</div>
-                        </div>
-
-                        <div class="row g-2 align-items-center">
-                            <div class="col-12 col-md-4">
-                                @if ($hasActiveEventInviteSubscription)
-                                    <a href="{{ route('subscription.portal') }}" class="btn btn-outline-secondary w-100" data-turbo="false">{{ __('subscription.manage_payment_method_button') }}</a>
-                                @else
-                                    <button type="button" class="btn btn-outline-secondary w-100" disabled>{{ __('subscription.manage_payment_method_button') }}</button>
-                                @endif
-                            </div>
-                            <div class="col-12 col-md-8 text-muted small">{{ $hasActiveEventInviteSubscription ? __('subscription.event_invite_manage_hint') : __('subscription.no_event_invite_subscription_intro') }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @endif
         </div>
     </div>
 </div>

@@ -4,16 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Exceptions\ApiFeatureException;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UpdateLocationSharingRequest;
-use App\Http\Resources\LocationSharingResource;
 use App\Services\LegalComplianceService;
-use App\Services\UserLocationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
  * A fiók kisebb beállításai a mobil API-n (a webes AccountController
- * megfelelői): marketing-hozzájárulás és helymegosztás.
+ * megfelelői): marketing-hozzájárulás.
  */
 class AccountSettingsController extends Controller
 {
@@ -40,23 +37,5 @@ class AccountSettingsController extends Controller
         $legalCompliance->withdrawMarketingConsent($request->user());
 
         return response()->noContent();
-    }
-
-    /**
-     * A helymegosztás kapcsolója. Az "engedélyezve van-e" állapotot az app
-     * tárolja (a szerver nem jegyzi, mint a webes localStorage-flag); a
-     * kikapcsolás törli a tárolt pozíciót, így a user rögtön kiesik a Felfedezés
-     * találatai közül. Bekapcsoláskor nincs teendő: az app a következő
-     * POST /location-nel küldi az aktuális pozíciót.
-     */
-    public function updateLocationSharing(UpdateLocationSharingRequest $request, UserLocationService $userLocationService): LocationSharingResource
-    {
-        $enabled = $request->boolean('enabled');
-
-        if (! $enabled) {
-            $userLocationService->clearLocation($request->user());
-        }
-
-        return new LocationSharingResource(['enabled' => $enabled]);
     }
 }

@@ -13,13 +13,11 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
-use Tests\Concerns\ForgetsPresence;
-use Tests\Concerns\HoldsRealtimeSubscriptions;
 use Tests\TestCase;
 
 class UserNotificationServiceTest extends TestCase
 {
-    use ForgetsPresence, HoldsRealtimeSubscriptions, RefreshDatabase;
+    use RefreshDatabase;
 
     private UserNotificationService $service;
 
@@ -49,30 +47,28 @@ class UserNotificationServiceTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $notification = $this->service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/chat', null);
+        $notification = $this->service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/subscription', null);
 
         $this->assertSame($user->id, $notification->user_id);
         $this->assertSame('Cím', $notification->title);
         $this->assertSame('Szöveg', $notification->body);
-        $this->assertSame('/chat', $notification->url);
+        $this->assertSame('/subscription', $notification->url);
         $this->assertNull($notification->read_at);
     }
 
     public function test_a_new_notification_resets_the_unread_badge_in_the_recipients_region(): void
     {
         Config::set('region-guard.region', 'EU');
-        // Ugyanaz a szerver, mint a "default", de más DB index - lásd
-        // ChatServiceRegionRoutingTest ugyanezt a mintát.
+        // Ugyanaz a szerver, mint a "default", de más DB index.
         Config::set('database.redis.region_us.host', config('database.redis.default.host'));
         Config::set('database.redis.region_us.database', 6);
-        Config::set('database.redis.region_us_pubsub.host', config('database.redis.default.host'));
         $recipient = User::factory()->create();
         UserRegion::create(['user_id' => $recipient->id, 'region_code' => 'US', 'switched_at' => now()]);
         $badgeKey = "notifications:unread_count:{$recipient->id}";
         Redis::connection('region_us')->setex($badgeKey, 60, 0);
 
         try {
-            $this->service->sendToUser($recipient, UserNotificationService::TYPE_NEW_MATCH, 'Új match', 'x');
+            $this->service->sendToUser($recipient, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Üzenet', 'x');
 
             $this->assertNull(Redis::connection('region_us')->get($badgeKey));
         } finally {
@@ -122,26 +118,6 @@ class UserNotificationServiceTest extends TestCase
     }
 
     /**
-     * A MatchController::markSeen() a consume után rögtön a számlálót kéri -
-     * a maradékot a már beolvasott lapból cache-eljük, nem olvassuk újra.
-     */
-    public function test_consuming_a_type_caches_the_remaining_unread_count(): void
-    {
-        $user = User::factory()->create();
-        $matchedA = User::factory()->create();
-        $matchedB = User::factory()->create();
-        $this->service->sendToUser($user, UserNotificationService::TYPE_NEW_MATCH, 'Új match', 'x', relatedUserId: $matchedA->id);
-        $this->service->sendToUser($user, UserNotificationService::TYPE_NEW_MATCH, 'Új match', 'x', relatedUserId: $matchedB->id);
-        $this->service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Admin', 'x');
-
-        $relatedUserIds = $this->service->consumeUnreadOfType($user->id, UserNotificationService::TYPE_NEW_MATCH);
-
-        $this->assertEqualsCanonicalizing([$matchedA->id, $matchedB->id], $relatedUserIds->all());
-        $this->assertSame('1', Redis::get("notifications:unread_count:{$user->id}"));
-        $this->assertSame(['Admin'], $this->service->getForUser($user->id)->pluck('title')->all());
-    }
-
-    /**
      * A DynamoDB TTL-törlés késleltetett - a lejárt, de fizikailag még
      * meglévő értesítés ne jelenjen meg, és ne számítson olvasatlannak.
      */
@@ -160,54 +136,51 @@ class UserNotificationServiceTest extends TestCase
     {
         Bus::fake();
 
-        $this->service->sendToAllUsers(UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/chat', 42);
+        $this->service->sendToAllUsers(UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/subscription', 42);
 
         Bus::assertDispatched(
             BroadcastNotificationJob::class,
             fn (BroadcastNotificationJob $job) => $job->type === UserNotificationService::TYPE_ADMIN_MESSAGE
                 && $job->title === 'Cím'
                 && $job->body === 'Szöveg'
-                && $job->url === '/chat'
+                && $job->url === '/subscription'
                 && $job->senderAdminId === 42,
         );
     }
 
-    public function test_a_notification_not_received_live_queues_a_push(): void
+    public function test_a_notification_queues_a_push_when_push_is_configured(): void
     {
         config(['services.firebase.credentials' => '/path/to/fake-credentials.json']);
         $user = User::factory()->create();
-        $this->forgetPresence($user->id);
         Queue::fake([SendNotificationPushJob::class]);
 
-        $this->service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/chat');
+        $this->service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/subscription');
 
         Queue::assertPushed(
             SendNotificationPushJob::class,
-            fn (SendNotificationPushJob $job) => $job->recipientId === $user->id && $job->title === 'Cím',
+            fn (SendNotificationPushJob $job) => $job->recipientId === $user->id && $job->title === 'Cím' && $job->platforms === [],
         );
     }
 
-    /**
-     * Egy broadcast-lapon csak az a kliens-osztály kap push-t, amelynek a csatornáját
-     * egyetlen booker-node sem kapta meg - lásd App\Services\OfflinePushDispatcher.
-     */
-    public function test_a_broadcast_page_queues_pushes_per_client_class_not_reached_live(): void
+    public function test_no_push_is_queued_when_push_is_not_configured(): void
     {
-        config(['services.firebase.credentials' => '/path/to/fake-credentials.json']);
-        $connectedUser = User::factory()->create();
-        $offlineUser = User::factory()->create();
-        $this->forgetPresence($offlineUser->id, $connectedUser->id);
-        $this->holdRealtimeSubscription(config('notifications.notify_channel_prefix').$connectedUser->id);
+        config(['services.firebase.credentials' => null]);
+        $user = User::factory()->create();
         Queue::fake([SendNotificationPushJob::class]);
 
-        $this->service->sendToUsers(collect([$connectedUser->id, $offlineUser->id]), UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg');
+        $this->service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg');
 
-        $this->holdRealtimeSubscription(config('notifications.notify_channel_prefix').$connectedUser->id.':app');
-        $this->service->sendToUsers(collect([$connectedUser->id]), UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg');
+        Queue::assertNothingPushed();
+    }
 
-        // A csak webes kapcsolat a mobil pusht nem nyomja el; a mindkét osztályban élő user nem kap pusht.
+    public function test_a_broadcast_page_queues_a_push_per_recipient(): void
+    {
+        config(['services.firebase.credentials' => '/path/to/fake-credentials.json']);
+        $recipients = User::factory()->count(2)->create();
+        Queue::fake([SendNotificationPushJob::class]);
+
+        $this->service->sendToUsers($recipients->pluck('id'), UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg');
+
         Queue::assertPushed(SendNotificationPushJob::class, 2);
-        Queue::assertPushed(SendNotificationPushJob::class, fn (SendNotificationPushJob $job) => $job->recipientId === $offlineUser->id && $job->platforms === ['web', 'ios', 'android']);
-        Queue::assertPushed(SendNotificationPushJob::class, fn (SendNotificationPushJob $job) => $job->recipientId === $connectedUser->id && $job->platforms === ['ios', 'android']);
     }
 }

@@ -25,7 +25,7 @@ class SubscriptionControllerTest extends TestCase
     {
         parent::setUp();
 
-        config(['services.stripe.plans.standard' => 'price_standard_test', 'services.stripe.event_invite_plans.premium' => 'price_event_premium_test']);
+        config(['services.stripe.plans.standard' => 'price_standard_test']);
     }
 
     private function bearer(User $user): array
@@ -77,7 +77,7 @@ class SubscriptionControllerTest extends TestCase
         $this->getJson('/api/v1/subscription')->assertUnauthorized();
     }
 
-    public function test_a_user_without_a_subscription_is_on_the_free_plan_with_its_quotas(): void
+    public function test_a_user_without_a_subscription_is_on_the_free_plan(): void
     {
         $user = User::factory()->create();
 
@@ -87,17 +87,10 @@ class SubscriptionControllerTest extends TestCase
             ->assertJsonPath('data.plan.label', 'Free')
             ->assertJsonPath('data.status', 'none')
             ->assertJsonPath('data.renews_at', null)
-            ->assertJsonPath('data.ends_at', null)
-            ->assertJsonPath('data.quotas.likes.limit', 50)
-            ->assertJsonPath('data.quotas.likes.used', 0)
-            ->assertJsonPath('data.quotas.likes.remaining', 50)
-            ->assertJsonPath('data.quotas.qr_invitations.daily.limit', 1)
-            ->assertJsonPath('data.quotas.qr_invitations.monthly.limit', 5)
-            ->assertJsonPath('data.quotas.can_change_location', false)
-            ->assertJsonPath('data.event_invites', null);
+            ->assertJsonPath('data.ends_at', null);
     }
 
-    public function test_an_active_subscription_reports_the_plan_quotas_and_the_renewal_date(): void
+    public function test_an_active_subscription_reports_the_plan_and_the_renewal_date(): void
     {
         $user = User::factory()->create();
         $this->subscribe($user);
@@ -107,9 +100,7 @@ class SubscriptionControllerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.plan.key', 'standard')
             ->assertJsonPath('data.status', 'active')
-            ->assertJsonPath('data.ends_at', null)
-            ->assertJsonPath('data.quotas.likes.limit', 500)
-            ->assertJsonPath('data.quotas.qr_invitations.daily.limit', 2);
+            ->assertJsonPath('data.ends_at', null);
 
         $this->assertEqualsWithDelta(now()->addDays(20)->getTimestamp(), strtotime($response->json('data.renews_at')), 5);
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
@@ -155,34 +146,13 @@ class SubscriptionControllerTest extends TestCase
     {
         $user = User::factory()->create(['stripe_id' => 'cus_test_1']);
         $this->subscribe($user);
-        $this->subscribe($user, 'event_invites', 'price_event_premium_test');
         $this->fakeStripe();
-        config(['services.stripe.event_invites_enabled' => true]);
 
         $body = $this->getJson('/api/v1/subscription', $this->bearer($user))->assertOk()->getContent();
 
         foreach (['price', 'amount', 'checkout', 'portal', 'http', 'cus_test_1', 'sub_test_'] as $forbidden) {
             $this->assertStringNotContainsString($forbidden, $body, "A válasz nem tartalmazhat ilyet: {$forbidden}");
         }
-    }
-
-    public function test_the_event_invite_plan_is_shown_only_when_enabled_or_subscribed(): void
-    {
-        $user = User::factory()->create();
-
-        config(['services.stripe.event_invites_enabled' => true]);
-        $this->getJson('/api/v1/subscription', $this->bearer($user))
-            ->assertOk()
-            ->assertJsonPath('data.event_invites.plan.key', 'free')
-            ->assertJsonPath('data.event_invites.daily_limit', 1)
-            ->assertJsonPath('data.event_invites.monthly_limit', 3)
-            ->assertJsonPath('data.event_invites.usage.sent_today', 0);
-
-        config(['services.stripe.event_invites_enabled' => false]);
-        $this->getJson('/api/v1/subscription', $this->bearer($user))->assertJsonPath('data.event_invites', null);
-
-        $this->subscribe($user, 'event_invites', 'price_event_premium_test');
-        $this->getJson('/api/v1/subscription', $this->bearer($user))->assertJsonPath('data.event_invites.plan.key', 'premium');
     }
 
     public function test_a_suspended_user_is_locked_out(): void

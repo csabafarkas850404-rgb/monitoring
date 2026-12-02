@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Push;
 
-use App\Jobs\SendChatPushJob;
 use App\Jobs\SendNotificationPushJob;
 use App\Models\DynamoFcmToken;
 use App\Models\User;
@@ -15,9 +14,7 @@ use Mockery;
 use Tests\TestCase;
 
 /**
- * A booker-node push-fallback végpontjai (Internal\ChatPushController,
- * Internal\NotificationPushController) csak sorba állítanak - a tényleges
- * FCM-küldést ezek a jobok végzik az "external" queue-n.
+ * Az értesítés-push a SendNotificationPushJob-ban fut az "external" queue-n.
  */
 class SendPushJobsTest extends TestCase
 {
@@ -43,26 +40,6 @@ class SendPushJobsTest extends TestCase
         Mockery::close();
 
         parent::tearDown();
-    }
-
-    public function test_the_chat_push_job_sends_to_the_recipients_devices(): void
-    {
-        $recipient = User::factory()->create();
-        $sender = User::factory()->create();
-        $this->registerToken($recipient);
-
-        (new SendChatPushJob($sender->id, $recipient->id, 'match-1'))->handle(new PushNotificationService($this->countingMessaging()));
-
-        $this->assertSame(1, $this->sentMulticasts);
-    }
-
-    public function test_the_chat_push_job_is_a_no_op_when_the_recipient_no_longer_exists(): void
-    {
-        $sender = User::factory()->create();
-
-        (new SendChatPushJob($sender->id, 999999, 'match-1'))->handle(new PushNotificationService($this->countingMessaging()));
-
-        $this->assertSame(0, $this->sentMulticasts);
     }
 
     public function test_the_notification_push_job_sends_to_the_recipients_devices(): void

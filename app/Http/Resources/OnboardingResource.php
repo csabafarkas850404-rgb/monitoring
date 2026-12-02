@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Az onboarding állapota (GET /api/v1/onboarding és a lépések válasza): a soron
- * következő lépés (details -> avatar -> complete), a kész részek, és a
+ * következő lépés (details -> complete), a kész részek, és a
  * születési dátum választó felső határa (max_birthdate: a minimális kor
  * szerinti legkésőbbi nap).
  *

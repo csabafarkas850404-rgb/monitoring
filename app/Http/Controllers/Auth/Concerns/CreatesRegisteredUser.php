@@ -20,7 +20,7 @@ trait CreatesRegisteredUser
      * A Registered esemény (megerősítő levél, audit) csak a sikeres tranzakció
      * után megy ki.
      *
-     * @param  array<string, mixed>  $data  a validált űrlap (name, birthdate, gender, country_code, jogi checkboxok)
+     * @param  array<string, mixed>  $data  a validált űrlap (name, birthdate, country_code, jogi checkboxok)
      * @param  string|null  $verifiedPhone  a már megerősített telefonszám (telefonos regisztráció)
      * @param  (Closure(User): void)|null  $completeRegistration  a hívó saját írásai, ugyanabban a tranzakcióban
      */

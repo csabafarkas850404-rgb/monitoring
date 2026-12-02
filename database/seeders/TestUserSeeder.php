@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Gender;
 use App\Models\LegalCountry;
 use App\Models\User;
 use App\Services\LegalComplianceService;
@@ -50,7 +49,6 @@ class TestUserSeeder extends Seeder
         );
 
         $user->profile()->updateOrCreate([], [
-            'gender' => Gender::Male,
             'birthdate' => now()->subYears(25)->format('Y-m-d'),
         ]);
     }

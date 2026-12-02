@@ -50,12 +50,6 @@
                 </div>
             @endif
 
-            @if(! empty($adminDashboardGenderBreakdown))
-                <div class="col-12 mb-4">
-                    <x-admin-breakdown-chart :title="__('admin.dashboard_chart.gender_title')" :rows="$adminDashboardGenderBreakdown" />
-                </div>
-            @endif
-
             {{--
                 A korábbi ~20, egyenként kiírt (egy-egy admin oldalra mutató)
                 csempe helyett most CSOPORTONKÉNT egy csempe - a konkrét

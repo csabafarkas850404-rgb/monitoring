@@ -14,8 +14,7 @@ use Throwable;
 
 /**
  * Egyszeri (kézzel indítandó) parancs, ami biztosítja, hogy MINDEN
- * vásárolható csomaghoz (App\Enums\SubscriptionPlan - "match-csomag", és
- * App\Enums\EventInvitePlan - "esemény-meghívás csomag", lásd
+ * vásárolható csomaghoz (App\Enums\SubscriptionPlan, lásd
  * config('stripe-products.ladders')) legyen Stripe Product+Price, ÉS hogy
  * azon a Price-on be legyen állítva a config('stripe-products.
  * target_currencies') (jelenleg EUR/USD) "currency_options" mezője is -

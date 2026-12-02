@@ -10,11 +10,11 @@ use BaoPham\DynamoDb\DynamoDbQueryBuilder;
  * időrendben adja vissza a DynamoDB a találatokat, nincs szükség a teljes
  * partíció beolvasására + PHP-s sortByDesc()-re. Ehhez a sort/range key-nek
  * eleve időrendben rendezhetőnek kell lennie - lásd App\Support\SortableId,
- * illetve a DynamoMessage/DynamoAuditLog stb. modellek docblockjait a saját
+ * illetve a DynamoAuditLog stb. modellek docblockjait a saját
  * kulcsstruktúrájukról.
  *
  * Használja: App\Services\AuditLogService, PaymentRecordService,
- * UserNotificationService, ChatService, ModerationEvidenceService.
+ * UserNotificationService.
  *
  * IDE-figyelmeztetés a hívó oldalakon: a *Model::query()/::onRegion() a
  * baopham/dynamodb csomagban ténylegesen DynamoDbQueryBuilder-t ad vissza

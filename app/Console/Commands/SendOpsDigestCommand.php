@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Enums\AiUsageFeature;
 use App\Enums\AppealStatus;
 use App\Enums\ErrorStatus;
-use App\Enums\EventInvitePlan;
 use App\Enums\ReportStatus;
 use App\Enums\SubscriptionPlan;
 use App\Enums\WithdrawalRequestStatus;
@@ -112,7 +111,7 @@ class SendOpsDigestCommand extends Command
      */
     private function activeSubscriptionsWithUnknownPrice(): int
     {
-        return collect([SubscriptionPlan::class, EventInvitePlan::class])->sum(
+        return collect([SubscriptionPlan::class])->sum(
             fn (string $planLadder): int => Subscription::query()
                 ->where('type', $planLadder::subscriptionType())
                 ->whereIn('stripe_status', [StripeSubscription::STATUS_ACTIVE, StripeSubscription::STATUS_TRIALING, StripeSubscription::STATUS_PAST_DUE])

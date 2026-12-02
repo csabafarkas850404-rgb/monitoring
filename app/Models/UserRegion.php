@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Cache;
  *
  * A cached()/recordRegion() innen (nem hívónkénti duplikált cache-logikából)
  * szolgálja ki mind a EnsureRegionSwitchCooldown-t, mind a
- * App\Services\ChatService cross-region Redis-routingját, hogy a cache-kulcs
+ * a cross-region Redis-routingot, hogy a cache-kulcs
  * és -invalidáció garantáltan egy helyen, egyszer legyen definiálva.
  */
 #[Fillable(['user_id', 'region_code', 'switched_at'])]

@@ -13,8 +13,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * userből épül; a profil hiányában is válaszol (üres mezők, onboarding_step:
  * details).
  *
- * A gender_editable / birthdate_editable jelzi, hogy a mező még megadható (az
- * egyszer megadott nem és születési dátum nem módosítható).
+ * A birthdate_editable jelzi, hogy a mező még megadható (az egyszer megadott
+ * születési dátum nem módosítható).
  *
  * @mixin User
  */
@@ -30,14 +30,10 @@ class ProfileResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'gender' => $profile?->gender?->value,
             'birthdate' => $profile?->birthdate?->toDateString(),
-            'looking_for' => $profile?->looking_for?->value,
             'avatar_url' => $profile?->avatarUrl(),
-            'illustrated_avatar_key' => $profile?->illustrated_avatar_key?->value,
             'onboarding_step' => OnboardingStep::forProfile($profile)->value,
             'profile_complete' => $profile?->isComplete() ?? false,
-            'gender_editable' => $profile?->gender === null,
             'birthdate_editable' => $profile?->birthdate === null,
         ];
     }

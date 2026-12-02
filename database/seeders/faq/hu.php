@@ -7,7 +7,7 @@
  * tartalmaznia (lásd Database\Seeders\FaqSeeder, Tests\Feature\FaqSeederTest).
  *
  * A ":placeholder" alakú értékeket a seeder a futáskori konfigurációból tölti
- * ki (pl. :radius_km, :chat_ttl_minutes, :limit_free) - így a szöveg mindig az
+ * ki (pl. :min_age, :session_minutes, :withdrawal_days) - így a szöveg mindig az
  * aktuális beállításokat mutatja. A válaszokban csak a Trix-szerkesztő és a
  * App\Services\LegalDocumentSanitizer által is elfogadott HTML szerepelhet
  * (strong, em, ul, ol, li, a[href]), hogy az admin felületen szerkeszthető
@@ -19,11 +19,11 @@ return [
         'items' => [
             'what-is-it' => [
                 'question' => 'Mire való ez az oldal?',
-                'answer' => 'Ez egy ismerkedési alkalmazás: a <strong>Felfedezés</strong> oldalon azokat a felhasználókat mutatjuk, akik a közeledben (:radius_km km-es körzetben) vannak. Ha két ember kölcsönösen lájkolja egymást, létrejön a <strong>match</strong>, és ettől kezdve üzenhetnek egymásnak. Akivel személyesen találkoztál, azzal QR-kóddal is azonnal összekapcsolódhatsz.',
+                'answer' => 'Ez egy webalkalmazás, amit fiók létrehozása után használhatsz. Állítsd be a profilodat, használd a csomagod funkcióit, a fiókodat, az előfizetésedet és a számlázási adataidat pedig a fiókmenüből kezelheted.',
             ],
             'is-it-free' => [
                 'question' => 'Ingyenes a használat?',
-                'answer' => 'Igen, a regisztráció és az alapfunkciók ingyenesek. Az ingyenes (Free) csomaggal havonta :limit_free lájkot adhatsz le. Ha ennél többre van szükséged, választhatsz fizetős csomagot (Standard, Premium vagy Platinum) - ezek nagyobb vagy korlátlan havi keretet, a Platinum pedig kézi helyzetválasztást is ad. Az árakat a saját pénznemedben a nevedre kattintva, az <strong>„Előfizetéseim”</strong> oldal <strong>„Csomagok megtekintése”</strong> gombjával éred el.',
+                'answer' => 'Igen, a regisztráció és az alapfunkciók ingyenesek (Free csomag). Ha többre van szükséged, fizetős csomagot (Standard, Premium vagy Platinum) választhatsz, magasabb korlátokkal és további funkciókkal. Az árakat a saját pénznemedben a csomagválasztó oldalon láthatod.',
             ],
             'minimum-age' => [
                 'question' => 'Hány évesen használhatom az oldalt?',
@@ -31,7 +31,7 @@ return [
             ],
             'devices' => [
                 'question' => 'Milyen eszközön és böngészőben működik?',
-                'answer' => 'Az oldal böngészőben működik, számítógépen, tableten és mobilon is. Egy modern böngésző (Chrome, Firefox, Safari, Edge) friss verzióját ajánljuk, bekapcsolt JavaScripttel és sütikkel. A helyzetmegosztáshoz és a push értesítésekhez a böngésző engedélye is kell - ezt az első bekapcsoláskor kéri.',
+                'answer' => 'Az oldal számítógépen, táblagépen és telefonon is működik webböngészőben. Javasoljuk egy modern böngésző (Chrome, Firefox, Safari, Edge) naprakész verzióját, bekapcsolt JavaScripttel és sütikkel. A push értesítésekhez a böngésző engedélye is kell - ezt az első bekapcsoláskor kéri.',
             ],
             'language' => [
                 'question' => 'Hogyan változtathatom meg a nyelvet?',
@@ -66,10 +66,6 @@ return [
             'how-to-register' => [
                 'question' => 'Hogyan tudok regisztrálni?',
                 'answer' => 'Kattints a <strong>„Regisztráció”</strong> menüpontra. Választhatsz:<ul><li>Google- vagy Facebook-fiókkal (<strong>„Google belépés”</strong>, <strong>„Facebook belépés”</strong>),</li><li>telefonszámmal, ha az oldalon látod a <strong>„Regisztráció telefonszámmal”</strong> gombot,</li><li>vagy e-mail címmel és jelszóval az űrlapon.</li></ul>Mindegyik esetben megadod a becenevedet, a születési dátumodat és azt az országot, amelynek jogi dokumentumait elfogadod. E-mailes regisztráció után a fiókodat a kiküldött levélben lévő linkkel kell aktiválnod.',
-            ],
-            'required-data' => [
-                'question' => 'Milyen adatokat kell megadnom?',
-                'answer' => 'A regisztrációhoz: becenév, születési dátum, e-mail cím, jelszó (e-mailes regisztrációnál) és ország. Utána a profil kitöltésénél a nemed megadása kötelező, a „Kit keresel?” beállítás és a profilkép nem kötelező. Más felhasználók csak a becenevedet és a profilképedet látják.',
             ],
             'password-rules' => [
                 'question' => 'Milyen jelszót kell megadnom?',
@@ -118,10 +114,6 @@ return [
             'marketing-consent' => [
                 'question' => 'Kötelező elfogadni a marketing hozzájárulást?',
                 'answer' => 'Nem. Az Adatkezelési Nyilatkozat és az Általános Szerződési Feltételek elfogadása kötelező, a marketing hozzájárulás viszont önkéntes - nélküle is teljes értékűen használhatod az oldalt. Ha van közzétett marketing nyilatkozat, később a <strong>„Fiókom”</strong> oldal <strong>„Marketing hozzájárulás”</strong> kártyáján bármikor megadhatod vagy visszavonhatod.',
-            ],
-            'after-registration' => [
-                'question' => 'Mi a teendőm a regisztráció után?',
-                'answer' => '<ol><li>Erősítsd meg az e-mail címedet a kiküldött levélben lévő linkkel (:verify_link_minutes percig érvényes).</li><li>Töltsd ki a profilodat - a nemed megadása kötelező, enélkül a többi oldal nem érhető el.</li><li>Kapcsold be a helyzetmegosztást, hogy a <strong>Felfedezés</strong> oldalon lásd a közeledben lévőket, és ők is lássanak téged.</li></ol>',
             ],
         ],
     ],
@@ -237,17 +229,9 @@ return [
     'profile' => [
         'title' => 'Profil',
         'items' => [
-            'complete-profile-first' => [
-                'question' => 'Miért irányít mindig a Profil oldalra?',
-                'answer' => 'Az oldal használatához előbb ki kell töltened a profilodat: legalább a nemedet meg kell adnod, és a <strong>„Mentés”</strong> gombbal el kell mentened. Amíg ez nincs meg, minden más oldal ide irányít vissza.',
-            ],
-            'what-others-see' => [
-                'question' => 'Mit látnak rólam a többiek?',
-                'answer' => 'A Felfedezésben, a Matchek között és az Üzenetekben a becenevedet és a profilképedet (vagy az illusztrált avatarodat). A matcheid ezen felül azt is látják, hogy épp online vagy-e. Az e-mail címedet, a telefonszámodat, a születési dátumodat, a nemedet és a pontos helyzetedet senki sem látja.',
-            ],
             'change-nickname' => [
                 'question' => 'Hogyan változtathatom meg a becenevemet?',
-                'answer' => 'Kattints a nevedre, majd a <strong>„Profilom”</strong> menüpontra, írd át a <strong>„Becenév”</strong> mezőt, és kattints a <strong>„Mentés”</strong> gombra. Bármikor módosíthatod; a matcheid az új nevet látják.',
+                'answer' => 'Kattints a nevedre, majd a <strong>„Profilom”</strong> menüpontra, írd át a <strong>„Becenév”</strong> mezőt, és kattints a <strong>„Mentés”</strong> gombra. Bármikor módosíthatod.',
             ],
             'upload-photo' => [
                 'question' => 'Hogyan tölthetek fel profilképet?',
@@ -257,245 +241,13 @@ return [
                 'question' => '„Nem sikerült feltölteni a képet.” Mi lehet a gond?',
                 'answer' => '<ul><li>A kép túl nagy: legfeljebb 8 MB és 2048 × 2048 pixel lehet - kicsinyítsd le, vagy készíts róla képernyőképet.</li><li>A formátum nem támogatott (például az iPhone HEIC képei): mentsd el JPG-ként.</li><li>Rövid idő alatt túl sok képet töltöttél fel: várj néhány percet.</li></ul>',
             ],
-            'illustrated-avatar' => [
-                'question' => 'Választhatok fénykép helyett illusztrált avatart?',
-                'answer' => 'Igen. A <strong>„Profilom”</strong> oldalon a <strong>„...vagy válassz egy illusztrált avatart”</strong> résznél a „Férfiak” és „Nők” fülön, a „Klasszikus” és „Pajkos” csoportokból választhatsz - egy kattintással beállítja.',
-            ],
-            'remove-photo' => [
-                'question' => 'Törölhetem a profilképemet?',
-                'answer' => 'Igen. A <strong>„Profilom”</strong> oldalon a profilkép alatt kattints a <strong>„Profilkép eltávolítása”</strong> gombra, és erősítsd meg. A feltöltött képet a tárhelyről is töröljük, és helyette a neved kezdőbetűje jelenik meg. Ha csak cserélni szeretnéd, tölts fel új képet vagy válassz illusztrált avatart - a régi képet ilyenkor is töröljük.',
-            ],
             'photo-rules' => [
                 'question' => 'Milyen képet tölthetek fel?',
                 'answer' => 'Csak saját magadról készült, vállalható képet. Tilos a meztelenséget, erőszakot vagy sértő tartalmat ábrázoló kép, valamint más ember fényképe. Az ilyen profilokat a felhasználók bejelenthetik, és a szabályszegés a fiók felfüggesztésével járhat.',
             ],
-            'change-gender' => [
-                'question' => 'Megváltoztathatom a nememet a profilban?',
-                'answer' => 'A nemet a profil első kitöltésekor egyszer lehet megadni, utána a felületen nem módosítható. Ha tévesen adtad meg, írj nekünk a <strong>„Hibabejelentés”</strong> oldalon a „Profil” kategóriában.',
-            ],
-            'looking-for' => [
-                'question' => 'Mire való a „Kit keresel?” beállítás?',
-                'answer' => 'Itt adhatod meg, kiket szeretnél látni: „Férfit”, „Nőt” vagy „Bárkit”. A szűrés kölcsönös: csak olyanokat mutatunk, akiknek a neme megfelel a te beállításodnak, és akiknek a beállítása a te nemedet is elfogadja. „Nincs megadva” esetén a te oldaladról nem szűrünk. Bármikor módosíthatod, a Felfedezés a következő betöltéskor már az új beállítással működik.',
-            ],
             'change-birthdate' => [
                 'question' => 'Megváltoztathatom a születési dátumomat?',
                 'answer' => 'Nem, a születési dátum a regisztráció után nem módosítható. Ha elírtad, írj nekünk a <strong>„Hibabejelentés”</strong> oldalon a „Profil” kategóriában.',
-            ],
-            'profile-not-saved' => [
-                'question' => 'Nem menti a profilomat. Mi a hiba?',
-                'answer' => 'Nézd meg a mezők alatt megjelenő hibaüzeneteket: a becenév kötelező, és első kitöltéskor a nem is. Ha az oldal sokáig nyitva volt, előfordulhat, hogy a munkamenet lejárt - ilyenkor frissítsd az oldalt, és mentsd újra.',
-            ],
-        ],
-    ],
-
-    'location' => [
-        'title' => 'Helyzetmegosztás',
-        'items' => [
-            'why-share' => [
-                'question' => 'Miért kell megosztanom a helyzetemet?',
-                'answer' => 'A <strong>Felfedezés</strong> a tárolt helyzetedtől számított :radius_km km-es körzetben mutat ismerkedő-jelölteket. Tárolt helyzet nélkül a Felfedezés üres marad („Oszd meg a helyzeted, hogy lásd a közeledben lévőket.”), és te sem jelensz meg mások Felfedezésében. A meglévő matcheidhez és üzeneteidhez nem kell helyzetmegosztás.',
-            ],
-            'how-to-enable' => [
-                'question' => 'Hogyan kapcsolom be a helyzetmegosztást?',
-                'answer' => 'Kattints a nevedre, majd az <strong>„Értesítések és helyzetmegosztás”</strong> menüpontra, és kapcsold be a <strong>„Helyzet megosztása”</strong> kapcsolót - vagy a Felfedezés oldalon kattints a <strong>„Helyzet megosztása”</strong> gombra. A böngésző ilyenkor engedélyt kér: válaszd az „Engedélyezés” lehetőséget.',
-            ],
-            'who-sees-location' => [
-                'question' => 'Ki látja a pontos helyzetemet?',
-                'answer' => 'Senki. A helyzetedet kizárólag a szerveren használjuk arra, hogy kiszámoljuk, kik vannak a körzetedben. A többiek sem a helyzetedet, sem a tőled mért távolságot nem látják.',
-            ],
-            'update-frequency' => [
-                'question' => 'Milyen gyakran frissül a helyzetem?',
-                'answer' => 'Amíg az oldal nyitva van a böngésződben és a megosztás be van kapcsolva, kb. :location_interval_minutes percenként ellenőrizzük, és csak akkor mentjük el, ha legalább 1 km-t mozdultál (helyben maradva naponta egyszer frissítjük az időpontját). Ha az oldal be van zárva, nem követjük a helyzetedet.',
-            ],
-            'per-device' => [
-                'question' => 'Minden eszközön külön be kell kapcsolnom?',
-                'answer' => 'Igen, a helyzetmegosztás beállítását böngészőnként tároljuk, ezért minden eszközön (és böngészőben) külön kell bekapcsolnod és engedélyezned.',
-            ],
-            'browser-blocked' => [
-                'question' => '„A böngésződben le van tiltva a helyzet-hozzáférés.” Mit tegyek?',
-                'answer' => 'Korábban megtagadtad az engedélyt. Kattints a címsor melletti lakat (vagy beállítások) ikonra, a webhely-beállításoknál engedélyezd a helyhozzáférést, majd töltsd újra az oldalt. Telefonon azt is ellenőrizd, hogy a készülék helymeghatározása be van-e kapcsolva, és a böngésző hozzáférhet-e.',
-            ],
-            'browser-unsupported' => [
-                'question' => '„A böngésződ nem támogatja a helyzet-megosztást.” Mit tegyek?',
-                'answer' => 'Használj egy modern böngészőt (Chrome, Firefox, Safari, Edge) friss verzióban. A helymeghatározás csak biztonságos (https://) kapcsolaton működik.',
-            ],
-            'turn-off' => [
-                'question' => 'Mi történik, ha kikapcsolom a helyzetmegosztást?',
-                'answer' => 'A tárolt helyzetedet azonnal töröljük (a kézzel beállított Platinum-helyzetet is): kikerülsz mások Felfedezéséből, és a te Felfedezésed is üres lesz. A meglévő matcheid és beszélgetéseid megmaradnak. A böngésző helyhozzáférési engedélye ettől megmarad - ha azt is vissza szeretnéd vonni, a címsor melletti lakat ikonnál teheted meg.',
-            ],
-            'not-visible-after-break' => [
-                'question' => 'Régóta nem használtam az oldalt. Miért nem látnak a többiek?',
-                'answer' => 'Akinek a helyzete :location_max_age_days napnál régebben frissült, az kimarad a Felfedezésből. Nyisd meg az oldalt bekapcsolt helyzetmegosztással - a következő frissítéssel újra megjelensz.',
-            ],
-            'inaccurate-location' => [
-                'question' => 'Pontatlan a helyzetem. Miért?',
-                'answer' => 'A helyzetet a böngésződ határozza meg (GPS, Wi-Fi vagy hálózat alapján). Számítógépen ez akár több kilométert is tévedhet. VPN használata torzíthatja. Telefonon kapcsold be a pontos helymeghatározást, és engedélyezd a böngészőnek.',
-            ],
-            'manual-location' => [
-                'question' => 'Megadhatom kézzel, hol vagyok (például utazás előtt)?',
-                'answer' => 'Platinum csomaggal igen: az <strong>„Értesítések és helyzetmegosztás”</strong> oldal <strong>„Helyzet módosítása”</strong> részén válassz országot, keress rá a városra, válaszd ki, majd kattints a <strong>„Helyzet beállítása”</strong> gombra. Ettől kezdve a Felfedezés és a matchelés a választott várostól számítja a :radius_km km-es körzetet, és a többiek is ott látnak. A <strong>„Vissza a valódi helyzetemhez”</strong> gombbal bármikor visszaállhatsz. Más csomaggal a <strong>„Csomagok megtekintése”</strong> gomb látszik.',
-            ],
-            'manual-location-after-platinum' => [
-                'question' => 'Mi lesz a kézzel beállított helyzetemmel, ha lejár a Platinum csomagom?',
-                'answer' => 'A következő helyzetfrissítéskor automatikusan a valódi helyzeted lép érvénybe. A <strong>„Vissza a valódi helyzetemhez”</strong> gomb csomagtól függetlenül mindig elérhető.',
-            ],
-            'city-not-listed' => [
-                'question' => 'Nem találom a városomat a kézi helyzet listájában.',
-                'answer' => 'A listában csak a nagyobb városok szerepelnek. Válaszd a hozzád legközelebbi nagyobb várost - a Felfedezés úgyis :radius_km km-es körzetben keres.',
-            ],
-        ],
-    ],
-
-    'discover' => [
-        'title' => 'Felfedezés',
-        'items' => [
-            'how-it-works' => [
-                'question' => 'Hogyan működik a Felfedezés?',
-                'answer' => 'A <strong>Felfedezés</strong> oldalon a közeledben lévő felhasználók kártyáit látod (becenév és profilkép). Ha rákattintasz egy kártyára (szívecske), lájkolod az illetőt, és a kártya eltűnik. Ha ő korábban már téged is lájkolt, azonnal létrejön a match („Új match!”); ha még nem, a „Lájkoltad!” üzenetet látod, és a match akkor jön létre, amikor ő is lájkol téged.',
-            ],
-            'who-appears' => [
-                'question' => 'Kiket mutat a Felfedezés?',
-                'answer' => 'Azokat, akik:<ul><li>a tárolt helyzetedtől :radius_km km-en belül vannak, és az elmúlt :location_max_age_days napban frissült a helyzetük,</li><li>kitöltötték a profiljukat,</li><li>kölcsönösen megfelelnek egymás „Kit keresel?” beállításának,</li><li>nincsenek felfüggesztve.</li></ul>Nem jelennek meg, akikkel már matcheltél, akiket már lájkoltál, és akikkel bármelyikőtök letiltotta a másikat. A sorrend véletlenszerű, egyszerre legfeljebb :discover_max_candidates profilt töltünk be.',
-            ],
-            'empty-list' => [
-                'question' => '„Nincs több felfedezhető profil.” Miért üres a lista?',
-                'answer' => 'Valószínűleg mindenkit lájkoltál már, aki a körzetedben megfelel a feltételeknek, vagy épp kevés felhasználó van a közeledben. Ellenőrizd a „Kit keresel?” beállításodat, nézz vissza később (új felhasználók folyamatosan érkeznek), Platinum csomaggal pedig egy másik városból is kereshetsz.',
-            ],
-            'location-required' => [
-                'question' => '„Oszd meg a helyzeted, hogy lásd a közeledben lévőket.” Mit tegyek?',
-                'answer' => 'Nincs tárolt helyzeted. Kattints az alatta lévő <strong>„Helyzet megosztása”</strong> gombra, és engedélyezd a böngészőben a helyhozzáférést. Ha hibaüzenetet kapsz, olvasd el a „Helyzetmegosztás” részt.',
-            ],
-            'undo-like' => [
-                'question' => 'Visszavonhatom a lájkomat?',
-                'answer' => 'Nem, a lájk nem vonható vissza. Ha a másik fél nem viszonozza, a lájk :like_ttl_days nap után lejár, és utána újra megjelenhettek egymásnak. Ha már létrejött a match, a Matchek oldalon leválaszthatod vagy letilthatod az illetőt.',
-            ],
-            'skip-profile' => [
-                'question' => 'Hogyan léphetek tovább valakin, aki nem tetszik?',
-                'answer' => 'Egyszerűen ne kattints rá. Nincs külön „nem tetszik” gomb, és a másik fél semmit sem tud meg erről. Az oldal újratöltésekor véletlenszerű sorrendben kapsz jelölteket.',
-            ],
-            'who-liked-me' => [
-                'question' => 'Megtudhatom, ki lájkolt engem?',
-                'answer' => 'Nem. A lájkok titkosak - csak akkor értesültök, ha kölcsönös, vagyis létrejön a match.',
-            ],
-            'like-notification' => [
-                'question' => 'Értesül a másik, ha lájkolom?',
-                'answer' => 'Nem, a lájkról nem kap értesítést. Csak a match létrejöttekor értesítjük: aki korábban lájkolt, az értesítést kap (a harang ikonnál és push értesítésben, ha bekapcsolta), aki pedig a matchet létrehozta, azonnal látja az „Új match!” üzenetet.',
-            ],
-            'monthly-limit' => [
-                'question' => '„Elérted a havi maximális match limitet.” Mit jelent?',
-                'answer' => 'A havi keret a leadott lájkokat számolja: minden új lájk egy egységet használ el, akkor is, ha nem lesz belőle match (egy QR-meghívó elfogadása is egy egység). A keret csomagonként: Free :limit_free, Standard :limit_standard, Premium :limit_premium, Platinum korlátlan. A számláló minden naptári hónap elején nullázódik; nagyobb csomagra váltva az új keret azonnal érvényes.',
-            ],
-            'cannot-match' => [
-                'question' => '„Nem hozható létre match ezzel a felhasználóval.” Miért?',
-                'answer' => 'Az illető időközben kikerülhetett a körzetedből, megváltozhatott a beállítása, letilthatta valamelyikőtök a másikat, vagy a fiókja korlátozás alatt áll. Adatvédelmi okból a pontos okot nem áruljuk el. Töltsd újra az oldalt a friss listáért.',
-            ],
-            'same-person-again' => [
-                'question' => 'Miért látok újra valakit, akit már lájkoltam vagy akivel matcheltem?',
-                'answer' => 'Két oka lehet: a viszonzatlan lájkod :like_ttl_days nap után lejárt, vagy a köztetek lévő matchet valamelyikőtök leválasztotta - ilyenkor újra megjelenhettek egymás Felfedezésében.',
-            ],
-            'filters' => [
-                'question' => 'Szűrhetek életkor vagy távolság szerint?',
-                'answer' => 'Jelenleg nem. A körzet mindenkinek :radius_km km, a nem szerinti szűrést pedig a Profil oldalon a „Kit keresel?” beállítással adhatod meg.',
-            ],
-            'new-candidates' => [
-                'question' => 'Hogyan kapok új jelölteket?',
-                'answer' => 'Töltsd újra a Felfedezés oldalt: minden betöltéskor friss, véletlenszerű listát kapsz a körzetedben elérhető, még nem lájkolt felhasználókból.',
-            ],
-        ],
-    ],
-
-    'matches' => [
-        'title' => 'Matchek',
-        'items' => [
-            'what-is-match' => [
-                'question' => 'Mi az a match?',
-                'answer' => 'A match akkor jön létre, ha két felhasználó kölcsönösen lájkolja egymást a Felfedezésben, vagy ha valaki elfogadja a másik QR-meghívóját. Ezután üzenetet küldhettek egymásnak.',
-            ],
-            'where-are-matches' => [
-                'question' => 'Hol látom a matcheimet?',
-                'answer' => 'A <strong>„Matchek”</strong> menüpontban: az újakat „Új” címke jelöli. Az <strong>„Üzenetek”</strong> oldal felső sávjában azok a matcheid látszanak, akikkel még nem beszélgettél, a bal oldali listában pedig a folyamatban lévő beszélgetések.',
-            ],
-            'new-match-notification' => [
-                'question' => 'Honnan tudom, hogy új matchem van?',
-                'answer' => 'Ha te lájkoltál előbb, értesítést kapsz a harang ikonnál (és push értesítést, ha bekapcsoltad). Ha a te lájkod hozta létre a matchet, azonnal megjelenik az „Új match!” üzenet. A Matchek oldalon az új matcheket „Új” címke jelöli.',
-            ],
-            'unmatch' => [
-                'question' => 'Hogyan szüntethetek meg egy matchet?',
-                'answer' => 'A <strong>„Matchek”</strong> oldalon nyisd meg a kártya menüjét, és válaszd a <strong>„Leválasztás”</strong> lehetőséget, majd erősítsd meg. A match és a teljes beszélgetésetek mindkettőtöknél törlődik, és nem tudtok többé üzenni egymásnak. Később a Felfedezésben újra találkozhattok; ha ezt sem szeretnéd, válaszd a <strong>„Letiltás”</strong> lehetőséget.',
-            ],
-            'unmatch-vs-block' => [
-                'question' => 'Mi a különbség a leválasztás és a letiltás között?',
-                'answer' => '<ul><li><strong>Leválasztás:</strong> megszűnik a match, és törlődik a beszélgetés, de később újra lájkolhatjátok egymást.</li><li><strong>Letiltás:</strong> ugyanez, és ezen felül többé nem jelentek meg egymás Felfedezésében, nem matchelhettek és nem üzenhettek egymásnak - mindkét irányban.</li></ul>A másik felet egyik esetben sem értesítjük külön.',
-            ],
-            'match-disappeared' => [
-                'question' => 'Eltűnt egy matchem. Mi történt?',
-                'answer' => 'A másik fél leválasztotta vagy letiltotta a matcheteket, törölte a fiókját, vagy a fiókját felfüggesztettük. Adatvédelmi okból nem áruljuk el, melyik történt. A beszélgetés ilyenkor nem állítható vissza.',
-            ],
-            'match-limit' => [
-                'question' => 'Van korlátja a matchek számának?',
-                'answer' => 'A matchek számának nincs korlátja, a havi keret a leadott lájkokra (és a QR-meghívók elfogadására) vonatkozik. A Matchek és az Üzenetek oldal a legutóbbi aktivitás szerinti legfrissebb :max_listed_matches matchet listázza.',
-            ],
-            'rematch' => [
-                'question' => 'Újra matchelhetünk egy leválasztás után?',
-                'answer' => 'Igen, ha mindketten újra lájkoljátok egymást a Felfedezésben (és a körzetetekben vagytok). A korábbi beszélgetés ilyenkor sem jön vissza. Letiltás után erre nincs lehetőség.',
-            ],
-        ],
-    ],
-
-    'chat' => [
-        'title' => 'Üzenetek',
-        'items' => [
-            'who-can-message' => [
-                'question' => 'Kinek írhatok üzenetet?',
-                'answer' => 'Csak a matcheidnek. Ha nincs match köztetek (vagy valamelyikőtök letiltotta a másikat), nem küldhettek egymásnak üzenetet.',
-            ],
-            'start-conversation' => [
-                'question' => 'Hogyan kezdhetek beszélgetést?',
-                'answer' => 'Nyisd meg az <strong>„Üzenetek”</strong> oldalt, és a felső sávban kattints arra a matchedre, akivel még nem beszélgettél. Írd be az üzenetet („Írj üzenetet...”), majd kattints a <strong>„Küldés”</strong> gombra, vagy nyomj Entert.',
-            ],
-            'messages-disappeared' => [
-                'question' => 'Miért tűntek el az üzeneteim?',
-                'answer' => 'Az üzenetek a magánszféra védelmében az elküldésük után :chat_ttl_minutes perccel automatikusan törlődnek - ilyenkor a beszélgetéslistában „Az üzenetek lejártak” felirat látszik. A beszélgetés akkor is törlődik, ha valamelyikőtök leválasztja vagy letiltja a másikat. A törölt üzenetek nem állíthatók vissza.',
-            ],
-            'save-messages' => [
-                'question' => 'Elmenthetem a beszélgetést?',
-                'answer' => 'Külön mentés funkció nincs. Az <strong>„Adataim letöltése”</strong> (Fiókom oldal) a letöltés pillanatában még meglévő üzeneteidet is tartalmazza, de az üzenetek :chat_ttl_minutes perc után amúgy is törlődnek.',
-            ],
-            'message-length' => [
-                'question' => 'Milyen hosszú lehet egy üzenet, és küldhetek képet?',
-                'answer' => 'Egy üzenet legfeljebb 2000 karakter lehet. Az emoji gombbal hangulatjeleket is beszúrhatsz. Képet, fájlt vagy hangüzenetet jelenleg nem lehet küldeni.',
-            ],
-            'cannot-send' => [
-                'question' => '„Nem sikerült elküldeni az üzenetet.” Mit tegyek?',
-                'answer' => 'Ellenőrizd az internetkapcsolatodat, és töltsd újra az oldalt. Ha a hiba azt írja, hogy nem vagytok matchelve, vagy hogy valamelyikőtök letiltotta a másikat, akkor a match időközben megszűnt - ilyenkor nem küldhető több üzenet.',
-            ],
-            'read-receipts' => [
-                'question' => 'Látja a másik, hogy elolvastam az üzenetét?',
-                'answer' => 'Nem, olvasási visszaigazolást nem mutatunk. Az olvasatlan üzenetek számát csak te látod a saját oldaladon; egy beszélgetés megnyitásakor az abban lévő üzenetek olvasottá válnak.',
-            ],
-            'unread-badge' => [
-                'question' => 'Mit jelent a szám az Üzenetek menüpont mellett?',
-                'answer' => 'Az olvasatlan üzeneteid számát. Amikor megnyitod az adott beszélgetést, a szám csökken.',
-            ],
-            'online-status' => [
-                'question' => 'Mit jelent az „Online” és az „Offline” jelzés?',
-                'answer' => 'Az „Online” azt jelenti, hogy a matched épp nyitva tartja az oldalt valamelyik böngészőben (bármelyik oldalon); a bezárás után néhány percen belül vált „Offline”-ra. Az állapotodat csak a matcheid látják, és nem lehet elrejteni. Ha egy matchednél egyik jelzés sem látszik, akkor az állapota nem ismert - például mert egy másik földrajzi régióban (pl. Európán kívül) használja az alkalmazást, vagy mert a valós idejű szolgáltatás épp nem érhető el.',
-            ],
-            'realtime-unavailable' => [
-                'question' => '„A real-time szolgáltatás jelenleg nem elérhető.” Mit jelent?',
-                'answer' => 'Átmenetileg nem érhető el az azonnali üzenetkézbesítés. Az üzenetek ilyenkor is elküldhetők és megérkeznek, csak a lista nem azonnal, hanem kb. 20 másodpercenként frissül, és az online állapot sem látszik. Általában magától helyreáll - később töltsd újra az oldalt.',
-            ],
-            'new-message-notification' => [
-                'question' => 'Kapok értesítést az új üzenetekről, ha nem vagyok az oldalon?',
-                'answer' => 'Igen, ha bekapcsoltad a push értesítéseket (<strong>„Értesítések és helyzetmegosztás”</strong> oldal, vagy az Üzenetek oldalon az <strong>„Értesítések engedélyezése”</strong> gomb). Egy beszélgetésről legfeljebb :push_coalesce_seconds másodpercenként küldünk egy értesítést, hogy ne árasszunk el. Az új üzenetek nem a harang ikonnál, hanem az Üzenetek menüpont melletti számnál jelennek meg.',
-            ],
-            'older-messages' => [
-                'question' => 'Hogyan látom a korábbi üzeneteket egy beszélgetésben?',
-                'answer' => 'Görgess felfelé a beszélgetésben - a korábbi üzenetek automatikusan betöltődnek. Csak a még nem lejárt (:chat_ttl_minutes percnél frissebb) üzenetek érhetők el.',
-            ],
-            'report-from-chat' => [
-                'question' => 'Hogyan jelenthetek vagy tilthatok le valakit egy beszélgetésből?',
-                'answer' => 'A beszélgetés fejlécében nyisd meg a beszélgetés menüjét, és válaszd a <strong>„Bejelentés”</strong> vagy a <strong>„Letiltás”</strong> lehetőséget. Részletek a „Biztonság: letiltás és bejelentés” részben.',
             ],
         ],
     ],
@@ -503,21 +255,9 @@ return [
     'notifications' => [
         'title' => 'Értesítések',
         'items' => [
-            'bell' => [
-                'question' => 'Mit mutat a harang ikon?',
-                'answer' => 'Az olvasatlan értesítéseidet: az új matcheket és a csapatunktól érkező üzeneteket. Egy értesítésre kattintva megnyílik a hozzá tartozó oldal, az <strong>„Összes megjelölése olvasottként”</strong> gombbal pedig egyszerre mindet olvasottá teheted. Az új chatüzenetek nem itt, hanem az Üzenetek menüpont melletti számnál jelennek meg.',
-            ],
-            'read-notifications' => [
-                'question' => 'Hol találom a már elolvasott értesítéseket?',
-                'answer' => 'Az elolvasott értesítéseket nem őrizzük meg: amint megnyitsz egy értesítést (vagy az <strong>„Összes megjelölése olvasottként”</strong> gombra kattintasz), töröljük. Az olvasatlan értesítések :notification_ttl_days nap után automatikusan törlődnek. Az új matcheidet a <strong>„Matchek”</strong> oldalon mindig megtalálod.',
-            ],
             'enable-push' => [
                 'question' => 'Hogyan kapcsolhatom be a push értesítéseket?',
-                'answer' => 'Kattints a nevedre, majd az <strong>„Értesítések és helyzetmegosztás”</strong> menüpontra, és kapcsold be a <strong>„Push értesítések”</strong> kapcsolót; a böngésző engedélyt kér - válaszd az „Engedélyezés” lehetőséget. Az Üzenetek oldalon az <strong>„Értesítések engedélyezése”</strong> gomb ugyanezt teszi. A beállítás böngészőnként érvényes, minden eszközön külön kell bekapcsolni.',
-            ],
-            'push-content' => [
-                'question' => 'Miről kapok push értesítést?',
-                'answer' => 'Új üzenetről (beszélgetésenként legfeljebb :push_coalesce_seconds másodpercenként egyről), új matchről és a csapatunk üzeneteiről - akkor, amikor épp nincs nyitva az oldal. Ha nyitva van, az újdonságokat azonnal az oldalon látod, ilyenkor nem küldünk push értesítést.',
+                'answer' => 'Kattints a nevedre, majd az <strong>„Értesítések”</strong> menüpontra, és kapcsold be a <strong>„Push értesítések”</strong> kapcsolót; a böngésző engedélyt kér - válaszd az „Engedélyezés” lehetőséget. A beállítás böngészőnként érvényes, minden eszközön külön kell bekapcsolni.',
             ],
             'push-denied' => [
                 'question' => '„A böngésződben le vannak tiltva az értesítések ehhez az oldalhoz.” Mit tegyek?',
@@ -533,111 +273,11 @@ return [
             ],
             'disable-push' => [
                 'question' => 'Hogyan kapcsolhatom ki a push értesítéseket?',
-                'answer' => 'Az <strong>„Értesítések és helyzetmegosztás”</strong> oldalon a <strong>„Push értesítések”</strong> kapcsolóval: utána nem küldünk több push értesítést erre az eszközre. A böngésző engedélye ettől megmarad - ha azt is vissza szeretnéd vonni, a címsor melletti lakat ikonnál teheted meg. Ha a böngészőben tiltod le az értesítéseket, a kapcsoló ezt automatikusan követi.',
+                'answer' => 'Az <strong>„Értesítések”</strong> oldalon a <strong>„Push értesítések”</strong> kapcsolóval: utána nem küldünk több push értesítést erre az eszközre. A böngésző engedélye ettől megmarad - ha azt is vissza szeretnéd vonni, a címsor melletti lakat ikonnál teheted meg. Ha a böngészőben tiltod le az értesítéseket, a kapcsoló ezt automatikusan követi.',
             ],
             'emails' => [
                 'question' => 'Milyen e-maileket küldtök?',
                 'answer' => 'Csak a fiókoddal kapcsolatos leveleket: e-mail megerősítés, belépési link, jelszó-visszaállítás, e-mail cím módosítás, megerősítő kódok, fizetési problémák és a fizetés megerősítése, számlák, elállás visszaigazolása, válasz a hibabejelentésedre, bejelentésed eredménye, felfüggesztés és fellebbezési döntés. Ezek nem kapcsolhatók ki. Reklámlevelet csak a külön marketing hozzájárulásod esetén küldhetünk. A marketing hozzájárulásodat a <strong>„Fiókom”</strong> oldalon bármikor visszavonhatod.',
-            ],
-        ],
-    ],
-
-    'qr' => [
-        'title' => 'Meghívás QR-kóddal',
-        'items' => [
-            'what-is-qr' => [
-                'question' => 'Mire jó a QR-kódos meghívás?',
-                'answer' => 'Ha személyesen találkozol valakivel, megmutathatod neki a QR-kódodat: ha beolvassa és elfogadja, azonnal matchet alkottok - a Felfedezésre, a távolságra és a „Kit keresel?” beállításra nincs szükség.',
-            ],
-            'generate-qr' => [
-                'question' => 'Hogyan hozhatok létre QR-kódot?',
-                'answer' => 'Kattints a nevedre, majd a <strong>„Meghívás QR kóddal”</strong> menüpontra. Itt látod, hány kódot hozhatsz még létre ma és ebben a hónapban; az <strong>„Igen, kérem a QR kódot”</strong> gombra megjelenik a kód. A másik fél a telefonja kamerájával olvassa be.',
-            ],
-            'accept-qr' => [
-                'question' => 'Hogyan fogadhatok el egy QR-meghívót?',
-                'answer' => 'Olvasd be a kódot a telefonod kamerájával, és nyisd meg a linket. Ha nem vagy bejelentkezve, előbb lépj be vagy regisztrálj - utána visszaviszünk a meghívóhoz. Kattints az <strong>„Elfogadom”</strong> gombra: a match létrejön, és a Matchek oldalra kerülsz.',
-            ],
-            'qr-validity' => [
-                'question' => 'Meddig érvényes egy QR-kód?',
-                'answer' => '60 percig, és csak egyszer fogadható el. Az <strong>„Új QR-kód generálása”</strong> gombbal újat hozhatsz létre - ez is felhasznál egyet a keretedből.',
-            ],
-            'qr-limits' => [
-                'question' => 'Hány QR-kódot hozhatok létre?',
-                'answer' => 'Csomagonként:<ul><li>Free: naponta :qr_daily_free, havonta :qr_monthly_free,</li><li>Standard: naponta :qr_daily_standard, havonta :qr_monthly_standard,</li><li>Premium: naponta :qr_daily_premium, havonta :qr_monthly_premium,</li><li>Platinum: naponta :qr_daily_platinum, havonta korlátlan.</li></ul>Minden létrehozott kód (az újragenerált is) beleszámít. A napi keret éjfélkor, a havi a hónap első napján nullázódik.',
-            ],
-            'qr-invalid' => [
-                'question' => '„A QR-kód érvénytelen, vagy már lejárt/felhasználták.” Mit tegyek?',
-                'answer' => 'A kód lejárt (60 perc után), már valaki elfogadta, vagy a meghívó újat generált helyette. Kérd meg, hogy hozzon létre egy új kódot.',
-            ],
-            'own-qr' => [
-                'question' => '„Ez a saját QR-kódod.” Mit jelent?',
-                'answer' => 'A saját meghívódat olvastad be - ezt annak kell megmutatnod, akivel kapcsolódni szeretnél. A saját meghívó nem fogadható el.',
-            ],
-            'qr-counts-to-limit' => [
-                'question' => 'Beleszámít a QR-meghívó elfogadása a havi keretembe?',
-                'answer' => 'Igen, az elfogadó fél havi keretéből egy egységet használ (ugyanabból, amelyből a lájkok is). Ha a kereted elfogyott, a meghívót addig nem tudod elfogadni, amíg a keret új hónapban nem nullázódik, vagy nagyobb csomagra nem váltasz.',
-            ],
-            'already-connected' => [
-                'question' => '„Ezzel a felhasználóval már korábban összekapcsolódtatok.” Mit jelent?',
-                'answer' => 'Már van köztetek match, ezért nincs mit elfogadni - keresd meg őt a Matchek vagy az Üzenetek oldalon.',
-            ],
-            'cannot-connect' => [
-                'question' => '„Nem hozható létre kapcsolat ezzel a felhasználóval.” Miért?',
-                'answer' => 'Valamelyikőtök letiltotta a másikat, vagy valamelyik fiók korlátozás alatt áll. Adatvédelmi okból a pontos okot nem áruljuk el.',
-            ],
-        ],
-    ],
-
-    'safety' => [
-        'title' => 'Biztonság: letiltás és bejelentés',
-        'items' => [
-            'how-to-block' => [
-                'question' => 'Hogyan tilthatok le valakit?',
-                'answer' => 'A <strong>„Matchek”</strong> oldalon a kártya menüjében, vagy egy beszélgetés menüjében válaszd a <strong>„Letiltás”</strong> lehetőséget, és erősítsd meg.',
-            ],
-            'block-effects' => [
-                'question' => 'Mi történik, ha letiltok valakit?',
-                'answer' => 'Megszűnik a matchetek, törlődik a beszélgetésetek, és többé nem tudtok üzenni egymásnak, nem jelentek meg egymás Felfedezésében, és nem matchelhettek újra - mindkét irányban. Az online állapotodat sem látja tovább. Külön értesítést nem kap a letiltásról. A letiltást később a <strong>„Fiókom”</strong> oldal <strong>„Letiltott felhasználók”</strong> részén oldhatod fel.',
-            ],
-            'unblock' => [
-                'question' => 'Visszavonhatom a letiltást?',
-                'answer' => 'Igen. Kattints a nevedre, nyisd meg a <strong>„Fiókom”</strong> oldalt, és a <strong>„Letiltott felhasználók”</strong> kártyán kattints a <strong>„Letiltott felhasználók kezelése”</strong> gombra. A listában az illető mellett a <strong>„Letiltás feloldása”</strong> gombbal oldhatod fel a letiltást. Utána újra megjelenhettek egymás Felfedezésében, de a korábbi match és beszélgetés nem áll vissza.',
-            ],
-            'how-to-report' => [
-                'question' => 'Hogyan jelenthetek be valakit?',
-                'answer' => 'A <strong>„Matchek”</strong> oldalon a kártya menüjében a <strong>„Jelentés”</strong>, vagy egy beszélgetés menüjében a <strong>„Bejelentés”</strong> lehetőséggel. Válaszd ki az okot (Spam, Zaklatás, Hamis profil, Nem megfelelő tartalom, Kiskorú felhasználó, Egyéb), ha szeretnéd, írd le röviden, mi történt (legfeljebb 2000 karakter), majd kattints a <strong>„Bejelentés küldése”</strong> gombra.',
-            ],
-            'who-can-be-reported' => [
-                'question' => 'Kit jelenthetek be?',
-                'answer' => 'Akivel matchet alkottok, vagy aki a környékeden lévő felhasználóként megjelenhet neked. Más esetben a „Csak olyan felhasználót jelenthetsz be, akivel matchelted egymást, vagy aki a környékeden van.” üzenetet kapod.',
-            ],
-            'after-report' => [
-                'question' => 'Mi történik a bejelentésem után?',
-                'answer' => 'A moderátoraink megvizsgálják. Hogy akkor is legyen bizonyíték, ha az üzenetek közben automatikusan törlődnek, a bejelentéskor a köztetek lévő legutóbbi (legfeljebb :evidence_limit) üzenetet elmentjük a vizsgálathoz. A vizsgálat eredményéről e-mailt kapsz: vagy intézkedtünk az érintettel szemben, vagy nem találtunk szabályszegést.',
-            ],
-            'is-report-anonymous' => [
-                'question' => 'Megtudja a bejelentett, hogy én jelentettem?',
-                'answer' => 'Nem. A bejelentő kilétét nem áruljuk el; egy esetleges felfüggesztésnél az érintett csak a bejelentés okának kategóriáját látja.',
-            ],
-            'block-after-report' => [
-                'question' => 'A bejelentés le is tiltja az illetőt?',
-                'answer' => 'Nem, a bejelentés nem jár automatikus letiltással. Ha nem szeretnél vele kapcsolatban maradni, tiltsd le külön is.',
-            ],
-            'when-reported' => [
-                'question' => 'Mi történik, ha engem jelentenek be?',
-                'answer' => 'A bejelentést a moderátoraink megvizsgálják. Ha :auto_restrict_days napon belül legalább :auto_restrict_reporters különböző felhasználó jelent be, vagy valaki kiskorúság miatt jelent be, a fiókod a vizsgálat idejére automatikusan korlátozás alá kerül: nem adhatsz új lájkot és nem jöhet létre új match, de a meglévő beszélgetéseid működnek. Ha a bejelentés alaptalan, a korlátozás megszűnik; szabályszegés esetén a fiókod felfüggeszthetjük - erről e-mailt kapsz.',
-            ],
-            'safety-tips' => [
-                'question' => 'Milyen biztonsági tanácsokat érdemes betartani?',
-                'answer' => '<ul><li>Soha ne adj meg senkinek jelszót, belépési linket vagy kódot - mi sem kérünk ilyet.</li><li>Ne küldj pénzt vagy ajándékkártyát olyannak, akit csak online ismersz.</li><li>Az első találkozót nyilvános helyen tartsd, és szólj egy ismerősödnek, hová mész.</li><li>Ne ossz meg korán személyes adatokat (lakcím, munkahely).</li><li>Gyanús viselkedést jelents be, és tiltsd le az illetőt.</li></ul>',
-            ],
-            'in-danger' => [
-                'question' => 'Mit tegyek, ha veszélyben érzem magam?',
-                'answer' => 'Közvetlen veszély esetén azonnal hívd a 112-es segélyhívó számot. Utána jelentsd be és tiltsd le az érintett felhasználót, hogy megvizsgálhassuk az esetet.',
-            ],
-            'scam-suspicion' => [
-                'question' => 'Mit tegyek, ha hamis profilt vagy csalót gyanítok?',
-                'answer' => 'Jelentsd be a „Hamis profil” vagy a „Spam” indokkal, és tiltsd le. Soha ne küldj pénzt, és ne kattints gyanús linkekre, amiket egy ismeretlen küld.',
             ],
         ],
     ],
@@ -695,11 +335,11 @@ return [
             ],
             'export-data' => [
                 'question' => 'Hogyan tölthetem le az adataimat?',
-                'answer' => 'A <strong>„Fiókom”</strong> oldalon az <strong>„Adataim letöltése”</strong> gombbal egy JSON fájlt kapsz a fiókodhoz tárolt adatokról: profil, bejelentkezési módok, elfogadott jogi nyilatkozatok, számlázási adatok, számlák, előfizetések, fizetési előzmények, matchek és a még meglévő üzenetek, valamint a leadott lájkok. Óránként legfeljebb 3 alkalommal kérhető.',
+                'answer' => 'A <strong>„Fiókom”</strong> oldalon az <strong>„Adataim letöltése”</strong> gombbal egy JSON fájlt kapsz a fiókodhoz tárolt adatokról: profil, bejelentkezési módok, elfogadott jogi nyilatkozatok, számlázási adatok, számlák, előfizetések és fizetési előzmények. Óránként legfeljebb 3 alkalommal kérhető.',
             ],
             'delete-account' => [
                 'question' => 'Hogyan törölhetem a fiókomat?',
-                'answer' => 'A <strong>„Fiókom”</strong> oldal alján, a <strong>„Veszélyzóna”</strong> részen kattints a <strong>„Fiók törlése”</strong> gombra, olvasd el a tájékoztatót, pipáld be, hogy megértetted, és erősítsd meg (ehhez kérhetjük a jelszavadat vagy egy e-mailes kódot). A személyes adataid (név, e-mail cím, telefonszám, profil, kép, helyzet) törlődnek vagy anonimizálódnak, a matcheid, üzeneteid és lájkjaid törlődnek, és többé nem tudsz belépni. A törlés nem vonható vissza.',
+                'answer' => 'A <strong>„Fiókom”</strong> oldal alján, a <strong>„Veszélyzóna”</strong> részen kattints a <strong>„Fiók törlése”</strong> gombra, olvasd el a tájékoztatót, pipáld be, hogy megértetted, és erősítsd meg (ehhez kérhetjük a jelszavadat vagy egy e-mailes kódot). A személyes adataid (név, e-mail cím, telefonszám, profil, kép) törlődnek vagy anonimizálódnak, és többé nem tudsz belépni. A törlés nem vonható vissza.',
             ],
             'delete-what-remains' => [
                 'question' => 'Mi marad meg rólam a fiókom törlése után?',
@@ -713,10 +353,6 @@ return [
                 'question' => 'Regisztrálhatok újra ugyanazzal az e-mail címmel a fiókom törlése után?',
                 'answer' => 'Igen. Ha azonban a törölt fiókodnak volt vásárlása, az új fiókra :abuse_retention_months hónapig nem adunk újabb önkiszolgáló visszatérítést (a törvényi elállási jogod ettől függetlenül megmarad - ilyenkor írj az ügyfélszolgálatnak).',
             ],
-            'pause-account' => [
-                'question' => 'Szüneteltethetem a fiókomat törlés helyett?',
-                'answer' => 'Külön szüneteltetés nincs, de hasonló eredményt érsz el, ha kikapcsolod a helyzetmegosztást (így kikerülsz mások Felfedezéséből), kikapcsolod a push értesítéseket, és lemondod az előfizetésedet. A fiókod és a matcheid így megmaradnak.',
-            ],
         ],
     ],
 
@@ -725,7 +361,7 @@ return [
         'items' => [
             'plans' => [
                 'question' => 'Milyen csomagok vannak, és mit tudnak?',
-                'answer' => '<ul><li><strong>Free</strong> (ingyenes): havonta :limit_free lájk, QR-meghívó naponta :qr_daily_free, havonta :qr_monthly_free.</li><li><strong>Standard:</strong> havonta :limit_standard lájk, QR-meghívó naponta :qr_daily_standard, havonta :qr_monthly_standard.</li><li><strong>Premium:</strong> havonta :limit_premium lájk, QR-meghívó naponta :qr_daily_premium, havonta :qr_monthly_premium.</li><li><strong>Platinum:</strong> korlátlan lájk, QR-meghívó naponta :qr_daily_platinum, havonta korlátlan, és kézi helyzetválasztás (más városból is kereshetsz).</li></ul>Az aktuális havidíjakat a saját pénznemedben a Csomagok oldalon látod.',
+                'answer' => '<ul><li><strong>Free:</strong> az alapfunkciók.</li><li><strong>Standard</strong>, <strong>Premium</strong> és <strong>Platinum:</strong> egyre magasabb korlátok és további funkciók.</li></ul>A jelenlegi havi árakat a saját pénznemedben a csomagválasztó oldalon láthatod.',
             ],
             'how-to-subscribe' => [
                 'question' => 'Hogyan fizethetek elő?',
@@ -753,7 +389,7 @@ return [
             ],
             'subscription-ended' => [
                 'question' => 'Mi történik, amikor az előfizetésem megszűnik?',
-                'answer' => 'Visszakerülsz a Free csomag kereteire. A matcheid és a beszélgetéseid megmaradnak. Ha Platinummal kézi helyzetet használtál, a következő helyzetfrissítéskor a valódi helyzeted lép érvénybe.',
+                'answer' => 'Visszakerülsz a Free csomag kereteire.',
             ],
             'refund' => [
                 'question' => 'Kérhetek visszatérítést?',
@@ -845,7 +481,7 @@ return [
             ],
             'what-can-i-do' => [
                 'question' => 'Mit tehetek a felfüggesztés alatt?',
-                'answer' => 'Csak a fellebbezési oldalt éred el: itt fellebbezést nyújthatsz be, kijelentkezhetsz, és ha jogosult vagy, elállhatsz az előfizetésedtől. A felfüggesztés alatt nem jelensz meg mások Felfedezésében, és nem jöhet létre veled új match.',
+                'answer' => 'Csak a fellebbezési oldalt éred el: itt fellebbezést nyújthatsz be, kijelentkezhetsz, és ha jogosult vagy, elállhatsz az előfizetésedtől.',
             ],
             'how-to-appeal' => [
                 'question' => 'Hogyan fellebbezhetek?',
@@ -858,10 +494,6 @@ return [
             'billing-during-suspension' => [
                 'question' => 'Mi lesz az előfizetésemmel a felfüggesztés alatt?',
                 'answer' => 'Amíg a felfüggesztés tart, az előfizetésed számlázása szünetel, nem terhelünk. Ha a fellebbezésedet elutasítjuk, vagy a felfüggesztés :suspension_cancel_days napnál tovább tart elbírálás alatt álló fellebbezés nélkül, az előfizetésedet lemondjuk; a már kifizetett időszak díját ilyenkor nem térítjük vissza. A vásárlástól számított :withdrawal_days napon belül a törvényi elállási jogod a felfüggesztés alatt is megmarad („Elállás indítása”).',
-            ],
-            'restricted' => [
-                'question' => 'Nem tudok új lájkot adni („Nem hozható létre match ezzel a felhasználóval”), de a régi beszélgetéseim működnek. Miért?',
-                'answer' => 'Valószínűleg a fiókod ideiglenes korlátozás alatt áll, mert bejelentések érkeztek rád, és ezeket még vizsgáljuk. Ez idő alatt nem jöhet létre új match, a meglévő beszélgetéseid viszont működnek. Ha a bejelentések alaptalannak bizonyulnak, a korlátozás magától megszűnik.',
             ],
         ],
     ],
@@ -885,10 +517,6 @@ return [
                 'question' => 'Hogyan vonhatom vissza a marketing hozzájárulásomat?',
                 'answer' => 'Kattints a nevedre, nyisd meg a <strong>„Fiókom”</strong> oldalt, és a <strong>„Marketing hozzájárulás”</strong> kártyán kattints a <strong>„Hozzájárulás visszavonása”</strong> gombra. A visszavonás azonnal érvényes, bekerül az elfogadott nyilatkozataid naplójába, és nem érinti a fiókodat vagy a szolgáltatás használatát. Ugyanitt később újra hozzájárulhatsz a <strong>„Hozzájárulok”</strong> gombbal. A kártya csak akkor látszik, ha az országodra van közzétett marketing nyilatkozat.',
             ],
-            'what-data' => [
-                'question' => 'Milyen adatokat tároltok rólam?',
-                'answer' => 'A regisztrációs és profiladataidat (becenév, e-mail cím, születési dátum, nem, preferencia, profilkép, esetleg telefonszám), a helyzetedet (ha megosztod), a matcheidet, a lájkjaidat, a még le nem járt üzeneteidet, a jogi elfogadásaidat, valamint vásárlás esetén a számlázási és fizetési adataidat. A pontos listát az <strong>„Adataim letöltése”</strong> fájlban, a részleteket az Adatkezelési Nyilatkozatban találod.',
-            ],
             'data-sharing' => [
                 'question' => 'Továbbadjátok az adataimat?',
                 'answer' => 'Nem adjuk el az adataidat. A szolgáltatás működtetéséhez szerződött adatfeldolgozókat veszünk igénybe (például a kártyás fizetéshez a Stripe-ot, a számlázáshoz egy számlázó szolgáltatót, az SMS-ek kézbesítéséhez az Amazon Web Services-t). A Google-től és a Facebooktól csak az azonosítódat és az e-mail címedet kapjuk meg, és a nevedben sosem posztolunk. Részletek az Adatkezelési Nyilatkozatban.',
@@ -896,40 +524,6 @@ return [
             'gdpr-rights' => [
                 'question' => 'Hogyan élhetek az adatvédelmi jogaimmal?',
                 'answer' => '<ul><li><strong>Hozzáférés, adathordozhatóság:</strong> „Adataim letöltése” a Fiókom oldalon.</li><li><strong>Helyesbítés:</strong> a Profil és a Fiókom oldalon, illetve amit ott nem tudsz módosítani, azt a Hibabejelentésen keresztül.</li><li><strong>Törlés:</strong> „Fiók törlése” a Fiókom oldalon.</li><li><strong>Tiltakozás, korlátozás, egyéb kérés:</strong> írj nekünk a Hibabejelentés oldalon.</li></ul>A részleteket az Adatkezelési Nyilatkozat tartalmazza.',
-            ],
-            'message-privacy' => [
-                'question' => 'Ki látja az üzeneteimet?',
-                'answer' => 'Csak te és a beszélgetőpartnered. Az üzenetek :chat_ttl_minutes perc után automatikusan törlődnek. Kivétel: ha valamelyikőtök bejelenti a másikat, a bejelentéskor a legutóbbi (legfeljebb :evidence_limit) üzenetet elmentjük a moderátorok számára.',
-            ],
-        ],
-    ],
-
-    'travel' => [
-        'title' => 'Utazás és régióváltás',
-        'items' => [
-            'temporary-or-permanent' => [
-                'question' => 'Külföldön vagyok, és azt kérdezi, ideiglenesen vagy tartósan tartózkodom-e itt. Mit válasszak?',
-                'answer' => 'A jogi dokumentumok régiónként eltérhetnek, ezért kérdezzük. Ha csak utazol, válaszd az <strong>„Ideiglenesen tartózkodom.”</strong> lehetőséget: továbbra is a saját régiód dokumentumai érvényesek, és hazatérve ez automatikusan visszaáll. Ha végleg ide költöztél, válaszd a <strong>„Tartós tartózkodási helyem.”</strong> lehetőséget - ilyenkor az itteni dokumentumok vonatkoznak rád, és lehet, hogy el kell fogadnod őket.',
-            ],
-            'region-blocked' => [
-                'question' => '„Ez a régió átmenetileg nem elérhető.” Mit jelent?',
-                'answer' => 'Az alkalmazás földrajzi régiónként (például Európában és Amerikában) külön szervereken fut. Ha a fiókod a valóságban lehetségesnél gyorsabban vált régiót, óvatosságból az új régióból :region_cooldown_minutes percig korlátozzuk a hozzáférést (a legutóbbi váltástól számítva). Az oldalon látod, mikortól használhatod; addig az előző régiódban korlátozás nélkül használhatod. Gyakran VPN okozza - kapcsold ki.',
-            ],
-            'vpn' => [
-                'question' => 'Használhatok VPN-t?',
-                'answer' => 'Nem tiltjuk, de nem ajánljuk: a VPN miatt rossz országot érzékelhetünk, ami felesleges régiós kérdéseket, más jogi dokumentumokat és pénznemet, ideiglenes régiós korlátozást, valamint pontatlan helyzetet okozhat.',
-            ],
-            'discover-abroad' => [
-                'question' => 'Kiket mutat a Felfedezés utazás közben?',
-                'answer' => 'Bekapcsolt helyzetmegosztás mellett a jelenlegi helyzeted :radius_km km-es körzetében lévőket. Platinum csomaggal utazás előtt kézzel is beállíthatod a célvárost az <strong>„Értesítések és helyzetmegosztás”</strong> oldal <strong>„Helyzet módosítása”</strong> részén.',
-            ],
-            'chat-other-region' => [
-                'question' => 'Beszélgethetek olyan matchemmel, aki másik régióban van?',
-                'answer' => 'Igen, az üzenetek ilyenkor is megérkeznek. Az online állapota viszont nem mindig látszik.',
-            ],
-            'currency-abroad' => [
-                'question' => 'Külföldön más pénznemben látom az árakat. Miért?',
-                'answer' => 'Amíg nincs megadott számlázási címed, a pénznemet a jelenlegi tartózkodási helyed alapján választjuk. Ha a számlázási adataidat elmented, attól kezdve a számlázási címed országa határozza meg.',
             ],
         ],
     ],

@@ -11,9 +11,9 @@ use Illuminate\Http\Request;
 
 /**
  * A regisztráció utáni kötelező onboarding a mobil API-n (a webes
- * OnboardingController megfelelője): az állapot lekérése és az 1. lépés (becenév,
- * születési dátum, nem) mentése. A 2. lépés (profilkép) az Api\ProfileController
- * avatar-végpontjaival történik. Amíg a profil nem kész, a funkció-végpontok
+ * OnboardingController megfelelője): az állapot lekérése és a lépés (becenév,
+ * születési dátum) mentése. A profilkép opcionális (Api\ProfileController
+ * avatar-végpontjai). Amíg a profil nem kész, a funkció-végpontok
  * 403 profile_incomplete hibát adnak; az onboarding és a profil végpontjai
  * ettől mentesek.
  */
@@ -31,8 +31,8 @@ class OnboardingController extends Controller
     }
 
     /**
-     * Idempotens: ha a személyes adatok már megvannak, nem ír (a nem és a
-     * születési dátum utólag nem módosítható), és a jelenlegi állapotot adja.
+     * Idempotens: ha a személyes adatok már megvannak, nem ír (a születési dátum
+     * utólag nem módosítható), és a jelenlegi állapotot adja.
      */
     public function storeDetails(StoreOnboardingDetailsRequest $request, ProfileService $profiles): OnboardingResource
     {

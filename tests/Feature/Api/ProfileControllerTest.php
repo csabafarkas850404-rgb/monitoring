@@ -2,8 +2,6 @@
 
 namespace Tests\Feature\Api;
 
-use App\Enums\Gender;
-use App\Enums\IllustratedAvatar;
 use App\Models\Profile;
 use App\Models\User;
 use App\Services\AccessTokenBlacklist;
@@ -30,21 +28,17 @@ class ProfileControllerTest extends TestCase
     public function test_it_returns_the_own_profile(): void
     {
         $user = User::factory()->create(['name' => 'Anna']);
-        $user->profile->forceFill(['gender' => Gender::Female, 'birthdate' => '1995-04-03', 'illustrated_avatar_key' => IllustratedAvatar::Female2])->save();
+        $user->profile->forceFill(['birthdate' => '1995-04-03', 'avatar_path' => 'avatars/anna.webp'])->save();
 
         $this->getJson('/api/v1/profile', $this->bearer($user))
             ->assertOk()
             ->assertExactJson(['data' => [
                 'id' => $user->id,
                 'name' => 'Anna',
-                'gender' => 'female',
                 'birthdate' => '1995-04-03',
-                'looking_for' => 'both',
-                'avatar_url' => asset('images/avatars/female-2.svg'),
-                'illustrated_avatar_key' => 'female-2',
+                'avatar_url' => $user->profile->fresh()->avatarUrl(),
                 'onboarding_step' => 'complete',
                 'profile_complete' => true,
-                'gender_editable' => false,
                 'birthdate_editable' => false,
             ]]);
     }
@@ -57,7 +51,7 @@ class ProfileControllerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.onboarding_step', 'details')
             ->assertJsonPath('data.profile_complete', false)
-            ->assertJsonPath('data.gender_editable', true)
+            ->assertJsonPath('data.birthdate_editable', true)
             ->assertJsonPath('data.avatar_url', null);
     }
 
@@ -88,19 +82,18 @@ class ProfileControllerTest extends TestCase
         $this->assertSame('Új név', $user->fresh()->name);
     }
 
-    public function test_it_sets_the_gender_and_birthdate_while_they_are_missing(): void
+    public function test_it_sets_the_birthdate_while_it_is_missing(): void
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->patchJson('/api/v1/profile', ['name' => 'Béla', 'gender' => 'male', 'birthdate' => '1990-01-02'], $this->bearer($user))
+        $this->patchJson('/api/v1/profile', ['name' => 'Béla', 'birthdate' => '1990-01-02'], $this->bearer($user))
             ->assertOk()
-            ->assertJsonPath('data.gender', 'male')
             ->assertJsonPath('data.birthdate', '1990-01-02')
-            ->assertJsonPath('data.onboarding_step', 'avatar')
-            ->assertJsonPath('data.gender_editable', false);
+            ->assertJsonPath('data.onboarding_step', 'complete')
+            ->assertJsonPath('data.birthdate_editable', false);
 
         $profile = Profile::where('user_id', $user->id)->first();
-        $this->assertSame(Gender::Male, $profile->gender);
+        $this->assertSame('1990-01-02', $profile->birthdate->toDateString());
     }
 
     public function test_a_name_only_update_does_not_create_an_empty_profile_row(): void
@@ -112,27 +105,26 @@ class ProfileControllerTest extends TestCase
         $this->assertDatabaseMissing('profiles', ['user_id' => $user->id]);
     }
 
-    public function test_an_already_set_gender_and_birthdate_cannot_be_changed_but_the_same_value_is_accepted(): void
+    public function test_an_already_set_birthdate_cannot_be_changed_but_the_same_value_is_accepted(): void
     {
         $user = User::factory()->create();
-        $user->profile->forceFill(['gender' => Gender::Female, 'birthdate' => '1995-04-03'])->save();
+        $user->profile->forceFill(['birthdate' => '1995-04-03'])->save();
 
-        $this->patchJson('/api/v1/profile', ['gender' => 'male', 'birthdate' => '1990-01-01'], $this->bearer($user))
+        $this->patchJson('/api/v1/profile', ['birthdate' => '1990-01-01'], $this->bearer($user))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['gender', 'birthdate'])
+            ->assertJsonValidationErrors(['birthdate'])
             ->assertJsonPath('error', 'validation_failed');
 
-        $this->patchJson('/api/v1/profile', ['gender' => 'female', 'birthdate' => '1995-04-03'], $this->bearer($user))->assertOk();
-        $this->assertSame(Gender::Female, $user->profile->fresh()->gender);
+        $this->patchJson('/api/v1/profile', ['birthdate' => '1995-04-03'], $this->bearer($user))->assertOk();
     }
 
     public function test_it_validates_the_fields(): void
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->patchJson('/api/v1/profile', ['name' => '', 'gender' => 'robot', 'birthdate' => now()->subYears(10)->toDateString()], $this->bearer($user))
+        $this->patchJson('/api/v1/profile', ['name' => '', 'birthdate' => now()->subYears(10)->toDateString()], $this->bearer($user))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'gender', 'birthdate']);
+            ->assertJsonValidationErrors(['name', 'birthdate']);
     }
 
     public function test_profile_updates_are_throttled_like_the_web_route(): void
@@ -147,17 +139,16 @@ class ProfileControllerTest extends TestCase
         $this->patchJson('/api/v1/profile', ['name' => 'Név'], $headers)->assertTooManyRequests();
     }
 
-    public function test_it_uploads_an_avatar_and_replaces_the_illustrated_one(): void
+    public function test_it_uploads_an_avatar(): void
     {
         Storage::fake(Profile::AVATAR_DISK);
         $user = User::factory()->create();
 
         $response = $this->post('/api/v1/profile/avatar', ['avatar' => UploadedFile::fake()->image('avatar.jpg', 480, 480)], $this->bearer($user) + ['Accept' => 'application/json', 'Content-Type' => 'multipart/form-data']);
 
-        $response->assertOk()->assertJsonPath('data.illustrated_avatar_key', null);
+        $response->assertOk();
         $profile = $user->profile->fresh();
         $this->assertNotNull($profile->avatar_path);
-        $this->assertNull($profile->illustrated_avatar_key);
         Storage::disk(Profile::AVATAR_DISK)->assertExists($profile->avatar_path);
         $this->assertSame($profile->avatarUrl(), $response->json('data.avatar_url'));
     }
@@ -184,63 +175,17 @@ class ProfileControllerTest extends TestCase
             ->assertJsonValidationErrors(['avatar']);
     }
 
-    public function test_it_selects_an_illustrated_avatar_and_removes_the_avatar(): void
+    public function test_the_avatar_can_be_removed_and_removal_is_idempotent(): void
     {
         Storage::fake(Profile::AVATAR_DISK);
         $user = User::factory()->create();
-
-        $this->postJson('/api/v1/profile/avatar/illustrated', ['key' => 'female-cheeky-dark-7'], $this->bearer($user))
-            ->assertOk()
-            ->assertJsonPath('data.illustrated_avatar_key', 'female-cheeky-dark-7')
-            ->assertJsonPath('data.avatar_url', asset('images/avatars/female-cheeky-dark-7.svg'));
+        $user->profile->forceFill(['avatar_path' => 'avatars/x.webp'])->save();
 
         $this->deleteJson('/api/v1/profile/avatar', [], $this->bearer($user))
             ->assertOk()
-            ->assertJsonPath('data.avatar_url', null)
-            ->assertJsonPath('data.onboarding_step', 'avatar')
-            ->assertJsonPath('data.profile_complete', false);
+            ->assertJsonPath('data.avatar_url', null);
 
-        // Idempotens
         $this->deleteJson('/api/v1/profile/avatar', [], $this->bearer($user))->assertOk();
-    }
-
-    public function test_selecting_an_unknown_illustrated_avatar_is_rejected(): void
-    {
-        $user = User::factory()->create();
-
-        $this->postJson('/api/v1/profile/avatar/illustrated', ['key' => 'nope'], $this->bearer($user))
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['key']);
-    }
-
-    public function test_the_avatar_endpoints_work_without_a_finished_profile(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-
-        $this->postJson('/api/v1/profile/avatar/illustrated', ['key' => 'male-1'], $this->bearer($user))
-            ->assertOk()
-            ->assertJsonPath('data.illustrated_avatar_key', 'male-1');
-    }
-
-    public function test_the_avatar_catalog_defaults_to_the_users_gender_and_can_be_filtered(): void
-    {
-        $user = User::factory()->create();
-        $user->profile->forceFill(['gender' => Gender::Female])->save();
-
-        $own = $this->getJson('/api/v1/profile/avatars', $this->bearer($user))->assertOk();
-        $this->assertNotEmpty($own->json('data'));
-        $this->assertSame(['female'], array_values(array_unique(array_column($own->json('data'), 'gender'))));
-        $this->assertContains('cheeky', array_column($own->json('data'), 'group'));
-        $own->assertJsonFragment(['key' => 'female-1', 'url' => asset('images/avatars/female-1.svg'), 'gender' => 'female', 'group' => 'classic']);
-
-        $male = $this->getJson('/api/v1/profile/avatars?gender=male', $this->bearer($user))->assertOk();
-        $this->assertSame(['male'], array_values(array_unique(array_column($male->json('data'), 'gender'))));
-
-        $withoutProfile = User::factory()->withoutProfile()->create();
-        $all = $this->getJson('/api/v1/profile/avatars', $this->bearer($withoutProfile))->assertOk();
-        $this->assertCount(count(IllustratedAvatar::cases()), $all->json('data'));
-
-        $this->getJson('/api/v1/profile/avatars?gender=x', $this->bearer($user))->assertUnprocessable();
     }
 
     public function test_the_mutating_endpoints_reject_a_logged_out_token(): void

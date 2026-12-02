@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\IllustratedAvatar;
 use App\Exceptions\AvatarUploadFailedException;
-use App\Http\Requests\SelectIllustratedAvatarRequest;
 use App\Http\Requests\UpdateAvatarRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\Profile;
@@ -20,11 +18,8 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
-     * A /profile a regisztráció utáni kötelező onboarding-lépés (nem
-     * kitöltött profil esetén ide irányít az EnsureProfileIsComplete
-     * middleware), de a profil kitöltése után is elérhető marad - ez az
-     * önálló oldal a profilkép (és a nem) kezelésére, elkülönítve a
-     * fiókbeállításoktól (/account).
+     * A /profile önálló oldal a profil (név, születési dátum, profilkép)
+     * kezelésére, elkülönítve a fiókbeállításoktól (/account).
      *
      * A születési dátum az első mentésig még csak a session-ben van (lásd
      * Profile::SESSION_BIRTHDATE_KEY) - ilyenkor azt mutatjuk. Ha sehol
@@ -48,15 +43,9 @@ class ProfileController extends Controller
      * mentést (lásd Profile::SESSION_BIRTHDATE_KEY,
      * App\Http\Controllers\Auth\RegisterController és
      * App\Http\Controllers\Auth\SocialLoginController) - itt íródik be
-     * véglegesen a Profile-ba, a nemmel együtt. A "kit keresel" nem itt
-     * állítható: az a Felfedezés szűrőjének része (DiscoverController::
-     * updateFilter()).
-     *
-     * A nem - a születési dátumhoz hasonlóan - csak egyszer, az onboarding
-     * során állítható be: ha már meg van adva, a UI-on nem is szerkeszthető
-     * (lásd profile/edit.blade.php), a validáció pedig emiatt csak addig
-     * kéri kötelezően, amíg nincs kitöltve - utána a request-ben esetlegesen
-     * érkező gender értéket figyelmen kívül hagyjuk.
+     * véglegesen a Profile-ba. A születési dátum csak egyszer állítható be:
+     * ha már meg van adva, a UI-on nem is szerkeszthető (lásd
+     * profile/edit.blade.php).
      */
     public function update(UpdateProfileRequest $request, ProfileService $profiles): RedirectResponse
     {
@@ -91,27 +80,13 @@ class ProfileController extends Controller
     }
 
     /**
-     * A profilkép (feltöltött fotó vagy illusztrált avatar) eltávolítása - a
-     * user utána a kezdőbetűs helyettesítővel jelenik meg.
+     * A profilkép eltávolítása - a user utána a kezdőbetűs helyettesítővel
+     * jelenik meg.
      */
     public function destroyAvatar(Request $request, AvatarService $avatars): RedirectResponse
     {
         $avatars->remove($request->user());
 
         return redirect()->route('profile.edit')->with('success', __('profile.avatar_removed'));
-    }
-
-    /**
-     * A feltöltés alternatívája - egy előre legyártott, illusztrált avatart
-     * választ a user (lásd App\Enums\IllustratedAvatar), ha nem szeretne
-     * valódi fényképet megosztani.
-     */
-    public function selectIllustratedAvatar(SelectIllustratedAvatarRequest $request, AvatarService $avatars): JsonResponse
-    {
-        $validated = $request->validated();
-
-        $profile = $avatars->selectIllustrated($request->user(), IllustratedAvatar::from($validated['key']));
-
-        return response()->json(['avatarUrl' => $profile->avatarUrl()]);
     }
 }

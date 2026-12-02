@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\DTOs\BillingAddressData;
-use App\Enums\EventInvitePlan;
 use App\Enums\SubscriptionPlan;
 use App\Http\Controllers\PaymentController;
 use App\Models\BillingAccount;
@@ -15,7 +14,6 @@ use App\Notifications\ImmediatePerformanceConfirmationNotification;
 use App\Services\PaymentRecordService;
 use App\Support\OpenCheckoutSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Mockery;
@@ -90,85 +88,7 @@ class PaymentControllerTest extends TestCase
     }
 
     /**
-     * Amíg nincs valós Stripe price beállítva (STRIPE_SECRET/price ID
-     * hiányában, mint itt teszt közben), a csomagoknak SZÁNDÉKOSAN nem
-     * szabad árat mutatniuk - nincs kódba égetett fallback-összeg (lásd
-     * PaymentController::localizedPlanPrices() docblockja), hogy a
-     * megjelenített ár mindig kizárólag a Stripe-on ténylegesen beállított
-     * értékkel egyezzen.
-     */
-    public function test_choose_page_shows_no_price_for_event_invite_plans_without_a_configured_stripe_price(): void
-    {
-        // Explicit null-ra állítva, NEM a .env ambiens állapotára hagyatkozva
-        // - ha valaki (fejlesztés közben, mint épp most) valódi Stripe price
-        // ID-ket állít be a saját .env-jében, ez a teszt attól függetlenül is
-        // megbízhatóan ugyanazt az ágat (nincs konfigurált price) fedje le.
-        config([
-            'services.stripe.event_invites_enabled' => true,
-            'services.stripe.event_invite_plans.standard' => null,
-            'services.stripe.event_invite_plans.premium' => null,
-            'services.stripe.event_invite_plans.platinum' => null,
-        ]);
-
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->get('/payment');
-
-        $response->assertOk();
-        $response->assertViewHas('eventInvitePlanPrices', function (Collection $prices) {
-            return $prices[EventInvitePlan::Standard->value] === null
-                && $prices[EventInvitePlan::Premium->value] === null
-                && $prices[EventInvitePlan::Platinum->value] === null;
-        });
-    }
-
-    /**
-     * Az esemény-meghívó csomagok mögötti funkció még nincs kész, ezért
-     * alapból kikapcsoltak (lásd config/services.php
-     * stripe.event_invites_enabled): a kártya nem jelenik meg, és a
-     * keret-számlálók Redis-olvasása sem fut le.
-     */
-    public function test_choose_page_hides_the_event_invite_plans_by_default(): void
-    {
-        $this->assertFalse(config('services.stripe.event_invites_enabled'));
-
-        $response = $this->actingAs(User::factory()->create())->get('/payment');
-
-        $response->assertOk();
-        $response->assertDontSee(__('payment.event_invites.title'));
-        $response->assertDontSee(route('payment.checkout.event-invite-subscription'));
-        $response->assertViewHas('eventInvitesEnabled', false);
-        $response->assertViewHas('eventInviteUsage', null);
-        $response->assertSee(route('payment.checkout.subscription'));
-    }
-
-    public function test_choose_page_shows_the_event_invite_plans_when_enabled(): void
-    {
-        config(['services.stripe.event_invites_enabled' => true]);
-
-        $response = $this->actingAs(User::factory()->create())->get('/payment');
-
-        $response->assertOk();
-        $response->assertSee(__('payment.event_invites.title'));
-        $response->assertSee(route('payment.checkout.event-invite-subscription'));
-        $response->assertViewHas('eventInvitesEnabled', true);
-    }
-
-    public function test_checkout_event_invite_subscription_returns_404_when_the_event_invites_are_disabled(): void
-    {
-        config([
-            'services.stripe.event_invites_enabled' => false,
-            'services.stripe.event_invite_plans.standard' => 'price_event_invite_standard_test',
-        ]);
-
-        $response = $this->actingAs(User::factory()->create())->post('/payment/event-invite-subscription', ['plan' => 'standard']);
-
-        $response->assertNotFound();
-        $response->assertSessionMissing('checkout_intent');
-    }
-
-    /**
-     * A Free szint MINDKÉT csomag-létránál (SubscriptionPlan/EventInvitePlan)
+     * A Free szint a csomag-létrán (SubscriptionPlan)
      * megjelenik, első helyen (::cases() deklarációs sorrendje) - lásd
      * choose.blade.php.
      */
@@ -677,80 +597,6 @@ class PaymentControllerTest extends TestCase
         $response->assertSessionHas('checkout_intent', ['type' => 'subscription', 'plan' => 'premium']);
 
         $stripe->subscriptions->shouldNotHaveReceived('update');
-    }
-
-    public function test_checkout_event_invite_subscription_redirects_to_billing_when_billing_details_are_incomplete(): void
-    {
-        config([
-            'services.stripe.event_invites_enabled' => true,
-            'services.stripe.event_invite_plans.standard' => 'price_event_invite_standard_test',
-        ]);
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->post('/payment/event-invite-subscription', ['plan' => 'standard']);
-
-        $response->assertRedirect(route('billing.edit'));
-        $response->assertSessionHas('info');
-        $response->assertSessionHas('checkout_intent', ['type' => 'event_invite_subscription', 'plan' => 'standard']);
-    }
-
-    public function test_checkout_event_invite_subscription_requires_a_valid_plan(): void
-    {
-        config(['services.stripe.event_invites_enabled' => true]);
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->from('/payment')->post('/payment/event-invite-subscription', ['plan' => 'free']);
-
-        $response->assertRedirect('/payment');
-        $response->assertSessionHasErrors('plan', null, 'event_invite_subscription');
-    }
-
-    public function test_checkout_event_invite_subscription_redirects_back_when_no_price_is_configured(): void
-    {
-        config([
-            'services.stripe.event_invites_enabled' => true,
-            'services.stripe.event_invite_plans.standard' => null,
-        ]);
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->from('/payment')->post('/payment/event-invite-subscription', ['plan' => 'standard']);
-
-        $response->assertRedirect(route('payment.choose'));
-        $response->assertSessionHas('error');
-    }
-
-    /**
-     * Egy aktív MATCH-előfizetés (SubscriptionPlan, "default" típus) nem
-     * befolyásolhatja az esemény-meghívás csomagváltást - a két
-     * csomag-létra teljesen független Cashier subscription "type"-pal
-     * megy (lásd App\Contracts\PurchasablePlan::subscriptionType()).
-     */
-    public function test_checkout_event_invite_subscription_ignores_an_active_match_subscription(): void
-    {
-        config([
-            'services.stripe.event_invites_enabled' => true,
-            'services.stripe.plans.platinum' => 'price_match_platinum_test',
-            'services.stripe.event_invite_plans.standard' => 'price_event_invite_standard_test',
-        ]);
-        $user = User::factory()->create();
-        $user->subscriptions()->create([
-            'type' => 'default',
-            'stripe_id' => 'sub_test_match_platinum',
-            'stripe_status' => 'active',
-            'stripe_price' => 'price_match_platinum_test',
-            'quantity' => 1,
-        ]);
-
-        // Ha az esemény-meghívás váltás téves módon a match-előfizetést
-        // nézné, ez egy (Platinumról Standardra) downgrade-nek tűnne és
-        // elutasítaná - mivel viszont nincs aktív event_invites
-        // előfizetése, ez egy ÚJ checkout-nak (billing.edit redirect) kell
-        // számítania, nem downgrade-hibának.
-        $response = $this->actingAs($user)->from('/payment')->post('/payment/event-invite-subscription', ['plan' => 'standard']);
-
-        $response->assertRedirect(route('billing.edit'));
-        $response->assertSessionHas('info');
-        $response->assertSessionDoesntHaveErrors();
     }
 
     public function test_checkout_subscription_blocks_switching_to_the_same_plan(): void

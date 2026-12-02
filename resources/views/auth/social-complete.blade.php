@@ -63,10 +63,6 @@
             </div>
 
             <div class="mb-3">
-                <x-gender-radios />
-            </div>
-
-            <div class="mb-3">
                 @if ($pending['email'])
                     <label for="social-complete-email" class="form-label">{{ __('common.email') }}</label>
                     <input id="social-complete-email" type="email" class="form-control" value="{{ $pending['email'] }}" readonly disabled>

@@ -2,20 +2,13 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\Gender;
 use App\Models\Profile;
 use App\Rules\AdultBirthdate;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
- * A profil mentése (ProfileController::update()): becenév, nem és - ha még
- * nincs - születési dátum.
- *
- * A nem - a születési dátumhoz hasonlóan - csak egyszer, az onboarding
- * során állítható be: ha már meg van adva, a UI-on nem is szerkeszthető,
- * ezért a validáció csak addig kéri kötelezően, amíg nincs kitöltve. A
- * születési dátum, ha a regisztrációkor a session-be került (lásd
+ * A profil mentése (ProfileController::update()): becenév és - ha még nincs -
+ * születési dátum. A születési dátum, ha a regisztrációkor a session-be került (lásd
  * Profile::SESSION_BIRTHDATE_KEY), nem kérendő újra.
  */
 class UpdateProfileRequest extends FormRequest
@@ -34,7 +27,6 @@ class UpdateProfileRequest extends FormRequest
     {
         $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'gender' => [$this->genderAlreadySet() ? 'sometimes' : 'required', Rule::enum(Gender::class)],
         ];
 
         if ($this->birthdateMissing()) {
@@ -59,11 +51,6 @@ class UpdateProfileRequest extends FormRequest
     public function profile(): Profile
     {
         return $this->profile ??= $this->user()->profile()->firstOrNew();
-    }
-
-    public function genderAlreadySet(): bool
-    {
-        return $this->profile()->gender !== null;
     }
 
     public function birthdateMissing(): bool

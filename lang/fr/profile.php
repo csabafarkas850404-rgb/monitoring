@@ -14,27 +14,11 @@ return [
     'avatar_upload_error' => 'Impossible de charger l\'image. Veuillez réessayer.',
     'avatar_throttled' => 'Trop de tentatives. Réessaie dans :time.',
     'avatar_saved' => 'Enregistré',
-    'avatar_illustrated_heading' => '...ou choisissez un avatar illustré',
-    'avatar_tab_male' => 'Hommes',
-    'avatar_tab_female' => 'Femmes',
-    'avatar_illustrated_option' => 'Sélectionner l\'avatar :gender :n',
-    'avatar_group_classic' => 'Classiques',
-    'avatar_group_cheeky' => 'Coquins 😉',
     'avatar_remove_button' => 'Supprimer la photo de profil',
     'avatar_remove_confirm' => 'Voulez-vous vraiment supprimer votre photo de profil ? La première lettre de votre nom sera affichée à la place.',
     'avatar_removed' => 'Votre photo de profil a été supprimée.',
 
     'name_label' => 'Nom',
-
-    'gender_label' => 'Genre',
-    'gender_male' => 'Homme',
-    'gender_female' => 'Femme',
-
-    'looking_for_label' => 'Vous recherchez ?',
-    'looking_for_unset' => 'Non défini',
-    'looking_for_male' => 'Des hommes',
-    'looking_for_female' => 'Des femmes',
-    'looking_for_both' => 'Tout le monde',
 
     'birthdate_label' => 'Date de naissance',
 

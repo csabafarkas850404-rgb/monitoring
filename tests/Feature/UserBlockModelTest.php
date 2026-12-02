@@ -84,7 +84,7 @@ class UserBlockModelTest extends TestCase
         $region->update(['region_code' => 'US']);
         $this->assertDatabaseHas('user_regions', ['user_id' => $user->id, 'region_code' => 'US']);
 
-        $profile->update(['looking_for' => null]);
+        $profile->update(['avatar_path' => null]);
         $this->assertDatabaseCount('profiles', 1);
     }
 }

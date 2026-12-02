@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Api;
 
-use App\Enums\Gender;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,33 +35,29 @@ class OnboardingControllerTest extends TestCase
             ->assertJsonPath('data.minimum_age', User::MINIMUM_AGE_YEARS)
             ->assertJsonPath('data.max_birthdate', now()->subYears(User::MINIMUM_AGE_YEARS)->toDateString());
 
-        $user->profile()->create(['gender' => Gender::Male, 'birthdate' => '1990-05-05']);
-        $this->getJson('/api/v1/onboarding', $headers)->assertOk()->assertJsonPath('data.step', 'avatar')->assertJsonPath('data.has_personal_details', true);
-
-        $user->profile->forceFill(['illustrated_avatar_key' => 'male-1'])->save();
-        $this->getJson('/api/v1/onboarding', $headers)->assertOk()->assertJsonPath('data.step', 'complete')->assertJsonPath('data.profile_complete', true);
+        $user->profile()->create(['birthdate' => '1990-05-05']);
+        $this->getJson('/api/v1/onboarding', $headers)->assertOk()->assertJsonPath('data.step', 'complete')->assertJsonPath('data.has_personal_details', true)->assertJsonPath('data.profile_complete', true);
     }
 
     public function test_it_stores_the_personal_details(): void
     {
         $user = User::factory()->withoutProfile()->create(['name' => 'Régi']);
 
-        $this->postJson('/api/v1/onboarding/details', ['name' => 'Csaba', 'gender' => 'male', 'birthdate' => '1991-02-03'], $this->bearer($user))
+        $this->postJson('/api/v1/onboarding/details', ['name' => 'Csaba', 'birthdate' => '1991-02-03'], $this->bearer($user))
             ->assertOk()
-            ->assertJsonPath('data.step', 'avatar');
+            ->assertJsonPath('data.step', 'complete');
 
         $this->assertSame('Csaba', $user->fresh()->name);
         $profile = Profile::where('user_id', $user->id)->first();
-        $this->assertSame(Gender::Male, $profile->gender);
         $this->assertSame('1991-02-03', $profile->birthdate->toDateString());
     }
 
-    public function test_it_completes_an_existing_profile_row_created_by_the_avatar_choice(): void
+    public function test_it_completes_an_existing_profile_row_without_a_birthdate(): void
     {
         $user = User::factory()->withoutProfile()->create();
-        $user->profile()->create(['illustrated_avatar_key' => 'female-1']);
+        $user->profile()->create(['avatar_path' => 'avatars/x.webp']);
 
-        $this->postJson('/api/v1/onboarding/details', ['name' => 'Anna', 'gender' => 'female', 'birthdate' => '1993-03-03'], $this->bearer($user))
+        $this->postJson('/api/v1/onboarding/details', ['name' => 'Anna', 'birthdate' => '1993-03-03'], $this->bearer($user))
             ->assertOk()
             ->assertJsonPath('data.step', 'complete');
 
@@ -74,7 +69,7 @@ class OnboardingControllerTest extends TestCase
         $user = User::factory()->create(['name' => 'Eredeti']);
         $before = $user->profile->birthdate->toDateString();
 
-        $this->postJson('/api/v1/onboarding/details', ['name' => 'Más', 'gender' => 'male', 'birthdate' => '1980-01-01'], $this->bearer($user))
+        $this->postJson('/api/v1/onboarding/details', ['name' => 'Más', 'birthdate' => '1980-01-01'], $this->bearer($user))
             ->assertOk()
             ->assertJsonPath('data.step', 'complete');
 
@@ -89,9 +84,9 @@ class OnboardingControllerTest extends TestCase
 
         $this->postJson('/api/v1/onboarding/details', [], $headers)
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'gender', 'birthdate']);
+            ->assertJsonValidationErrors(['name', 'birthdate']);
 
-        $this->postJson('/api/v1/onboarding/details', ['name' => 'Gyerek', 'gender' => 'male', 'birthdate' => now()->subYears(10)->toDateString()], $headers)
+        $this->postJson('/api/v1/onboarding/details', ['name' => 'Gyerek', 'birthdate' => now()->subYears(10)->toDateString()], $headers)
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['birthdate']);
     }
@@ -110,8 +105,7 @@ class OnboardingControllerTest extends TestCase
         $user = User::factory()->withoutProfile()->create();
         $headers = $this->bearer($user);
 
-        $this->getJson('/api/v1/discover', $headers)->assertForbidden()->assertJsonPath('error', 'profile_incomplete');
-        $this->getJson('/api/v1/matches', $headers)->assertForbidden()->assertJsonPath('error', 'profile_incomplete');
-        $this->postJson('/api/v1/location/manual', ['city_id' => 1], $headers)->assertForbidden()->assertJsonPath('error', 'profile_incomplete');
+        $this->getJson('/api/v1/subscription', $headers)->assertForbidden()->assertJsonPath('error', 'profile_incomplete');
+        $this->getJson('/api/v1/notifications', $headers)->assertForbidden()->assertJsonPath('error', 'profile_incomplete');
     }
 }

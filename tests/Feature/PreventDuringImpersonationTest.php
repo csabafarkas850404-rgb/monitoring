@@ -27,7 +27,6 @@ class PreventDuringImpersonationTest extends TestCase
         return [
             'one-time checkout' => ['post', '/payment/one-time', []],
             'subscription checkout or upgrade' => ['post', '/payment/subscription', ['plan' => 'premium']],
-            'event invite checkout' => ['post', '/payment/event-invite-subscription', ['plan' => 'premium']],
             'subscription cancellation' => ['post', '/subscription/cancel', []],
             'self-service refund' => ['post', '/subscription/refund', []],
             'statutory withdrawal' => ['post', '/subscription/withdrawal', []],

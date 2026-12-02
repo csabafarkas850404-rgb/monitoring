@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\Gender;
 use App\Http\Controllers\Auth\PhoneLoginController;
 use App\Rules\AdultBirthdate;
 use App\Rules\EmailNotBlocklisted;
@@ -11,7 +10,6 @@ use App\Services\LegalComplianceService;
 use App\Support\LoginMethods;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Validation\Rule;
 
 /**
  * A telefonszámos regisztráció befejezése (PhoneLoginController::completeRegistration()).
@@ -54,7 +52,6 @@ class CompletePhoneRegistrationRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users', new NotDisposableEmail, new EmailNotBlocklisted],
             'birthdate' => ['required', 'date', new AdultBirthdate(is_string($countryCode) ? $countryCode : null)],
-            'gender' => ['required', Rule::enum(Gender::class)],
             'country_code' => ['required', 'string', 'exists:legal_countries,code', app(LegalComplianceService::class)->countryCoverageRule()],
         ], app(LegalComplianceService::class)->getCheckboxRulesForValidation((string) $countryCode));
     }

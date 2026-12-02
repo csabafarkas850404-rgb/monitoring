@@ -7,19 +7,16 @@ use App\Exceptions\AppleTokenRevocationException;
 use App\Jobs\DeleteUserDynamoDataJob;
 use App\Jobs\RedactUserAuditTrailJob;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserMatch;
 use App\Models\LegalCountry;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentCountry;
 use App\Models\LegalRegion;
 use App\Models\SocialAccount;
 use App\Models\User;
-use App\Models\UserLocation;
 use App\Services\Social\AppleAuthService;
-use App\Services\UserLocationService;
+use App\Services\UserCacheClearingService;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
@@ -32,21 +29,9 @@ class AccountControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        // A "locations" Postgres kapcsolat NEM ephemeral (lásd
-        // UserLocationServiceTest docblockja) - a lenti
-        // updateLocationSharing() tesztekhez kell.
-        Artisan::call('locations:create-table');
-    }
-
     protected function tearDown(): void
     {
         DynamoPaymentRecord::all()->each(fn (DynamoPaymentRecord $record) => $record->delete());
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-        UserLocation::query()->delete();
 
         parent::tearDown();
     }
@@ -178,45 +163,11 @@ class AccountControllerTest extends TestCase
         $response->assertSee(__('account.export_intro'));
     }
 
-    /**
-     * Bekapcsoláskor a végpont nem perzisztál semmit - a kliens
-     * (window.shareLocationNow(), lásd resources/js/app.js) már elküldte a
-     * pozíciót ezelőtt, tehát a sor ekkorra már létezik. Ez a teszt csak
-     * azt ellenőrzi, hogy a végpont maga nem hoz létre/nem nyúl a sorhoz.
-     */
-    public function test_enabling_location_sharing_does_not_persist_anything_itself(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->patchJson('/account/location-sharing', ['enabled' => true]);
-
-        $response->assertOk()->assertJson(['enabled' => true]);
-        $this->assertNull(UserLocation::find($user->id));
-    }
-
-    /**
-     * Kikapcsoláskor a tárolt pozíció törlődik - ez adja a garanciát, hogy
-     * a user rögtön kiesik a Discover találatok közül (App\Services\
-     * UserLocationService::nearbyUserIds() csak a tárolt sorral rendelkező
-     * usereket adja vissza).
-     */
-    public function test_disabling_location_sharing_clears_the_stored_location(): void
-    {
-        $user = User::factory()->create();
-        app(UserLocationService::class)->recordLocation($user, 47.4979, 19.0402);
-        $this->assertNotNull(UserLocation::find($user->id));
-
-        $response = $this->actingAs($user)->patchJson('/account/location-sharing', ['enabled' => false]);
-
-        $response->assertOk()->assertJson(['enabled' => false]);
-        $this->assertNull(UserLocation::find($user->id));
-    }
-
     public function test_destroy_reports_success_and_logs_out_even_if_a_post_commit_step_fails(): void
     {
         Queue::fake();
         $user = User::factory()->create();
-        $this->mock(UserLocationService::class)->shouldReceive('clearLocation')->andThrow(new RuntimeException('Postgres nem elérhető'));
+        $this->mock(UserCacheClearingService::class)->shouldReceive('clear')->andThrow(new RuntimeException('Redis nem elérhető'));
 
         $response = $this->actingAs($user)->delete('/account', ['acknowledge_deletion' => 1]);
 

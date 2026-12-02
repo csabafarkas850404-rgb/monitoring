@@ -8,9 +8,8 @@ use Generator;
 /**
  * Közös lapozó a nyers AWS SDK Scan/Query hívásokhoz (ExclusiveStartKey /
  * LastEvaluatedKey ciklus) - korábban ez a do/while blokk szó szerint
- * megismételve élt DailyDigestService::countLogins(), TransactionAnalyticsService::
- * scanAll() és MatchesService::countMatchesCreatedBetween() metódusaiban
- * (mindhárom `scan`-t hívott közvetlenül) - most, hogy ezek Query-re álltak
+ * megismételve élt DailyDigestService::countLogins() és TransactionAnalyticsService::
+ * scanAll() metódusaiban (mindkettő `scan`-t hívott közvetlenül) - most, hogy ezek Query-re álltak
  * át a day_bucket GSI-n keresztül (lásd App\Support\DynamoDayBuckets), a
  * lapozás mindkét hívástípusra (`scan`/`query`) egyaránt ugyanígy működik,
  * ezért egy helyen él.

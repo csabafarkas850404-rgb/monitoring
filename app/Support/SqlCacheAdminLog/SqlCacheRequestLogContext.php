@@ -59,9 +59,9 @@ final readonly class SqlCacheRequestLogContext
 
     /**
      * A kéréshez tartozó lekérdezések ÖSSZES, egyedi DB-kapcsolat-neve (pl.
-     * "mysql", "locations") - a db-log lista ezzel mutat egy gyors
+     * "mysql") - a db-log lista ezzel mutat egy gyors
      * badge-sort soronként, hogy egy nem-alapértelmezett kapcsolaton (pl.
-     * Postgres) futó lekérdezés ne csak a részletes nézetben derüljön ki.
+     * egy másik adatbázis) futó lekérdezés ne csak a részletes nézetben derüljön ki.
      *
      * @return string[]
      */

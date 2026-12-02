@@ -106,21 +106,4 @@ return [
         'EU' => ['default' => 'region_eu', 'pubsub' => 'region_eu_pubsub'],
         'US' => ['default' => 'region_us', 'pubsub' => 'region_us_pubsub'],
     ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Régiónkénti DynamoDB "messages" kapcsolatok
-    |--------------------------------------------------------------------------
-    |
-    | A fenti "redis_connections" mintájára: App\Models\DynamoMessage::
-    | connectionForRegion() ebből olvassa ki, melyik config('dynamodb.connections')
-    | kapcsolatot kell használni egy adott (App\Models\DynamoUserMatch-en
-    | lefagyasztott) régiókódhoz, ha az ELTÉR a saját (fenti "region") értéktől -
-    | lásd /admin/docs/chat 1.5 pont.
-    |
-    */
-    'dynamodb_connections' => [
-        'EU' => 'region_eu',
-        'US' => 'region_us',
-    ],
 ];

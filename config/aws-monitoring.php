@@ -110,19 +110,6 @@ return [
             ],
         ],
 
-        'locations_db' => [
-            'icon' => 'bi-geo-alt',
-            'dimensions' => [
-                'DBInstanceIdentifier' => env('AWS_MONITORING_LOCATIONS_DB_INSTANCE'),
-            ],
-            'metrics' => [
-                'cpu' => ['namespace' => 'AWS/RDS', 'name' => 'CPUUtilization', 'stat' => 'Average', 'unit' => 'percent', 'warning' => 70, 'critical' => 85],
-                'connections' => ['namespace' => 'AWS/RDS', 'name' => 'DatabaseConnections', 'stat' => 'Maximum', 'unit' => 'count', 'warning' => 80, 'critical' => 150],
-                'free_memory' => ['namespace' => 'AWS/RDS', 'name' => 'FreeableMemory', 'stat' => 'Minimum', 'unit' => 'megabytes', 'scale' => 1 / 1048576, 'direction' => 'below', 'warning' => 512, 'critical' => 256],
-                'free_storage' => ['namespace' => 'AWS/RDS', 'name' => 'FreeStorageSpace', 'stat' => 'Minimum', 'unit' => 'gigabytes', 'scale' => 1 / 1073741824, 'direction' => 'below', 'warning' => 5, 'critical' => 2],
-            ],
-        ],
-
         'redis' => [
             'icon' => 'bi-lightning-charge',
             'dimensions' => [

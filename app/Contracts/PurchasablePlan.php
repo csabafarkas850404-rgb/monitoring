@@ -6,10 +6,9 @@ use App\Models\User;
 
 /**
  * Közös szerződés a Cashier-előfizetésen keresztül vásárolható csomag-enumok
- * között (jelenleg: App\Enums\SubscriptionPlan - match-keret, és
- * App\Enums\EventInvitePlan - esemény-meghívás keret) - ez teszi lehetővé,
+ * között (jelenleg: App\Enums\SubscriptionPlan) - ez teszi lehetővé,
  * hogy a PaymentController::checkoutPlan() EGYETLEN, generikus checkout-
- * folyamatot futtasson mindkettőhöz (Stripe Checkout Session új
+ * folyamatot futtasson minden csomag-létrához (Stripe Checkout Session új
  * előfizetéshez, swapAndInvoice() csomagváltáshoz), a konkrét enumot csak
  * paraméterként kapva - lásd ott a docblockot.
  *
@@ -26,8 +25,8 @@ interface PurchasablePlan
      * A Cashier subscriptions.type oszlopának értéke, amivel ez a csomag-
      * típus a felhasználóhoz kötött előfizetést azonosítja (lásd
      * $user->subscription($type)) - egy usernek egyszerre több, EGYMÁSTÓL
-     * FÜGGETLEN típusú előfizetése is lehet (pl. egy "default" a match-
-     * kerethez, egy "event_invites" az esemény-meghíváshoz).
+     * FÜGGETLEN típusú előfizetése is lehet (pl. egy "default" az alap
+     * csomaghoz, egy további típus egy külön funkció-csomaghoz).
      */
     public static function subscriptionType(): string;
 

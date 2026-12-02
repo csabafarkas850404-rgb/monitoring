@@ -5,7 +5,6 @@ namespace Tests\Feature\Auth;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Concerns\ForgetsPresence;
 use Tests\TestCase;
 
 /**
@@ -14,25 +13,13 @@ use Tests\TestCase;
  */
 class EmailVerificationRequiredTest extends TestCase
 {
-    use ForgetsPresence, RefreshDatabase;
-
-    /**
-     * A heartbeat-kérések "presence:live:{id}" kulcsot hagynak a Redisben, ami
-     * egy későbbi, azonos azonosítójú userrel dolgozó tesztet zavarna - lásd
-     * Tests\Concerns\ForgetsPresence.
-     */
-    protected function tearDown(): void
-    {
-        $this->forgetPresence(...User::pluck('id')->all());
-
-        parent::tearDown();
-    }
+    use RefreshDatabase;
 
     public function test_an_unverified_user_is_redirected_to_the_verification_notice_from_authenticated_pages(): void
     {
         $user = User::factory()->unverified()->create();
 
-        foreach (['/home', '/profile', '/chat', '/matches', '/discover', '/subscription', '/payment', '/notifications'] as $url) {
+        foreach (['/home', '/profile', '/subscription', '/payment', '/notifications'] as $url) {
             $this->actingAs($user)->get($url)->assertRedirect(route('verification.notice'));
         }
     }
@@ -49,7 +36,6 @@ class EmailVerificationRequiredTest extends TestCase
 
         $this->actingAs($user)->post(route('billing.update'), ['name' => 'Más Név'])->assertRedirect(route('verification.notice'));
         $this->actingAs($user)->post(route('payment.checkout.subscription'), ['plan' => 'premium'])->assertRedirect(route('verification.notice'));
-        $this->actingAs($user)->post(route('payment.checkout.event-invite-subscription'), ['plan' => 'premium'])->assertRedirect(route('verification.notice'));
         $this->actingAs($user)->post(route('payment.checkout.one-time'))->assertRedirect(route('verification.notice'));
         $this->actingAs($user)->get(route('subscription.portal'))->assertRedirect(route('verification.notice'));
 
@@ -94,7 +80,7 @@ class EmailVerificationRequiredTest extends TestCase
     {
         $user = User::factory()->unverified()->create();
 
-        $this->actingAs($user)->postJson('/presence/heartbeat')->assertStatus(200);
+        $this->actingAs($user)->getJson('/unread-counts')->assertStatus(200);
     }
 
     public function test_verifying_the_email_lifts_the_gate(): void

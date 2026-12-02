@@ -60,12 +60,10 @@ outdated: ## Show outdated direct dependencies
 test: test-tables ## Run All Test
 	$(DOCKER_EXEC) php -d memory_limit=2G artisan test
 
-# A tesztek "_test" DynamoDB-táblái és a user_locations_test Postgres-tábla
-# (idempotens, a meglévőket nem bántja) - ugyanaz, mint a CI PHPUnit-jobjának
+# A tesztek "_test" DynamoDB-táblái (idempotens, a meglévőket nem bántja) - ugyanaz, mint a CI PHPUnit-jobjának
 # előkészítő lépése (.github/workflows/tests.yml).
-test-tables: ## Create the DynamoDB _test tables and user_locations_test if missing
+test-tables: ## Create the DynamoDB _test tables if missing
 	$(DOCKER_EXEC) php artisan dynamodb:create-test-tables --env=testing
-	$(DOCKER_EXEC) php artisan locations:create-table --env=testing
 test-filter: ## Run a specific test (usage: make test-filter NAME=testMethodName)
 	$(DOCKER_EXEC) php artisan test --filter=$(NAME)
 
@@ -87,7 +85,7 @@ MYSQL_TEST_ENV = -e DB_CONNECTION=mysql -e DB_DATABASE=base_saas_test -e DB_READ
 # .env.dusk.local-t a .env.example + tests/Browser/env/local.env-ből építi
 # (make dusk-env), így nem marad le a .env.example új kulcsaitól. A Dusk a
 # futás idejére a .env helyére teszi, és a végén visszaállítja - külön
-# base_saas_dusk adatbázis, 2-3-as Redis DB és "_dusk" DynamoDB/Postgres
+# base_saas_dusk adatbázis, 2-3-as Redis DB és "_dusk" DynamoDB
 # táblák, a fejlesztői adatokhoz nem nyúl. Az S3-at igénylő tesztekhez (profilkép)
 # a nem verziózott tests/Browser/env/local.s3.env adja a hozzáférést, ha létezik.
 dusk-env: ## Build .env.dusk.local from .env.example + tests/Browser/env/local.env
@@ -97,7 +95,6 @@ test-dusk: dusk-env ## Run the Dusk browser tests (usage: make test-dusk [FILE=t
 	docker compose up -d base-saas-selenium
 	docker exec base-saas-mysql-container mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS base_saas_dusk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 	$(DOCKER_EXEC) php artisan dynamodb:create-test-tables --env=dusk.local
-	$(DOCKER_EXEC) php artisan locations:create-table --env=dusk.local
 	$(DOCKER_EXEC) php artisan dusk $(FILE)
 
 test-mysql: test-tables ## Run all tests on MySQL (base_saas_test DB, like CI)
@@ -133,7 +130,7 @@ optimize: ## Optimize
 	$(DOCKER_EXEC) php artisan optimize:clear
 
 queue: ## Start queue listener
-	$(DOCKER_EXEC) php artisan queue:listen --queue=mail,default,audit-logs,cross-region-messages,external --tries=1
+	$(DOCKER_EXEC) php artisan queue:listen --queue=mail,default,audit-logs,external --tries=1
 
 tinker: ## Open Laravel Tinker
 	$(DOCKER_EXEC) php artisan tinker

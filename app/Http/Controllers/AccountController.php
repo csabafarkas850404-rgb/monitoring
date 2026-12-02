@@ -10,7 +10,6 @@ use App\Exceptions\LastSignInMethodException;
 use App\Http\Requests\DestroyAccountRequest;
 use App\Http\Requests\UpdateAccountEmailRequest;
 use App\Http\Requests\UpdateAccountPasswordRequest;
-use App\Http\Requests\UpdateLocationSharingRequest;
 use App\Listeners\RecordSessionLoginTime;
 use App\Models\AccountExport;
 use App\Models\SocialAccount;
@@ -22,8 +21,6 @@ use App\Services\AccountExportRequestService;
 use App\Services\AccountPasswordService;
 use App\Services\LegalComplianceService;
 use App\Services\SocialAccountUnlinkService;
-use App\Services\UserLocationService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -166,34 +163,6 @@ class AccountController extends Controller
             'success',
             $outcome === PasswordUpdateOutcome::FirstPasswordSet ? __('account.password_set') : __('account.password_updated'),
         );
-    }
-
-    /**
-     * A fiókom-oldali "Helyzet megosztása" kapcsoló (lásd resources/js/app.js
-     * initLocationSharingSettings()) - az "engedélyezve van-e" állapotot
-     * böngészőnkénti localStorage-flag tükrözi, NEM ez a végpont (lásd
-     * initLocationHeartbeat() docblockja, miért nem szerver-oldali flag ez).
-     * Ez a végpont KIZÁRÓLAG a tárolt App\Models\UserLocation sort kezeli.
-     *
-     * Bekapcsoláskor ezért itt NINCS mit perzisztálni - a kliens (lásd
-     * initLocationSharingSettings() onToggle()-je) MÁR elküldte az aktuális
-     * pozíciót egy window.shareLocationNow() hívással, mielőtt ez a
-     * végpont egyáltalán meghívódna, tehát a sor addigra már létezik.
-     * Kikapcsoláskor viszont ez a végpont törli a tárolt pozíciót - ez adja
-     * a garanciát, hogy egy kikapcsolt user rögtön kiesik a Discover
-     * találatok közül (App\Services\UserLocationService::nearbyUserIds()
-     * csak a tárolt sorral rendelkező usereket adja vissza), nem marad ott
-     * egy elévült pozícióval.
-     */
-    public function updateLocationSharing(UpdateLocationSharingRequest $request, UserLocationService $userLocationService): JsonResponse
-    {
-        $validated = $request->validated();
-
-        if (! $validated['enabled']) {
-            $userLocationService->clearLocation($request->user());
-        }
-
-        return response()->json(['enabled' => $validated['enabled']]);
     }
 
     /**

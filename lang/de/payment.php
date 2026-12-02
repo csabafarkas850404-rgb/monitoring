@@ -61,18 +61,10 @@ return [
     'per_month' => 'Monat',
 
     'plans' => [
-        'like_limit' => ':count Likes pro Monat',
-        'like_limit_unlimited' => 'Unbegrenzte Likes',
-    ],
-
-    'event_invites' => [
-        'title' => 'Event-Einladungen',
-        'intro' => 'Laden Sie andere per QR-Code zu einem Event ein - das untenstehende Limit gilt in beide Richtungen: Es begrenzt sowohl, wie viele Personen Sie einladen können, als auch, zu wie vielen Events Sie eingeladen werden können.',
-        'invite_limit' => ':count Einladungen pro Monat',
-        'invite_limit_unlimited' => 'Unbegrenzte Einladungen pro Monat',
-        'daily_invite_limit' => 'max. :count pro Tag',
-        'usage_sent' => 'Gesendet: :today heute / :month diesen Monat',
-        'usage_received' => 'Erhalten: :today heute / :month diesen Monat',
+        'description_free' => 'Die Grundfunktionen.',
+        'description_standard' => 'Höhere Limits und zusätzliche Funktionen.',
+        'description_premium' => 'Noch höhere Limits.',
+        'description_platinum' => 'Die höchsten Limits und alle Funktionen.',
     ],
 
     'type_labels' => [

@@ -16,7 +16,6 @@ return [
     'toggle_navigation' => 'Mostrar/ocultar navegación',
     'close' => 'Cerrar',
     'save' => 'Guardar',
-    'invite_qr' => 'Invitar con código QR',
     'home_link' => 'Inicio',
     'toggle_theme' => 'Alternar modo oscuro/claro',
     'skip_to_content' => 'Saltar al contenido',
@@ -41,15 +40,8 @@ return [
     'account_state_changed' => 'El estado de tu cuenta ha cambiado, por eso te redirigimos.',
 
     'webpush' => [
-        'description' => 'Active las notificaciones push para enterarse de inmediato de los mensajes nuevos.',
+        'description' => 'Active las notificaciones push para enterarse de inmediato.',
         'button' => 'Activar notificaciones push',
     ],
 
-    'location_sharing' => [
-        'menu_label' => 'Compartir ubicación',
-        'error' => 'No se pudo acceder a tu ubicación - verifica los permisos del navegador.',
-        'not_saved' => 'No se pudo guardar tu ubicación - inténtalo de nuevo.',
-        'position_unavailable' => 'El navegador tiene permiso, pero no pudo determinar tu ubicación - revisa los servicios de ubicación del dispositivo y la red.',
-        'timeout' => 'La localización tardó demasiado - inténtalo de nuevo.',
-    ],
 ];

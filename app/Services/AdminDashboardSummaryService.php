@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\AppealStatus;
 use App\Enums\ErrorStatus;
-use App\Enums\Gender;
 use App\Enums\InvoiceStatus;
 use App\Enums\InvoiceType;
 use App\Enums\ReportPriority;
@@ -12,7 +11,6 @@ use App\Enums\ReportStatus;
 use App\Enums\SupportTicketStatus;
 use App\Models\Invoice;
 use App\Models\LoggedEvent;
-use App\Models\Profile;
 use App\Models\ReportedError;
 use App\Models\SupportTicket;
 use App\Models\User;
@@ -338,54 +336,5 @@ class AdminDashboardSummaryService
         }
 
         return ['labels' => $labels, 'counts' => $values];
-    }
-
-    /**
-     * A userek nem szerinti megoszlása. A "nincs megadva" sor NEM
-     * Profile::whereNull('gender')-ből jön - lásd App\Models\Profile
-     * docblockja: a profiles sor csak AKKOR jön létre, amikor a user először
-     * elmenti a nemét (ProfileController::update() firstOrNew()+save()),
-     * tehát egy még profilt nem töltő usernek egyáltalán NINCS profiles
-     * sora, nem egy null gender-ű sora - a "nincs megadva" ezért az összes
-     * user és a (férfi+nő) különbsége, ami mindkét esetet lefedi (nincs
-     * profiles sor, VAGY - pl. egy törölt/anonimizált usernél, lásd
-     * AccountDeletionService::deleteAccount() - van sor, de a gender null-ra
-     * van visszaállítva).
-     *
-     * toBase()-szel kérdezzük le (nem sima Eloquent pluck()-kal), mert a
-     * `gender` oszlop a Profile modellen Gender enumra van cast-olva
-     * (lásd App\Models\Profile::casts()) - Eloquent pluck() enum-példányokat
-     * adna vissza kulcsként, ami illegális array-kulcs lenne.
-     *
-     * A számokat 10 percre cache-eljük (a címkéket nem, azok nyelvfüggők):
-     * két teljes táblás számolás (profiles GROUP BY, users COUNT) minden
-     * dashboard-betöltésnél felesleges egy tájékoztató jellegű grafikonhoz -
-     * ugyanaz a megfontolás, mint a reconciliationTodos() cache-énél.
-     *
-     * @return list<array{label: string, count: int, variant: string}>
-     */
-    public function genderBreakdown(): array
-    {
-        [$male, $female, $userCount] = Cache::remember('admin_dashboard_gender_counts', now()->addMinutes(10), function () {
-            $counts = Profile::query()->toBase()
-                ->whereNotNull('gender')
-                ->selectRaw('gender, COUNT(*) as total')
-                ->groupBy('gender')
-                ->pluck('total', 'gender');
-
-            return [
-                (int) ($counts[Gender::Male->value] ?? 0),
-                (int) ($counts[Gender::Female->value] ?? 0),
-                User::count(),
-            ];
-        });
-
-        $unset = max(0, $userCount - $male - $female);
-
-        return [
-            ['label' => __('admin.dashboard_chart.gender_male'), 'count' => $male, 'variant' => 'male'],
-            ['label' => __('admin.dashboard_chart.gender_female'), 'count' => $female, 'variant' => 'female'],
-            ['label' => __('admin.dashboard_chart.gender_unset'), 'count' => $unset, 'variant' => 'unset'],
-        ];
     }
 }

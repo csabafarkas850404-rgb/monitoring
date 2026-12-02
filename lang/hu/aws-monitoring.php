@@ -216,28 +216,6 @@ return [
             ],
         ],
 
-        'locations_db' => [
-            'title' => 'Helyadatbázis (PostgreSQL + PostGIS)',
-            'role' => 'A felhasználók utolsó ismert pozícióját tároló, külön Postgres adatbázis ("locations" kapcsolat), amely a Discover közelségi szűrését (ST_DWithin) szolgálja ki.',
-            'watch' => [
-                'CPU: a közelségi keresés és a helyzet-heartbeat írásai terhelik.',
-                'Szabad memória: ha 256 MB alá esik, a lekérdezések lemezre szorulnak és lassulnak.',
-                'Szabad tárhely: ha elfogy, az adatbázis csak olvashatóvá válik.',
-                'Kapcsolatok száma.',
-            ],
-            'scenarios' => [
-                ['when' => 'Magas CPU', 'do' => 'Ellenőrizd, hogy a user_locations.geo oszlopon van-e GiST index (EXPLAIN a Discover lekérdezésre). Ha az írások okozzák, emeld a config/location.php min_update_interval_minutes értékét (ritkább heartbeat).'],
-                ['when' => 'Fogy a tárhely', 'do' => 'Kapcsold be a storage autoscalinget az RDS példányon, és nézd meg, nem nőnek-e felesleges táblák vagy WAL fájlok (pl. beragadt replikációs slot).'],
-                ['when' => 'Kevés a szabad memória', 'do' => 'Válts nagyobb példányosztályra. Ez rövid, 1-2 perces kieséssel jár (Multi-AZ esetén failoverrel), ezért alacsony forgalmú időszakban csináld.'],
-            ],
-            'capacity' => 'Felhasználónként egyetlen sor van, amit a heartbeat néhány percenként frissít. 10 000 aktív felhasználó 5 perces heartbeattel kb. 33 írást jelent másodpercenként, ezt egy kis (db.t4g.medium) példány is bírja. A szűk keresztmetszet inkább a Discover keresések száma.',
-            'scaling' => [
-                'Vertikális skálázás (nagyobb példányosztály) rövid kieséssel.',
-                'Olvasó replika a Discover keresésekhez, ha a CPU-t az olvasások viszik.',
-                'Ritkább heartbeat (min_update_interval_minutes): kevesebb írás, cserébe kevésbé friss pozíció.',
-            ],
-        ],
-
         'redis' => [
             'title' => 'ElastiCache (Redis)',
             'role' => 'Cache, sessionök, presence (ki van online), rate limit és a Redis alapú sorok tárolója. Ha elérhetetlen, a felhasználók kijelentkeznek, és az oldal is lelassul.',

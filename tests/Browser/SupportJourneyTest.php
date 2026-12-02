@@ -2,21 +2,17 @@
 
 namespace Tests\Browser;
 
-use App\Models\DynamoUserMatch;
 use App\Models\FaqCategory;
 use App\Models\SupportTicket;
 use App\Models\User;
-use App\Services\MatchesService;
-use App\Services\QrService;
 use Illuminate\Support\Facades\URL;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 /**
- * Segítségkérés (vendégként és belépve) és a QR-meghívó útja egy még nem
- * regisztrált embertől a matchig.
+ * Segítségkérés (vendégként és belépve).
  */
-class SupportAndInviteJourneyTest extends DuskTestCase
+class SupportJourneyTest extends DuskTestCase
 {
     public function test_a_guest_sends_a_support_ticket_with_an_email_address(): void
     {
@@ -113,70 +109,4 @@ class SupportAndInviteJourneyTest extends DuskTestCase
         $this->assertSame(0, SupportTicket::count());
     }
 
-    public function test_a_guest_opening_an_invitation_registers_and_is_connected_to_the_inviter(): void
-    {
-        $inviter = $this->createCompliantUser(['name' => 'Meghívó Mónika']);
-        $token = app(QrService::class)->generateForUser($inviter)['token'];
-
-        $this->browse(function (Browser $browser) use ($token) {
-            $browser->logout()->visit("/qr/accept/{$token}");
-            $this->acceptCookies($browser);
-            $browser->waitForLocation('/login')->waitForText(__('qr.login_required'));
-
-            // A regisztráció, az email-igazítás és az onboarding után a főoldal a meghívóra visz.
-            $browser->visit('/register?country_code=HU')
-                ->type('email', 'marki@example.com')
-                ->type('password', 'Teszt-Jelszo123!')
-                ->type('password_confirmation', 'Teszt-Jelszo123!')
-                ->check('terms')
-                ->press(__('auth.Register'))
-                ->waitForLocation('/email/verify');
-
-            $user = User::where('email', 'marki@example.com')->firstOrFail();
-            $browser->visit(URL::temporarySignedRoute('verification.verify', now()->addHour(), [
-                'id' => $user->id,
-                'hash' => sha1($user->getEmailForVerification()),
-            ]));
-
-            // Az email-igazítás után az onboarding jön, annak végén a főoldal
-            // (a sessionben tartott kóddal) a meghívóra visz.
-            $this->completeOnboarding($browser, 'Meghívott Márk');
-            $browser->waitForLocation("/qr/accept/{$token}")
-                ->assertSee(__('qr.accept_question', ['name' => 'Meghívó Mónika']))
-                ->press(__('qr.accept_button'))
-                ->waitForLocation('/matches')
-                ->waitFor('.match-card')
-                ->assertSeeIn('.match-card', 'Meghívó Mónika');
-        });
-
-        $newUser = User::where('email', 'marki@example.com')->firstOrFail();
-        $this->assertTrue(app(MatchesService::class)->getMatchedUserIds($inviter->id)->contains($newUser->id));
-    }
-
-    public function test_an_invitation_code_can_only_be_used_once(): void
-    {
-        $inviter = $this->createCompliantUser(['name' => 'Meghívó Mátyás']);
-        $first = $this->createCompliantUser();
-        $second = $this->createCompliantUser();
-        $token = app(QrService::class)->generateForUser($inviter)['token'];
-
-        $this->browse(function (Browser $browser) use ($first, $token) {
-            $browser->loginAs($first)->visit("/qr/accept/{$token}");
-            $this->acceptCookies($browser);
-            $browser->press(__('qr.accept_button'))->waitForLocation('/matches');
-        });
-
-        $this->browse(function (Browser $browser) use ($second, $token) {
-            $browser->loginAs($second)->visit("/qr/accept/{$token}");
-            $this->acceptCookies($browser);
-
-            // A kód egyszer használatos: a második user már érvénytelen kódot lát.
-            // Lassú (CI) kiszolgálón az átirányítás és a flash üzenet több mint 5 mp.
-            $browser->waitForLocation('/home', 15)
-                ->waitForText(__('qr.errors.invalid_code'), 15);
-        });
-
-        $this->assertNotNull(DynamoUserMatch::find(['user_id' => $inviter->id, 'matched_user_id' => $first->id]));
-        $this->assertNull(DynamoUserMatch::find(['user_id' => $inviter->id, 'matched_user_id' => $second->id]));
-    }
 }

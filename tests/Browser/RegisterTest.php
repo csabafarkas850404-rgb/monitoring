@@ -41,10 +41,10 @@ class RegisterTest extends DuskTestCase
     }
 
     /**
-     * A becenevet, a születési dátumot és a nemet az onboarding kéri (lásd
+     * A becenevet és a születési dátumot az onboarding kéri (lásd
      * Tests\Browser\OnboardingTest), nem a regisztrációs űrlap.
      */
-    public function test_the_register_form_does_not_ask_for_name_birthdate_or_gender(): void
+    public function test_the_register_form_does_not_ask_for_name_or_birthdate(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register?country_code=HU');
@@ -52,8 +52,7 @@ class RegisterTest extends DuskTestCase
 
             $browser->assertPresent('input[name="email"]')
                 ->assertMissing('input[name="name"]')
-                ->assertMissing('input[name="birthdate"]')
-                ->assertMissing('input[name="gender"]');
+                ->assertMissing('input[name="birthdate"]');
         });
     }
 }

@@ -6,8 +6,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * A `day_bucket` GSI-alapú lekérdezésekhez (lásd DailyDigestService::
- * countLogins(), TransactionAnalyticsService::scanAll(),
- * MatchesService::countMatchesCreatedBetween()) kellő naptári nap-lista egy
+ * countLogins(), TransactionAnalyticsService::scanAll()) kellő naptári nap-lista egy
  * [from, to] időablakhoz.
  *
  * A day_bucket GSI hash kulcsa naptári napra bontja a táblát (lásd

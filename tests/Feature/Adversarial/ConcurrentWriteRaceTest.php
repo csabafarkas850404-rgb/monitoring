@@ -117,15 +117,14 @@ class ConcurrentWriteRaceTest extends TestCase
         $user = User::factory()->withoutProfile()->create();
         $this->competingWriteBefore(Profile::class, 'creating', fn () => DB::table('profiles')->insert([
             'user_id' => $user->id,
-            'gender' => 'male',
             'birthdate' => '1990-01-01',
             'created_at' => now(),
             'updated_at' => now(),
         ]));
 
         $this->actingAs($user)
-            ->post(route('onboarding.details.store'), ['name' => 'Elek', 'birthdate' => '1990-01-01', 'gender' => 'male'])
-            ->assertRedirect(route('onboarding.avatar'));
+            ->post(route('onboarding.details.store'), ['name' => 'Elek', 'birthdate' => '1990-01-01'])
+            ->assertRedirect(route('home'));
 
         $this->assertSame(1, Profile::where('user_id', $user->id)->count());
     }
@@ -135,7 +134,6 @@ class ConcurrentWriteRaceTest extends TestCase
         $user = User::factory()->withoutProfile()->create();
         $this->competingWriteBefore(Profile::class, 'creating', fn () => DB::table('profiles')->insert([
             'user_id' => $user->id,
-            'gender' => 'male',
             'birthdate' => '1990-01-01',
             'created_at' => now(),
             'updated_at' => now(),
@@ -143,7 +141,7 @@ class ConcurrentWriteRaceTest extends TestCase
 
         $this->postJson(
             '/api/v1/onboarding/details',
-            ['name' => 'Elek', 'birthdate' => '1990-01-01', 'gender' => 'male'],
+            ['name' => 'Elek', 'birthdate' => '1990-01-01'],
             ['Authorization' => 'Bearer '.$this->accessTokenFor($user)['token']],
         )->assertSuccessful();
 

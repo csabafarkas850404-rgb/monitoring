@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\AppealStatus;
-use App\Enums\EventInvitePlan;
 use App\Enums\ReportStatus;
 use App\Enums\SubscriptionPlan;
 use App\Exceptions\AccountDeletionInProgressException;
@@ -51,7 +50,6 @@ class AccountDeletionService
 {
     public function __construct(
         private readonly UserAuditTrailService $userAuditTrailService,
-        private readonly UserLocationService $userLocationService,
         private readonly AbuseSignalService $abuseSignalService,
         private readonly WithdrawalRefundService $withdrawalRefunds,
         private readonly UserSafetyService $userSafetyService,
@@ -61,7 +59,7 @@ class AccountDeletionService
 
     /**
      * A törlés megerősítő ablakához: a user érvényes előfizetései (a meccs-
-     * és az esemény-meghívó csomag külön Cashier "type") és hogy az adott
+     * és bármely további Cashier "type") és hogy az adott
      * előfizetés még az elállási határidőn belül van-e - ilyenkor a user
      * a törlés ELŐTT élhet az elállási jogával (a törlés után az anonimizált
      * fiókot már nem tudjuk azonosítani).
@@ -79,7 +77,6 @@ class AccountDeletionService
 
             $label = match ($subscription->type) {
                 'default' => SubscriptionPlan::forUser($user)->label(),
-                EventInvitePlan::subscriptionType() => EventInvitePlan::forUser($user)->label(),
                 default => $subscription->type,
             };
 
@@ -96,7 +93,7 @@ class AccountDeletionService
 
     /**
      * MINDEN, a Stripe-ban még élő előfizetést azonnal lemond (nem csak a "default"-ot -
-     * az esemény-meghívó csomag külön Cashier type, e nélkül a törölt fiók
+     * minden Cashier type, e nélkül a törölt fiók
      * mellett tovább futott volna), időarányos jóváírás nélkül: a törlés
      * nem jár visszatérítéssel (a nem kért jóváírás különben a Stripe-ban
      * függőben maradna, és az anonimizált fióknak sosem fizetődne ki).
@@ -158,7 +155,7 @@ class AccountDeletionService
      *                                       a törlés ilyenkor sem folytatódik (az App Store megköveteli a visszavonást).
      * @throws AccountDeletionInProgressException ha ugyanennek a fióknak a törlése már fut.
      *
-     * A commit utáni lépések (avatar, GPS-pozíció, DynamoDB/audit job, cache) egymástól
+     * A commit utáni lépések (avatar, DynamoDB/audit job, cache) egymástól
      * függetlenek: bármelyik hibája csak jelentve lesz (report()), a többi lefut, és a metódus
      * normálisan tér vissza - a fiók ekkor már ténylegesen törölt, a hívó nem jelezhet
      * "sikertelen törlést". A visszamaradt adatot az admin "Törölt fiók ellenőrzése" oldal
@@ -257,15 +254,8 @@ class AccountDeletionService
             $this->anonymizeModerationRecords($user->id);
 
             $user->profile?->forceFill([
-                'gender' => null,
                 'birthdate' => null,
                 'avatar_path' => null,
-                'illustrated_avatar_key' => null,
-                'looking_for' => null,
-                'discover_age_min' => null,
-                'discover_age_max' => null,
-                'discover_distance_min_km' => null,
-                'discover_distance_max_km' => null,
             ])->save();
 
             // A függőben lévő e-mail-csere címe valódi cím, a TOTP-titok pedig
@@ -288,7 +278,7 @@ class AccountDeletionService
             ])->save();
         });
 
-        // A commit után: a többi tár (S3, a "locations" Postgres, DynamoDB a
+        // A commit után: a többi tár (S3, DynamoDB a
         // jobokon át) nem lehet a MySQL-tranzakció része, és a jobok csak a
         // már ténylegesen törölt fiókra indulhatnak. Minden lépés külön védett.
         $this->afterCommitStep(function () use ($avatarPath): void {
@@ -302,10 +292,6 @@ class AccountDeletionService
                 Storage::disk(config('account-export.disk'))->delete($exportPath);
             }
         });
-
-        // A tárolt GPS-koordináta személyes adat (GDPR 17. cikk) - korábban a
-        // fióktörlés után is a "locations" Postgresben maradt.
-        $this->afterCommitStep(fn () => $this->userLocationService->clearLocation($user));
 
         $this->afterCommitStep(fn () => DeleteUserDynamoDataJob::dispatch($user->id));
         $this->afterCommitStep(fn () => RedactUserAuditTrailJob::dispatch($user->id, $auditIdsByType));
@@ -330,8 +316,8 @@ class AccountDeletionService
     /**
      * A törölt user bejelentéseinek és fellebbezéseinek személyes tartalma kitakarva, a váz marad
      * (ok, státusz, időpontok - visszaélés-megelőzés, statisztika):
-     * - bejelentőként: a saját leírása és a bizonyíték-pillanatkép általa írt üzenetei;
-     * - bejelentettként: a bejelentő leírása, a pillanatkép, az AI-összefoglaló és a döntési megjegyzés
+     * - bejelentőként: a saját leírása;
+     * - bejelentettként: a bejelentő leírása, az AI-összefoglaló és a döntési megjegyzés
      *   (a bejelentett fiók már nem létezik, nincs mit elbírálni - a még függő jelentések
      *   ezért admin nélkül "elutasítva" státusszal lezárulnak);
      * - fellebbezőként: az üzenete és az admin válasza (a még függő fellebbezés lezárul).
@@ -339,23 +325,10 @@ class AccountDeletionService
      */
     private function anonymizeModerationRecords(int $userId): void
     {
-        DB::table('user_reports')->where('reporter_id', $userId)->orderBy('id')->each(function (object $report) use ($userId) {
-            $snapshot = json_decode((string) $report->evidence_snapshot, true);
-
-            DB::table('user_reports')->where('id', $report->id)->update([
-                'description' => null,
-                'evidence_snapshot' => is_array($snapshot)
-                    ? json_encode(array_map(
-                        fn (array $message) => ($message['sender_id'] ?? null) === $userId ? [...$message, 'body' => ''] : $message,
-                        $snapshot,
-                    ), JSON_UNESCAPED_UNICODE)
-                    : $report->evidence_snapshot,
-            ]);
-        });
+        DB::table('user_reports')->where('reporter_id', $userId)->update(['description' => null]);
 
         DB::table('user_reports')->where('reported_user_id', $userId)->update([
             'description' => null,
-            'evidence_snapshot' => null,
             'ai_summary' => null,
             'resolution_note' => null,
         ]);

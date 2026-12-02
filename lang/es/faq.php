@@ -7,7 +7,7 @@ return [
     'empty' => 'No hay contenido disponible en este momento - inténtelo de nuevo más tarde, o comunique su problema a través del formulario de soporte.',
 
     'search_label' => 'Buscar en las preguntas frecuentes',
-    'search_placeholder' => '¿En qué podemos ayudarte? P. ej. contraseña, cancelar, ubicación...',
+    'search_placeholder' => '¿En qué podemos ayudarte? P. ej. contraseña, cancelar, factura...',
     'search_results' => ':count resultados',
     'search_no_results' => 'No hay resultados. Prueba con otras palabras o escríbenos:',
     'categories_label' => 'Temas',

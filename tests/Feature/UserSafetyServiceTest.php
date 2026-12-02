@@ -5,17 +5,10 @@ namespace Tests\Feature;
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
 use App\Jobs\TriageUserReportJob;
-use App\Models\DynamoMessage;
-use App\Models\DynamoUserMatch;
 use App\Models\User;
-use App\Models\UserLocation;
 use App\Models\UserReport;
-use App\Services\ChatService;
-use App\Services\MatchesService;
-use App\Services\UserLocationService;
 use App\Services\UserSafetyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -31,16 +24,6 @@ class UserSafetyServiceTest extends TestCase
         parent::setUp();
 
         $this->service = app(UserSafetyService::class);
-        Artisan::call('locations:create-table');
-    }
-
-    protected function tearDown(): void
-    {
-        UserLocation::query()->delete();
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-        DynamoMessage::all()->each(fn (DynamoMessage $message) => $message->delete());
-
-        parent::tearDown();
     }
 
     public function test_block_creates_a_block_row(): void
@@ -74,20 +57,6 @@ class UserSafetyServiceTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $this->service->block($user->id, $user->id);
-    }
-
-    public function test_block_removes_an_existing_match_on_both_sides(): void
-    {
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
-        $matchId = app(MatchesService::class)->createMatch($userA->id, $userB->id)->first()->match_id;
-        app(ChatService::class)->sendMessage($userB->id, $userA->id, 'Szia!');
-
-        $this->service->block($userA->id, $userB->id);
-
-        $this->assertNull(DynamoUserMatch::find(['user_id' => $userA->id, 'matched_user_id' => $userB->id]));
-        $this->assertNull(DynamoUserMatch::find(['user_id' => $userB->id, 'matched_user_id' => $userA->id]));
-        $this->assertCount(0, DynamoMessage::where('match_id', $matchId)->get());
     }
 
     public function test_unblock_removes_the_block_row(): void
@@ -325,57 +294,5 @@ class UserSafetyServiceTest extends TestCase
 
         $this->assertNull($reported->fresh()->restricted_at);
         $this->assertNotNull($reported->fresh()->suspended_at);
-    }
-
-    public function test_may_report_a_matched_user(): void
-    {
-        $reporter = User::factory()->create();
-        $reported = User::factory()->create();
-        app(MatchesService::class)->createMatch($reporter->id, $reported->id);
-
-        $this->assertTrue($this->service->mayReport($reporter->id, $reported->id));
-    }
-
-    public function test_may_report_a_user_inside_the_discover_radius(): void
-    {
-        config(['location.discover_radius_km' => 100]);
-        $reporter = User::factory()->create();
-        $reported = User::factory()->create();
-        // Budapest és Szeged ~160 km, Budapest és Kecskemét ~80 km.
-        app(UserLocationService::class)->recordLocation($reporter, 47.4979, 19.0402);
-        app(UserLocationService::class)->recordLocation($reported, 46.8964, 19.6897);
-
-        $this->assertTrue($this->service->mayReport($reporter->id, $reported->id));
-    }
-
-    public function test_may_not_report_a_user_outside_the_discover_radius(): void
-    {
-        config(['location.discover_radius_km' => 100]);
-        $reporter = User::factory()->create();
-        $reported = User::factory()->create();
-        app(UserLocationService::class)->recordLocation($reporter, 47.4979, 19.0402);
-        app(UserLocationService::class)->recordLocation($reported, 46.2530, 20.1414);
-
-        $this->assertFalse($this->service->mayReport($reporter->id, $reported->id));
-    }
-
-    public function test_may_not_report_a_nearby_user_whose_location_is_stale(): void
-    {
-        config(['location.discover_radius_km' => 100, 'location.discover_max_location_age_days' => 30]);
-        $reporter = User::factory()->create();
-        $reported = User::factory()->create();
-        app(UserLocationService::class)->recordLocation($reporter, 47.4979, 19.0402);
-        app(UserLocationService::class)->recordLocation($reported, 47.4980, 19.0403);
-        UserLocation::whereKey($reported->id)->update(['updated_at' => now()->subDays(31)]);
-
-        $this->assertFalse($this->service->mayReport($reporter->id, $reported->id));
-    }
-
-    public function test_may_not_report_an_unmatched_user_without_a_location(): void
-    {
-        $reporter = User::factory()->create();
-        $reported = User::factory()->create();
-
-        $this->assertFalse($this->service->mayReport($reporter->id, $reported->id));
     }
 }

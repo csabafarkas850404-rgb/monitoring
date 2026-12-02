@@ -11,10 +11,9 @@ use BaoPham\DynamoDb\Facades\DynamoDb;
 
 /**
  * Egy usernek szóló értesítés naplóbejegyzése DynamoDB-ben (admin által
- * mindenkinek/egy usernek küldött üzenet, vagy rendszer-esemény, pl. új
- * match) - lásd App\Services\UserNotificationService.
+ * mindenkinek/egy usernek küldött üzenet, vagy rendszer-esemény) - lásd App\Services\UserNotificationService.
  *
- * Kulcsstruktúra - ugyanaz a minta, mint a DynamoPaymentRecord/DynamoMessage-nél
+ * Kulcsstruktúra - ugyanaz a minta, mint a DynamoPaymentRecord-nál
  * (lásd azok docblockjait):
  * - hash key: user_id -> egy user összes értesítése egy partícióban van,
  *   "add vissza X user értesítéseit" mindig egyetlen, olcsó Query.
@@ -49,7 +48,6 @@ class DynamoUserNotification extends DynamoDbModel
         'read_at',
         'sender_admin_id',
         'expires_at',
-        'related_user_id',
     ];
 
     protected $fillable = [
@@ -63,7 +61,6 @@ class DynamoUserNotification extends DynamoDbModel
         'created_at',
         'sender_admin_id',
         'expires_at',
-        'related_user_id',
     ];
 
     /**

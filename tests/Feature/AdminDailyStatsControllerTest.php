@@ -37,7 +37,6 @@ class AdminDailyStatsControllerTest extends TestCase
             'new_registrations' => 3,
             'login_count' => 10,
             'unique_login_users' => 8,
-            'matches_count' => 2,
             'account_deletions' => 0,
             'payments_by_currency' => ['HUF' => ['count' => 1, 'unique_users' => 1, 'volume' => 5000]],
         ]);
@@ -46,7 +45,6 @@ class AdminDailyStatsControllerTest extends TestCase
             'new_registrations' => 5,
             'login_count' => 20,
             'unique_login_users' => 15,
-            'matches_count' => 4,
             'account_deletions' => 1,
             'payments_by_currency' => [],
         ]);
@@ -150,7 +148,6 @@ class AdminDailyStatsControllerTest extends TestCase
             'new_registrations' => 7,
             'login_count' => 0,
             'unique_login_users' => 0,
-            'matches_count' => 0,
             'account_deletions' => 0,
             'payments_by_currency' => [],
         ]);

@@ -60,10 +60,6 @@
             </div>
 
             <div class="mb-3">
-                <x-gender-radios />
-            </div>
-
-            <div class="mb-3">
                 <x-input-label for="email" class="form-label" required>{{ __('common.email') }}</x-input-label>
                 <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                 <x-field-error field="email" />

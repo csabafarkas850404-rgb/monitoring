@@ -28,7 +28,6 @@
 /docker/mysql/data
 /docker/mysql/replica-data
 /docker/dynamodb/data
-/docker/postgres/data
 /docker/certs/*.pem
 /docker/pentest/reports
 /docker/pentest/zap-reports

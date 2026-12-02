@@ -9,24 +9,12 @@ use Pdo\Mysql;
 | minden php-fpm workert akár egy percre lefogott, miközben a CPU alacsony
 | maradt (a CPU-alapú autoscaling nem reagált), és az ALB health check is
 | elakadt. Így a hiba másodperceken belül kivétellé válik. Blokkoló parancsot
-| (BLPOP, SUBSCRIBE) az app nem használ: a queue block_for-ja null, a pub/sub
-| feliratkozó a booker-node.
+| (BLPOP, SUBSCRIBE) az app nem használ: a queue block_for-ja null.
 */
 $redisTimeouts = [
     'timeout' => (float) env('REDIS_TIMEOUT', 2),
     'read_timeout' => (float) env('REDIS_READ_TIMEOUT', 2),
 ];
-
-/*
-| A "locations" Postgres kapcsolódáskor a Laravel két SET-et küldene (time
-| zone, search_path). Egy RDS Proxy ezekre a kapcsolatot a klienshez köti
-| ("pinning"), így nem tudja több kérés között megosztani. Proxy mögött
-| (booker-infra: location_db_proxy) ezért kikapcsoljuk: az Aurora alapból
-| UTC-ben fut, és a locations:create-table ugyanezt a két értéket a
-| szerepkör alapértelmezéseként is beállítja (ALTER ROLE ... SET). Lokálban a
-| PostGIS-konténer alapja Europe/Budapest, ott a SET-ek kellenek.
-*/
-$locationSessionSettings = (bool) env('LOCATION_DB_SESSION_SETTINGS', true);
 
 return [
 
@@ -119,7 +107,8 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
-                // Kapcsolódási időkorlát (mp) - lásd a "locations" kapcsolatnál.
+                // Kapcsolódási időkorlát (mp): egy elérhetetlen vagy túlterhelt
+                // adatbázis ne fogja a php-fpm workert a TCP-időkorlátig.
                 PDO::ATTR_TIMEOUT => (int) env('DB_CONNECT_TIMEOUT', 5),
             ]) : [],
         ],
@@ -157,69 +146,6 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-        ],
-
-        /*
-         * A user-ek utolsó ismert GPS-koordinátáját tároló, régiónkénti
-         * Aurora PostgreSQL (+ PostGIS) cluster - lásd /admin/docs/databases 3. szakasz.
-         * Szándékosan KÜLÖN kapcsolat a fenti "mysql"-től (a users tábla nem
-         * itt van, nincs cross-database FK) és a fenti sima "pgsql"-től (az
-         * érintetlen Laravel-boilerplate, nem használjuk).
-         *
-         * Ellentétben a "region_eu"/"region_us" Redis/DynamoDB kapcsolatokkal
-         * (config/region-guard.php), itt NINCS külön régiónkénti Laravel
-         * connection-név - minden régió-deployment a SAJÁT .env-jében állítja
-         * a LOCATION_DB_HOST-ot a saját (fizikailag közeli) Postgres
-         * clusterére, pont úgy, ahogy a "mysql" connection DB_HOST-ja is
-         * deploymentenként eltér. Erre azért elég ennyi (nincs szükség
-         * cross-region íráshoz szükséges külön kapcsolat-névre), mert a
-         * koordináta-írás mindig a SAJÁT (a kérést épp kiszolgáló) userre
-         * történik - lásd App\Services\UserLocationService.
-         */
-        'locations' => [
-            'driver' => 'pgsql',
-            // Olvasás a reader(ek)re (Felfedezés, lájk körzet-ellenőrzés),
-            // írás a writerre - ugyanaz a minta, mint a "mysql"-nél fent.
-            // LOCATION_DB_READ_HOST nélkül mindkettő a LOCATION_DB_HOST.
-            // Korábban egyetlen host volt: az Aurora readerek hozzáadása semmit
-            // nem segített, minden lekérdezés a writerre ment.
-            'read' => [
-                'host' => [env('LOCATION_DB_READ_HOST') ?: env('LOCATION_DB_HOST', '127.0.0.1')],
-            ],
-            'write' => [
-                'host' => [env('LOCATION_DB_HOST', '127.0.0.1')],
-            ],
-            'sticky' => true,
-            'port' => env('LOCATION_DB_PORT', '5432'),
-            'database' => env('LOCATION_DB_DATABASE', 'base_saas_locations'),
-            'username' => env('LOCATION_DB_USERNAME', 'base_saas'),
-            'password' => env('LOCATION_DB_PASSWORD', ''),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-            'search_path' => $locationSessionSettings ? 'public' : null,
-            'sslmode' => env('LOCATION_DB_SSLMODE', 'prefer'),
-            // A user_locations created_at/updated_at timestamptz (lásd
-            // App\Console\Commands\LocationsCreateTable) - a Postgres a
-            // timestamptz kiolvasásakor MINDIG a kapcsolat saját TimeZone
-            // session-paraméterére konvertál, ami enélkül a szerver saját
-            // (itt pl. helyi fejlesztésben "Europe/Budapest") alapértelmezését
-            // örökölte volna, nem UTC-t - ez PHP-oldalon (Carbon a Postgres
-            // szerver-időzónájában értelmezte volna a wall-clock stringet,
-            // nem UTC-ként) hibás időkülönbség-számításokhoz vezetett volna
-            // (lásd App\Services\UserLocationService::recordLocation()
-            // min_update_interval_minutes ellenőrzése). Proxy mögött a
-            // szerepkör alapértelmezése adja (lásd $locationSessionSettings).
-            'timezone' => $locationSessionSettings ? 'UTC' : null,
-            'options' => extension_loaded('pdo_pgsql') ? [
-                // Kapcsolódási időkorlát (mp): egy elérhetetlen vagy túlterhelt
-                // Postgres ne fogja a php-fpm workert a TCP-időkorlátig.
-                PDO::ATTR_TIMEOUT => (int) env('DB_CONNECT_TIMEOUT', 5),
-                // Proxy mögött emulált prepare: a szerveroldali (nevesített)
-                // prepared statement is "pinninget" okozhat az RDS Proxyban.
-                // A PDO a paramétereket ilyenkor is escape-eli.
-                PDO::ATTR_EMULATE_PREPARES => (bool) env('LOCATION_DB_EMULATE_PREPARES', false),
-            ] : [],
         ],
 
         'sqlsrv' => [
@@ -358,11 +284,10 @@ return [
 
         // "Impossible travel" védelem (lásd config/region-guard.php,
         // App\Http\Middleware\EnsureRegionSwitchCooldown) mellékterméke: a
-        // két datacenternek KÜLÖN Redis-e van, de pl. App\Services\ChatService
-        // egy másik usernek (a címzettnek, nem a hívónak) ír badge-számlálót/
-        // publikál pub/sub eseményt - azt abba a régióba kell írni, ahol a
-        // címzett ténylegesen tartózkodik (App\Models\UserRegion), különben a
-        // rá figyelő real-time réteg/badge sose látja. A "region_eu"/"region_us"
+        // két datacenternek KÜLÖN Redis-e van, de pl. App\Services\UserNotificationService
+        // egy másik usernek (a címzettnek, nem a hívónak) ír badge-számlálót -
+        // azt abba a régióba kell írni, ahol a címzett ténylegesen tartózkodik
+        // (App\Models\UserRegion), különben a badge sose látja. A "region_eu"/"region_us"
         // kapcsolat CSAK a másik régióból nézve releváns - a saját régiójából
         // az app továbbra is a fenti "default"/"pubsub" kapcsolatot használja,
         // ezek a lenti kapcsolatok konfigurálatlanul (REDIS_EU_HOST/REDIS_US_HOST

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 // ai_priority/ai_summary SZÁNDÉKOSAN nincs a lenti listában - kizárólag
 // App\Jobs\TriageUserReportJob írja, direkt property-írással (lásd ott),
 // sosem tömeges kitöltéssel/request adatból.
-#[Fillable(['reporter_id', 'reported_user_id', 'reason', 'description', 'status', 'reviewed_at', 'reviewed_by', 'resolution_note', 'evidence_snapshot'])]
+#[Fillable(['reporter_id', 'reported_user_id', 'reason', 'description', 'status', 'reviewed_at', 'reviewed_by', 'resolution_note'])]
 class UserReport extends Model
 {
     use HasQueuedAudits;
@@ -24,7 +24,6 @@ class UserReport extends Model
             'reason' => ReportReason::class,
             'status' => ReportStatus::class,
             'reviewed_at' => 'datetime',
-            'evidence_snapshot' => 'array',
             'ai_priority' => ReportPriority::class,
         ];
     }

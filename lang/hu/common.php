@@ -16,7 +16,6 @@ return [
     'toggle_navigation' => 'Navigáció megnyitása',
     'close' => 'Bezárás',
     'save' => 'Mentés',
-    'invite_qr' => 'Meghívás QR kóddal',
     'home_link' => 'Főoldal',
     'toggle_theme' => 'Sötét/világos mód váltása',
     'skip_to_content' => 'Ugrás a tartalomhoz',
@@ -41,15 +40,8 @@ return [
     'account_state_changed' => 'A fiókod állapota megváltozott, ezért átirányítunk.',
 
     'webpush' => [
-        'description' => 'Engedélyezd a push értesítéseket, hogy azonnal értesülj az új üzenetekről.',
+        'description' => 'Engedélyezd a push értesítéseket, hogy azonnal értesülj az újdonságokról.',
         'button' => 'Push értesítések engedélyezése',
     ],
 
-    'location_sharing' => [
-        'menu_label' => 'Helyzet megosztása',
-        'error' => 'Nem sikerült elérni a helyzeted - ellenőrizd a böngésző engedélyeit.',
-        'not_saved' => 'Nem sikerült elmenteni a helyzetedet - kérlek, próbáld újra.',
-        'position_unavailable' => 'A böngésző engedélyt kapott, de nem tudta meghatározni a helyzetedet - ellenőrizd az eszköz helymeghatározási szolgáltatását és a hálózatot.',
-        'timeout' => 'A helymeghatározás túl sokáig tartott - próbáld újra.',
-    ],
 ];

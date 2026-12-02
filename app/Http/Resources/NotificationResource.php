@@ -10,8 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Egy értesítés. Az olvasottnak jelölt értesítést a rendszer törli, ezért a
  * listában minden elem olvasatlan, olvasottsági mező nincs. Az 'id' a
  * lapozás kurzora és az olvasottnak jelölés azonosítója. A 'url' a webes
- * útvonal (vagy teljes URL); az app a 'type' és a 'related_user_id' alapján
- * a saját képernyőjére vigye a usert.
+ * útvonal (vagy teljes URL); az app a 'type' alapján a saját képernyőjére
+ * vigye a usert.
  *
  * @mixin DynamoUserNotification
  *
@@ -20,7 +20,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @property-read string $title
  * @property-read string $body
  * @property-read string|null $url
- * @property-read int|null $related_user_id
  * @property-read string $created_at
  */
 class NotificationResource extends JsonResource
@@ -36,7 +35,6 @@ class NotificationResource extends JsonResource
             'title' => $this->title,
             'body' => $this->body,
             'url' => $this->url,
-            'related_user_id' => $this->related_user_id,
             'created_at' => $this->created_at,
         ];
     }

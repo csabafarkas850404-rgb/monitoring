@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\SubscriptionPlan;
 use App\Models\FaqCategory;
 use App\Models\FaqItem;
 use App\Services\RefundPolicies\EuWithdrawalRefundPolicy;
@@ -58,12 +57,8 @@ class FaqSeeder extends Seeder
         'account.blocked-users' => ['account.blocked_users_title', 'account.blocked_users_manage_button'],
         'profile.edit' => ['profile.nav_label'],
         'notifications.index' => ['notifications.nav_label'],
-        'discover.index' => ['discover.nav_label'],
-        'matches.index' => ['matches.nav_label'],
-        'chat.index' => ['chat.title'],
-        'qr.confirm' => ['common.invite_qr'],
         'subscription.index' => ['subscription.title'],
-        'payment.choose' => ['subscription.change_plan_button', 'account.manual_location_upsell_button'],
+        'payment.choose' => ['subscription.change_plan_button'],
         'payment.history' => ['payment.history_title'],
         'billing.edit' => ['billing.title'],
         'billing.invoices' => ['billing.my_invoices'],
@@ -164,25 +159,7 @@ class FaqSeeder extends Seeder
     public function placeholders(): array
     {
         $values = [
-            'radius_km' => config('location.discover_radius_km'),
-            'location_interval_minutes' => config('location.min_update_interval_minutes'),
-            'location_max_age_days' => config('location.discover_max_location_age_days'),
-            'discover_max_candidates' => config('location.discover_max_candidates'),
-            'like_ttl_days' => config('likes.ttl_days'),
             'notification_ttl_days' => config('notifications.ttl_days'),
-            'max_listed_matches' => config('chat.max_listed_matches'),
-            'chat_ttl_minutes' => intdiv((int) config('chat.message_ttl_seconds'), 60),
-            'push_coalesce_seconds' => config('chat.push_coalesce_seconds'),
-            'limit_free' => SubscriptionPlan::Free->monthlyLikeLimit(),
-            'limit_standard' => SubscriptionPlan::Standard->monthlyLikeLimit(),
-            'limit_premium' => SubscriptionPlan::Premium->monthlyLikeLimit(),
-            'qr_daily_free' => SubscriptionPlan::Free->dailyQrInvitationLimit(),
-            'qr_daily_standard' => SubscriptionPlan::Standard->dailyQrInvitationLimit(),
-            'qr_daily_premium' => SubscriptionPlan::Premium->dailyQrInvitationLimit(),
-            'qr_daily_platinum' => SubscriptionPlan::Platinum->dailyQrInvitationLimit(),
-            'qr_monthly_free' => SubscriptionPlan::Free->monthlyQrInvitationLimit(),
-            'qr_monthly_standard' => SubscriptionPlan::Standard->monthlyQrInvitationLimit(),
-            'qr_monthly_premium' => SubscriptionPlan::Premium->monthlyQrInvitationLimit(),
             'min_age' => config('adult-age.default'),
             'session_minutes' => config('session.lifetime'),
             'verify_link_minutes' => config('auth.verification.expire'),
@@ -195,7 +172,6 @@ class FaqSeeder extends Seeder
             'confirm_code_minutes' => config('login.confirm_code.ttl_minutes'),
             'confirm_lockout_minutes' => config('login.confirm_code.lockout_minutes'),
             'reconfirm_minutes' => intdiv((int) config('auth.password_timeout'), 60),
-            'evidence_limit' => config('moderation.evidence_snapshot_limit'),
             'auto_restrict_reporters' => config('moderation.auto_restrict_threshold'),
             'auto_restrict_days' => config('moderation.auto_restrict_window_days'),
             'suspension_cancel_days' => config('moderation.suspension_cancel_after_days'),

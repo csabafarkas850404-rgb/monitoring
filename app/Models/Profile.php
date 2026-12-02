@@ -2,9 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\Gender;
-use App\Enums\IllustratedAvatar;
-use App\Enums\LookingFor;
 use App\Models\Concerns\CachedByUserId;
 use App\Traits\HasQueuedAudits;
 use Database\Factories\ProfileFactory;
@@ -15,16 +12,15 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * A user demográfiai/megjelenítési adatai (neme, születési dátuma,
- * profilképe) - korábban a users tábla oszlopai voltak (birthdate,
- * avatar_path), külön modellbe kerültek, hogy a User ne tartalmazzon
- * opcionális, regisztráció UTÁN kitöltendő adatokat.
+ * A user demográfiai/megjelenítési adatai (születési dátuma, profilképe) -
+ * külön modell, hogy a User ne tartalmazzon opcionális, regisztráció UTÁN
+ * kitöltendő adatokat.
  *
- * A nem és a születési dátum a social és a telefonos regisztrációkor azonnal
- * ide kerül (lásd a CreatesRegisteredUser trait); a jelszavas (e-mailes)
- * regisztráció után az onboarding első lépésén (lásd
- * App\Http\Controllers\OnboardingController). A SESSION_BIRTHDATE_KEY a korábbi (profil-oldalon véglegesített)
- * folyamat maradványa: a még nyitott, régi session-ök miatt a
+ * A születési dátum a social és a telefonos regisztrációkor azonnal ide kerül
+ * (lásd a CreatesRegisteredUser trait); a jelszavas (e-mailes) regisztráció
+ * után az onboarding lépésén (lásd App\Http\Controllers\OnboardingController).
+ * A SESSION_BIRTHDATE_KEY a korábbi (profil-oldalon véglegesített) folyamat
+ * maradványa: a még nyitott, régi session-ök miatt a
  * App\Http\Controllers\ProfileController::update() továbbra is kezeli.
  */
 class Profile extends Model
@@ -50,24 +46,14 @@ class Profile extends Model
 
     protected $fillable = [
         'user_id',
-        'gender',
-        'looking_for',
-        'discover_age_min',
-        'discover_age_max',
-        'discover_distance_min_km',
-        'discover_distance_max_km',
         'birthdate',
         'avatar_path',
-        'illustrated_avatar_key',
     ];
 
     protected function casts(): array
     {
         return [
-            'gender' => Gender::class,
-            'looking_for' => LookingFor::class,
             'birthdate' => 'date',
-            'illustrated_avatar_key' => IllustratedAvatar::class,
         ];
     }
 
@@ -122,14 +108,7 @@ class Profile extends Model
     public const string AVATAR_DISK = 's3_avatars';
 
     /**
-     * Az illusztrált (előre legyártott) avatarok a public/images/avatars/
-     * alatt statikus, MINDENKI számára közös SVG-ként léteznek - ha a user
-     * ilyet választott, nincs mit a diszken keresni, egyszerűen ennek a
-     * közös fájlnak az URL-jét adjuk vissza (lásd IllustratedAvatar::
-     * assetUrl()). Csak akkor nézzük a ténylegesen feltöltött (avatar_path)
-     * fájlt, ha NINCS kiválasztott illusztrált avatar - a kettő kölcsönösen
-     * kizárja egymást, lásd AvatarService::storeUpload()/
-     * selectIllustrated().
+     * A feltöltött profilkép URL-je (null, ha nincs).
      *
      * Minden feltöltés EGYEDI fájlnevet kap (avatars/{user_id}-{random}.{ext}),
      * így minden csere garantáltan másik URL-t ad vissza - cache-busting
@@ -140,10 +119,8 @@ class Profile extends Model
      * ez korábban (amíg az avatar_path a helyi "public" diszken élt) szinte
      * ingyenes volt (egyszerű file_exists()), de az s3_avatars diszkre
      * állás óta ez egy VALÓDI, hálózati HTTP-hívás lenne az S3-nak, minden
-     * egyes avatarUrl()-hívásnál - a DiscoverController::list()-ben (ahol ez
-     * userenként egyszer fut le egy candidate-listán) ez volt az oka, hogy
-     * 100 usernél is 10+ másodpercig tartott a lekérdezés (szekvenciális
-     * S3-hívások, lásd git blame/PR). Az avatar_path -> létező fájl
+     * egyes avatarUrl()-hívásnál - listákban (userenként egyszer) ez
+     * másodperceket jelentene (szekvenciális S3-hívások). Az avatar_path -> létező fájl
      * invariánst a ProfileController (feltöltéskor/cserekor mindig együtt
      * frissíti a fájlt és az oszlopot) és az AccountDeletionService
      * (törléskor mindkettőt együtt üríti) már úgyis garantálja - nincs
@@ -151,10 +128,6 @@ class Profile extends Model
      */
     public function avatarUrl(): ?string
     {
-        if ($this->illustrated_avatar_key) {
-            return $this->illustrated_avatar_key->assetUrl();
-        }
-
         if (! $this->avatar_path) {
             return null;
         }
@@ -163,64 +136,29 @@ class Profile extends Model
     }
 
     /**
-     * Az onboarding első lépése kész: a nem és a születési dátum meg van
-     * adva (a becenév a users táblában él, de ugyanazon az űrlapon kérjük -
-     * lásd App\Http\Controllers\OnboardingController).
+     * Az onboarding kész: a születési dátum meg van adva (a becenév a users
+     * táblában él, de ugyanazon az űrlapon kérjük - lásd
+     * App\Http\Controllers\OnboardingController).
      */
     public function hasPersonalDetails(): bool
     {
-        return $this->gender !== null && $this->birthdate !== null;
+        return $this->birthdate !== null;
     }
 
     /**
-     * Az onboarding második lépése kész: a user feltöltött képet vagy
-     * illusztrált avatart választott (a kettő kölcsönösen kizárja egymást,
-     * lásd avatarUrl()).
+     * Van-e feltöltött profilkép (opcionális, lásd isComplete()).
      */
     public function hasAvatar(): bool
     {
-        return $this->avatar_path !== null || $this->illustrated_avatar_key !== null;
+        return $this->avatar_path !== null;
     }
 
     /**
-     * A profil "kitöltöttnek" számít, ha az onboarding mindkét lépése kész:
-     * megvannak a személyes adatok ÉS a profilkép (kötelező), lásd
-     * EnsureProfileIsComplete.
+     * A profil "kitöltöttnek" számít, ha az onboarding kész (személyes
+     * adatok), lásd EnsureProfileIsComplete. A profilkép opcionális.
      */
     public function isComplete(): bool
     {
-        return $this->hasPersonalDetails() && $this->hasAvatar();
-    }
-
-    /** A Felfedezés kor-szűrőjének alsó és felső határa (év). */
-    public const int FILTER_AGE_MIN = 18;
-
-    public const int FILTER_AGE_MAX = 99;
-
-    /**
-     * A Felfedezés szűrője a szűrő-űrlap számára, alapértékekkel kitöltve (a
-     * NULL oszlop "nincs korlát"-ot jelent). `set`: a user már elmentett
-     * szűrőt - a "kit keresel" (looking_for) csak a szűrő mentésekor kap
-     * értéket, így ennek hiánya jelzi, hogy a Felfedezés szűrője még
-     * beállítatlan, és azt kell elsőként megmutatni.
-     *
-     * @return array{set: bool, looking_for: ?string, age_min: int, age_max: int, distance_min: int, distance_max: int}
-     */
-    public function discoverFilter(): array
-    {
-        return [
-            'set' => $this->looking_for !== null,
-            'looking_for' => $this->looking_for?->value,
-            'age_min' => $this->discover_age_min ?? self::FILTER_AGE_MIN,
-            'age_max' => $this->discover_age_max ?? self::FILTER_AGE_MAX,
-            'distance_min' => $this->discover_distance_min_km ?? 0,
-            'distance_max' => min($this->discover_distance_max_km ?? PHP_INT_MAX, self::filterDistanceMax()),
-        ];
-    }
-
-    /** A távolság-szűrő felső határa (km): a Felfedezés globális sugara. */
-    public static function filterDistanceMax(): int
-    {
-        return (int) config('location.discover_radius_km');
+        return $this->hasPersonalDetails();
     }
 }

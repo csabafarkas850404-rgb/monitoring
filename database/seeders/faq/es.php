@@ -10,11 +10,11 @@ return [
         'items' => [
             'what-is-it' => [
                 'question' => '¿Para qué sirve este sitio?',
-                'answer' => 'Es una aplicación de citas: en la página <strong>Descubrir</strong> te mostramos a las personas que están cerca de ti (en un radio de :radius_km km). Cuando dos personas se dan «me gusta» mutuamente, se crea una <strong>coincidencia</strong> y a partir de ese momento pueden enviarse mensajes. Con alguien a quien hayas conocido en persona también puedes conectar al instante mediante un código QR.',
+                'answer' => 'Es una aplicación web que puedes usar después de crear una cuenta. Configura tu perfil, usa las funciones de tu plan y gestiona tu cuenta, tu suscripción y tus datos de facturación desde el menú de la cuenta.',
             ],
             'is-it-free' => [
                 'question' => '¿Es gratis usarlo?',
-                'answer' => 'Sí, el registro y las funciones básicas son gratuitos. Con el plan gratuito (Free) puedes dar :limit_free «me gusta» al mes. Si necesitas más, puedes elegir un plan de pago (Standard, Premium o Platinum): ofrecen un cupo mensual mayor o ilimitado, y Platinum además permite elegir la ubicación manualmente. Puedes ver los precios en tu moneda haciendo clic en tu nombre, abriendo <strong>«Mis suscripciones»</strong> y pulsando el botón <strong>«Ver planes»</strong>.',
+                'answer' => 'Sí, el registro y las funciones básicas son gratuitos (plan Free). Si necesitas más, puedes elegir un plan de pago (Standard, Premium o Platinum) con límites más altos y funciones adicionales. Puedes ver los precios en tu moneda en la página de planes.',
             ],
             'minimum-age' => [
                 'question' => '¿Qué edad hay que tener para usar el sitio?',
@@ -22,7 +22,7 @@ return [
             ],
             'devices' => [
                 'question' => '¿En qué dispositivos y navegadores funciona?',
-                'answer' => 'El sitio funciona en el navegador, en ordenadores, tabletas y móviles. Recomendamos una versión actualizada de un navegador moderno (Chrome, Firefox, Safari, Edge) con JavaScript y las cookies activados. Para compartir la ubicación y recibir notificaciones push también necesitas el permiso del navegador, que te lo pedirá la primera vez que los actives.',
+                'answer' => 'El sitio funciona en un navegador web en ordenadores, tabletas y móviles. Recomendamos una versión actualizada de un navegador moderno (Chrome, Firefox, Safari, Edge) con JavaScript y cookies activados. Las notificaciones push también necesitan el permiso de tu navegador: lo solicita la primera vez que las activas.',
             ],
             'language' => [
                 'question' => '¿Cómo cambio el idioma?',
@@ -57,10 +57,6 @@ return [
             'how-to-register' => [
                 'question' => '¿Cómo me registro?',
                 'answer' => 'Haz clic en el menú <strong>«Registrarse»</strong>. Puedes elegir:<ul><li>una cuenta de Google o Facebook (<strong>«Acceso con Google»</strong>, <strong>«Acceso con Facebook»</strong>),</li><li>tu número de teléfono, si ves el botón <strong>«Registrarse con número de teléfono»</strong>,</li><li>o un correo electrónico y una contraseña mediante el formulario.</li></ul>En todos los casos indicas tu nombre, tu fecha de nacimiento y el país cuyos documentos legales aceptas. Tras registrarte por correo electrónico, debes activar tu cuenta con el enlace del correo que te enviamos.',
-            ],
-            'required-data' => [
-                'question' => '¿Qué datos tengo que indicar?',
-                'answer' => 'Para el registro: nombre, fecha de nacimiento, correo electrónico, contraseña (si te registras por correo) y país. Después, al completar el perfil, el género es obligatorio, mientras que el ajuste «¿A quién busca?» y la foto de perfil son opcionales. Los demás usuarios solo ven tu nombre y tu foto de perfil.',
             ],
             'password-rules' => [
                 'question' => '¿Qué contraseña debo elegir?',
@@ -109,10 +105,6 @@ return [
             'marketing-consent' => [
                 'question' => '¿Es obligatorio aceptar el consentimiento de marketing?',
                 'answer' => 'No. Aceptar la política de privacidad y los términos y condiciones es obligatorio, pero el consentimiento de marketing es voluntario: puedes usar el sitio por completo sin él. Si hay una declaración de marketing publicada, más adelante puedes darlo o retirarlo cuando quieras en la tarjeta <strong>«Consentimiento de marketing»</strong> de la página <strong>«Mi cuenta»</strong>.',
-            ],
-            'after-registration' => [
-                'question' => '¿Qué tengo que hacer después de registrarme?',
-                'answer' => '<ol><li>Confirma tu correo electrónico con el enlace del correo que te enviamos (válido durante :verify_link_minutes minutos).</li><li>Completa tu perfil: indicar tu género es obligatorio; sin él, las demás páginas no están disponibles.</li><li>Activa la ubicación compartida para ver a las personas cercanas en la página <strong>Descubrir</strong> y para que ellas te vean a ti.</li></ol>',
             ],
         ],
     ],
@@ -228,17 +220,9 @@ return [
     'profile' => [
         'title' => 'Perfil',
         'items' => [
-            'complete-profile-first' => [
-                'question' => '¿Por qué siempre me redirige a la página de Perfil?',
-                'answer' => 'Antes de usar el sitio tienes que completar tu perfil: indica al menos tu género y guárdalo con el botón <strong>«Guardar»</strong>. Hasta que lo hagas, todas las demás páginas te devolverán aquí.',
-            ],
-            'what-others-see' => [
-                'question' => '¿Qué ven de mí los demás?',
-                'answer' => 'En Descubrir, en Coincidencias y en Mensajes: tu nombre y tu foto de perfil (o tu avatar ilustrado). Tus coincidencias ven además si estás conectado en este momento. Nadie ve tu correo electrónico, tu número de teléfono, tu fecha de nacimiento, tu género ni tu ubicación exacta.',
-            ],
             'change-nickname' => [
                 'question' => '¿Cómo cambio mi nombre?',
-                'answer' => 'Haz clic en tu nombre, luego en <strong>«Mi perfil»</strong>, modifica el campo <strong>«Nombre»</strong> y pulsa <strong>«Guardar»</strong>. Puedes cambiarlo en cualquier momento; tus coincidencias verán el nuevo nombre.',
+                'answer' => 'Haz clic en tu nombre, luego en <strong>«Mi perfil»</strong>, modifica el campo <strong>«Nombre»</strong> y pulsa <strong>«Guardar»</strong>. Puedes cambiarlo en cualquier momento.',
             ],
             'upload-photo' => [
                 'question' => '¿Cómo subo una foto de perfil?',
@@ -248,245 +232,13 @@ return [
                 'question' => '«No se pudo subir la imagen.» ¿Cuál puede ser el problema?',
                 'answer' => '<ul><li>La imagen es demasiado grande: como máximo 8 MB y 2048 × 2048 píxeles. Redúcela o haz una captura de pantalla de ella.</li><li>El formato no es compatible (por ejemplo, las fotos HEIC del iPhone): guárdala como JPG.</li><li>Has subido demasiadas imágenes en poco tiempo: espera unos minutos.</li></ul>',
             ],
-            'illustrated-avatar' => [
-                'question' => '¿Puedo elegir un avatar ilustrado en lugar de una foto?',
-                'answer' => 'Sí. En la página <strong>«Mi perfil»</strong>, en la sección <strong>«...o elija un avatar ilustrado»</strong>, puedes elegir entre los grupos «Clásicos» y «Pícaros» de las pestañas «Hombres» y «Mujeres»; basta con un clic.',
-            ],
-            'remove-photo' => [
-                'question' => '¿Puedo borrar mi foto de perfil?',
-                'answer' => 'Sí. En la página <strong>«Mi perfil»</strong>, pulsa <strong>«Eliminar foto de perfil»</strong> debajo de tu foto y confirma. También borramos la imagen subida de nuestro almacenamiento, y en su lugar se muestra la inicial de tu nombre. Si solo quieres cambiarla, sube una imagen nueva o elige un avatar ilustrado: en ese caso la foto anterior también se borra.',
-            ],
             'photo-rules' => [
                 'question' => '¿Qué tipo de foto puedo subir?',
                 'answer' => 'Solo una foto apropiada de ti mismo. Están prohibidas las imágenes con desnudos, violencia o contenido ofensivo, así como las fotos de otras personas. Los usuarios pueden denunciar estos perfiles, y saltarse las normas puede llevar a la suspensión de la cuenta.',
             ],
-            'change-gender' => [
-                'question' => '¿Puedo cambiar mi género en el perfil?',
-                'answer' => 'El género solo se puede indicar una vez, al completar el perfil por primera vez; después no se puede modificar desde el sitio. Si lo indicaste por error, escríbenos desde la página <strong>«Reportar un problema»</strong> en la categoría «Perfil».',
-            ],
-            'looking-for' => [
-                'question' => '¿Para qué sirve el ajuste «¿A quién busca?»?',
-                'answer' => 'Aquí eliges a quién quieres ver: «Hombres», «Mujeres» o «A cualquiera». El filtro es mutuo: solo mostramos a las personas cuyo género coincide con tu ajuste y cuyo ajuste también acepta tu género. Con «No establecido» no filtramos por tu parte. Puedes cambiarlo en cualquier momento; Descubrir usará el nuevo ajuste la próxima vez que se cargue.',
-            ],
             'change-birthdate' => [
                 'question' => '¿Puedo cambiar mi fecha de nacimiento?',
                 'answer' => 'No, la fecha de nacimiento no se puede modificar después del registro. Si te equivocaste, escríbenos desde la página <strong>«Reportar un problema»</strong> en la categoría «Perfil».',
-            ],
-            'profile-not-saved' => [
-                'question' => 'Mi perfil no se guarda. ¿Qué ocurre?',
-                'answer' => 'Revisa los mensajes de error bajo los campos: el nombre es obligatorio y, la primera vez, también el género. Si la página estuvo abierta mucho tiempo, puede que tu sesión haya caducado: recarga la página y vuelve a guardar.',
-            ],
-        ],
-    ],
-
-    'location' => [
-        'title' => 'Ubicación compartida',
-        'items' => [
-            'why-share' => [
-                'question' => '¿Por qué tengo que compartir mi ubicación?',
-                'answer' => '<strong>Descubrir</strong> muestra a las personas que están en un radio de :radius_km km de tu ubicación guardada. Sin una ubicación guardada, Descubrir queda vacío («Comparte tu ubicación para ver a las personas cercanas.») y tú tampoco apareces a los demás. Tus coincidencias y mensajes existentes no necesitan la ubicación compartida.',
-            ],
-            'how-to-enable' => [
-                'question' => '¿Cómo activo la ubicación compartida?',
-                'answer' => 'Haz clic en tu nombre, abre <strong>«Notificaciones y uso compartido de ubicación»</strong> y activa el interruptor <strong>«Compartir ubicación»</strong>, o pulsa el botón <strong>«Compartir ubicación»</strong> en la página Descubrir. El navegador te pedirá permiso: elige «Permitir».',
-            ],
-            'who-sees-location' => [
-                'question' => '¿Quién ve mi ubicación exacta?',
-                'answer' => 'Nadie. Usamos tu ubicación únicamente en nuestro servidor para calcular quién está dentro de tu radio. Los demás no ven ni tu ubicación ni la distancia que los separa de ti.',
-            ],
-            'update-frequency' => [
-                'question' => '¿Con qué frecuencia se actualiza mi ubicación?',
-                'answer' => 'Mientras el sitio está abierto en tu navegador y la función está activada, la comprobamos aproximadamente cada :location_interval_minutes minutos y solo la guardamos si te has desplazado al menos 1 km (si te quedas en el mismo sitio, actualizamos su fecha una vez al día). Con el sitio cerrado, no seguimos tu ubicación.',
-            ],
-            'per-device' => [
-                'question' => '¿Tengo que activarla por separado en cada dispositivo?',
-                'answer' => 'Sí, el ajuste de ubicación compartida se guarda por navegador, así que tienes que activarlo y permitirlo por separado en cada dispositivo (y navegador).',
-            ],
-            'browser-blocked' => [
-                'question' => 'Dice que el acceso a la ubicación está bloqueado en mi navegador. ¿Qué hago?',
-                'answer' => 'Denegaste el permiso anteriormente. Haz clic en el icono del candado (o de configuración) junto a la barra de direcciones, permite el acceso a la ubicación en la configuración del sitio y recarga la página. En el móvil, comprueba también que la ubicación del dispositivo está activada y que el navegador puede usarla.',
-            ],
-            'browser-unsupported' => [
-                'question' => '«Tu navegador no admite el uso compartido de ubicación.» ¿Qué hago?',
-                'answer' => 'Usa un navegador moderno y actualizado (Chrome, Firefox, Safari, Edge). La geolocalización solo funciona con una conexión segura (https://).',
-            ],
-            'turn-off' => [
-                'question' => '¿Qué pasa si desactivo la ubicación compartida?',
-                'answer' => 'Borramos de inmediato tu ubicación guardada (incluida una ubicación Platinum establecida manualmente): desapareces del Descubrir de los demás y tu propio Descubrir queda vacío. Tus coincidencias y conversaciones existentes se mantienen. El permiso de ubicación del navegador se mantiene; si también quieres retirarlo, usa el icono del candado junto a la barra de direcciones.',
-            ],
-            'not-visible-after-break' => [
-                'question' => 'Hace tiempo que no uso el sitio. ¿Por qué no me ven los demás?',
-                'answer' => 'Las personas cuya ubicación se actualizó por última vez hace más de :location_max_age_days días no aparecen en Descubrir. Abre el sitio con la ubicación compartida activada: con la siguiente actualización volverás a aparecer.',
-            ],
-            'inaccurate-location' => [
-                'question' => 'Mi ubicación es imprecisa. ¿Por qué?',
-                'answer' => 'Tu ubicación la determina el navegador (por GPS, Wi-Fi o la red). En un ordenador puede desviarse varios kilómetros. Usar una VPN puede distorsionarla. En el móvil, activa la ubicación precisa y permítela para el navegador.',
-            ],
-            'manual-location' => [
-                'question' => '¿Puedo indicar mi ubicación manualmente (por ejemplo, antes de un viaje)?',
-                'answer' => 'Sí, con el plan Platinum: en la sección <strong>«Cambiar ubicación»</strong> de la página <strong>«Notificaciones y uso compartido de ubicación»</strong>, elige un país, busca la ciudad, selecciónala y pulsa <strong>«Establecer ubicación»</strong>. A partir de entonces, Descubrir y las coincidencias usan el radio de :radius_km km alrededor de la ciudad elegida, y los demás también te ven allí. Puedes volver en cualquier momento con el botón <strong>«Volver a mi ubicación real»</strong>. Con otros planes verás en su lugar el botón <strong>«Ver planes»</strong>.',
-            ],
-            'manual-location-after-platinum' => [
-                'question' => '¿Qué pasa con mi ubicación establecida manualmente cuando termina mi plan Platinum?',
-                'answer' => 'Con la siguiente actualización de ubicación vuelve a aplicarse automáticamente tu ubicación real. El botón <strong>«Volver a mi ubicación real»</strong> está siempre disponible, sea cual sea tu plan.',
-            ],
-            'city-not-listed' => [
-                'question' => 'No encuentro mi ciudad en la lista de ubicación manual.',
-                'answer' => 'La lista solo incluye ciudades grandes. Elige la ciudad grande más cercana a ti: Descubrir busca de todos modos en un radio de :radius_km km.',
-            ],
-        ],
-    ],
-
-    'discover' => [
-        'title' => 'Descubrir',
-        'items' => [
-            'how-it-works' => [
-                'question' => '¿Cómo funciona Descubrir?',
-                'answer' => 'En la página <strong>Descubrir</strong> ves las tarjetas de las personas que están cerca de ti (nombre y foto de perfil). Si haces clic en una tarjeta (corazón), le das «me gusta» a esa persona y la tarjeta desaparece. Si ella ya te había dado «me gusta», se crea una coincidencia al instante («¡Nueva coincidencia!»); si no, verás el mensaje «¡Te gusta!» y la coincidencia se creará cuando ella también te dé «me gusta».',
-            ],
-            'who-appears' => [
-                'question' => '¿A quién muestra Descubrir?',
-                'answer' => 'A las personas que:<ul><li>están a menos de :radius_km km de tu ubicación guardada y cuya ubicación se ha actualizado en los últimos :location_max_age_days días,</li><li>han completado su perfil,</li><li>encajan mutuamente con el ajuste «¿A quién busca?» del otro,</li><li>no están suspendidas.</li></ul>No aparecen las personas con las que ya tienes una coincidencia o a las que ya has dado «me gusta», ni aquellas en las que uno de los dos ha bloqueado al otro. El orden es aleatorio y cargamos como máximo :discover_max_candidates perfiles a la vez.',
-            ],
-            'empty-list' => [
-                'question' => '«No hay más perfiles que descubrir.» ¿Por qué está vacía la lista?',
-                'answer' => 'Probablemente ya has dado «me gusta» a todas las personas de tu zona que cumplen las condiciones, o ahora mismo hay pocos usuarios cerca de ti. Revisa tu ajuste «¿A quién busca?» y vuelve más tarde (siempre llegan usuarios nuevos); con el plan Platinum también puedes buscar desde otra ciudad.',
-            ],
-            'location-required' => [
-                'question' => '«Comparte tu ubicación para ver a las personas cercanas.» ¿Qué hago?',
-                'answer' => 'No tienes una ubicación guardada. Pulsa el botón <strong>«Compartir ubicación»</strong> que aparece debajo y permite el acceso a la ubicación en el navegador. Si recibes un mensaje de error, lee la sección «Ubicación compartida».',
-            ],
-            'undo-like' => [
-                'question' => '¿Puedo retirar un «me gusta»?',
-                'answer' => 'No, un «me gusta» no se puede retirar. Si la otra persona no lo devuelve, caduca a los :like_ttl_days días y después podéis volver a veros. Si ya se ha creado la coincidencia, puedes deshacerla o bloquear a la persona en la página Coincidencias.',
-            ],
-            'skip-profile' => [
-                'question' => '¿Cómo paso de alguien que no me interesa?',
-                'answer' => 'Simplemente no hagas clic en su tarjeta. No hay un botón de «no me gusta» y la otra persona no se entera de nada. Al recargar la página, recibes candidatos en orden aleatorio.',
-            ],
-            'who-liked-me' => [
-                'question' => '¿Puedo saber quién me ha dado «me gusta»?',
-                'answer' => 'No. Los «me gusta» son privados: solo os enteráis cuando es mutuo, es decir, cuando se crea una coincidencia.',
-            ],
-            'like-notification' => [
-                'question' => '¿Se entera la otra persona cuando le doy «me gusta»?',
-                'answer' => 'No, no recibe ninguna notificación por el «me gusta». Solo avisamos cuando se crea una coincidencia: quien dio «me gusta» primero recibe una notificación (en el icono de la campana y como notificación push si la tiene activada), y quien creó la coincidencia ve al instante el mensaje «¡Nueva coincidencia!».',
-            ],
-            'monthly-limit' => [
-                'question' => '«Ha alcanzado su límite mensual de coincidencias.» ¿Qué significa?',
-                'answer' => 'El cupo mensual cuenta los «me gusta» que das: cada «me gusta» nuevo consume una unidad, aunque no acabe en coincidencia (aceptar una invitación QR también cuenta como una unidad). Cupo por plan: Free :limit_free, Standard :limit_standard, Premium :limit_premium, Platinum ilimitado. El contador se pone a cero al comienzo de cada mes natural; si pasas a un plan superior, el nuevo cupo se aplica de inmediato.',
-            ],
-            'cannot-match' => [
-                'question' => '«No se puede crear una coincidencia con este usuario.» ¿Por qué?',
-                'answer' => 'Puede que mientras tanto la persona haya salido de tu zona, haya cambiado su ajuste, que uno de los dos haya bloqueado al otro o que su cuenta esté restringida. Por privacidad, no revelamos el motivo exacto. Recarga la página para obtener una lista actualizada.',
-            ],
-            'same-person-again' => [
-                'question' => '¿Por qué vuelvo a ver a alguien a quien ya di «me gusta» o con quien tuve una coincidencia?',
-                'answer' => 'Hay dos motivos posibles: tu «me gusta» no correspondido caducó a los :like_ttl_days días, o uno de los dos deshizo la coincidencia; en ese caso podéis volver a aparecer en el Descubrir del otro.',
-            ],
-            'filters' => [
-                'question' => '¿Puedo filtrar por edad o distancia?',
-                'answer' => 'Por ahora no. El radio es de :radius_km km para todos, y el filtro por género se ajusta con «¿A quién busca?» en la página de Perfil.',
-            ],
-            'new-candidates' => [
-                'question' => '¿Cómo consigo nuevos candidatos?',
-                'answer' => 'Recarga la página Descubrir: cada vez que se carga, recibes una lista nueva y aleatoria de los usuarios de tu zona a los que aún no has dado «me gusta».',
-            ],
-        ],
-    ],
-
-    'matches' => [
-        'title' => 'Coincidencias',
-        'items' => [
-            'what-is-match' => [
-                'question' => '¿Qué es una coincidencia?',
-                'answer' => 'Una coincidencia (match) se crea cuando dos usuarios se dan «me gusta» mutuamente en Descubrir, o cuando alguien acepta la invitación QR del otro. A partir de entonces podéis enviaros mensajes.',
-            ],
-            'where-are-matches' => [
-                'question' => '¿Dónde veo mis coincidencias?',
-                'answer' => 'En el menú <strong>«Coincidencias»</strong>: las nuevas llevan la etiqueta «Nueva». En la página <strong>«Mensajes»</strong>, la barra superior muestra las coincidencias con las que aún no has hablado, y la lista de la izquierda tus conversaciones en curso.',
-            ],
-            'new-match-notification' => [
-                'question' => '¿Cómo sé que tengo una coincidencia nueva?',
-                'answer' => 'Si diste «me gusta» primero, recibes una notificación en el icono de la campana (y una notificación push si la tienes activada). Si tu «me gusta» creó la coincidencia, aparece al instante el mensaje «¡Nueva coincidencia!». En la página Coincidencias, las nuevas llevan la etiqueta «Nueva».',
-            ],
-            'unmatch' => [
-                'question' => '¿Cómo deshago una coincidencia?',
-                'answer' => 'En la página <strong>«Coincidencias»</strong>, abre el menú de la tarjeta, elige <strong>«Deshacer coincidencia»</strong> y confirma. La coincidencia y toda vuestra conversación se borran para ambos, y ya no podréis escribiros. Más adelante podríais volver a encontraros en Descubrir; si tampoco quieres eso, elige <strong>«Bloquear»</strong>.',
-            ],
-            'unmatch-vs-block' => [
-                'question' => '¿Qué diferencia hay entre deshacer una coincidencia y bloquear?',
-                'answer' => '<ul><li><strong>Deshacer coincidencia:</strong> la coincidencia termina y la conversación se borra, pero más adelante podéis volver a daros «me gusta».</li><li><strong>Bloquear:</strong> lo mismo y, además, dejáis de aparecer en el Descubrir del otro y no podéis volver a coincidir ni escribiros, en ambas direcciones.</li></ul>En ninguno de los dos casos enviamos un aviso especial a la otra persona.',
-            ],
-            'match-disappeared' => [
-                'question' => 'Ha desaparecido una de mis coincidencias. ¿Qué ha pasado?',
-                'answer' => 'La otra persona deshizo la coincidencia o te bloqueó, eliminó su cuenta, o su cuenta ha sido suspendida. Por privacidad, no revelamos qué ocurrió. En este caso la conversación no se puede recuperar.',
-            ],
-            'match-limit' => [
-                'question' => '¿Hay un límite de coincidencias?',
-                'answer' => 'El número de coincidencias no tiene límite; el cupo mensual se aplica a los «me gusta» que das (y a aceptar invitaciones QR). Las páginas Coincidencias y Mensajes muestran tus :max_listed_matches coincidencias más recientes según la última actividad.',
-            ],
-            'rematch' => [
-                'question' => '¿Podemos volver a coincidir después de deshacer la coincidencia?',
-                'answer' => 'Sí, si los dos volvéis a daros «me gusta» en Descubrir (y estáis dentro de la zona del otro). La conversación anterior no vuelve. Después de un bloqueo, no es posible.',
-            ],
-        ],
-    ],
-
-    'chat' => [
-        'title' => 'Mensajes',
-        'items' => [
-            'who-can-message' => [
-                'question' => '¿A quién puedo enviar mensajes?',
-                'answer' => 'Solo a tus coincidencias. Si no hay coincidencia entre vosotros (o uno de los dos ha bloqueado al otro), no podéis enviaros mensajes.',
-            ],
-            'start-conversation' => [
-                'question' => '¿Cómo empiezo una conversación?',
-                'answer' => 'Abre la página <strong>«Mensajes»</strong> y, en la barra superior, haz clic en la coincidencia con la que aún no has hablado. Escribe tu mensaje («Escriba un mensaje...») y pulsa <strong>«Enviar»</strong> o la tecla Intro.',
-            ],
-            'messages-disappeared' => [
-                'question' => '¿Por qué han desaparecido mis mensajes?',
-                'answer' => 'Para proteger tu privacidad, los mensajes se borran automáticamente :chat_ttl_minutes minutos después de enviarse; entonces la lista de conversaciones muestra «Los mensajes han caducado». Una conversación también se borra si uno de los dos deshace la coincidencia o bloquea al otro. Los mensajes borrados no se pueden recuperar.',
-            ],
-            'save-messages' => [
-                'question' => '¿Puedo guardar una conversación?',
-                'answer' => 'No hay una función para guardarla. <strong>«Descargar mis datos»</strong> (página Mi cuenta) incluye los mensajes que todavía existen en el momento de la descarga, pero los mensajes se borran de todos modos a los :chat_ttl_minutes minutos.',
-            ],
-            'message-length' => [
-                'question' => '¿Qué longitud puede tener un mensaje y puedo enviar fotos?',
-                'answer' => 'Un mensaje puede tener como máximo 2000 caracteres. Con el botón de emojis puedes insertar emojis. Por ahora no se pueden enviar fotos, archivos ni mensajes de voz.',
-            ],
-            'cannot-send' => [
-                'question' => '«No se pudo enviar el mensaje.» ¿Qué hago?',
-                'answer' => 'Comprueba tu conexión a internet y recarga la página. Si el error indica que no tenéis una coincidencia o que uno de los dos ha bloqueado al otro, la coincidencia ha terminado mientras tanto y ya no se pueden enviar más mensajes.',
-            ],
-            'read-receipts' => [
-                'question' => '¿Ve la otra persona que he leído su mensaje?',
-                'answer' => 'No, no mostramos confirmaciones de lectura. Solo tú ves el número de tus mensajes no leídos; al abrir una conversación, sus mensajes se marcan como leídos.',
-            ],
-            'unread-badge' => [
-                'question' => '¿Qué significa el número junto al menú Mensajes?',
-                'answer' => 'El número de tus mensajes no leídos. Al abrir la conversación correspondiente, el número disminuye.',
-            ],
-            'online-status' => [
-                'question' => '¿Qué significan «Conectado» y «Desconectado»?',
-                'answer' => '«Conectado» significa que tu coincidencia tiene el sitio abierto en un navegador en este momento (en cualquier página); unos minutos después de cerrarlo, pasa a «Desconectado». Solo tus coincidencias ven tu estado, y no se puede ocultar. Si no aparece ninguna de las dos indicaciones para una coincidencia, su estado es desconocido; por ejemplo, porque usa la aplicación en otra región geográfica (p. ej., fuera de Europa) o porque el servicio en tiempo real no está disponible en ese momento.',
-            ],
-            'realtime-unavailable' => [
-                'question' => '«El servicio en tiempo real no está disponible en este momento.» ¿Qué significa?',
-                'answer' => 'La entrega instantánea de mensajes no está disponible temporalmente. Los mensajes se pueden seguir enviando y llegan, pero la lista no se actualiza al instante, sino aproximadamente cada 20 segundos, y el estado de conexión no se muestra. Suele resolverse solo: recarga la página más tarde.',
-            ],
-            'new-message-notification' => [
-                'question' => '¿Recibo avisos de mensajes nuevos cuando no estoy en el sitio?',
-                'answer' => 'Sí, si has activado las notificaciones push (en la página <strong>«Notificaciones y uso compartido de ubicación»</strong> o con el botón <strong>«Activar notificaciones»</strong> de la página Mensajes). Por cada conversación enviamos como máximo una notificación cada :push_coalesce_seconds segundos para no saturarte. Los mensajes nuevos no aparecen en el icono de la campana, sino como número junto al menú Mensajes.',
-            ],
-            'older-messages' => [
-                'question' => '¿Cómo veo los mensajes anteriores de una conversación?',
-                'answer' => 'Desplázate hacia arriba en la conversación: los mensajes anteriores se cargan automáticamente. Solo están disponibles los mensajes que aún no han caducado (de menos de :chat_ttl_minutes minutos).',
-            ],
-            'report-from-chat' => [
-                'question' => '¿Cómo puedo denunciar o bloquear a alguien desde una conversación?',
-                'answer' => 'Abre el menú de la conversación en su cabecera y elige <strong>«Denunciar»</strong> o <strong>«Bloquear»</strong>. Encontrarás los detalles en la sección «Seguridad: bloqueo y denuncias».',
             ],
         ],
     ],
@@ -494,21 +246,9 @@ return [
     'notifications' => [
         'title' => 'Notificaciones',
         'items' => [
-            'bell' => [
-                'question' => '¿Qué muestra el icono de la campana?',
-                'answer' => 'Tus notificaciones no leídas: coincidencias nuevas y mensajes de nuestro equipo. Al hacer clic en una notificación se abre la página correspondiente, y el botón <strong>«Marcar todas como leídas»</strong> las marca todas como leídas a la vez. Los nuevos mensajes de chat no aparecen aquí, sino como número junto al menú Mensajes.',
-            ],
-            'read-notifications' => [
-                'question' => '¿Dónde encuentro las notificaciones que ya he leído?',
-                'answer' => 'No guardamos las notificaciones leídas: en cuanto abres una notificación (o pulsas <strong>«Marcar todas como leídas»</strong>), se borra. Las notificaciones no leídas se borran automáticamente a los :notification_ttl_days días. Tus coincidencias nuevas siempre las encontrarás en la página <strong>«Coincidencias»</strong>.',
-            ],
             'enable-push' => [
                 'question' => '¿Cómo activo las notificaciones push?',
-                'answer' => 'Haz clic en tu nombre, abre <strong>«Notificaciones y uso compartido de ubicación»</strong> y activa el interruptor <strong>«Notificaciones push»</strong>; el navegador te pedirá permiso: elige «Permitir». El botón <strong>«Activar notificaciones»</strong> de la página Mensajes hace lo mismo. El ajuste se aplica por navegador, así que tienes que activarlo por separado en cada dispositivo.',
-            ],
-            'push-content' => [
-                'question' => '¿Sobre qué recibo notificaciones push?',
-                'answer' => 'Sobre mensajes nuevos (como máximo una cada :push_coalesce_seconds segundos por conversación), coincidencias nuevas y mensajes de nuestro equipo, cuando el sitio no está abierto. Si está abierto, ves las novedades directamente en el sitio y no enviamos notificación push.',
+                'answer' => 'Haz clic en tu nombre, abre <strong>«Notificaciones»</strong> y activa el interruptor <strong>«Notificaciones push»</strong>; el navegador te pedirá permiso: elige «Permitir». El ajuste se aplica por navegador, así que tienes que activarlo por separado en cada dispositivo.',
             ],
             'push-denied' => [
                 'question' => 'Dice que las notificaciones de este sitio están bloqueadas en mi navegador. ¿Qué hago?',
@@ -524,111 +264,11 @@ return [
             ],
             'disable-push' => [
                 'question' => '¿Cómo desactivo las notificaciones push?',
-                'answer' => 'Con el interruptor <strong>«Notificaciones push»</strong> de la página <strong>«Notificaciones y uso compartido de ubicación»</strong>: después ya no enviamos notificaciones push a este dispositivo. El permiso del navegador se mantiene; si también quieres retirarlo, usa el icono del candado junto a la barra de direcciones. Si bloqueas las notificaciones en el navegador, el interruptor lo refleja automáticamente.',
+                'answer' => 'Con el interruptor <strong>«Notificaciones push»</strong> de la página <strong>«Notificaciones»</strong>: después ya no enviamos notificaciones push a este dispositivo. El permiso del navegador se mantiene; si también quieres retirarlo, usa el icono del candado junto a la barra de direcciones. Si bloqueas las notificaciones en el navegador, el interruptor lo refleja automáticamente.',
             ],
             'emails' => [
                 'question' => '¿Qué correos enviáis?',
                 'answer' => 'Solo correos relacionados con tu cuenta: confirmación del correo, enlace de acceso, restablecimiento de contraseña, cambio de correo electrónico, códigos de confirmación, problemas de pago y confirmación del pago, facturas, confirmación del desistimiento, respuestas a tus reportes, el resultado de tus denuncias, suspensión y decisiones sobre apelaciones. No se pueden desactivar. Solo podemos enviarte correos publicitarios si has dado tu consentimiento de marketing por separado. Puedes retirar tu consentimiento de marketing en cualquier momento en la página <strong>«Mi cuenta»</strong>.',
-            ],
-        ],
-    ],
-
-    'qr' => [
-        'title' => 'Invitación con código QR',
-        'items' => [
-            'what-is-qr' => [
-                'question' => '¿Para qué sirve la invitación con código QR?',
-                'answer' => 'Si conoces a alguien en persona, puedes enseñarle tu código QR: si lo escanea y lo acepta, se crea una coincidencia al instante, sin pasar por Descubrir y sin importar la distancia ni el ajuste «¿A quién busca?».',
-            ],
-            'generate-qr' => [
-                'question' => '¿Cómo creo un código QR?',
-                'answer' => 'Haz clic en tu nombre y después en <strong>«Invitar con código QR»</strong>. Ahí ves cuántos códigos puedes crear todavía hoy y este mes; al pulsar <strong>«Sí, quiero el código QR»</strong> aparece el código. La otra persona lo escanea con la cámara de su móvil.',
-            ],
-            'accept-qr' => [
-                'question' => '¿Cómo acepto una invitación QR?',
-                'answer' => 'Escanea el código con la cámara de tu móvil y abre el enlace. Si no has iniciado sesión, inicia sesión o regístrate primero; después te llevaremos de vuelta a la invitación. Pulsa <strong>«Aceptar»</strong>: se crea la coincidencia y llegas a la página Coincidencias.',
-            ],
-            'qr-validity' => [
-                'question' => '¿Cuánto tiempo es válido un código QR?',
-                'answer' => '60 minutos, y solo se puede aceptar una vez. Puedes crear uno nuevo con el botón <strong>«Generar un nuevo código QR»</strong>; esto también consume una unidad de tu cupo.',
-            ],
-            'qr-limits' => [
-                'question' => '¿Cuántos códigos QR puedo crear?',
-                'answer' => 'Por plan:<ul><li>Free: :qr_daily_free al día, :qr_monthly_free al mes,</li><li>Standard: :qr_daily_standard al día, :qr_monthly_standard al mes,</li><li>Premium: :qr_daily_premium al día, :qr_monthly_premium al mes,</li><li>Platinum: :qr_daily_platinum al día, ilimitados al mes.</li></ul>Cuenta cada código creado (también los regenerados). El cupo diario se pone a cero a medianoche y el mensual el primer día del mes.',
-            ],
-            'qr-invalid' => [
-                'question' => '«El código QR no es válido, o ya ha caducado o ha sido utilizado.» ¿Qué hago?',
-                'answer' => 'El código ha caducado (a los 60 minutos), alguien ya lo ha aceptado o quien te invita ha generado uno nuevo en su lugar. Pídele que cree un código nuevo.',
-            ],
-            'own-qr' => [
-                'question' => '«Este es su propio código QR.» ¿Qué significa?',
-                'answer' => 'Has escaneado tu propia invitación: debes enseñársela a la persona con la que quieres conectar. No se puede aceptar la propia invitación.',
-            ],
-            'qr-counts-to-limit' => [
-                'question' => '¿Aceptar una invitación QR cuenta en mi cupo mensual?',
-                'answer' => 'Sí, consume una unidad del cupo mensual de quien la acepta (el mismo que usan los «me gusta»). Si se te ha agotado el cupo, no podrás aceptar la invitación hasta que se reinicie el mes siguiente o pases a un plan superior.',
-            ],
-            'already-connected' => [
-                'question' => '«Ya se ha conectado con este usuario anteriormente.» ¿Qué significa?',
-                'answer' => 'Ya tenéis una coincidencia, así que no hay nada que aceptar: búscala en la página Coincidencias o Mensajes.',
-            ],
-            'cannot-connect' => [
-                'question' => '«No se puede crear una conexión con este usuario.» ¿Por qué?',
-                'answer' => 'Uno de los dos ha bloqueado al otro, o una de las cuentas está restringida. Por privacidad, no revelamos el motivo exacto.',
-            ],
-        ],
-    ],
-
-    'safety' => [
-        'title' => 'Seguridad: bloqueo y denuncias',
-        'items' => [
-            'how-to-block' => [
-                'question' => '¿Cómo bloqueo a alguien?',
-                'answer' => 'En la página <strong>«Coincidencias»</strong>, en el menú de la tarjeta, o en el menú de una conversación, elige <strong>«Bloquear»</strong> y confirma.',
-            ],
-            'block-effects' => [
-                'question' => '¿Qué pasa cuando bloqueo a alguien?',
-                'answer' => 'Vuestra coincidencia termina, vuestra conversación se borra y ya no podéis escribiros, ni aparecer en el Descubrir del otro, ni volver a coincidir, en ambas direcciones. Tampoco verá ya tu estado de conexión. No recibe ningún aviso especial sobre el bloqueo. Puedes levantar el bloqueo más adelante en la sección <strong>«Usuarios bloqueados»</strong> de la página <strong>«Mi cuenta»</strong>.',
-            ],
-            'unblock' => [
-                'question' => '¿Puedo deshacer un bloqueo?',
-                'answer' => 'Sí. Haz clic en tu nombre, abre la página <strong>«Mi cuenta»</strong> y, en la tarjeta <strong>«Usuarios bloqueados»</strong>, pulsa <strong>«Gestionar usuarios bloqueados»</strong>. En la lista, usa el botón <strong>«Desbloquear»</strong> junto a la persona. Después podéis volver a aparecer en el Descubrir del otro, pero la coincidencia y la conversación anteriores no se recuperan.',
-            ],
-            'how-to-report' => [
-                'question' => '¿Cómo denuncio a alguien?',
-                'answer' => 'En la página <strong>«Coincidencias»</strong>, con la opción <strong>«Denunciar»</strong> del menú de la tarjeta, o con <strong>«Denunciar»</strong> en el menú de una conversación. Elige el motivo (spam, acoso, perfil falso, contenido inapropiado, usuario menor de edad, otro), describe brevemente lo ocurrido si quieres (como máximo 2000 caracteres) y pulsa <strong>«Enviar denuncia»</strong>.',
-            ],
-            'who-can-be-reported' => [
-                'question' => '¿A quién puedo denunciar?',
-                'answer' => 'A alguien con quien tengas una coincidencia o que pueda aparecerte como usuario de tu zona. En otros casos recibirás el mensaje «Solo puede denunciar a alguien con quien tenga un match o que esté cerca de usted.»',
-            ],
-            'after-report' => [
-                'question' => '¿Qué pasa después de mi denuncia?',
-                'answer' => 'Nuestros moderadores la revisan. Para que haya pruebas aunque los mensajes se borren automáticamente mientras tanto, al denunciar guardamos los últimos mensajes entre vosotros (como máximo :evidence_limit) para la revisión. Recibirás un correo con el resultado: o hemos tomado medidas contra la persona, o no hemos encontrado ninguna infracción.',
-            ],
-            'is-report-anonymous' => [
-                'question' => '¿Se entera la persona denunciada de que la he denunciado yo?',
-                'answer' => 'No. No revelamos quién ha denunciado; en caso de suspensión, la persona afectada solo ve la categoría del motivo de la denuncia.',
-            ],
-            'block-after-report' => [
-                'question' => '¿La denuncia también bloquea a la persona?',
-                'answer' => 'No, denunciar no bloquea automáticamente. Si no quieres seguir en contacto, bloquéala también por separado.',
-            ],
-            'when-reported' => [
-                'question' => '¿Qué pasa si alguien me denuncia?',
-                'answer' => 'Nuestros moderadores revisan la denuncia. Si al menos :auto_restrict_reporters usuarios distintos te denuncian en :auto_restrict_days días, o alguien te denuncia por ser menor de edad, tu cuenta queda restringida automáticamente mientras dura la revisión: no puedes dar nuevos «me gusta» ni se pueden crear coincidencias nuevas, pero tus conversaciones existentes siguen funcionando. Si la denuncia no tiene fundamento, la restricción se levanta; si se han incumplido las normas, podemos suspender tu cuenta, y te avisaremos por correo.',
-            ],
-            'safety-tips' => [
-                'question' => '¿Qué consejos de seguridad debo seguir?',
-                'answer' => '<ul><li>Nunca des a nadie tu contraseña, un enlace de acceso o un código: nosotros tampoco te los pediremos nunca.</li><li>No envíes dinero ni tarjetas regalo a alguien a quien solo conoces en línea.</li><li>Haz la primera cita en un lugar público y dile a alguien de confianza adónde vas.</li><li>No compartas demasiado pronto datos personales (domicilio, lugar de trabajo).</li><li>Denuncia cualquier comportamiento sospechoso y bloquea a la persona.</li></ul>',
-            ],
-            'in-danger' => [
-                'question' => '¿Qué hago si me siento en peligro?',
-                'answer' => 'Ante un peligro inmediato, llama enseguida al número de emergencias (el 112 en Europa). Después, denuncia y bloquea al usuario en cuestión para que podamos investigarlo.',
-            ],
-            'scam-suspicion' => [
-                'question' => '¿Qué hago si sospecho de un perfil falso o de un estafador?',
-                'answer' => 'Denúncialo con el motivo «perfil falso» o «spam» y bloquéalo. Nunca envíes dinero y no hagas clic en enlaces sospechosos que te envíe un desconocido.',
             ],
         ],
     ],
@@ -686,11 +326,11 @@ return [
             ],
             'export-data' => [
                 'question' => '¿Cómo descargo mis datos?',
-                'answer' => 'Con el botón <strong>«Descargar mis datos»</strong> de la página <strong>«Mi cuenta»</strong> obtienes un archivo JSON con los datos guardados de tu cuenta: perfil, métodos de inicio de sesión, declaraciones legales aceptadas, datos de facturación, facturas, suscripciones, historial de pagos, coincidencias y los mensajes que todavía existen, así como los «me gusta» que has dado. Puede solicitarse como máximo 3 veces por hora.',
+                'answer' => 'Con el botón <strong>«Descargar mis datos»</strong> de la página <strong>«Mi cuenta»</strong> obtienes un archivo JSON con los datos guardados de tu cuenta: perfil, métodos de inicio de sesión, declaraciones legales aceptadas, datos de facturación, facturas, suscripciones e historial de pagos. Puede solicitarse como máximo 3 veces por hora.',
             ],
             'delete-account' => [
                 'question' => '¿Cómo elimino mi cuenta?',
-                'answer' => 'Al final de la página <strong>«Mi cuenta»</strong>, en la sección <strong>«Zona de peligro»</strong>, pulsa <strong>«Eliminar cuenta»</strong>, lee la información, marca la casilla para confirmar que la has entendido y confirma (podemos pedirte tu contraseña o un código por correo). Tus datos personales (nombre, correo electrónico, número de teléfono, perfil, foto, ubicación) se borran o anonimizan, tus coincidencias, mensajes y «me gusta» se borran, y ya no podrás iniciar sesión. La eliminación no se puede deshacer.',
+                'answer' => 'Al final de la página <strong>«Mi cuenta»</strong>, en la sección <strong>«Zona de peligro»</strong>, pulsa <strong>«Eliminar cuenta»</strong>, lee la información, marca la casilla para confirmar que la has entendido y confirma (podemos pedirte tu contraseña o un código por correo). Tus datos personales (nombre, correo electrónico, número de teléfono, perfil, foto) se borran o anonimizan, y ya no podrás iniciar sesión. La eliminación no se puede deshacer.',
             ],
             'delete-what-remains' => [
                 'question' => '¿Qué se conserva de mí después de eliminar mi cuenta?',
@@ -704,10 +344,6 @@ return [
                 'question' => '¿Puedo volver a registrarme con el mismo correo después de eliminar mi cuenta?',
                 'answer' => 'Sí. Sin embargo, si tu cuenta eliminada realizó compras, durante :abuse_retention_months meses no concedemos a la nueva cuenta otro reembolso de autoservicio (tu derecho legal de desistimiento se mantiene igualmente: en ese caso escribe al servicio de atención al cliente).',
             ],
-            'pause-account' => [
-                'question' => '¿Puedo pausar mi cuenta en lugar de eliminarla?',
-                'answer' => 'No existe una pausa como tal, pero consigues un resultado parecido si desactivas la ubicación compartida (así desapareces del Descubrir de los demás), desactivas las notificaciones push y cancelas tu suscripción. Tu cuenta y tus coincidencias se mantienen.',
-            ],
         ],
     ],
 
@@ -716,7 +352,7 @@ return [
         'items' => [
             'plans' => [
                 'question' => '¿Qué planes hay y qué ofrecen?',
-                'answer' => '<ul><li><strong>Free</strong> (gratuito): :limit_free «me gusta» al mes, invitaciones QR :qr_daily_free al día y :qr_monthly_free al mes.</li><li><strong>Standard:</strong> :limit_standard «me gusta» al mes, invitaciones QR :qr_daily_standard al día y :qr_monthly_standard al mes.</li><li><strong>Premium:</strong> :limit_premium «me gusta» al mes, invitaciones QR :qr_daily_premium al día y :qr_monthly_premium al mes.</li><li><strong>Platinum:</strong> «me gusta» ilimitados, invitaciones QR :qr_daily_platinum al día e ilimitadas al mes, además de la elección manual de ubicación (también puedes buscar desde otra ciudad).</li></ul>Los precios mensuales actuales en tu moneda aparecen en la página de planes.',
+                'answer' => '<ul><li><strong>Free:</strong> las funciones básicas.</li><li><strong>Standard</strong>, <strong>Premium</strong> y <strong>Platinum:</strong> límites cada vez más altos y funciones adicionales.</li></ul>Puedes ver los precios mensuales actuales en tu moneda en la página de planes.',
             ],
             'how-to-subscribe' => [
                 'question' => '¿Cómo me suscribo?',
@@ -744,7 +380,7 @@ return [
             ],
             'subscription-ended' => [
                 'question' => '¿Qué pasa cuando termina mi suscripción?',
-                'answer' => 'Vuelves a los cupos del plan Free. Tus coincidencias y conversaciones se mantienen. Si usabas una ubicación manual con Platinum, con la siguiente actualización de ubicación vuelve a aplicarse tu ubicación real.',
+                'answer' => 'Vuelves a los cupos del plan Free.',
             ],
             'refund' => [
                 'question' => '¿Puedo pedir un reembolso?',
@@ -836,7 +472,7 @@ return [
             ],
             'what-can-i-do' => [
                 'question' => '¿Qué puedo hacer durante la suspensión?',
-                'answer' => 'Solo puedes acceder a la página de apelación: ahí puedes presentar una apelación, cerrar sesión y, si tienes derecho, desistir de tu suscripción. Mientras dura la suspensión, no apareces en el Descubrir de los demás y no se pueden crear coincidencias nuevas contigo.',
+                'answer' => 'Solo puedes acceder a la página de apelación: ahí puedes presentar una apelación, cerrar sesión y, si tienes derecho, desistir de tu suscripción.',
             ],
             'how-to-appeal' => [
                 'question' => '¿Cómo presento una apelación?',
@@ -849,10 +485,6 @@ return [
             'billing-during-suspension' => [
                 'question' => '¿Qué pasa con mi suscripción durante la suspensión?',
                 'answer' => 'Mientras dura la suspensión, la facturación de tu suscripción queda en pausa y no te cobramos. Si rechazamos tu apelación, o si la suspensión dura más de :suspension_cancel_days días sin ninguna apelación en revisión, cancelamos tu suscripción; en ese caso no reembolsamos el periodo ya pagado. Dentro de los :withdrawal_days días siguientes a tu compra, tu derecho legal de desistimiento se mantiene incluso durante la suspensión («Iniciar desistimiento»).',
-            ],
-            'restricted' => [
-                'question' => 'No puedo dar nuevos «me gusta» («No se puede crear una coincidencia con este usuario.»), pero mis conversaciones antiguas funcionan. ¿Por qué?',
-                'answer' => 'Probablemente tu cuenta está bajo una restricción temporal porque se han recibido denuncias sobre ti y todavía las estamos revisando. Mientras tanto no se pueden crear coincidencias nuevas, pero tus conversaciones existentes siguen funcionando. Si las denuncias resultan infundadas, la restricción se levanta sola.',
             ],
         ],
     ],
@@ -876,10 +508,6 @@ return [
                 'question' => '¿Cómo retiro mi consentimiento de marketing?',
                 'answer' => 'Haz clic en tu nombre, abre la página <strong>«Mi cuenta»</strong> y, en la tarjeta <strong>«Consentimiento de marketing»</strong>, pulsa <strong>«Retirar consentimiento»</strong>. La retirada es inmediata, queda registrada en el historial de tus declaraciones aceptadas y no afecta a tu cuenta ni al uso del servicio. En el mismo lugar puedes volver a dar tu consentimiento con el botón <strong>«Doy mi consentimiento»</strong>. La tarjeta solo aparece si hay una declaración de marketing publicada para tu país.',
             ],
-            'what-data' => [
-                'question' => '¿Qué datos guardáis sobre mí?',
-                'answer' => 'Tus datos de registro y de perfil (nombre, correo electrónico, fecha de nacimiento, género, preferencia, foto de perfil y, en su caso, número de teléfono), tu ubicación (si la compartes), tus coincidencias, tus «me gusta», tus mensajes aún no caducados, tus aceptaciones legales y, si realizas una compra, tus datos de facturación y de pago. La lista exacta está en el archivo de <strong>«Descargar mis datos»</strong>, y los detalles en la política de privacidad.',
-            ],
             'data-sharing' => [
                 'question' => '¿Compartís mis datos?',
                 'answer' => 'No vendemos tus datos. Para prestar el servicio recurrimos a encargados del tratamiento contratados (por ejemplo, Stripe para los pagos con tarjeta, un proveedor de facturación para las facturas y Amazon Web Services para el envío de SMS). De Google y Facebook solo recibimos tu identificador y tu correo electrónico, y nunca publicamos nada en tu nombre. Los detalles están en la política de privacidad.',
@@ -887,40 +515,6 @@ return [
             'gdpr-rights' => [
                 'question' => '¿Cómo ejerzo mis derechos de protección de datos?',
                 'answer' => '<ul><li><strong>Acceso y portabilidad:</strong> «Descargar mis datos» en la página Mi cuenta.</li><li><strong>Rectificación:</strong> en las páginas Perfil y Mi cuenta; lo que no puedas cambiar allí, desde la página de reportes.</li><li><strong>Supresión:</strong> «Eliminar cuenta» en la página Mi cuenta.</li><li><strong>Oposición, limitación y otras solicitudes:</strong> escríbenos desde la página de reportes.</li></ul>Los detalles están en la política de privacidad.',
-            ],
-            'message-privacy' => [
-                'question' => '¿Quién ve mis mensajes?',
-                'answer' => 'Solo tú y la persona con la que hablas. Los mensajes se borran automáticamente a los :chat_ttl_minutes minutos. Excepción: si uno de los dos denuncia al otro, en el momento de la denuncia guardamos los últimos mensajes (como máximo :evidence_limit) para los moderadores.',
-            ],
-        ],
-    ],
-
-    'travel' => [
-        'title' => 'Viajes y cambio de región',
-        'items' => [
-            'temporary-or-permanent' => [
-                'question' => 'Estoy en el extranjero y me pregunta si estoy aquí de forma temporal o permanente. ¿Qué elijo?',
-                'answer' => 'Los documentos legales pueden variar según la región, por eso lo preguntamos. Si solo estás de viaje, elige <strong>«Estoy aquí de forma temporal.»</strong>: se siguen aplicando los documentos de tu propia región, y esto se restablece automáticamente cuando vuelves a casa. Si te has mudado aquí de forma definitiva, elige <strong>«Esta es mi ubicación permanente.»</strong>: entonces se te aplican los documentos de aquí, y puede que tengas que aceptarlos.',
-            ],
-            'region-blocked' => [
-                'question' => '«Esta región no está disponible temporalmente.» ¿Qué significa?',
-                'answer' => 'La aplicación funciona en servidores separados por región geográfica (por ejemplo, en Europa y en América). Si tu cuenta cambia de región más rápido de lo que sería físicamente posible, por precaución restringimos el acceso desde la nueva región durante :region_cooldown_minutes minutos (contados desde el último cambio). La página indica a partir de cuándo podrás usarla; mientras tanto, puedes usar tu región anterior sin restricciones. A menudo lo causa una VPN: desactívala.',
-            ],
-            'vpn' => [
-                'question' => '¿Puedo usar una VPN?',
-                'answer' => 'No lo prohibimos, pero no lo recomendamos: por culpa de una VPN podemos detectar un país equivocado, lo que puede provocar preguntas de región innecesarias, otros documentos legales y otra moneda, una restricción temporal de región y una ubicación imprecisa.',
-            ],
-            'discover-abroad' => [
-                'question' => '¿A quién muestra Descubrir mientras viajo?',
-                'answer' => 'Con la ubicación compartida activada, a las personas que están en un radio de :radius_km km de tu ubicación actual. Con el plan Platinum también puedes fijar manualmente la ciudad de destino antes del viaje, en la sección <strong>«Cambiar ubicación»</strong> de la página <strong>«Notificaciones y uso compartido de ubicación»</strong>.',
-            ],
-            'chat-other-region' => [
-                'question' => '¿Puedo chatear con una coincidencia que está en otra región?',
-                'answer' => 'Sí, los mensajes también llegan en ese caso. Sin embargo, su estado de conexión no siempre se muestra.',
-            ],
-            'currency-abroad' => [
-                'question' => 'En el extranjero veo los precios en otra moneda. ¿Por qué?',
-                'answer' => 'Mientras no hayas indicado una dirección de facturación, elegimos la moneda según tu ubicación actual. En cuanto guardas tus datos de facturación, la determina el país de tu dirección de facturación.',
             ],
         ],
     ],

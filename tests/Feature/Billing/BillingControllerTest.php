@@ -224,28 +224,6 @@ class BillingControllerTest extends TestCase
         $response->assertSessionMissing('checkout_intent');
     }
 
-    public function test_update_resumes_a_pending_event_invite_subscription_checkout_intent_after_saving(): void
-    {
-        config([
-            'services.stripe.event_invites_enabled' => true,
-            'services.stripe.event_invite_plans.standard' => 'price_event_invite_standard_test',
-        ]);
-        $user = User::factory()->compliant()->create();
-        session(['checkout_intent' => ['type' => 'event_invite_subscription', 'plan' => 'standard', 'immediate_performance' => true]]);
-
-        $response = $this->actingAs($user)->post('/billing', [
-            'name' => 'Teszt Kft.',
-            'country_code' => 'hu',
-            'post_code' => '1010',
-            'city' => 'Budapest',
-            'address_line' => 'Fő utca 1.',
-        ]);
-
-        $response->assertRedirect(route('payment.choose'));
-        $response->assertSessionHas('error');
-        $response->assertSessionMissing('checkout_intent');
-    }
-
     public function test_update_shows_the_normal_saved_message_without_a_pending_checkout_intent(): void
     {
         $user = User::factory()->compliant()->create();

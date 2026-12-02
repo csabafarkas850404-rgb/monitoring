@@ -51,7 +51,7 @@ class AccountResidualDataTest extends TestCase
         $other = User::factory()->create();
 
         $user->profile ?? Profile::factory()->create(['user_id' => $user->id]);
-        $user->profile()->update(['discover_age_min' => 20, 'discover_age_max' => 30]);
+        $user->profile()->update(['birthdate' => '1990-05-15']);
         SocialAccount::create(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'g-1']);
         RefreshToken::factory()->create(['user_id' => $user->id]);
         UserRegion::create(['user_id' => $user->id, 'region_code' => 'EU', 'switched_at' => now()]);
@@ -63,16 +63,12 @@ class AccountResidualDataTest extends TestCase
         SupportTicket::create(['guest_email' => 'Valodi@Example.com', 'subject' => 'Vendégként', 'original_locale' => 'hu', 'original_body' => 'Szöveg', 'status' => 'open']);
         SupportTicket::create(['guest_email' => 'masik@example.com', 'subject' => 'Más jegye', 'original_locale' => 'hu', 'original_body' => 'Szöveg', 'status' => 'open']);
 
-        // A user bejelentőként (saját szöveg + kétoldalú beszélgetés-pillanatkép) és bejelentettként is szerepel.
+        // A user bejelentőként (saját szöveg) és bejelentettként is szerepel.
         UserReport::create([
             'reporter_id' => $user->id,
             'reported_user_id' => $other->id,
             'reason' => 'spam',
             'description' => 'A saját szövegem',
-            'evidence_snapshot' => [
-                ['sender_id' => $user->id, 'recipient_id' => $other->id, 'body' => 'Az én üzenetem', 'created_at' => now()->toIso8601String()],
-                ['sender_id' => $other->id, 'recipient_id' => $user->id, 'body' => 'A másik üzenete', 'created_at' => now()->toIso8601String()],
-            ],
             'status' => 'pending',
         ]);
         $about = UserReport::create([
@@ -80,7 +76,6 @@ class AccountResidualDataTest extends TestCase
             'reported_user_id' => $user->id,
             'reason' => 'spam',
             'description' => 'rólam',
-            'evidence_snapshot' => [['sender_id' => $user->id, 'recipient_id' => $other->id, 'body' => 'Üzenet', 'created_at' => now()->toIso8601String()]],
             'resolution_note' => 'Döntési megjegyzés',
             'status' => 'pending',
         ]);
@@ -189,13 +184,10 @@ class AccountResidualDataTest extends TestCase
         $asReporter = UserReport::where('reporter_id', $user->id)->sole();
         $this->assertSame('spam', $asReporter->reason->value);
         $this->assertNull($asReporter->description);
-        $this->assertSame('', $asReporter->evidence_snapshot[0]['body'], 'A törölt user saját üzenete kitakarva.');
-        $this->assertSame('A másik üzenete', $asReporter->evidence_snapshot[1]['body'], 'A másik fél üzenete bizonyíték marad.');
 
         $asReported = UserReport::where('reported_user_id', $user->id)->sole();
         $this->assertSame('spam', $asReported->reason->value);
         $this->assertNull($asReported->description);
-        $this->assertNull($asReported->evidence_snapshot);
         $this->assertNull($asReported->ai_summary);
         $this->assertNull($asReported->resolution_note);
 

@@ -26,9 +26,6 @@ class DynamoDbCreateTables extends Command
      * @var list<string>
      */
     public const array COMMANDS = [
-        'dynamodb:create-matches-table',
-        'dynamodb:create-likes-table',
-        'dynamodb:create-messages-table',
         'dynamodb:create-fcm-tokens-table',
         'dynamodb:create-notifications-table',
         'dynamodb:create-legal-acceptances-table',

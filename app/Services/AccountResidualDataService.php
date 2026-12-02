@@ -5,11 +5,8 @@ namespace App\Services;
 use App\Contracts\LegalAcceptanceRepository;
 use App\Models\DynamoFcmToken;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserLike;
-use App\Models\DynamoUserMatch;
 use App\Models\DynamoUserNotification;
 use App\Models\User;
-use App\Models\UserLocation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
@@ -51,9 +48,6 @@ final class AccountResidualDataService
             [__('admin.deleted_data.store.error_subscriptions'), 'MySQL error_subscriptions', fn () => DB::table('error_subscriptions')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.account_exports'), 'MySQL account_exports (+ S3 account-exports/)', fn () => DB::table('account_exports')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.abuse_signals'), 'MySQL user_abuse_signals', fn () => DB::table('user_abuse_signals')->where('user_id', $userId)->count()],
-            [__('admin.deleted_data.store.locations'), 'PostgreSQL user_locations', fn () => UserLocation::where('user_id', $userId)->count()],
-            [__('admin.deleted_data.store.matches'), 'DynamoDB matches', fn () => DynamoUserMatch::where('user_id', $userId)->count()],
-            [__('admin.deleted_data.store.likes'), 'DynamoDB likes', fn () => DynamoUserLike::where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.notifications'), 'DynamoDB notifications', fn () => DynamoUserNotification::where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.fcm_tokens'), 'DynamoDB fcm_tokens', fn () => DynamoFcmToken::where('user_id', $userId)->withIndex('user_id-index')->get()->count()],
         ] as [$store, $location, $counter]) {
@@ -113,7 +107,7 @@ final class AccountResidualDataService
             return $this->row(__('admin.deleted_data.store.profile'), 'MySQL profiles', self::KIND_ANONYMIZED, 0, true, __('admin.deleted_data.detail.profile_none'));
         }
 
-        $leftovers = collect(['gender', 'birthdate', 'avatar_path', 'illustrated_avatar_key', 'looking_for', 'discover_age_min', 'discover_age_max', 'discover_distance_min_km', 'discover_distance_max_km'])
+        $leftovers = collect(['birthdate', 'avatar_path'])
             ->filter(fn (string $field) => $profile->{$field} !== null)
             ->values();
 
@@ -153,13 +147,10 @@ final class AccountResidualDataService
         $reports = DB::table('user_reports')->where('reporter_id', $userId)->orWhere('reported_user_id', $userId)->get();
         $unredacted = $reports->filter(function (object $report) use ($userId) {
             if ((int) $report->reported_user_id === $userId) {
-                return $report->description !== null || $report->evidence_snapshot !== null || $report->ai_summary !== null || $report->resolution_note !== null;
+                return $report->description !== null || $report->ai_summary !== null || $report->resolution_note !== null;
             }
 
-            $ownMessages = collect(json_decode((string) $report->evidence_snapshot, true) ?: [])
-                ->filter(fn (array $message) => ($message['sender_id'] ?? null) === $userId && ($message['body'] ?? '') !== '');
-
-            return $report->description !== null || $ownMessages->isNotEmpty();
+            return $report->description !== null;
         });
 
         $appeals = DB::table('user_report_appeals')->where('user_id', $userId)->get();

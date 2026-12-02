@@ -19,7 +19,7 @@ class DynamoBatchDelete
 {
     /**
      * A megadott (azonos táblájú és kapcsolatú) modellek törlése - a tábla és
-     * a kapcsolat (pl. DynamoMessage::onRegion()) az első modellé.
+     * a kapcsolat (pl. Model::onRegion()) az első modellé.
      *
      * @param  iterable<DynamoDbModel>  $models
      */

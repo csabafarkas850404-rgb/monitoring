@@ -3,11 +3,9 @@
 // FCM web push feliratkozás - csak akkor aktív, ha a Firebase projekt
 // publikus web-konfigurációja be van állítva (VITE_FIREBASE_* env, lásd
 // .env.example). Ha nincs, a funkció csendben nem jelenik meg a felületen
-// (lásd resources/views/chat/index.blade.php).
+// (lásd resources/views/notifications/index.blade.php).
 //
-// Erre a tokenre a Laravel küld push-t (App\Services\OfflinePushDispatcher),
-// amikor egy "új üzenet" vagy értesítés eseményét egyetlen booker-node sem
-// kapta meg, mert a címzettnek nincs élő websocketje - lásd /admin/docs/chat 3.5.
+// Erre a tokenre a Laravel küld push-t (App\Services\PushNotificationService).
 
 import axios from 'axios';
 import { initializeApp } from 'firebase/app';
@@ -114,14 +112,12 @@ export async function enablePushNotifications() {
         // routolja az eseményt, ami ott tényleges OS-popupot mutatna. Ez adja
         // a kért "ha nyitva van egy tabom, csak a badge nőjön, ha nincs,
         // valódi popup jöjjön" viselkedést - itt szándékosan NEM hívunk
-        // showNotificationToast-ot/böngésző-popupot, csak a badge-et
-        // növeljük (window.bumpChatUnreadBadge, lásd resources/js/unread-badges.js
-        // initUnreadBadges()) - ha épp a /chat oldalon van a user, a
-        // websocket (vagy annak hiányában a chat.js fallback-pollja) amúgy
-        // is frissíti a beszélgetést, nincs szükség duplikált UI-ra.
-        onMessage(messaging, (payload) => {
-            if (payload.data?.type === 'new_message' && typeof window.bumpChatUnreadBadge === 'function') {
-                window.bumpChatUnreadBadge();
+        // böngésző-popupot, csak a harang badge-ét növeljük
+        // (window.bumpNotificationsUnreadBadge, lásd resources/js/unread-badges.js
+        // initUnreadBadges()).
+        onMessage(messaging, () => {
+            if (typeof window.bumpNotificationsUnreadBadge === 'function') {
+                window.bumpNotificationsUnreadBadge();
             }
         });
 

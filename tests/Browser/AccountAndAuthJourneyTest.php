@@ -3,7 +3,6 @@
 namespace Tests\Browser;
 
 use App\Models\User;
-use App\Services\MatchesService;
 use Illuminate\Support\Facades\URL;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -156,13 +155,13 @@ class AccountAndAuthJourneyTest extends DuskTestCase
         $this->createCompliantUser(['email' => 'nagybetu@example.com']);
 
         $this->browse(function (Browser $browser) {
-            $browser->logout()->visit('/matches');
+            $browser->logout()->visit('/profile');
             $this->acceptCookies($browser);
 
             // A védett oldal a belépésre irányít, belépés után vissza.
             $browser->waitForLocation('/login');
             $this->logIn($browser, 'NagyBetu@Example.com', 'password')
-                ->waitForLocation('/matches')
+                ->waitForLocation('/profile')
                 ->assertAuthenticated();
         });
     }
@@ -172,7 +171,7 @@ class AccountAndAuthJourneyTest extends DuskTestCase
         $this->browse(function (Browser $browser) {
             $browser->logout();
 
-            foreach (['/home', '/discover', '/matches', '/chat', '/profile', '/account', '/billing', '/payment', '/subscription', '/notifications', '/support/my-tickets', '/qr/invite'] as $path) {
+            foreach (['/home', '/profile', '/account', '/billing', '/payment', '/subscription', '/notifications', '/support/my-tickets'] as $path) {
                 $browser->visit($path)->assertPathIs('/login');
             }
 
@@ -190,7 +189,7 @@ class AccountAndAuthJourneyTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user);
 
-            foreach (['/discover', '/matches', '/chat', '/profile', '/billing'] as $path) {
+            foreach (['/profile', '/billing'] as $path) {
                 $browser->visit($path)->assertPathIs('/email/verify');
             }
 
@@ -202,7 +201,7 @@ class AccountAndAuthJourneyTest extends DuskTestCase
                 'hash' => sha1($user->getEmailForVerification()),
             ]))->waitForLocation('/home');
 
-            $browser->visit('/discover')->assertPathIs('/discover');
+            $browser->visit('/profile')->assertPathIs('/profile');
         });
 
         $this->assertNotNull($user->fresh()->email_verified_at);
@@ -252,22 +251,11 @@ class AccountAndAuthJourneyTest extends DuskTestCase
     {
         $hostile = '<b>Félkövér</b><script>window.xss=1</script>';
         $user = $this->createCompliantUser(['name' => $hostile]);
-        $partner = $this->createCompliantUser(['name' => 'Partner Pál']);
-        app(MatchesService::class)->createMatch($user->id, $partner->id);
 
-        $this->browse(function (Browser $browser) use ($user, $partner, $hostile) {
-            $browser->loginAs($partner)->visit('/matches');
+        $this->browse(function (Browser $browser) use ($user, $hostile) {
+            $browser->loginAs($user)->visit('/profile');
             $this->acceptCookies($browser);
 
-            $browser->waitFor('.match-card')
-                ->assertSeeIn('.match-card', $hostile);
-            $this->assertNull($browser->script('return window.xss;')[0]);
-
-            $browser->visit('/chat?user='.$user->id)
-                ->waitForTextIn('#chat-main-name', $hostile);
-            $this->assertNull($browser->script('return window.xss;')[0]);
-
-            $browser->loginAs($user)->visit('/profile');
             $this->assertNull($browser->script('return window.xss;')[0]);
             $browser->assertSeeIn('nav', $hostile);
         });

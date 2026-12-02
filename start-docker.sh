@@ -9,10 +9,8 @@
 #   2. base-saas-mysql-replica-init lefuttatása és bevárása (ez állítja be/
 #      indítja a tényleges replikációt - amíg ez le nem fut, a replica
 #      olvasásra használhatatlan, PHP-nek nem szabad előtte elindulnia)
-#   3. base-saas-redis / base-saas-dynamodb / base-saas-postgres (nincs bennük semmi
-#      MySQL-függés, a primary/replica indulásával párhuzamosan mennek -
-#      base-saas-postgres a user_locations PostGIS táblát tárolja, lásd
-#      config/database.php "locations" kapcsolat)
+#   3. base-saas-redis / base-saas-dynamodb (nincs bennük semmi MySQL-függés,
+#      a primary/replica indulásával párhuzamosan mennek)
 #   4. base-saas-php + base-saas-queue-worker (csak ezután, hogy a DB_READ_HOST
 #      már valódi replikált adatot szolgáljon ki)
 #   5. base-saas-nginx + base-saas-dynamodb-admin
@@ -92,12 +90,11 @@ docker network inspect base-saas >/dev/null 2>&1 || {
     docker network create base-saas
 }
 
-log "[1/6] MySQL primary + replica, valamint Redis/DynamoDB/Postgres indítása..."
-"${COMPOSE[@]}" up -d base-saas-mysql base-saas-mysql-replica base-saas-redis base-saas-dynamodb base-saas-postgres
+log "[1/6] MySQL primary + replica, valamint Redis/DynamoDB indítása..."
+"${COMPOSE[@]}" up -d base-saas-mysql base-saas-mysql-replica base-saas-redis base-saas-dynamodb
 
 wait_healthy base-saas-mysql-container 180
 wait_healthy base-saas-mysql-replica-container 180
-wait_healthy base-saas-postgres-container 180
 
 log "[2/6] Replikáció beállítása/ellenőrzése (base-saas-mysql-replica-init)..."
 "${COMPOSE[@]}" up -d base-saas-mysql-replica-init
@@ -110,10 +107,9 @@ if [ "$exit_code" != "0" ]; then
 fi
 log "Replikáció rendben (lásd /admin/docs/aurora)."
 
-log "[3/6] Redis/DynamoDB/Postgres állapotának ellenőrzése..."
+log "[3/6] Redis/DynamoDB állapotának ellenőrzése..."
 require_running base-saas-redis-container
 require_running base-saas-dynamodb-container
-require_running base-saas-postgres-container
 
 log "[4/6] PHP-FPM + queue worker indítása..."
 "${COMPOSE[@]}" up -d base-saas-php base-saas-queue-worker

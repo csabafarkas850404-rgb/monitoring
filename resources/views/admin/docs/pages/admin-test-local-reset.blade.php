@@ -27,10 +27,10 @@
 
 <h3>Függőségek és következmények</h3>
 <ul>
-<li>A művelet <strong>visszavonhatatlan</strong>: minden felhasználó, párosítás, üzenet, fizetési napló, értesítés, audit-bejegyzés és hibajelentés elvész.</li>
-<li><strong>Nem törlődik</strong>: a Postgres városlista (<code>locations</code>, drága újraépíteni), a feltöltött fájlok (avatarok), a <code>.env</code> és a kód.</li>
+<li>A művelet <strong>visszavonhatatlan</strong>: minden felhasználó, fizetési napló, értesítés, audit-bejegyzés és hibajelentés elvész.</li>
+<li><strong>Nem törlődik</strong>: a feltöltött fájlok (avatarok), a <code>.env</code> és a kód.</li>
 <li>A <code>legal_acceptances</code> (felhasználói elfogadások) mindig törlődik. Az S3-ban lévő jogi dokumentumokhoz a reset nem nyúl, ezért "megtartás" módban a sorok url-jei továbbra is érvényesek.</li>
-<li>A függő queue-jobok és a session-ök is elvesznek; a futó queue worker/realtime szolgáltatás újraindítás nélkül folytatja az üres állapotról.</li>
+<li>A függő queue-jobok és a session-ök is elvesznek; a futó queue worker újraindítás nélkül folytatja az üres állapotról.</li>
 </ul>
 
 <h3>Kikkel érdemes egyeztetni</h3>
@@ -55,7 +55,7 @@
 
 <h3>Adatok és külső rendszerek</h3>
 <ul>
-<li>MySQL (elsődleges; a replika a TRUNCATE-et replikációval követi), DynamoDB Local, Redis. A Postgres <code>locations</code> kapcsolat szándékosan kimarad.</li>
+<li>MySQL (elsődleges; a replika a TRUNCATE-et replikációval követi), DynamoDB Local, Redis.</li>
 </ul>
 
 <h3>Fájlok és tesztek</h3>

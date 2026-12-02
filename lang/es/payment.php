@@ -61,18 +61,10 @@ return [
     'per_month' => 'mes',
 
     'plans' => [
-        'like_limit' => ':count «me gusta» al mes',
-        'like_limit_unlimited' => '«Me gusta» ilimitados',
-    ],
-
-    'event_invites' => [
-        'title' => 'Invitaciones a eventos',
-        'intro' => 'Invite a alguien a un evento mediante un código QR; el límite siguiente se aplica en ambos sentidos: limita a cuántas personas puede invitar y a cuántos eventos puede ser invitado.',
-        'invite_limit' => ':count invitaciones al mes',
-        'invite_limit_unlimited' => 'Invitaciones ilimitadas al mes',
-        'daily_invite_limit' => 'máx. :count al día',
-        'usage_sent' => 'Enviadas: :today hoy / :month este mes',
-        'usage_received' => 'Recibidas: :today hoy / :month este mes',
+        'description_free' => 'Las funciones básicas.',
+        'description_standard' => 'Límites más altos y funciones adicionales.',
+        'description_premium' => 'Límites aún más altos.',
+        'description_platinum' => 'Los límites más altos y todas las funciones.',
     ],
 
     'type_labels' => [

@@ -7,12 +7,6 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/js/app.js',
-                'resources/sass/chat.scss',
-                'resources/js/chat.js',
-                'resources/sass/matches.scss',
-                'resources/js/matches.js',
-                'resources/sass/discover.scss',
-                'resources/js/discover.js',
                 'resources/js/legal-editor.js',
                 'resources/sass/legal-document.scss',
                 'resources/js/support.js',

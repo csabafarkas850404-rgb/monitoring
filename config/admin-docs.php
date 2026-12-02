@@ -61,11 +61,8 @@ return [
         'aws-sms-setup' => ['section' => 'infrastructure', 'parent' => 'aws', 'icon' => 'bi-chat-dots', 'color' => 6],
         'aws-costs' => ['section' => 'infrastructure', 'parent' => 'aws', 'icon' => 'bi-currency-dollar', 'color' => 16],
         'aws-cost-explorer-setup' => ['section' => 'infrastructure', 'parent' => 'aws', 'icon' => 'bi-cash-stack', 'color' => 16],
-
-        'discover' => ['section' => 'modules', 'icon' => 'bi-heart', 'color' => 23],
         'auth' => ['section' => 'modules', 'icon' => 'bi-person-lock', 'color' => 7],
         'api' => ['section' => 'modules', 'icon' => 'bi-phone', 'color' => 7],
-        'chat' => ['section' => 'modules', 'icon' => 'bi-chat-dots', 'color' => 4],
         'notifications' => ['section' => 'modules', 'icon' => 'bi-bell', 'color' => 5],
         'emails' => ['section' => 'modules', 'icon' => 'bi-envelope', 'color' => 18],
         'payments' => ['section' => 'modules', 'icon' => 'bi-wallet2', 'color' => 13],

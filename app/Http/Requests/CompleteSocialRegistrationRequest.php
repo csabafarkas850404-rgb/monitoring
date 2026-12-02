@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\Gender;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Rules\AdultBirthdate;
 use App\Rules\EmailNotBlocklisted;
@@ -11,7 +10,6 @@ use App\Services\LegalComplianceService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Validation\Rule;
 
 /**
  * A közösségi fiókos (Google/Facebook) regisztráció befejezése
@@ -59,7 +57,6 @@ class CompleteSocialRegistrationRequest extends FormRequest
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'birthdate' => ['required', 'date', new AdultBirthdate($countryCode)],
-            'gender' => ['required', Rule::enum(Gender::class)],
             'country_code' => ['required', 'string', 'exists:legal_countries,code', app(LegalComplianceService::class)->countryCoverageRule()],
         ];
 

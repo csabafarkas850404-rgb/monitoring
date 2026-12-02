@@ -13,11 +13,9 @@ use App\Models\Profile;
 use App\Models\ReportedError;
 use App\Models\SocialAccount;
 use App\Models\User;
-use App\Models\UserLocation;
 use App\Services\AccountDeletionService;
 use App\Services\Social\AppleAuthService;
 use App\Services\UserCacheClearingService;
-use App\Services\UserLocationService;
 use App\Services\UserSafetyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -194,7 +192,6 @@ class AccountDeletionServiceTest extends TestCase
         $this->assertNull($anonymized->password);
         $this->assertNull($anonymized->phone);
         $this->assertNull($anonymized->phone_hash);
-        $this->assertNull($anonymized->profile->gender);
         $this->assertNull($anonymized->profile->birthdate);
     }
 
@@ -239,8 +236,7 @@ class AccountDeletionServiceTest extends TestCase
     {
         Queue::fake();
         $user = User::factory()->create();
-        $this->mock(UserLocationService::class)->shouldReceive('clearLocation')->once()->andThrow(new RuntimeException('Postgres nem elérhető'));
-        $this->mock(UserCacheClearingService::class)->shouldReceive('clear')->once();
+        $this->mock(UserCacheClearingService::class)->shouldReceive('clear')->once()->andThrow(new RuntimeException('Redis nem elérhető'));
 
         app(AccountDeletionService::class)->deleteAccount($user);
 
@@ -334,17 +330,6 @@ class AccountDeletionServiceTest extends TestCase
         app(AccountDeletionService::class)->deleteAccount($user);
 
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'reset-me@example.test']);
-    }
-
-    public function test_delete_account_removes_the_stored_location(): void
-    {
-        Queue::fake();
-        $user = User::factory()->create();
-        app(UserLocationService::class)->recordLocation($user, 47.4979, 19.0402);
-
-        app(AccountDeletionService::class)->deleteAccount($user);
-
-        $this->assertNull(UserLocation::find($user->id));
     }
 
     public function test_delete_account_dispatches_the_dynamo_cleanup_job(): void

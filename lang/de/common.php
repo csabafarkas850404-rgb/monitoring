@@ -16,7 +16,6 @@ return [
     'toggle_navigation' => 'Navigation umschalten',
     'close' => 'Schließen',
     'save' => 'Speichern',
-    'invite_qr' => 'Mit QR-Code einladen',
     'home_link' => 'Startseite',
     'toggle_theme' => 'Zwischen hellem/dunklem Modus wechseln',
     'skip_to_content' => 'Zum Inhalt springen',
@@ -41,15 +40,8 @@ return [
     'account_state_changed' => 'Der Status deines Kontos hat sich geändert, deshalb leiten wir dich weiter.',
 
     'webpush' => [
-        'description' => 'Aktivieren Sie Push-Benachrichtigungen, um sofort über neue Nachrichten informiert zu werden.',
+        'description' => 'Aktivieren Sie Push-Benachrichtigungen, um sofort informiert zu werden.',
         'button' => 'Push-Benachrichtigungen aktivieren',
     ],
 
-    'location_sharing' => [
-        'menu_label' => 'Standort teilen',
-        'error' => 'Standort konnte nicht ermittelt werden - überprüfe die Browserberechtigungen.',
-        'not_saved' => 'Dein Standort konnte nicht gespeichert werden - bitte versuche es erneut.',
-        'position_unavailable' => 'Der Browser hat die Berechtigung, konnte deinen Standort aber nicht bestimmen - überprüfe die Ortungsdienste deines Geräts und das Netzwerk.',
-        'timeout' => 'Die Standortbestimmung hat zu lange gedauert - bitte versuche es erneut.',
-    ],
 ];

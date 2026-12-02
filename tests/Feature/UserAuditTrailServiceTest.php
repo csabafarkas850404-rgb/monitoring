@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\SupportTicketAuthorType;
-use App\Models\DynamoUserMatch;
 use App\Models\Profile;
 use App\Models\Subscription;
 use App\Models\SupportTicket;
@@ -56,7 +55,6 @@ class UserAuditTrailServiceTest extends TestCase
         $this->assertSame([$ticket->id], $ids[SupportTicket::class]);
         $this->assertSame([$reply->id], $ids[SupportTicketReply::class]);
         $this->assertSame([$withdrawal->id], $ids[WithdrawalRequest::class]);
-        $this->assertSame([$user->id], $ids[DynamoUserMatch::class]);
         $this->assertSame(['trail.user@example.com', PhoneCodeService::AUDIT_ID_PREFIX.$user->phone_hash], $ids[UserAuditTrailService::AUTH_EVENT_TYPE]);
     }
 }

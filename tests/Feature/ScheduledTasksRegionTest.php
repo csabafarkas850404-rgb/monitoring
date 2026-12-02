@@ -37,7 +37,6 @@ class ScheduledTasksRegionTest extends TestCase
 
         $this->assertFalse($this->eventFor('users:delete-unverified')->filtersPass($this->app));
         $this->assertFalse($this->eventFor('invoices:reconcile')->filtersPass($this->app));
-        $this->assertTrue($this->eventFor('locations:prune-stale')->filtersPass($this->app));
         $this->assertTrue($this->eventFor('audit-logs:flush-s3')->filtersPass($this->app));
     }
 
@@ -56,7 +55,6 @@ class ScheduledTasksRegionTest extends TestCase
         Config::set('region-guard.primary_region', null);
 
         $this->assertTrue($this->eventFor('users:delete-unverified')->filtersPass($this->app));
-        $this->assertTrue($this->eventFor('locations:prune-stale')->filtersPass($this->app));
         $this->assertTrue(DataCenter::isPrimary());
     }
 

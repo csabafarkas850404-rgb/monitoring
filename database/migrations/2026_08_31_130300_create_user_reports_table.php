@@ -22,8 +22,6 @@ return new class extends Migration
             $table->timestamp('reviewed_at')->nullable();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('resolution_note')->nullable();
-            // A bejelentéskori beszélgetés-pillanatkép (ModerationEvidenceService).
-            $table->json('evidence_snapshot')->nullable();
             // AI-triázs (App\Jobs\TriageUserReportJob).
             $table->string('ai_priority')->nullable();
             $table->text('ai_summary')->nullable();

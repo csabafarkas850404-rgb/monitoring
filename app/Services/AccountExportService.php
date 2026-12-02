@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Contracts\LegalAcceptanceRepository;
 use App\Models\DynamoAuditLog;
-use App\Models\DynamoMessage;
-use App\Models\DynamoUserLike;
 use App\Models\ErrorSubscription;
 use App\Models\User;
 use Closure;
@@ -18,15 +16,14 @@ use RuntimeException;
  * önkiszolgáló megvalósítása - a userhez tartozó, MySQL-ben és DynamoDB-ben
  * tárolt adatok egyetlen JSON-dokumentumba gyűjtve. A dokumentumot a
  * GenerateAccountExportJob íratja fájlba (a kérést és az auditot lásd
- * AccountExportRequestService): a kis szakaszok tömbök, de a chat-üzenetek
- * lapozva, folyamatosan kerülnek a fájlba, így a memóriahasználat nem függ a
- * fiók méretétől.
+ * AccountExportRequestService): a szakaszok tömbök; egy nagy szakasz Closure-ként
+ * (stream-író) is megadható, ilyenkor lapozva, folyamatosan kerül a fájlba,
+ * így a memóriahasználat nem függ a fiók méretétől.
  */
 class AccountExportService
 {
     public function __construct(
         private readonly PaymentRecordService $paymentRecordService,
-        private readonly MatchesService $matchesService,
         private readonly LegalAcceptanceRepository $legalAcceptanceRepository,
         private readonly UserAuditTrailService $userAuditTrailService,
     ) {}
@@ -47,7 +44,7 @@ class AccountExportService
             $first = false;
 
             if ($value instanceof Closure) {
-                // A streamelt szakasz (matchek és üzenetek) maga írja ki a tartalmát.
+                // A streamelt szakasz maga írja ki a tartalmát.
                 $value($stream);
 
                 continue;
@@ -76,7 +73,6 @@ class AccountExportService
             $f('email') => $user->email,
             $f('phone') => $user->phone,
             $f('language') => $user->locale,
-            $f('gender') => $user->profile?->gender?->value,
             $f('birthdate') => $user->profile?->birthdate?->toDateString(),
             $f('registered_at') => $user->created_at?->toIso8601String(),
         ];
@@ -132,13 +128,6 @@ class AccountExportService
             $f('date') => $payment->created_at,
         ])->all();
 
-        yield $f('matches_and_messages') => fn ($stream) => $this->writeMatchesWithMessages($user->id, $stream);
-
-        yield $f('sent_likes') => collect(DynamoUserLike::sentBy($user->id))->map(fn (array $like) => [
-            $f('liked_user_id') => $like['liked_user_id'],
-            $f('liked_at') => $like['liked_at'],
-        ])->all();
-
         // A hibaoldali "értesítsetek a javításról" feliratkozások (e-mail-címmel) - ugyanaz
         // a kör, amit a fióktörlés töröl (lásd AccountDeletionService::deleteErrorSubscriptions()).
         yield $f('error_subscriptions') => $this->errorSubscriptionsOf($user)->map(fn (ErrorSubscription $subscription) => [
@@ -181,55 +170,8 @@ class AccountExportService
     }
 
     /**
-     * A matchek tömbje, matchenként az üzenetekkel. Az üzeneteket a DynamoDB-ből
-     * oldalanként (config('account-export.message_page_size')) olvassa, és
-     * azonnal a streamre írja, így egyszerre csak egy oldal van a memóriában.
-     *
-     * @param  resource  $stream
-     */
-    private function writeMatchesWithMessages(int $userId, $stream): void
-    {
-        $f = fn (string $key) => __("account-export.fields.{$key}");
-        $pageSize = max(1, (int) config('account-export.message_page_size'));
-
-        $this->write($stream, '[');
-        $firstMatch = true;
-
-        foreach ($this->matchesService->getMatchesForUser($userId) as $match) {
-            $this->write($stream, ($firstMatch ? '' : ',').'{'
-                .$this->encode($f('matched_user_id')).':'.$this->encode($match->matched_user_id).','
-                .$this->encode($f('matched_at')).':'.$this->encode($match->matched_at).','
-                .$this->encode($f('messages')).':[');
-            $firstMatch = false;
-            $firstMessage = true;
-
-            // $match a $userId SAJÁT match-sora, tehát home_region_code az ő
-            // saját (frozen) régiója - a dual-write logika (ChatService::
-            // sendMessage()) garantálja, hogy ott minden saját üzenetéről
-            // van másolat, cross-region match esetén sincs szükség fan-outra.
-            DynamoMessage::onRegion($match->home_region_code)->newQuery()
-                ->where('match_id', $match->match_id)
-                ->chunk($pageSize, function ($messages) use ($stream, $f, &$firstMessage): void {
-                    foreach ($messages as $message) {
-                        $this->write($stream, ($firstMessage ? '' : ',').$this->encode([
-                            $f('sender_id') => $message->sender_id,
-                            $f('recipient_id') => $message->recipient_id,
-                            $f('text') => $message->body,
-                            $f('sent_at') => $message->created_at,
-                        ]));
-                        $firstMessage = false;
-                    }
-                });
-
-            $this->write($stream, ']}');
-        }
-
-        $this->write($stream, ']');
-    }
-
-    /**
      * Ugyanazok a JSON-beállítások, mint a response()->json()-nál, az érvénytelen
-     * UTF-8 bájtokat (régi üzenetszöveg) pedig helyettesíti: egy hibás karakter
+     * UTF-8 bájtokat (régi szöveg) pedig helyettesíti: egy hibás karakter
      * miatt ne bukjon el az egész export.
      */
     private function encode(mixed $value): string

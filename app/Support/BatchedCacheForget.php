@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Cache;
  * Több cache-kulcs törlése a memón át (lásd Cache::memo() - a memós
  * olvasás miatt minden írásnak is azon kell átmennie, különben a kérés
  * további része a régi értéket látná), Redis cache-store mellett egyetlen
- * Redis-körben. A páros műveletek (match létrejötte/megszűnése, letiltás)
- * mindkét fél listáját egyszerre dobják el; kulcsonként külön DEL volt.
+ * Redis-körben. A páros műveletek (pl. letiltás) mindkét fél kulcsát egyszerre
+ * dobják el; kulcsonként külön DEL volt.
  *
  * A Redis-kliens pipeline-módba kerül (a Laravel PhpRedisConnection::
  * pipeline() callback nélkül magát a klienst adja vissza ebben a módban),

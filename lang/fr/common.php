@@ -16,7 +16,6 @@ return [
     'toggle_navigation' => 'Afficher/masquer la navigation',
     'close' => 'Fermer',
     'save' => 'Enregistrer',
-    'invite_qr' => 'Inviter avec un code QR',
     'home_link' => 'Accueil',
     'toggle_theme' => 'Basculer entre le mode sombre et clair',
     'skip_to_content' => 'Aller au contenu',
@@ -41,15 +40,8 @@ return [
     'account_state_changed' => 'L\'état de votre compte a changé, nous vous redirigeons.',
 
     'webpush' => [
-        'description' => 'Activez les notifications push pour être averti immédiatement des nouveaux messages.',
+        'description' => 'Activez les notifications push pour être averti immédiatement.',
         'button' => 'Activer les notifications push',
     ],
 
-    'location_sharing' => [
-        'menu_label' => 'Partager la position',
-        'error' => 'Impossible d\'accéder à votre position - vérifiez les autorisations du navigateur.',
-        'not_saved' => 'Votre position n\'a pas pu être enregistrée - veuillez réessayer.',
-        'position_unavailable' => "Le navigateur a l'autorisation, mais n'a pas pu déterminer votre position - vérifiez les services de localisation de l'appareil et le réseau.",
-        'timeout' => 'La localisation a pris trop de temps - veuillez réessayer.',
-    ],
 ];

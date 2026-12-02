@@ -4,12 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\DynamoUserNotification;
 use App\Models\User;
-use App\Models\UserLocation;
-use App\Services\UserLocationService;
 use App\Services\UserNotificationService;
-use App\Support\Cities;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Redis;
 use Tests\TestCase;
 
@@ -17,19 +13,9 @@ class NotificationControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        // Az oldal a Platinum kézi helyzetet is mutatja (user_locations,
-        // lásd UserLocationService::manualCityId()).
-        Artisan::call('locations:create-table');
-    }
-
     protected function tearDown(): void
     {
         DynamoUserNotification::all()->each(fn (DynamoUserNotification $n) => $n->delete());
-        UserLocation::query()->delete();
 
         // A getUnreadCount() a számlálót Redisbe cache-eli - a user id-k
         // tesztenként újrahasznosulnak, egy itt maradt kulcs egy későbbi
@@ -49,8 +35,7 @@ class NotificationControllerTest extends TestCase
 
     /**
      * A /notifications oldal NEM az értesítések listáját mutatja (azt a
-     * harang-legördülő adja, lásd recent()) - a push/helyzet-megosztás
-     * beállításait rendereli, lásd resources/views/notifications/index.blade.php.
+     * harang-legördülő adja, lásd recent()) - a push beállításait rendereli, lásd resources/views/notifications/index.blade.php.
      */
     public function test_index_renders_the_notification_settings_page(): void
     {
@@ -59,38 +44,7 @@ class NotificationControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/notifications');
 
         $response->assertOk();
-        $response->assertSee(__('account.location_sharing_title'));
         $response->assertSee(__('notifications.push_title'));
-    }
-
-    public function test_a_non_platinum_user_sees_the_upsell_instead_of_the_location_picker(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->get('/notifications');
-
-        $response->assertSee(__('account.manual_location_upsell'));
-        $response->assertDontSee('id="manual-location-form"', false);
-    }
-
-    public function test_a_platinum_user_sees_the_location_picker_with_the_current_city_selected(): void
-    {
-        config(['services.stripe.plans.platinum' => 'price_platinum_test']);
-        $user = User::factory()->create(['default_country_code' => 'HU']);
-        $user->subscriptions()->create([
-            'type' => 'default',
-            'stripe_id' => 'sub_test_platinum',
-            'stripe_status' => 'active',
-            'stripe_price' => 'price_platinum_test',
-            'quantity' => 1,
-        ]);
-        app(UserLocationService::class)->setManualLocation($user, Cities::find(715429));
-
-        $response = $this->actingAs($user)->get('/notifications');
-
-        $response->assertSee('id="manual-location-form"', false);
-        $response->assertSee('<option value="715429" selected', false);
-        $response->assertSee(route('location.manual.destroy'));
     }
 
     public function test_read_marks_a_single_notification_as_read(): void
@@ -108,7 +62,7 @@ class NotificationControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $service = app(UserNotificationService::class);
-        $notification = $service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/chat');
+        $notification = $service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, 'Cím', 'Szöveg', '/subscription');
         $service->markAsRead($user->id, $notification->sort_key);
         for ($i = 0; $i < 9; $i++) {
             $service->sendToUser($user, UserNotificationService::TYPE_ADMIN_MESSAGE, "Cím {$i}", 'x');
@@ -174,7 +128,6 @@ class NotificationControllerTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->get('/notifications')
             ->assertOk()
-            ->assertSee(__('notifications.push_browser_hint'))
-            ->assertSee(__('account.location_sharing_browser_hint'));
+            ->assertSee(__('notifications.push_browser_hint'));
     }
 }

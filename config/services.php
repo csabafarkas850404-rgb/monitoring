@@ -88,27 +88,6 @@ return [
         ],
         /*
         |----------------------------------------------------------------
-        | Esemény-meghívás csomagok (App\Enums\EventInvitePlan)
-        |----------------------------------------------------------------
-        |
-        | A match-csomagoktól (fenti 'plans') TELJESEN FÜGGETLEN Stripe
-        | price ID-k, saját Cashier subscription "type"-pal
-        | (EventInvitePlan::subscriptionType() = 'event_invites') - egy
-        | usernek egyszerre lehet mindkettőből aktív előfizetése.
-        */
-        'event_invite_plans' => [
-            'standard' => env('STRIPE_PRICE_EVENT_INVITE_STANDARD'),
-            'premium' => env('STRIPE_PRICE_EVENT_INVITE_PREMIUM'),
-            'platinum' => env('STRIPE_PRICE_EVENT_INVITE_PLATINUM'),
-        ],
-        // Lásd 'legacy_plans' - ugyanez az esemény-meghívás csomagokra.
-        'legacy_event_invite_plans' => [
-            'standard' => $priceIdList(env('STRIPE_PRICE_EVENT_INVITE_STANDARD_LEGACY')),
-            'premium' => $priceIdList(env('STRIPE_PRICE_EVENT_INVITE_PREMIUM_LEGACY')),
-            'platinum' => $priceIdList(env('STRIPE_PRICE_EVENT_INVITE_PLATINUM_LEGACY')),
-        ],
-        /*
-        |----------------------------------------------------------------
         | Stripe Tax (automatic_tax a Checkout Session-ökön)
         |----------------------------------------------------------------
         |
@@ -138,21 +117,6 @@ return [
         'one_time_payment_enabled' => (bool) env('STRIPE_ONE_TIME_PAYMENT_ENABLED', false),
         /*
         |----------------------------------------------------------------
-        | Esemény-meghívó csomagok (App\Enums\EventInvitePlan)
-        |----------------------------------------------------------------
-        |
-        | A csomag-létra, a Stripe Checkout és a keret-számlálók (lásd
-        | App\Services\EventInviteQuotaService) megvannak, de maga az
-        | esemény/meghívás funkció (Event modell, QR-os meghívás, elfogadás)
-        | MÉG NINCS implementálva - ezért alapból kikapcsolt: a /payment és a
-        | /subscription oldalon nem jelenik meg a kártya, a végpont 404-et ad.
-        | Csak a funkció elkészülte után kapcsold be (különben a felhasználó
-        | olyanért fizetne, ami nincs). Aki már rendelkezik aktív event_invites
-        | előfizetéssel, azt a /subscription oldal ettől függetlenül mutatja.
-        */
-        'event_invites_enabled' => (bool) env('EVENT_INVITES_ENABLED', false),
-        /*
-        |----------------------------------------------------------------
         | HTTP timeout (másodperc)
         |----------------------------------------------------------------
         |
@@ -166,14 +130,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Firebase (push fallback a chathoz és az értesítésekhez: web, Android, iOS)
+    | Firebase (push az értesítésekhez: web, Android, iOS)
     |--------------------------------------------------------------------------
     |
-    | Ha a booker-node real-time réteg egy "új üzenet" eseményt nem tud
-    | websocketen kézbesíteni (a címzett nincs csatlakozva), a
-    | App\Http\Controllers\Internal\ChatPushController-en keresztül ide fut
-    | be, és a PushNotificationService FCM web push értesítést küld a
-    | címzett regisztrált eszközeinek (lásd /admin/docs/chat 3.5).
+    | A PushNotificationService FCM push értesítést küld a címzett
+    | regisztrált eszközeinek (lásd App\Services\UserNotificationService).
     |
     | "credentials": a Firebase projekt service-account JSON kulcsfájljának
     | ELÉRÉSI ÚTJA (nem verziókezelt titok - pl. storage/app/firebase/
@@ -182,11 +143,10 @@ return [
     | nem küld push-t - lásd PushNotificationService::isConfigured()).
     |
     | "android_channels": az Android notification channel azonosítók (az app
-    | hozza létre őket indításkor): 'chat' az új üzenetekhez, 'default' a többi
-    | értesítéshez. Ha a channel az eszközön nem létezik, az Android az FCM
+    | hozza létre őket indításkor): 'default' minden értesítéshez. Ha a channel az eszközön nem létezik, az Android az FCM
     | alapértelmezett csatornájára esik vissza.
     |
-    | "ios_badge": a push az olvasatlan üzenetek + értesítések számát az
+    | "ios_badge": a push az olvasatlan értesítések számát az
     | iOS-ikon badge-ébe írja (lásd PushNotificationService::badgeCount()).
     */
 
@@ -197,7 +157,6 @@ return [
         'connect_timeout' => (float) env('FIREBASE_HTTP_CONNECT_TIMEOUT', 3),
         'timeout' => (float) env('FIREBASE_HTTP_TIMEOUT', 10),
         'android_channels' => [
-            'chat' => env('FIREBASE_ANDROID_CHANNEL_CHAT', 'chat'),
             'default' => env('FIREBASE_ANDROID_CHANNEL_DEFAULT', 'general'),
         ],
         'ios_badge' => (bool) env('FIREBASE_IOS_BADGE', true),
@@ -208,15 +167,14 @@ return [
     | Belső szolgáltatás-közötti authentikáció
     |--------------------------------------------------------------------------
     |
-    | A booker-node real-time réteg ezzel a megosztott titokkal hitelesíti
-    | magát a /api/internal/* végpontokon (lásd
-    | App\Http\Middleware\VerifyInternalServiceSecret és a booker-node
-    | LARAVEL_INTERNAL_SECRET env változóját - ugyanannak az értéknek kell
-    | lennie mindkét oldalon).
+    | A más szolgáltatások (pl. külső hibajelentés) ezzel a megosztott titokkal
+    | hitelesítik magukat a /api/internal/* végpontokon (lásd
+    | App\Http\Middleware\VerifyInternalServiceSecret) - ugyanannak az értéknek
+    | kell lennie mindkét oldalon.
     */
 
     'internal' => [
-        'secret' => env('CHAT_INTERNAL_SECRET'),
+        'secret' => env('INTERNAL_SERVICE_SECRET'),
     ],
 
     /*
@@ -227,7 +185,7 @@ return [
     | App\Http\Controllers\Auth\SocialLoginController használja (Laravel
     | Socialite). Amíg egy provider client_id-ja üres, a hozzá tartozó
     | "Sign in with ..." gomb nem jelenik meg, és a /login/{provider}
-    | végpont 404-et ad - lásd /admin/docs/chat "csendes kikapcsolás" mintáját
+    | végpont 404-et ad (csendes kikapcsolás)
     | a Firebase-nél, ugyanez a konvenció itt is.
     */
 

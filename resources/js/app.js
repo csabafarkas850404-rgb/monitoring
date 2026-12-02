@@ -1,18 +1,16 @@
 import './bootstrap';
 // import {initDeviceWithRetry} from "./device-handler.js";
 // Az import önmagában elindítja a Turbo Drive-ot (nincs külön init-hívás) -
-// lásd resources/js/realtime.js és a lenti turbo:load-ra kötött init-ek
-// docblockjait arról, miért kellett ehhez a projekthez igazítani a
-// korábban DOMContentLoaded-re épülő oldal-specifikus modulokat.
+// lásd a lenti turbo:load-ra kötött init-ek docblockjait arról, miért kellett
+// ehhez a projekthez igazítani a korábban DOMContentLoaded-re épülő
+// oldal-specifikus modulokat.
 import '@hotwired/turbo';
 import axios from 'axios';
 import { Alert, Modal, Toast } from 'bootstrap';
 import initCookieConsent from "./cookie-consent.js";
 import initAvatarCropper from "./avatar-cropper.js";
 import { initBusySubmit } from './busy-submit.js';
-import initManualLocation from "./manual-location.js";
 import { initToggleButton } from './toggle-button.js';
-import * as realtime from './realtime.js';
 import {
     cacheUnreadCount,
     decrementUnreadBadge,
@@ -21,77 +19,6 @@ import {
     syncUnreadNotificationsBadge,
 } from './unread-badges.js';
 
-/**
- * Élő (booker-node websocketen érkező) admin/rendszer-értesítés megjelenítése
- * toast formájában - lásd resources/js/chat.js handleRealtimeMessage()
- * "notification" ága. Csak akkor fut le ténylegesen élő módon, ha a user
- * épp a /chat oldalon van (jelenleg ott van aktív websocket-kapcsolat, lásd
- * /admin/docs/chat) - máshol a "Értesítéseim" harang ikon (lásd
- * initUnreadBadges()) és a webes push a kézbesítés útja.
- */
-window.showNotificationToast = function showNotificationToast(title, body, url) {
-    let container = document.getElementById('notification-toast-container');
-    if (!container) {
-        container = document.createElement('div');
-        container.id = 'notification-toast-container';
-        container.className = 'toast-container position-fixed top-0 end-0 p-3';
-        container.style.zIndex = 1080;
-        document.body.appendChild(container);
-    }
-
-    const i18n = document.getElementById('app')?.dataset ?? {};
-    const closeLabel = i18n.i18nClose || 'Close';
-    const openLabel = i18n.i18nOpen || 'Open';
-
-    const toastEl = document.createElement('div');
-    toastEl.className = 'toast';
-    toastEl.setAttribute('role', 'alert');
-    toastEl.setAttribute('aria-live', 'assertive');
-    toastEl.setAttribute('aria-atomic', 'true');
-    toastEl.innerHTML = `
-        <div class="toast-header">
-            <i class="bi bi-bell-fill text-primary me-2" aria-hidden="true"></i>
-            <strong class="me-auto">${escapeHtml(title)}</strong>
-            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="${escapeHtml(closeLabel)}"></button>
-        </div>
-        <div class="toast-body"></div>
-    `;
-    const bodyEl = toastEl.querySelector('.toast-body');
-    bodyEl.textContent = body;
-    if (url) {
-        const link = document.createElement('a');
-        link.href = url;
-        link.className = 'd-block small mt-2';
-        link.textContent = '→';
-        link.setAttribute('aria-label', `${openLabel}: ${title}`);
-        bodyEl.appendChild(link);
-    }
-
-    container.appendChild(toastEl);
-
-    const toast = new Toast(toastEl, { delay: 8000 });
-    toast.show();
-    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
-
-    const badge = document.getElementById('notifications-unread-badge');
-    if (badge) {
-        const current = parseInt(badge.textContent, 10) || 0;
-        const next = current + 1;
-        renderUnreadBadge(badge, next);
-        // A live push már friss adatot hozott - ezt írjuk a cache-be is,
-        // különben egy rákövetkező oldalbetöltés a TTL lejártáig a régi
-        // (eggyel kisebb) számot mutatná vissza a cache-ből.
-        cacheUnreadCount(badge, next);
-    }
-};
-
-function escapeHtml(value) {
-    const div = document.createElement('div');
-    div.textContent = value;
-    return div.innerHTML;
-}
-
-// A harang és a chat olvasatlan-jelvénye - lásd resources/js/unread-badges.js.
 window.syncUnreadNotificationsBadge = syncUnreadNotificationsBadge;
 
 function renderNotificationsDropdownItem(notification) {
@@ -111,15 +38,7 @@ function renderNotificationsDropdownItem(notification) {
     item.appendChild(body);
 
     item.addEventListener('click', () => {
-        // A "new_match" típusú értesítéseket szándékosan NEM itt jelöljük
-        // olvasottá: a link a "Matches" aloldalra visz, ami megnyitáskor
-        // MINDEN akkor még olvasatlan új-match értesítést egy köteg
-        // POST /matches/mark-seen hívással jelöl olvasottá (lásd
-        // resources/js/matches.js) - ez adja vissza, MELYIK matchekhez
-        // tartozott olvasatlan értesítés, hogy a UI "Új"-nak jelölhesse
-        // őket. Ha itt előre olvasottá jelölnénk, a matches oldal már nem
-        // tudná megkülönböztetni ezt a matchet a régiektől.
-        if (!notification.is_read && notification.type !== 'new_match') {
+        if (!notification.is_read) {
             axios.post(`/notifications/${encodeURIComponent(notification.sort_key)}/read`).catch(() => {});
             decrementUnreadBadge();
         }
@@ -235,8 +154,7 @@ function initNotificationsDropdown() {
  * kártyája - dinamikus import()-tal töltjük be a push.js-t (ami a Firebase
  * SDK-t importálja), hogy ez a viszonylag nehéz függőség ne kerüljön bele a
  * minden oldalon betöltődő fő app.js bundle-be, csak arra az oldalra, ahol
- * ténylegesen szükség van rá (ugyanígy van elkülönítve a chat.js saját Vite
- * entry pointként, lásd resources/js/chat.js).
+ * ténylegesen szükség van rá.
  */
 const PUSH_OPT_OUT_STORAGE_KEY = 'pushOptedOut';
 
@@ -252,7 +170,7 @@ function setPushOptedOut(optedOut) {
     try {
         localStorage.setItem(PUSH_OPT_OUT_STORAGE_KEY, optedOut ? '1' : '0');
     } catch (e) {
-        // Csendben kihagyjuk - lásd setLocationSharingEnabled().
+        // Privát böngészés / letiltott storage - a beállítás ettől még működik, csak nem perzisztens.
     }
 }
 
@@ -333,8 +251,7 @@ async function initPushSettings() {
         },
     });
 
-    // A böngésző engedélyének élő követése (ugyanúgy, mint a helyzet-
-    // megosztásnál, lásd initLocationSharingSettings()): ha a user a lap
+    // A böngésző engedélyének élő követése: ha a user a lap
     // nyitva tartása közben a címsor melletti lakat ikonnál letiltja vagy
     // újra engedélyezi az értesítéseket, a kapcsoló és a figyelmeztetés
     // azonnal követi. Ahol a Permissions API nem küld változás-eseményt az
@@ -459,400 +376,6 @@ function initThemeToggle() {
 }
 
 /**
- * Sitewide "élet jel" a booker-node presence-rendszerének (lásd
- * App\Services\PresenceService, config/presence.php) - a #location-heartbeat
- * mintáját követi (könnyű setInterval, nem websocket), de ELLENTÉTBEN azzal
- * nincs opt-in kapcsoló/engedélykérés: az online-státusz eddig is engedély
- * nélkül, a /chat oldal websocket-kapcsolatának puszta létezéséből adódott -
- * ez a heartbeat csak minden oldalra kiterjeszti ugyanezt a (már eddig is
- * opt-out nélküli) viselkedést.
- *
- * A PRESENCE_HEARTBEAT_INTERVAL_MS-nek a booker-node PRESENCE_TTL_SECONDS
- * (config/presence.php, alapból 180mp) alatt kell maradnia, különben a
- * Laravel tagunk a Redis sorted setben lejárna két heartbeat között, és a
- * user hamisan offline-nak látszana, majd újra online-nak - lásd
- * PresenceService docblockja. A jelenlegi 90mp/180mp arány (fele a TTL-nek)
- * ugyanaz a biztonsági ráhagyás, mint korábban a 30mp/60mp-nél - a 3 perces
- * online-ablak harmadannyi heartbeat-kérést jelent, cserébe egy távozó user
- * legfeljebb 3 percig még online-nak látszik.
- *
- * Amíg a booker-node websocket-kapcsolat él (lásd resources/js/realtime.js) -
- * akár a /chat oldalon, akár a vele megosztott másik három fő oldalon
- * (főoldal/felfedezés/matchek) -, a booker-node saját, sokkal olcsóbb (nem
- * HTTP-kérésen alapuló, a szerver oldalon batch-elt) refresh-mechanizmusa MÁR
- * biztosítja ugyanezt a user-online jelzést (lásd booker-node/docs/PRESENCE.md),
- * tehát ez a heartbeat ilyenkor felesleges (redundáns) lenne - a realtime.js
- * ezért a window.setPresenceHeartbeatActive(false/true)-t hívja a websocket
- * saját connect/disconnect eseményein, hogy sose fusson a kettő egyszerre
- * ugyanarra a funkcióra.
- */
-const PRESENCE_HEARTBEAT_INTERVAL_MS = 90000;
-
-function initPresenceHeartbeat() {
-    const root = document.getElementById('presence-heartbeat');
-    if (!root) {
-        return;
-    }
-
-    const endpoint = root.dataset.endpoint;
-    let active = true;
-
-    function sendHeartbeat() {
-        if (!active) {
-            return;
-        }
-        axios.post(endpoint).catch(() => {
-            // Csendben kihagyjuk - a következő intervallumban úgyis újrapróbálkozik.
-        });
-    }
-
-    window.setPresenceHeartbeatActive = function setPresenceHeartbeatActive(nextActive) {
-        const wasActive = active;
-        active = nextActive;
-        if (active && !wasActive) {
-            // Azonnal küldünk egyet, ne kelljen a legfeljebb
-            // PRESENCE_HEARTBEAT_INTERVAL_MS-nyi következő tickre várni -
-            // pl. amikor a chat.js websocketje megszakad, a saját
-            // (booker-node oldali) presence-tagunk a legrosszabb esetben
-            // PRESENCE_TTL_SECONDS múlva járna le, ezt a rést zárja be.
-            sendHeartbeat();
-        }
-    };
-
-    sendHeartbeat();
-    setInterval(sendHeartbeat, PRESENCE_HEARTBEAT_INTERVAL_MS);
-}
-
-// A háttér-heartbeat setInterval()-jének azonosítója - modul-szintű, hogy az
-// account-oldali kapcsoló (lásd initLocationSharingSettings() lent)
-// window.setLocationHeartbeatEnabled()-en keresztül élőben, oldalújratöltés
-// nélkül tudja el-/indítani, ugyanabban a modulban, ahol silentSendPosition()
-// is definiálva van.
-let locationHeartbeatIntervalId = null;
-
-/**
- * A user utolsó ismert koordinátájának beküldése (lásd
- * App\Http\Controllers\LocationController, layouts/app.blade.php
- * #location-heartbeat). A `#location-heartbeat` elem csak bejelentkezett
- * userre renderelődik - annak hiánya vendégnél/nem támogatott oldalon
- * egyszerű no-op.
- *
- * A tényleges DB-írás gyakoriságát (min. 5 perc, és csak >=1km
- * elmozdulásnál) a szerver oldal (App\Services\UserLocationService)
- * dönti el - itt szándékosan nincs kliens oldali duplikált throttle-logika,
- * csak annyi, hogy a `data-interval-ms`-nél sűrűbben ne hívjuk feleslegesen
- * a böngésző Geolocation API-ját.
- *
- * SZÁNDÉKOSAN nem hív automatikusan `getCurrentPosition()`-t, amíg a user
- * MÉG NEM adott engedélyt - a natív böngésző-engedélykérő ablak minden
- * oldalbetöltéskor felugorva zavaró lenne. A csendes háttér-frissítés ezért
- * KÉT feltételtől függ: a `locationSharingEnabled` localStorage-flag (lásd
- * isLocationSharingEnabled()/setLocationSharingEnabled() lent) legyen "1",
- * ÉS a böngésző natív Geolocation-engedélye is már "granted" legyen (a
- * Permissions API-val ellenőrizve) - így a kapcsoló bekapcsolása önmagában
- * sosem dobja fel a natív engedélykérő ablakot egy sima oldalbetöltésen,
- * csak a kapcsolóra adott VALÓDI kattintás (lásd initLocationSharingSettings()
- * lent). A /discover oldal üres állapotában megjelenő "oszd meg a
- * helyzeted" gomb (resources/js/discover.js) ugyanígy egy valódi
- * kattintásra válaszul kérheti el kifejezetten.
- *
- * SZÁNDÉKOSAN nem szerveroldali (DB/session) flag, hanem böngészőnkénti
- * localStorage: a böngésző Geolocation-engedélye is eleve böngészőnkénti,
- * tehát a "küldjön-e EZ a böngésző heartbeat-et" döntés természeténél fogva
- * eszközönkénti - nincs értelme ezért a szerverre kérdezni MINDEN egyes
- * oldalbetöltésen (ami egy külön, "locations" Postgres-kapcsolatot igényelt
- * volna). A user Discover-láthatósága (van-e tárolt pozíciója) ettől
- * FÜGGETLENÜL, a szerveren dől el - lásd App\Services\UserLocationService::
- * clearLocation() és App\Http\Controllers\AccountController::
- * updateLocationSharing() docblockja.
- */
-const LOCATION_SHARING_STORAGE_KEY = 'locationSharingEnabled';
-
-function isLocationSharingEnabled() {
-    try {
-        return localStorage.getItem(LOCATION_SHARING_STORAGE_KEY) === '1';
-    } catch (e) {
-        // localStorage elérhetetlen (pl. blokkolt site-adatok) - biztonságos
-        // alapállapot: nem indítjuk el automatikusan a háttér-frissítést.
-        return false;
-    }
-}
-
-function setLocationSharingEnabled(enabled) {
-    try {
-        localStorage.setItem(LOCATION_SHARING_STORAGE_KEY, enabled ? '1' : '0');
-    } catch (e) {
-        // Csendben kihagyjuk - a kapcsoló az adott oldalbetöltésen belül
-        // (memóriában) akkor is helyesen működik, csak nem marad meg a
-        // következő oldalbetöltésre.
-    }
-}
-
-function initLocationHeartbeat() {
-    const root = document.getElementById('location-heartbeat');
-    if (!root || !('geolocation' in navigator)) {
-        return;
-    }
-
-    const endpoint = root.dataset.endpoint;
-    const intervalMs = parseInt(root.dataset.intervalMs, 10) || (5 * 60 * 1000);
-
-    function postPosition(position, explicit = false) {
-        return axios.post(endpoint, {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            // Kattintásra induló küldésnél a szerver nem hisz a cache-ben
-            // tartott "már rögzítettem" állapotnak (lásd
-            // UserLocationService::recordLocation()).
-            ...(explicit ? { explicit: true } : {}),
-        });
-    }
-
-    // Rejtett (háttérben lévő) lapon nincs értelme GPS-t kérdezni (mobilon akku, és a hívás 5 percenként
-    // újra és újra lefutna): a pozíció friss marad (lásd config/location.php freshness_touch_hours /
-    // discover_max_location_age_days), és a lapra visszatéréskor azonnal pótoljuk, ha esedékes.
-    let lastSilentSendAt = 0;
-
-    function silentSendPosition() {
-        if (document.visibilityState === 'hidden') {
-            return;
-        }
-
-        lastSilentSendAt = Date.now();
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                postPosition(position).catch(() => {
-                    // Csendben kihagyjuk - a heartbeat a következő
-                    // intervallumban úgyis újrapróbálkozik.
-                });
-            },
-            () => {
-                // Nincs engedély / nem elérhető a pozíció - csendben
-                // kihagyjuk, nem tolakodunk újra prompttal ennél a hívásnál.
-            },
-            { maximumAge: intervalMs, timeout: 10000 },
-        );
-    }
-
-    // Explicit, user-kattintásra induló kérés (account-oldali kapcsoló
-    // bekapcsolása / discover üres állapot gombja) - erre MINDIG
-    // lefuttatjuk a natív engedélykérést (ha még nem döntött a user), mert
-    // ez már egy valódi felhasználói szándékra válaszol, nem automatikus
-    // háttérfolyamat.
-    //
-    // A hibát az eredeti objektumával utasítja el (GeolocationPositionError,
-    // illetve a szerver-hívás hibája), hogy a hívó meg tudja különböztetni
-    // a letiltott engedélyt, a nem elérhető pozíciót (pl. Linuxon nincs
-    // helymeghatározási szolgáltatás), az időtúllépést és a sikertelen mentést.
-    // A 30 mp-es időkorlát szándékos: asztali gépen a hálózati
-    // helymeghatározás gyakran 10 mp-nél tovább tart.
-    window.shareLocationNow = function shareLocationNow() {
-        return new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    postPosition(position, true).then(() => resolve()).catch((error) => reject(error));
-                },
-                (error) => reject(error),
-                { timeout: 30000, maximumAge: 60000 },
-            );
-        });
-    };
-
-    // Az Értesítések oldali kapcsoló hívja élőben (be- és kikapcsoláskor is,
-    // oldalújratöltés nélkül), de az oldalbetöltéskori induló állapotot is
-    // ez a függvény állítja be lent - egyetlen helyen dől el, hogyan
-    // indul/áll le az intervallum.
-    window.setLocationHeartbeatEnabled = function setLocationHeartbeatEnabled(enabled) {
-        if (locationHeartbeatIntervalId !== null) {
-            clearInterval(locationHeartbeatIntervalId);
-            locationHeartbeatIntervalId = null;
-        }
-
-        if (!enabled) {
-            return;
-        }
-
-        silentSendPosition();
-        locationHeartbeatIntervalId = setInterval(silentSendPosition, intervalMs);
-    };
-
-    document.addEventListener('visibilitychange', () => {
-        if (locationHeartbeatIntervalId !== null && document.visibilityState === 'visible' && Date.now() - lastSilentSendAt >= intervalMs) {
-            silentSendPosition();
-        }
-    });
-
-    if (!isLocationSharingEnabled() || !navigator.permissions || !navigator.permissions.query) {
-        // Vagy a kapcsoló ki van kapcsolva, vagy nincs Permissions API (pl.
-        // régebbi Safari) - utóbbinál biztonságos alapállapot: nem kérünk
-        // automatikusan engedélyt oldalbetöltéskor, a heartbeat csak a
-        // kapcsolóra adott explicit kattintással indulhat el.
-        return;
-    }
-
-    navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-        if (status.state === 'granted') {
-            window.setLocationHeartbeatEnabled(true);
-        }
-    }).catch(() => {
-        // Permissions API hiba - itt is a biztonságos, nem-tolakodó
-        // alapállapot marad.
-    });
-}
-
-/**
- * Az Értesítések oldal "Helyzet megosztása" kártyájának kapcsolója
- * (resources/views/notifications/index.blade.php) - ugyanazt a mintát követi,
- * mint initPushSettings() lent (a push-kapcsoló is a böngésző saját
- * Notification.permission állapotát tükrözi, nem egy szerver-oldali flaget):
- * a gomb a `locationSharingEnabled` localStorage-flaget (lásd
- * isLocationSharingEnabled()/setLocationSharingEnabled() fent) tükrözi, NEM
- * egy szerver-oldali állapotot - lásd initLocationHeartbeat() docblockja
- * arról, miért böngészőnkénti ez a döntés.
- *
- * Bekapcsoláskor egy explicit window.shareLocationNow() hívással azonnal be
- * is küldjük az aktuális pozíciót (ez adja a natív böngésző-engedélykérést
- * is, ha még nem döntött a user, ÉS ez hozza létre a szerveren a tárolt
- * sort, amitől a user a Discoverben látható lesz) - csak SIKERES pozíció-
- * küldés után írjuk be a localStorage-flaget "1"-re, így nem kerülhet a
- * kapcsoló "bekapcsolva" állapotba anélkül, hogy legalább egyszer tényleg
- * sikerült volna helyzetet küldeni. Kikapcsoláskor a szervernek is jelezzük
- * (App\Http\Controllers\AccountController::updateLocationSharing()) - ez
- * törli a tárolt pozíciót, tehát a user rögtön kiesik a Discover találatok
- * közül, nem csak ez a böngésző hagyja abba a küldést.
- *
- * A localStorage-flag és a böngésző TÉNYLEGES Geolocation-engedélye
- * ETTŐL FÜGGETLENÜL is szétcsúszhat később - pl. a user a böngésző
- * webhely-beállításaiban utólag, ITT a kapcsoló érintése nélkül visszavonja
- * az engedélyt (vagy az OS-szintű helyszolgáltatást tiltja le). Ilyenkor a
- * localStorage-flag "1" marad, a gomb "kikapcsolás"-t mutatna, de a háttér-
- * frissítés valójában nem működik (initLocationHeartbeat() csendben nem
- * indítja el, lásd ott) - ez a userek számára megtévesztő lenne látható
- * jelzés nélkül. Ezért itt a Permissions API-val (ahol elérhető) ELLENŐRIZZÜK
- * ezt az eltérést induláskor, ÉS a `status.onchange`-dzsel élőben is
- * követjük, amíg az oldal nyitva van - NEM töröljük automatikusan a
- * localStorage-flaget (a user szándéka lehet, hogy csak újra kell
- * engedélyeznie a böngészőben, nem hogy tartósan kikapcsolja nálunk is),
- * csak látható figyelmeztetést adunk.
- */
-/**
- * A helyzet-megosztás kapcsolójának hibaüzenete a hiba oka szerint: a
- * GeolocationPositionError kódja (1 letiltott engedély, 2 nem elérhető
- * pozíció, 3 időtúllépés) vagy a szerver-hívás hibája. Az üzenetek a hibadoboz
- * data-attribútumaiból jönnek (resources/views/notifications/index.blade.php).
- */
-function showLocationSharingError(errorBox, error) {
-    if (!errorBox) {
-        return;
-    }
-
-    const isPositionError = typeof error?.code === 'number' && typeof error?.PERMISSION_DENIED === 'number';
-    let key = 'default';
-    if (isPositionError && error.code === error.POSITION_UNAVAILABLE) {
-        key = 'unavailable';
-    } else if (isPositionError && error.code === error.TIMEOUT) {
-        key = 'timeout';
-    } else if (!isPositionError) {
-        key = 'notSaved';
-    }
-
-    errorBox.dataset.defaultMessage ??= errorBox.textContent.trim();
-    errorBox.textContent = errorBox.dataset[`message${key[0].toUpperCase()}${key.slice(1)}`] || errorBox.dataset.defaultMessage;
-}
-
-function initLocationSharingSettings() {
-    const button = document.getElementById('location-sharing-toggle-button');
-    if (!button) {
-        return;
-    }
-
-    const unsupportedBox = document.getElementById('location-sharing-unsupported');
-    const blockedBox = document.getElementById('location-sharing-blocked');
-    const errorBox = document.getElementById('location-sharing-error');
-
-    if (!('geolocation' in navigator)) {
-        unsupportedBox?.classList.remove('d-none');
-        return;
-    }
-
-    const switchWrapper = button.closest('.form-check') ?? button;
-    switchWrapper.classList.remove('d-none');
-
-    // A kapcsoló a TÉNYLEGES működést mutatja: a mentett beállítás ÉS a
-    // böngésző engedélye együtt (lásd lent a Permissions API ellenőrzést) -
-    // a user így egyetlen állapotot lát, nem külön "bekapcsolva, de
-    // letiltva" helyzetet.
-    const toggle = initToggleButton({
-        button,
-        enabled: isLocationSharingEnabled(),
-        errorBox,
-        onToggle: async (enabled) => {
-            // Bekapcsoláskor a jelenlegi pozíciót is azonnal beküldjük (ez
-            // adja a natív böngésző-engedélykérést is, ha még nem döntött a
-            // user) - ha ez elhasal, a hiba itt feldobódik, a localStorage-
-            // flaget meg sem próbáljuk módosítani.
-            try {
-                if (!enabled && typeof window.shareLocationNow === 'function') {
-                    await window.shareLocationNow();
-                }
-
-                await axios.patch(button.dataset.updateUrl, { enabled: !enabled });
-            } catch (error) {
-                // A toggle-button.js csak a hibadobozt mutatja - itt a valódi
-                // okot is naplózzuk, és a pontosabb üzenetet választjuk.
-                console.error('Helyzet-megosztás váltása sikertelen:', error);
-                showLocationSharingError(errorBox, error);
-                throw error;
-            }
-
-            setLocationSharingEnabled(!enabled);
-
-            // Sikeres váltás után a lenti eltérés-figyelmeztetés már nem
-            // aktuális: bekapcsoláskor a shareLocationNow() csak akkor
-            // futott le sikeresen, ha épp VOLT engedély; kikapcsoláskor
-            // pedig irreleváns.
-            blockedBox?.classList.add('d-none');
-            if (typeof window.setLocationHeartbeatEnabled === 'function') {
-                window.setLocationHeartbeatEnabled(!enabled);
-            }
-
-            return !enabled;
-        },
-    });
-
-    // Letiltott böngészőengedélynél a kapcsoló nem bekapcsolható (a böngésző
-    // nem kérdezne újra), csak a feloldás módját mutatjuk; "prompt"
-    // állapotban a mentett beállítás önmagában még nem jelent működést.
-    function checkPermissionMismatch(status) {
-        const denied = status.state === 'denied';
-
-        blockedBox?.classList.toggle('d-none', !denied);
-        button.disabled = denied;
-
-        toggle.setEnabled(isLocationSharingEnabled() && status.state === 'granted');
-    }
-
-    if (navigator.permissions && navigator.permissions.query) {
-        navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-            checkPermissionMismatch(status);
-            // Élőben is kövessük, ha a user a lap nyitva tartása közben
-            // változtat a böngésző engedélyén (pl. a címsor melletti
-            // webhely-infón keresztül) - a heartbeatet is leállítjuk, ha
-            // időközben elvész az engedély, hogy ne próbálkozzon feleslegesen.
-            status.onchange = () => {
-                checkPermissionMismatch(status);
-                if (isLocationSharingEnabled() && typeof window.setLocationHeartbeatEnabled === 'function') {
-                    window.setLocationHeartbeatEnabled(status.state === 'granted');
-                }
-            };
-        }).catch(() => {
-            // Permissions API hiba - nem tudjuk ellenőrizni az eltérést,
-            // a figyelmeztetés egyszerűen nem jelenik meg.
-        });
-    }
-}
-
-/**
  * Cloudflare Turnstile - "submit-kori" (execute) mód (lásd
  * components/turnstile.blade.php): a widget NEM fut le automatikusan
  * oldalbetöltéskor, csak akkor, amikor a user ténylegesen elküldi a formot.
@@ -938,7 +461,7 @@ function initTurnstile() {
 /**
  * CSRF-token heartbeat (lásd resources/views/layouts/app.blade.php
  * #csrf-heartbeat, App\Http\Controllers\CsrfHeartbeatController) - a
- * #presence-heartbeat mintáját követi, DE szándékosan minden oldalon fut,
+ * szándékosan minden oldalon fut,
  * vendégként is (a #csrf-heartbeat elem a layout @auth blokkján KÍVÜL van).
  *
  * Célja: ha valaki sokáig nyitva hagy egy @csrf-es formot (leggyakrabban a
@@ -989,30 +512,6 @@ function initCsrfHeartbeat() {
     }
 
     setInterval(refreshToken, CSRF_HEARTBEAT_INTERVAL_MS);
-}
-
-/**
- * A navbar "Üzenetek" linkjének .active kiemelése (lásd
- * layouts/app.blade.php) - a linket TARTALMAZÓ <li> Turbo Drive alatt
- * data-turbo-permanent (lásd ott a docblockot: a benne lévő
- * #chat-nav-unread-badge élő JS-állapotát, lásd unread-badges.js initUnreadBadges(),
- * enélkül minden oldalváltás lenullázná), ezért a szerver oldali
- * `request()->routeIs('chat.*') ? active` NEM frissül rajta többé Turbo-
- * navigáción - ezt pótolja itt, kliens oldalon, minden turbo:load-on.
- */
-function syncChatNavActiveState() {
-    const chatLink = document.querySelector('#chat-nav-item .nav-link');
-    if (!chatLink) return;
-    const isChat = window.location.pathname.startsWith('/chat');
-    chatLink.classList.toggle('active', isChat);
-
-    // A képernyőolvasónak is jelezzük az aktuális oldalt (a szerver renderelt aria-current-je a data-turbo-permanent
-    // elemen elavulna).
-    if (isChat) {
-        chatLink.setAttribute('aria-current', 'page');
-    } else {
-        chatLink.removeAttribute('aria-current');
-    }
 }
 
 /**
@@ -1095,21 +594,6 @@ function initDocScrollTop() {
 }
 
 /**
- * A booker-node websocket-kapcsolatot (lásd resources/js/realtime.js)
- * minden turbo:load-on (a kezdeti oldalbetöltést is beleértve)
- * ráigazítja az aktuális oldalra - a `#realtime-connection` (lásd
- * layouts/app.blade.php, csak bejelentkezett userre renderelődik) adja a
- * kapcsolódáshoz szükséges tokent/user id-t.
- */
-function syncRealtimeConnection() {
-    const root = document.getElementById('realtime-connection');
-    realtime.syncForCurrentPage({
-        realtimeTokenUrl: root?.dataset.realtimeTokenUrl,
-        userId: root ? Number(root.dataset.userId) : null,
-    });
-}
-
-/**
  * GA4/GTM "virtuális pageview" jelzés minden Turbo-navigáción - Turbo Drive
  * alatt a böngésző natív navigációja (és vele a GTM/gtag alapból erre épülő
  * automatikus pageview-küldése, lásd partials/analytics.blade.php) csak a
@@ -1137,8 +621,7 @@ function trackTurboPageView() {
  * turbo:load-ra kötve (NEM DOMContentLoaded-re) - az #adminSidebar
  * offcanvas ugyan minden oldalon (nem csak /admin/*-on) jelen van admin
  * role-ú usernél, de NINCS data-turbo-permanent-tel megjelölve (lásd a
- * layoutot), tehát Turbo Drive-val hajtott navigáción (a főoldal/felfedezés/
- * chat/matchek között) frissen cserélődik - ezért kell minden turbo:load-on
+ * layoutot), tehát Turbo Drive-val hajtott navigáción (a főoldal és a többi Turbo-oldal között) frissen cserélődik - ezért kell minden turbo:load-on
  * újra bekötni, nem elég egyszer, a dokumentum tényleges betöltésekor.
  *
  * Alapállapotban (nincs mentett localStorage-preferencia) MINDEN csoport
@@ -1186,18 +669,15 @@ function initAdminNavGroups() {
 //
 // Ezek mind vagy egy `data-turbo-permanent`-tel megjelölt navbar-elemet
 // (lásd layouts/app.blade.php), vagy egy #main-content-en KÍVÜLI, sitewide
-// marker-divet (#presence-heartbeat, #location-heartbeat, #csrf-heartbeat)
-// kötnek be - ezek Turbo Drive alatt NEM cserélődnek ki navigációnként
-// (data-turbo-permanent, illetve a heartbeat-ek csak egyszer, indításkor
-// olvassák ki a dataset-jüket, utána már nem nyúlnak a DOM-elemhez), ezért
+// marker-divet (#csrf-heartbeat) kötnek be - ezek Turbo Drive alatt NEM cserélődnek ki navigációnként
+// (data-turbo-permanent, illetve a heartbeat csak egyszer, indításkor
+// olvassa ki a dataset-jét, utána már nem nyúlnak a DOM-elemhez), ezért
 // elég őket EGYSZER, a documentum tényleges (első és egyetlen) betöltésekor
 // bekötni - egy setInterval-t/window.*-globált tartalmazó függvény
 // újrafuttatása duplikált intervallumokat/felülírt closure-öket hozna létre.
 document.addEventListener('DOMContentLoaded', () => {
     initUnreadBadges();
     initNotificationsDropdown();
-    initPresenceHeartbeat();
-    initLocationHeartbeat();
     initCsrfHeartbeat();
 });
 
@@ -1222,15 +702,11 @@ document.addEventListener('turbo:load', () => {
     initAutoOpenModals();
     initPushSettings();
     initThemeToggle();
-    initLocationSharingSettings();
-    initManualLocation();
     initTurnstile();
     initAdminNavGroups();
     initConfirmForms();
     initClickableRows();
     initDocScrollTop();
-    syncChatNavActiveState();
-    syncRealtimeConnection();
     trackTurboPageView();
 });
 

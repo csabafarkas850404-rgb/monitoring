@@ -6,11 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A két olvasatlan-számláló (App\Services\UnreadCountsService::forUser()): az
- * olvasatlan chat-üzenetek és az értesítések száma - az app ikonjelvényéhez és
- * a fülek jelvényeihez. Az értesítés-számláló legfeljebb 200-ig számol.
+ * Az olvasatlan-számláló (App\Services\UnreadCountsService::forUser()): az
+ * olvasatlan értesítések száma - az app ikonjelvényéhez és a harang
+ * jelvényéhez. Az értesítés-számláló legfeljebb 200-ig számol.
  *
- * @property array{chat: int, notifications: int} $resource
+ * @property array{notifications: int} $resource
  */
 class UnreadCountsResource extends JsonResource
 {
@@ -20,7 +20,6 @@ class UnreadCountsResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'chat' => $this->resource['chat'],
             'notifications' => $this->resource['notifications'],
         ];
     }

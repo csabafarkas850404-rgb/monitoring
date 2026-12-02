@@ -542,7 +542,6 @@ class PhoneLoginControllerTest extends TestCase
             'name' => 'Teszt Elek',
             'email' => 'teszt.elek@example.com',
             'birthdate' => '1990-01-01',
-            'gender' => 'male',
             'country_code' => 'HU',
             'privacy_policy' => 1,
             'terms' => 1,

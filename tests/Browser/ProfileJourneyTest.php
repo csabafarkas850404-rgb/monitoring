@@ -2,32 +2,27 @@
 
 namespace Tests\Browser;
 
-use App\Enums\Gender;
-use App\Enums\LookingFor;
 use App\Models\Profile;
-use App\Services\MatchesService;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 /**
- * Egy user a saját profilját alakítja: becenév, keresett nem, profilkép
- * (feltöltés, illusztrált avatar, eltávolítás) és ezek hatása másokra.
+ * Egy user a saját profilját alakítja: becenév és profilkép (feltöltés,
+ * eltávolítás).
  */
 class ProfileJourneyTest extends DuskTestCase
 {
     public function test_a_user_edits_their_profile_and_invalid_input_is_rejected(): void
     {
         $user = $this->createCompliantUser(['name' => 'Régi Név']);
-        $user->profile->update(['gender' => Gender::Female, 'looking_for' => LookingFor::Male]);
 
         $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user)->visit('/profile');
             $this->acceptCookies($browser);
 
-            // A nem és a születési dátum nem módosítható.
-            $browser->assertMissing('input[name="gender"]')
-                ->assertMissing('input[name="birthdate"]');
+            // A születési dátum nem módosítható.
+            $browser->assertMissing('input[name="birthdate"]');
 
             // Üres becenév: a natív required helyett a szerver-oldali szabály látszik.
             $browser->script("document.getElementById('name').removeAttribute('required');");
@@ -45,7 +40,7 @@ class ProfileJourneyTest extends DuskTestCase
             $browser->waitForText($this->validationMessage('name', 'validation.max.string', ['max' => 255], mb_strtolower(__('profile.name_label'))));
             $this->assertSame('Régi Név', $user->fresh()->name);
 
-            // Érvényes módosítás: új becenév (a keresett nem a Felfedezés szűrőjében állítható).
+            // Érvényes módosítás: új becenév.
             $browser->type('#name', 'Új Név')
                 ->press(__('profile.save_button'))
                 ->waitForText(__('profile.profile_updated'))
@@ -55,61 +50,6 @@ class ProfileJourneyTest extends DuskTestCase
         });
 
         $this->assertSame('Új Név', $user->fresh()->name);
-        $this->assertSame(LookingFor::Male, Profile::where('user_id', $user->id)->first()->looking_for);
-    }
-
-    public function test_a_user_chooses_an_illustrated_avatar_and_removes_it_again(): void
-    {
-        $user = $this->createCompliantUser();
-        $user->profile->update(['gender' => Gender::Female, 'avatar_path' => null, 'illustrated_avatar_key' => null]);
-
-        $this->browse(function (Browser $browser) use ($user) {
-            $browser->loginAs($user)->visit('/profile');
-            $this->acceptCookies($browser);
-
-            // A választás csak jelölés: a Mentés gomb a kiválasztásig inaktív, és csak annak megnyomására mentődik.
-            $thumb = '[data-illustrated-set]:not(.d-none) [data-illustrated-avatar]';
-            $thumbSrc = $browser->script("return document.querySelector('$thumb').getAttribute('src');")[0];
-
-            $browser->assertDisabled('[data-save-illustrated]')
-                ->assertVisible('[data-avatar-placeholder]')
-                ->scrollIntoView($thumb)
-                ->click($thumb)
-                ->assertEnabled('[data-save-illustrated]')
-                ->pause(400);
-
-            // Az előnézet azonnal a kiválasztott avatarra vált (mentés nélkül), a Mégse visszaállítja.
-            $this->assertSame($thumbSrc, $browser->script("return document.querySelector('[data-avatar-preview]').getAttribute('src');")[0]);
-            $this->assertNull($user->profile()->first()->illustrated_avatar_key, 'Mentés nélkül nem változhat a profilkép.');
-
-            $browser->click('[data-cancel-illustrated]')
-                ->assertMissing('[data-avatar-preview]')
-                ->assertVisible('[data-avatar-placeholder]')
-                ->assertDisabled('[data-save-illustrated]')
-                ->click($thumb)
-                ->assertEnabled('[data-save-illustrated]');
-
-            $browser->click('[data-save-illustrated]')
-                ->waitUsing(10, 250, fn () => $user->profile()->first()->illustrated_avatar_key !== null, 'Az illusztrált avatar nem mentődött.');
-
-            // Mentés után a gomb újra inaktív (nincs függő választás).
-            $browser->waitUsing(5, 100, fn () => (bool) $browser->script("return document.querySelector('[data-save-illustrated]').disabled")[0], 'A Mentés gomb nem lett újra inaktív.');
-
-            $browser->refresh()
-                ->waitFor('[data-avatar-preview]')
-                ->assertVisible('[data-remove-avatar]');
-
-            $browser->scrollIntoView('[data-remove-avatar]')
-                ->press(__('profile.avatar_remove_button'))
-                ->acceptDialog()
-                ->waitForText(__('profile.avatar_removed'));
-
-            $this->assertSame([], $this->javascriptErrors($browser));
-        });
-
-        $profile = $user->profile()->first();
-        $this->assertNull($profile->avatar_path);
-        $this->assertNull($profile->illustrated_avatar_key);
     }
 
     public function test_a_non_image_file_is_rejected_and_a_photo_opens_the_cropper(): void
@@ -151,7 +91,7 @@ class ProfileJourneyTest extends DuskTestCase
         }
 
         $user = $this->createCompliantUser();
-        $user->profile->update(['avatar_path' => null, 'illustrated_avatar_key' => null]);
+        $user->profile->update(['avatar_path' => null]);
         $png = $this->samplePngBase64();
         $path = null;
 
@@ -188,24 +128,6 @@ class ProfileJourneyTest extends DuskTestCase
                 Storage::disk(Profile::AVATAR_DISK)->delete($path);
             }
         }
-    }
-
-    public function test_the_chosen_avatar_is_what_other_people_see_on_the_match_card(): void
-    {
-        $viewer = $this->createCompliantUser();
-        $owner = $this->createCompliantUser(['name' => 'Avatáros Ági']);
-        $owner->profile->update(['avatar_path' => null]);
-        app(MatchesService::class)->createMatch($viewer->id, $owner->id);
-
-        $this->browse(function (Browser $browser) use ($viewer) {
-            $browser->loginAs($viewer)->visit('/matches');
-            $this->acceptCookies($browser);
-
-            // Profilkép nélkül a kezdőbetű jelenik meg, nem törött kép.
-            $browser->waitFor('.match-card')->assertSeeIn('.match-card', 'Avatáros Ági');
-            $broken = $browser->script("return Array.from(document.querySelectorAll('.match-card img')).filter(function (i) { return i.complete && i.naturalWidth === 0; }).length;")[0];
-            $this->assertSame(0, $broken);
-        });
     }
 
     private function chooseFile(Browser $browser, string $name, string $mime, string $base64): void

@@ -16,8 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
  *   nem futtat le scriptként);
  * - Referrer-Policy: idegen oldalra csak az origin megy át, az útvonal
  *   (benne azonosítók, tokenek) nem;
- * - Permissions-Policy: a helymeghatározást csak a saját oldal kérheti
- *   (Discover), kamerát/mikrofont semmi;
+ * - Permissions-Policy: helymeghatározást, kamerát és mikrofont az oldal
+ *   nem kérhet;
  * - HSTS: élesben, HTTPS-kérésre (az ALB mögött a TrustProxies alapján) a
  *   böngésző ezután csak HTTPS-en kapcsolódik.
  *
@@ -35,7 +35,7 @@ class SetSecurityHeaders
         'X-Frame-Options' => 'SAMEORIGIN',
         'X-Content-Type-Options' => 'nosniff',
         'Referrer-Policy' => 'strict-origin-when-cross-origin',
-        'Permissions-Policy' => 'geolocation=(self), camera=(), microphone=()',
+        'Permissions-Policy' => 'geolocation=(), camera=(), microphone=()',
     ];
 
     public function handle(Request $request, Closure $next): Response

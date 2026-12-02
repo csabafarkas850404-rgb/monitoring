@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\IllustratedAvatar;
 use App\Exceptions\AvatarUploadFailedException;
 use App\Models\Profile;
 use App\Models\User;
@@ -15,9 +14,7 @@ use Throwable;
 
 /**
  * A profilkép kezelése: feltöltött fotó (WEBP-re konvertálva a
- * Profile::AVATAR_DISK-re), egy előre legyártott illusztrált avatar
- * választása (lásd App\Enums\IllustratedAvatar), vagy a kép eltávolítása. A
- * kettő kizárja egymást (lásd Profile::avatarUrl()), és csere után a régi
+ * Profile::AVATAR_DISK-re), vagy a kép eltávolítása. Csere után a régi
  * feltöltött fájl a tárhelyről is törlődik.
  */
 class AvatarService
@@ -81,7 +78,6 @@ class AvatarService
 
         $profile->user_id = $user->id;
         $profile->avatar_path = $path;
-        $profile->illustrated_avatar_key = null;
         $profile->save();
 
         // Csak a sikeres mentés után: egy elbukó save() mellett a profil
@@ -92,48 +88,20 @@ class AvatarService
     }
 
     /**
-     * Az illusztrált avatarok mindenki számára közös, statikus SVG-k (lásd
-     * IllustratedAvatar::assetUrl()) - nem másoljuk le őket felhasználónként,
-     * csak a kiválasztott kulcsot mentjük.
-     */
-    public function selectIllustrated(User $user, IllustratedAvatar $avatar): Profile
-    {
-        $profile = $user->profile()->firstOrNew();
-
-        if ($profile->illustrated_avatar_key === $avatar) {
-            return $profile;
-        }
-
-        // A régi fájl törlése csak a sikeres mentés után: egy elhasaló mentésnél a profil
-        // továbbra is a régi fájlra mutat.
-        $oldPath = $profile->avatar_path;
-
-        $profile->user_id = $user->id;
-        $profile->avatar_path = null;
-        $profile->illustrated_avatar_key = $avatar;
-        $profile->save();
-
-        $this->deleteFile($oldPath);
-
-        return $profile;
-    }
-
-    /**
-     * A profilkép (feltöltött fotó vagy illusztrált avatar) eltávolítása - a
+     * A profilkép eltávolítása - a
      * user utána a kezdőbetűs helyettesítővel jelenik meg.
      */
     public function remove(User $user): void
     {
         $profile = $user->profile;
 
-        if (! $profile || (! $profile->avatar_path && ! $profile->illustrated_avatar_key)) {
+        if (! $profile || ! $profile->avatar_path) {
             return;
         }
 
         $oldPath = $profile->avatar_path;
 
         $profile->avatar_path = null;
-        $profile->illustrated_avatar_key = null;
         $profile->save();
 
         $this->deleteFile($oldPath);

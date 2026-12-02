@@ -8,25 +8,18 @@ use App\Http\Controllers\Api\AccountPhoneController;
 use App\Http\Controllers\Api\AccountSettingsController;
 use App\Http\Controllers\Api\AppConfigController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\ConfirmationController;
 use App\Http\Controllers\Api\DevicePushTokenController;
-use App\Http\Controllers\Api\DiscoverController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FaqController;
 use App\Http\Controllers\Api\LegalController;
 use App\Http\Controllers\Api\LocaleController;
-use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\LoginLinkController;
-use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PhoneLoginController;
-use App\Http\Controllers\Api\PresenceController;
 use App\Http\Controllers\Api\ProfileController;
-use App\Http\Controllers\Api\QrInvitationController;
-use App\Http\Controllers\Api\RealtimeTokenController;
 use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\SocialAccountController;
 use App\Http\Controllers\Api\SocialLoginController;
@@ -35,9 +28,7 @@ use App\Http\Controllers\Api\SupportChatController;
 use App\Http\Controllers\Api\SupportTicketController;
 use App\Http\Controllers\Api\UnreadCountsController;
 use App\Http\Controllers\Api\UserSafetyController;
-use App\Http\Controllers\Internal\ChatPushController;
 use App\Http\Controllers\Internal\ExternalErrorReportController;
-use App\Http\Controllers\Internal\NotificationPushController;
 use App\Http\Middleware\EnforceMinimumAppVersion;
 use App\Http\Middleware\EnsureApiAccessGates;
 use App\Http\Middleware\JwtAuthMiddleware;
@@ -48,14 +39,9 @@ Route::get('/', function () {
     return redirect('/');
 });
 
-// Nem user-facing, szolgáltatás-közötti végpontok (booker-node -> base-saas) -
+// Nem user-facing, szolgáltatás-közötti végpontok (külső szolgáltatás -> base-saas) -
 // lásd App\Http\Middleware\VerifyInternalServiceSecret.
 Route::middleware('internal.secret')->prefix('internal')->name('internal.')->group(function () {
-    Route::post('/chat/push-fallback', [ChatPushController::class, 'notifyNewMessage'])
-        ->name('chat.push-fallback');
-
-    Route::post('/notifications/push-fallback', [NotificationPushController::class, 'pushFallback'])
-        ->name('notifications.push-fallback');
 
     Route::post('/errors/report', [ExternalErrorReportController::class, 'store'])
         ->name('errors.report');
@@ -197,16 +183,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             });
         });
 
-    // Valós idő és push (2. fázis). A kapuk a webes megfelelőkkel azonosak:
-    // a realtime-token a webes chat-JSON-végpontokhoz hasonlóan nem kéri a
-    // kitöltött profilt (a profilkitöltés előtt is lehet élő kapcsolat, és
-    // az app a token-regisztrációt is a bejelentkezés után azonnal elküldi).
-    // Mindkettő strict(): a kijelentkezett (blacklistelt) access token nem
-    // kaphat belépőt a chathez, és nem regisztrálhat push-tokent a userhez.
-    Route::get('/realtime/token', RealtimeTokenController::class)
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete), 'throttle.light:30,1,realtime-token'])
-        ->name('realtime.token');
-
     // A push-token törlése kapu nélküli (csak strict): egy felfüggesztett vagy
     // jogi elfogadásra váró user appja is le tudja venni az eszközét.
     Route::prefix('devices')->name('devices.')->group(function () {
@@ -217,7 +193,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             ->middleware([JwtAuthMiddleware::strict(), 'throttle.light:20,60,push-token'])
             ->name('push-token.destroy');
     });
-    // Funkció-végpontok (5. fázis): profil, onboarding, felfedezés, match, hely,
+    // Funkció-végpontok (5. fázis): profil, onboarding,
     // biztonság. A kapuk a webes megfelelőkkel azonosak (lásd a webes
     // Ensure* kivételeit): az onboarding, a profil és a helyzet-beküldés a
     // kitöltetlen profillal is elérhető (ProfileIncomplete kivétel), a többi a
@@ -229,9 +205,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/', [ProfileController::class, 'show'])->middleware('throttle.light:60,1,profile-show')->name('show');
             Route::patch('/', [ProfileController::class, 'update'])->middleware('throttle.light:30,10,profile-update')->name('update');
-            Route::get('/avatars', [ProfileController::class, 'avatars'])->middleware('throttle.light:60,1,profile-avatars')->name('avatars');
             Route::post('/avatar', [ProfileController::class, 'updateAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.update');
-            Route::post('/avatar/illustrated', [ProfileController::class, 'selectIllustratedAvatar'])->middleware('throttle.light:40,10,avatar-illustrated')->name('avatar.illustrated');
             Route::delete('/avatar', [ProfileController::class, 'destroyAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.destroy');
         });
 
@@ -240,21 +214,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/details', [OnboardingController::class, 'storeDetails'])->middleware('throttle.light:30,10,onboarding-details')->name('details.store');
         });
 
-        // A GPS-koordináta háttér-küldése: a webes /location-höz hasonlóan a
-        // profil-kapu nélkül (a profilkitöltés előtt is küldhető).
-        Route::post('/location', [LocationController::class, 'update'])->middleware('throttle.light:12,1,location')->name('location.update');
     });
 
     Route::middleware([JwtAuthMiddleware::strict(), 'api.gates'])->group(function () {
-        Route::put('/discover/filter', [DiscoverController::class, 'updateFilter'])->middleware('throttle.light:20,1,discover-filter')->name('discover.filter.update');
-
-        Route::post('/matches/mark-seen', [MatchController::class, 'markSeen'])->middleware('throttle.light:60,1,matches-seen')->name('matches.mark-seen');
-        Route::post('/matches/{user}', [MatchController::class, 'store'])->whereId('user')->middleware('throttle.light:30,1,match')->name('matches.like');
-        Route::post('/matches/{user}/unmatch', [MatchController::class, 'unmatch'])->whereId('user')->middleware('throttle.light:30,1,match')->name('matches.unmatch');
-
-        Route::get('/location', [LocationController::class, 'show'])->middleware('throttle.light:60,1,location-show')->name('location.show');
-        Route::post('/location/manual', [LocationController::class, 'setManual'])->middleware('throttle.light:10,10,location-manual')->name('location.manual.store');
-        Route::delete('/location/manual', [LocationController::class, 'clearManual'])->middleware('throttle.light:10,10,location-manual')->name('location.manual.destroy');
 
         Route::prefix('users')->name('users.')->group(function () {
             Route::post('/{user}/block', [UserSafetyController::class, 'block'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('block');
@@ -270,36 +232,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->name('users.blocked');
 
     Route::middleware(['jwt.auth', 'api.gates'])->group(function () {
-        Route::get('/discover/filter', [DiscoverController::class, 'showFilter'])->middleware('throttle.light:60,1,discover-filter-show')->name('discover.filter.show');
-        Route::get('/discover', [DiscoverController::class, 'index'])->middleware('throttle.light:30,1,discover')->name('discover.index');
-
-        Route::get('/matches', [MatchController::class, 'index'])->middleware('throttle.light:60,1,matches-list')->name('matches.index');
-
-        Route::get('/location/cities', [LocationController::class, 'cities'])->middleware('throttle.light:60,1,location-cities')->name('location.cities');
 
         Route::get('/users/report-reasons', [UserSafetyController::class, 'reportReasons'])->middleware('throttle.light:60,1,report-reasons')->name('users.report-reasons');
     });
 
-    // Funkció-végpontok II. (6. fázis): chat, értesítések, jogi elfogadás, fiók,
-    // támogatás, csomag (csak olvasható), QR-meghívó. A kapuk a megfelelő webes
+    // Funkció-végpontok II. (6. fázis): értesítések, jogi elfogadás, fiók,
+    // támogatás, csomag (csak olvasható). A kapuk a megfelelő webes
     // route-okéval azonosak (lásd a webes Ensure* kivételeit), a throttle-ok a
     // webes route-okéi (azonos előtaggal), ahol a webnek nincs, ott bőkezű korlát.
-
-    // Chat: a webes JSON-végpontokhoz hasonlóan a profil-kapu nélkül (a chat
-    // oldal betöltése a weben is a kitöltött profilt feltételezi, itt az app
-    // dönt), a többi kapu marad. Az üzenetek személyes adatok, ezért az összes
-    // chat-végpont strict(): a kijelentkezett (blacklistelt) access token nem
-    // olvashat és nem írhat.
-    Route::prefix('chat')->name('chat.')
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete)])
-        ->group(function () {
-            // Az áttekintő a matchlista kurzoros nézete a chat kapuival.
-            Route::get('/overview', [MatchController::class, 'index'])->middleware('throttle.light:60,1,chat-overview')->name('overview');
-            Route::get('/unread', [ChatController::class, 'unread'])->middleware('throttle.light:60,1,chat-unread')->name('unread');
-            Route::get('/{user}/messages', [ChatController::class, 'messages'])->whereId('user')->middleware('throttle.light:120,1,chat-messages')->name('messages');
-            Route::post('/{user}/messages', [ChatController::class, 'send'])->whereId('user')->middleware('throttle.light:60,1,chat-send')->name('send');
-            Route::post('/{user}/read', [ChatController::class, 'markRead'])->whereId('user')->middleware('throttle.light:120,1,chat-read')->name('read');
-        });
 
     // Értesítések: a webes notifications.* teljes kapusorával. Az olvasottnak
     // jelölés (törlés) író művelet, strict().
@@ -317,13 +257,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         });
     });
 
-    // Az olvasatlan-számlálók és a presence-heartbeat háttér-végpontok: a webes
+    // Az olvasatlan-számlálók háttér-végpontja: a webes
     // $pollingEndpointExclusions szerint csak a felfüggesztés kapuja marad (az
     // e-mail-, régió-, jogi és profil-kapu nem, mert egy háttér-hívásnak a hibakód
     // nem segít). A tokenhez kötött, ritkán érzékeny adat: jwt.auth (0 Redis).
     Route::middleware(['jwt.auth', EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified, AccessGate::RegionSwitchCooldown, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired, AccessGate::ProfileIncomplete)])->group(function () {
         Route::get('/unread-counts', [UnreadCountsController::class, 'show'])->middleware('throttle.light:30,1,unread-counts')->name('unread-counts');
-        Route::post('/presence/heartbeat', [PresenceController::class, 'heartbeat'])->middleware('throttle.light:12,1,presence')->name('presence.heartbeat');
     });
 
     // Jogi elfogadás: a webes legal-compliance::* kivételeivel (az e-mail-, profil-,
@@ -348,7 +287,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->group(function () {
             Route::get('/', [AccountController::class, 'show'])->middleware('throttle.light:30,1,account-show')->name('show');
 
-            Route::patch('/location-sharing', [AccountSettingsController::class, 'updateLocationSharing'])->middleware('throttle.light:30,10,location-sharing')->name('location-sharing.update');
             Route::post('/marketing-consent', [AccountSettingsController::class, 'grantMarketingConsent'])->middleware('throttle.light:10,10,marketing-consent')->name('marketing-consent.store');
 
             // A megerősítő link paramétereit az app a levélből veszi, ezért az
@@ -401,20 +339,4 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->middleware(['jwt.auth', 'api.gates', 'throttle.light:30,1,subscription-show'])
         ->name('subscription.show');
 
-    // QR-meghívó: megtekintés (nem használja el a kódot) és elfogadás. A kód a
-    // QR-ban kódolt link utolsó szegmense (32 karakter).
-    Route::prefix('qr/invitations')->name('qr.invitations.')->group(function () {
-        // Kiállítás: a webes qr.invite-tal azonos kapuk; a keret fogyasztása miatt strict().
-        Route::post('/', [QrInvitationController::class, 'store'])
-            ->middleware([JwtAuthMiddleware::strict(), 'api.gates', 'throttle.light:10,1,qr-invite'])
-            ->name('store');
-        Route::get('/{code}', [QrInvitationController::class, 'show'])
-            ->where('code', '[A-Za-z0-9]{32}')
-            ->middleware(['jwt.auth', 'api.gates', 'throttle.light:30,1,qr-show'])
-            ->name('show');
-        Route::post('/{code}/accept', [QrInvitationController::class, 'accept'])
-            ->where('code', '[A-Za-z0-9]{32}')
-            ->middleware([JwtAuthMiddleware::strict(), 'api.gates', 'throttle.light:10,1,qr-accept'])
-            ->name('accept');
-    });
 });

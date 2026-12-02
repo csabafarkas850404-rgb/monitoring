@@ -2,30 +2,20 @@
 
 namespace Tests\Feature;
 
-use App\Models\DynamoUserMatch;
 use App\Models\Profile;
 use App\Models\User;
-use App\Services\MatchesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Az oldalak axios-hívásai (resources/js/matches.js, chat.js, report-form.js,
- * discover.js) JSON-t várnak. Egy átirányítást az axios követne, és a
+ * Az oldalak axios-hívásai (resources/js/report-form.js) JSON-t várnak. Egy átirányítást az axios követne, és a
  * hivatkozó oldal teljes HTML-jét letöltené "sikerként" - felesleges
  * kéréssel, és a kapu-middleware-eknél (felfüggesztés, jogi elfogadás, profil)
- * hamis sikerrel (pl. "Lájkoltad", pedig a lájk nem rögzült).
+ * hamis sikerrel.
  */
 class AjaxResponsesTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function tearDown(): void
-    {
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-
-        parent::tearDown();
-    }
 
     public function test_blocking_via_ajax_returns_json_instead_of_a_redirect(): void
     {
@@ -67,7 +57,6 @@ class AjaxResponsesTest extends TestCase
     {
         $user = User::factory()->create();
         $target = User::factory()->create();
-        app(MatchesService::class)->createMatch($user->id, $target->id);
 
         $this->actingAs($user)->postJson("/users/{$target->id}/report", ['reason' => 'spam'])
             ->assertOk()
@@ -87,28 +76,15 @@ class AjaxResponsesTest extends TestCase
         $this->assertDatabaseCount('user_reports', 0);
     }
 
-    public function test_unmatching_via_ajax_returns_json_instead_of_a_redirect(): void
-    {
-        $user = User::factory()->create();
-        $matchedUser = User::factory()->create();
-        app(MatchesService::class)->createMatch($user->id, $matchedUser->id);
-
-        $this->actingAs($user)->postJson("/match/{$matchedUser->id}/unmatch")
-            ->assertOk()
-            ->assertJson(['message' => __('matches.unmatched')]);
-
-        $this->assertNull(DynamoUserMatch::find(['user_id' => $user->id, 'matched_user_id' => $matchedUser->id]));
-    }
-
     public function test_the_throttled_json_response_is_localized(): void
     {
         $user = User::factory()->create();
 
         for ($attempt = 0; $attempt < 10; $attempt++) {
-            $this->actingAs($user)->deleteJson('/location/manual')->assertRedirect();
+            $this->actingAs($user)->postJson('/users/'.$user->id.'/report', ['reason' => 'spam'])->assertUnprocessable();
         }
 
-        $this->actingAs($user)->deleteJson('/location/manual')
+        $this->actingAs($user)->postJson('/users/'.$user->id.'/report', ['reason' => 'spam'])
             ->assertTooManyRequests()
             ->assertJson(['message' => __('errors.429.text')]);
     }
@@ -118,7 +94,7 @@ class AjaxResponsesTest extends TestCase
         $user = User::factory()->create();
         $user->forceFill(['suspended_at' => now()])->save();
 
-        $this->actingAs($user)->getJson('/discover/list')
+        $this->actingAs($user)->getJson('/subscription')
             ->assertForbidden()
             ->assertJson(['redirect' => route('appeal.show')]);
     }
@@ -128,14 +104,14 @@ class AjaxResponsesTest extends TestCase
         $user = User::factory()->create();
         $user->forceFill(['suspended_at' => now()])->save();
 
-        $this->actingAs($user)->get('/discover')->assertRedirect(route('appeal.show'));
+        $this->actingAs($user)->get('/subscription')->assertRedirect(route('appeal.show'));
     }
 
     public function test_an_incomplete_profile_gets_a_json_redirect_target_on_ajax(): void
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->actingAs($user)->postJson("/match/{$user->id}")
+        $this->actingAs($user)->postJson('/payment/subscription', ['plan' => 'standard'])
             ->assertForbidden()
             ->assertJson(['redirect' => route('onboarding.details')]);
     }
@@ -145,7 +121,7 @@ class AjaxResponsesTest extends TestCase
         $user = User::factory()->withoutProfile()->create();
         Profile::query()->where('user_id', $user->id)->delete();
 
-        $this->actingAs($user)->get('/discover')->assertRedirect(route('onboarding.details'));
+        $this->actingAs($user)->get('/subscription')->assertRedirect(route('onboarding.details'));
     }
 
     public function test_payment_pages_ignore_array_shaped_record_ids(): void

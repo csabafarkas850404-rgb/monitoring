@@ -10,8 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
  * kitöltött profil, régiózár) átirányító válasza.
  *
  * Normál oldalkérésre sima átirányítás. Az oldalakról hívott AJAX-kérésre
- * (axios: lájk, chat, matchek...) az átirányítás hibás: az axios követi, és a
- * céloldal HTML-jét 200-as "sikerként" kapja vissza - egy lájk pl. "elküldve"
+ * (axios: jelentés, tiltás...) az átirányítás hibás: az axios követi, és a
+ * céloldal HTML-jét 200-as "sikerként" kapja vissza - egy művelet pl. "elküldve"
  * lenne, pedig a kapu miatt sosem rögzült. Ezért JSON-kérésre 403 a válasz,
  * a `redirect` mezőben az új céllal; a kliens (resources/js/bootstrap.js axios
  * interceptor) ide navigálja a usert, a hívó oldali hibakezelés lefutása nélkül.

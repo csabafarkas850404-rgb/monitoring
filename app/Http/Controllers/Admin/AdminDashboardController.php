@@ -20,7 +20,6 @@ class AdminDashboardController extends Controller
             'adminDashboardChart' => $summary->registrationsChartData(),
             'adminDashboardRevenueChart' => $summary->revenueChartData(),
             'adminDashboardReportsChart' => $summary->reportsChartData(),
-            'adminDashboardGenderBreakdown' => $summary->genderBreakdown(),
             'adminDashboardCurrency' => config('invoicing.currency'),
         ]);
     }

@@ -14,27 +14,11 @@ return [
     'avatar_upload_error' => 'تعذّر رفع الصورة. حاول مرة أخرى.',
     'avatar_throttled' => 'محاولات كثيرة جدًا. حاول مرة أخرى بعد :time.',
     'avatar_saved' => 'تم الحفظ',
-    'avatar_illustrated_heading' => '...أو اختر صورة رمزية توضيحية',
-    'avatar_tab_male' => 'رجال',
-    'avatar_tab_female' => 'نساء',
-    'avatar_illustrated_option' => 'اختيار الصورة الرمزية :gender رقم :n',
-    'avatar_group_classic' => 'كلاسيكي',
-    'avatar_group_cheeky' => 'جريء 😉',
     'avatar_remove_button' => 'إزالة صورة الملف الشخصي',
     'avatar_remove_confirm' => 'هل تريد بالتأكيد إزالة صورة ملفك الشخصي؟ سيظهر الحرف الأول من اسمك بدلًا منها.',
     'avatar_removed' => 'تمت إزالة صورة ملفك الشخصي.',
 
     'name_label' => 'الاسم',
-
-    'gender_label' => 'الجنس',
-    'gender_male' => 'ذكر',
-    'gender_female' => 'أنثى',
-
-    'looking_for_label' => 'عمّن تبحث؟',
-    'looking_for_unset' => 'غير محدد',
-    'looking_for_male' => 'الرجال',
-    'looking_for_female' => 'النساء',
-    'looking_for_both' => 'الجميع',
 
     'birthdate_label' => 'تاريخ الميلاد',
 

@@ -65,8 +65,8 @@ class RequireJsonBodyTest extends TestCase
     {
         config(['services.internal.secret' => 'test-internal-secret']);
 
-        $this->postJson('/api/internal/chat/push-fallback', [], ['X-Internal-Secret' => 'test-internal-secret'])->assertUnprocessable();
-        $this->call('POST', '/api/internal/chat/push-fallback', ['a' => 1], server: ['HTTP_X_INTERNAL_SECRET' => 'test-internal-secret'])->assertStatus(415);
+        $this->postJson('/api/internal/errors/report', [], ['X-Internal-Secret' => 'test-internal-secret'])->assertUnprocessable();
+        $this->call('POST', '/api/internal/errors/report', ['a' => 1], server: ['HTTP_X_INTERNAL_SECRET' => 'test-internal-secret'])->assertStatus(415);
     }
 
     public function test_the_avatar_upload_route_accepts_multipart_form_data(): void

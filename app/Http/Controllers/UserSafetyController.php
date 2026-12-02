@@ -26,7 +26,7 @@ class UserSafetyController extends Controller
     }
 
     /**
-     * A matchek és a chat axios-szal hívja (resources/js/matches.js, chat.js), és csak a
+     * Az oldalak axios-szal hívják (resources/js/report-form.js), és csak a
      * státuszkódból dönt: JSON-kérésre JSON a válasz. Egy átirányítást az axios követne, és a
      * hivatkozó oldal teljes HTML-jét töltené le feleslegesen (és a flash-üzenetet is "elfogyasztaná").
      */
@@ -51,11 +51,10 @@ class UserSafetyController extends Controller
     }
 
     /**
-     * Csak olyan usert lehet bejelenteni, akivel a jelentő találkozhatott -
-     * lásd UserSafetyService::mayReport(). A jelentés-modal (resources/js/
-     * report-form.js) axios-szal küld, és csak a státuszkódból dönti el a
-     * siker/hiba üzenetet, ezért az elutasítás JSON-kérésre 403 (egy
-     * redirect-et az axios követne, és 200-zal "sikert" látna).
+     * A jelentés-modal (resources/js/report-form.js) axios-szal küld, és csak
+     * a státuszkódból dönti el a siker/hiba üzenetet, ezért az elutasítás
+     * JSON-kérésre hibakód (egy redirect-et az axios követne, és 200-zal
+     * "sikert" látna).
      */
     public function report(ReportUserRequest $request, User $user, UserSafetyService $userSafetyService): RedirectResponse|JsonResponse
     {
@@ -66,14 +65,6 @@ class UserSafetyController extends Controller
         }
 
         $validated = $request->validated();
-
-        if (! $userSafetyService->mayReport($authUserId, $user->id)) {
-            if ($request->expectsJson()) {
-                return response()->json(['message' => __('safety.cannot_report_unknown_user')], 403);
-            }
-
-            return back()->with('error', __('safety.cannot_report_unknown_user'));
-        }
 
         $userSafetyService->report(
             $authUserId,

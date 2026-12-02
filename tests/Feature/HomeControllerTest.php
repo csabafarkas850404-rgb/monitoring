@@ -60,10 +60,9 @@ class HomeControllerTest extends TestCase
         $this->actingAs($user)->get('/home')
             ->assertOk()
             ->assertSee(__('pages.home_page.greeting', ['name' => 'Teszt Elek']))
-            ->assertSee(route('discover.index'), false)
-            ->assertSee(route('matches.index'), false)
-            ->assertSee(route('chat.index'), false)
-            ->assertSee(route('profile.edit'), false);
+            ->assertSee(route('profile.edit'), false)
+            ->assertSee(route('account.edit'), false)
+            ->assertSee(route('subscription.index'), false);
     }
 
     public function test_the_current_navigation_item_is_marked_for_screen_readers(): void

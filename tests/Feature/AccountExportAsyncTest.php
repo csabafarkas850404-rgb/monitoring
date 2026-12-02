@@ -6,16 +6,11 @@ use App\Enums\AccountExportStatus;
 use App\Jobs\GenerateAccountExportJob;
 use App\Jobs\RecordHybridAuditLogJob;
 use App\Models\AccountExport;
-use App\Models\DynamoMessage;
-use App\Models\DynamoUserLike;
-use App\Models\DynamoUserMatch;
 use App\Models\User;
 use App\Notifications\AccountExportReadyNotification;
 use App\Services\AccountDeletionService;
 use App\Services\AccountExportRequestService;
 use App\Services\AccountExportService;
-use App\Services\ChatService;
-use App\Services\MatchesService;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -39,15 +34,6 @@ class AccountExportAsyncTest extends TestCase
 
         app()->setLocale('hu');
         Storage::fake('s3_exports');
-    }
-
-    protected function tearDown(): void
-    {
-        DynamoMessage::all()->each(fn (DynamoMessage $message) => $message->delete());
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-        DynamoUserLike::all()->each(fn (DynamoUserLike $like) => $like->delete());
-
-        parent::tearDown();
     }
 
     private function runJob(User $user): GenerateAccountExportJob
@@ -141,7 +127,6 @@ class AccountExportAsyncTest extends TestCase
     public function test_the_job_writes_the_same_document_the_service_produces_and_marks_the_export_ready(): void
     {
         Notification::fake();
-        config(['account-export.message_page_size' => 2]);
         $user = User::factory()->create(['name' => 'Teszt Elek']);
         AccountExport::create(['user_id' => $user->id, 'status' => AccountExportStatus::Pending, 'requested_at' => now()]);
 
@@ -162,32 +147,6 @@ class AccountExportAsyncTest extends TestCase
         rewind($stream);
         $this->assertSame(json_decode(stream_get_contents($stream), true), json_decode($contents, true));
         $this->assertSame('Teszt Elek', json_decode($contents, true)['profil']['nev']);
-    }
-
-    public function test_the_export_file_holds_the_messages_of_several_matches_across_dynamo_pages(): void
-    {
-        Notification::fake();
-        config(['account-export.message_page_size' => 2]);
-        $user = User::factory()->create();
-        [$peerOne, $peerTwo, $peerThree] = User::factory()->count(3)->create();
-        foreach ([$peerOne, $peerTwo, $peerThree] as $peer) {
-            app(MatchesService::class)->createMatch($user->id, $peer->id);
-        }
-        $chat = app(ChatService::class);
-        foreach (range(1, 5) as $number) {
-            $chat->sendMessage($user->id, $peerOne->id, "egy-{$number}");
-        }
-        $chat->sendMessage($peerTwo->id, $user->id, 'ketto-1');
-        AccountExport::create(['user_id' => $user->id, 'status' => AccountExportStatus::Pending, 'requested_at' => now()]);
-
-        $this->runJob($user);
-
-        $matches = collect(json_decode(Storage::disk('s3_exports')->get(AccountExport::find($user->id)->path), true)['matchek_es_uzenetek'])
-            ->keyBy('matchelt_felhasznalo_id');
-        $this->assertCount(3, $matches);
-        $this->assertSame(['egy-1', 'egy-2', 'egy-3', 'egy-4', 'egy-5'], array_column($matches[$peerOne->id]['uzenetek'], 'szoveg'));
-        $this->assertSame([], $matches[$peerThree->id]['uzenetek']);
-        $this->assertSame(['ketto-1'], array_column($matches[$peerTwo->id]['uzenetek'], 'szoveg'));
     }
 
     public function test_the_job_notifies_the_user_when_the_file_is_ready(): void

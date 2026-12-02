@@ -10,11 +10,11 @@ return [
         'items' => [
             'what-is-it' => [
                 'question' => 'What is this site for?',
-                'answer' => 'This is a dating app: on the <strong>Discover</strong> page we show you people who are near you (within :radius_km km). When two people like each other, a <strong>match</strong> is created, and from then on they can message each other. If you have met someone in person, you can also connect with them instantly using a QR code.',
+                'answer' => 'This is a web application you can use after creating an account. Set up your profile, use the features of your plan, and manage your account, subscription and billing details from your account menu.',
             ],
             'is-it-free' => [
                 'question' => 'Is it free to use?',
-                'answer' => 'Yes, registration and the basic features are free. With the free (Free) plan you can give :limit_free likes per month. If you need more, you can choose a paid plan (Standard, Premium or Platinum) - these give you a larger or unlimited monthly allowance, and Platinum also lets you choose your location manually. You can see the prices in your own currency by clicking your name, opening <strong>“My subscriptions”</strong> and using the <strong>“View plans”</strong> button.',
+                'answer' => 'Yes, registration and the basic features are free (Free plan). If you need more, you can choose a paid plan (Standard, Premium or Platinum) with higher limits and additional features. You can see the prices in your own currency on the plans page.',
             ],
             'minimum-age' => [
                 'question' => 'How old do I have to be to use the site?',
@@ -22,7 +22,7 @@ return [
             ],
             'devices' => [
                 'question' => 'Which devices and browsers does it work on?',
-                'answer' => 'The site works in a web browser on computers, tablets and phones. We recommend an up-to-date version of a modern browser (Chrome, Firefox, Safari, Edge) with JavaScript and cookies enabled. Location sharing and push notifications also need your browser’s permission - it asks for this the first time you turn them on.',
+                'answer' => 'The site works in a web browser on computers, tablets and phones. We recommend an up-to-date version of a modern browser (Chrome, Firefox, Safari, Edge) with JavaScript and cookies enabled. Push notifications also need your browser’s permission - it asks for this the first time you turn them on.',
             ],
             'language' => [
                 'question' => 'How do I change the language?',
@@ -57,10 +57,6 @@ return [
             'how-to-register' => [
                 'question' => 'How do I register?',
                 'answer' => 'Click the <strong>“Register”</strong> menu item. You can choose:<ul><li>a Google or Facebook account (<strong>“Google login”</strong>, <strong>“Facebook login”</strong>),</li><li>your phone number, if you see the <strong>“Sign up with phone number”</strong> button,</li><li>or an email address and password using the form.</li></ul>In every case you enter your name, your date of birth and the country whose legal documents you accept. After registering by email, you need to activate your account with the link in the email we send you.',
-            ],
-            'required-data' => [
-                'question' => 'What information do I need to provide?',
-                'answer' => 'To register: name, date of birth, email address, password (when registering by email) and country. After that, when completing your profile, your gender is required, while the “Who are you looking for?” setting and the profile picture are optional. Other users only see your name and your profile picture.',
             ],
             'password-rules' => [
                 'question' => 'What kind of password do I need?',
@@ -109,10 +105,6 @@ return [
             'marketing-consent' => [
                 'question' => 'Do I have to accept the marketing consent?',
                 'answer' => 'No. Accepting the Privacy Policy and the Terms and Conditions is required, but the marketing consent is voluntary - you can use the site fully without it. If a marketing declaration is published, you can later give or withdraw it at any time on the <strong>“Marketing consent”</strong> card of the <strong>“My account”</strong> page.',
-            ],
-            'after-registration' => [
-                'question' => 'What do I need to do after registering?',
-                'answer' => '<ol><li>Confirm your email address with the link in the email we sent (valid for :verify_link_minutes minutes).</li><li>Complete your profile - entering your gender is required; without it the other pages are not available.</li><li>Turn on location sharing so that you can see people near you on the <strong>Discover</strong> page, and they can see you.</li></ol>',
             ],
         ],
     ],
@@ -228,17 +220,9 @@ return [
     'profile' => [
         'title' => 'Profile',
         'items' => [
-            'complete-profile-first' => [
-                'question' => 'Why does it keep sending me to the Profile page?',
-                'answer' => 'Before you can use the site, you need to complete your profile: at least enter your gender and save it with the <strong>“Save”</strong> button. Until you do, every other page sends you back here.',
-            ],
-            'what-others-see' => [
-                'question' => 'What can other people see about me?',
-                'answer' => 'In Discover, among Matches and in Messages: your name and your profile picture (or your illustrated avatar). Your matches can also see whether you are online right now. Nobody can see your email address, phone number, date of birth, gender or exact location.',
-            ],
             'change-nickname' => [
                 'question' => 'How do I change my name?',
-                'answer' => 'Click your name, then <strong>“My profile”</strong>, change the <strong>“Name”</strong> field and click <strong>“Save”</strong>. You can change it at any time; your matches will see the new name.',
+                'answer' => 'Click your name, then <strong>“My profile”</strong>, change the <strong>“Name”</strong> field and click <strong>“Save”</strong>. You can change it at any time.',
             ],
             'upload-photo' => [
                 'question' => 'How do I upload a profile picture?',
@@ -248,245 +232,13 @@ return [
                 'question' => '“Could not upload the image.” What could be wrong?',
                 'answer' => '<ul><li>The image is too large: it can be at most 8 MB and 2048 × 2048 pixels - resize it or take a screenshot of it.</li><li>The format is not supported (for example iPhone HEIC photos): save it as JPG.</li><li>You uploaded too many images in a short time: wait a few minutes.</li></ul>',
             ],
-            'illustrated-avatar' => [
-                'question' => 'Can I choose an illustrated avatar instead of a photo?',
-                'answer' => 'Yes. On the <strong>“My profile”</strong> page, in the <strong>“...or choose an illustrated avatar”</strong> section, you can choose from the “Classic” and “Cheeky” groups on the “Men” and “Women” tabs - one click sets it.',
-            ],
-            'remove-photo' => [
-                'question' => 'Can I delete my profile picture?',
-                'answer' => 'Yes. On the <strong>“My profile”</strong> page, click <strong>“Remove profile picture”</strong> below your picture and confirm. We also delete the uploaded image from storage, and the first letter of your name is shown instead. If you only want to change it, upload a new picture or choose an illustrated avatar - the old picture is deleted in that case too.',
-            ],
             'photo-rules' => [
                 'question' => 'What kind of picture can I upload?',
                 'answer' => 'Only an appropriate picture of yourself. Pictures showing nudity, violence or offensive content, and photos of other people, are not allowed. Users can report such profiles, and breaking the rules can lead to the account being suspended.',
             ],
-            'change-gender' => [
-                'question' => 'Can I change my gender in my profile?',
-                'answer' => 'The gender can be set only once, when you first complete your profile; after that it cannot be changed on the site. If you set it by mistake, write to us on the <strong>“Report an issue”</strong> page in the “Profile” category.',
-            ],
-            'looking-for' => [
-                'question' => 'What is the “Who are you looking for?” setting for?',
-                'answer' => 'Here you choose whom you want to see: “Men”, “Women” or “Anyone”. The filtering is mutual: we only show people whose gender matches your setting and whose setting also accepts your gender. With “Not set” we do not filter on your side. You can change it at any time; Discover uses the new setting the next time it loads.',
-            ],
             'change-birthdate' => [
                 'question' => 'Can I change my date of birth?',
                 'answer' => 'No, the date of birth cannot be changed after registration. If you made a mistake, write to us on the <strong>“Report an issue”</strong> page in the “Profile” category.',
-            ],
-            'profile-not-saved' => [
-                'question' => 'My profile is not saved. What is wrong?',
-                'answer' => 'Check the error messages below the fields: the name is required, and so is the gender the first time. If the page was open for a long time, your session may have expired - reload the page and save again.',
-            ],
-        ],
-    ],
-
-    'location' => [
-        'title' => 'Location sharing',
-        'items' => [
-            'why-share' => [
-                'question' => 'Why do I need to share my location?',
-                'answer' => '<strong>Discover</strong> shows people within :radius_km km of your stored location. Without a stored location Discover stays empty (“Share your location to see people nearby.”), and you do not appear in other people’s Discover either. Your existing matches and messages do not need location sharing.',
-            ],
-            'how-to-enable' => [
-                'question' => 'How do I turn on location sharing?',
-                'answer' => 'Click your name, open <strong>“Notifications and location sharing”</strong> and turn on the <strong>“Share location”</strong> switch - or click the <strong>“Share location”</strong> button on the Discover page. Your browser then asks for permission: choose “Allow”.',
-            ],
-            'who-sees-location' => [
-                'question' => 'Who can see my exact location?',
-                'answer' => 'Nobody. We only use your location on our server to work out who is within your area. Other people see neither your location nor their distance from you.',
-            ],
-            'update-frequency' => [
-                'question' => 'How often is my location updated?',
-                'answer' => 'While the site is open in your browser and sharing is turned on, we check it about every :location_interval_minutes minutes and only save it if you have moved at least 1 km (if you stay in one place, we refresh its timestamp once a day). When the site is closed, we do not track your location.',
-            ],
-            'per-device' => [
-                'question' => 'Do I need to turn it on separately on each device?',
-                'answer' => 'Yes, the location sharing setting is stored per browser, so you need to turn it on and allow it separately on each device (and browser).',
-            ],
-            'browser-blocked' => [
-                'question' => 'It says location access is blocked in my browser. What should I do?',
-                'answer' => 'You denied the permission earlier. Click the padlock (or settings) icon next to the address bar, allow location access in the site settings, then reload the page. On a phone, also check that the device’s location services are on and that the browser may use them.',
-            ],
-            'browser-unsupported' => [
-                'question' => '“Your browser does not support location sharing.” What should I do?',
-                'answer' => 'Use an up-to-date modern browser (Chrome, Firefox, Safari, Edge). Location only works over a secure (https://) connection.',
-            ],
-            'turn-off' => [
-                'question' => 'What happens if I turn off location sharing?',
-                'answer' => 'We delete your stored location immediately (including a manually set Platinum location): you disappear from other people’s Discover, and your own Discover becomes empty. Your existing matches and conversations remain. The browser’s location permission stays - if you also want to revoke it, use the padlock icon next to the address bar.',
-            ],
-            'not-visible-after-break' => [
-                'question' => 'I have not used the site for a long time. Why can others not see me?',
-                'answer' => 'Anyone whose location was last updated more than :location_max_age_days days ago is left out of Discover. Open the site with location sharing turned on - with the next update you will appear again.',
-            ],
-            'inaccurate-location' => [
-                'question' => 'My location is inaccurate. Why?',
-                'answer' => 'Your browser determines your location (from GPS, Wi-Fi or the network). On a computer it can be off by several kilometres. Using a VPN can distort it. On a phone, turn on precise location and allow it for the browser.',
-            ],
-            'manual-location' => [
-                'question' => 'Can I set my location manually (for example before a trip)?',
-                'answer' => 'Yes, with the Platinum plan: in the <strong>“Change location”</strong> section of the <strong>“Notifications and location sharing”</strong> page, choose a country, search for the city, select it and click <strong>“Set location”</strong>. From then on Discover and matching use the :radius_km km area around the chosen city, and others see you there too. You can switch back at any time with the <strong>“Back to my real location”</strong> button. With other plans you see the <strong>“View plans”</strong> button instead.',
-            ],
-            'manual-location-after-platinum' => [
-                'question' => 'What happens to my manually set location when my Platinum plan ends?',
-                'answer' => 'With the next location update your real location automatically takes effect again. The <strong>“Back to my real location”</strong> button is always available, regardless of your plan.',
-            ],
-            'city-not-listed' => [
-                'question' => 'I cannot find my city in the manual location list.',
-                'answer' => 'The list only contains larger cities. Choose the larger city nearest to you - Discover searches within :radius_km km anyway.',
-            ],
-        ],
-    ],
-
-    'discover' => [
-        'title' => 'Discover',
-        'items' => [
-            'how-it-works' => [
-                'question' => 'How does Discover work?',
-                'answer' => 'On the <strong>Discover</strong> page you see cards of people near you (name and profile picture). If you click a card (heart), you like that person and the card disappears. If they have already liked you, a match is created immediately (“New match!”); if not, you see the “Liked!” message, and the match is created when they like you too.',
-            ],
-            'who-appears' => [
-                'question' => 'Who is shown in Discover?',
-                'answer' => 'People who:<ul><li>are within :radius_km km of your stored location and whose location was updated in the last :location_max_age_days days,</li><li>have completed their profile,</li><li>mutually fit each other’s “Who are you looking for?” setting,</li><li>are not suspended.</li></ul>People you have already matched with or liked, and people where either of you has blocked the other, are not shown. The order is random, and we load at most :discover_max_candidates profiles at a time.',
-            ],
-            'empty-list' => [
-                'question' => '“No more profiles to discover.” Why is the list empty?',
-                'answer' => 'You have probably already liked everyone in your area who meets the conditions, or there are just few users near you right now. Check your “Who are you looking for?” setting and come back later (new users join all the time); with the Platinum plan you can also search from another city.',
-            ],
-            'location-required' => [
-                'question' => '“Share your location to see people nearby.” What should I do?',
-                'answer' => 'You have no stored location. Click the <strong>“Share location”</strong> button below it and allow location access in your browser. If you get an error message, read the “Location sharing” section.',
-            ],
-            'undo-like' => [
-                'question' => 'Can I take back a like?',
-                'answer' => 'No, a like cannot be withdrawn. If the other person does not return it, the like expires after :like_ttl_days days, and after that you may see each other again. If a match has already been created, you can unmatch or block the person on the Matches page.',
-            ],
-            'skip-profile' => [
-                'question' => 'How do I skip someone I am not interested in?',
-                'answer' => 'Simply do not click them. There is no separate “dislike” button, and the other person never finds out. When you reload the page, you get candidates in random order.',
-            ],
-            'who-liked-me' => [
-                'question' => 'Can I find out who liked me?',
-                'answer' => 'No. Likes are private - you only find out when the like is mutual, that is, when a match is created.',
-            ],
-            'like-notification' => [
-                'question' => 'Is the other person notified when I like them?',
-                'answer' => 'No, they get no notification about the like. We only notify when a match is created: the person who liked first receives a notification (at the bell icon, and as a push notification if they turned it on), and the person who created the match sees the “New match!” message immediately.',
-            ],
-            'monthly-limit' => [
-                'question' => '“You have reached your monthly match limit.” What does it mean?',
-                'answer' => 'The monthly allowance counts the likes you give: every new like uses one unit, even if it does not lead to a match (accepting a QR invitation also uses one unit). The allowance per plan: Free :limit_free, Standard :limit_standard, Premium :limit_premium, Platinum unlimited. The counter resets at the beginning of every calendar month; when you upgrade to a bigger plan, the new allowance applies immediately.',
-            ],
-            'cannot-match' => [
-                'question' => '“A match cannot be created with this user.” Why?',
-                'answer' => 'In the meantime the person may have left your area, their settings may have changed, one of you may have blocked the other, or their account is restricted. For privacy reasons we do not reveal the exact reason. Reload the page for an up-to-date list.',
-            ],
-            'same-person-again' => [
-                'question' => 'Why do I see someone again whom I have already liked or matched with?',
-                'answer' => 'There are two possible reasons: your unreturned like expired after :like_ttl_days days, or one of you unmatched the other - in that case you can appear in each other’s Discover again.',
-            ],
-            'filters' => [
-                'question' => 'Can I filter by age or distance?',
-                'answer' => 'Not at the moment. The area is :radius_km km for everyone, and you can set the filtering by gender with the “Who are you looking for?” setting on the Profile page.',
-            ],
-            'new-candidates' => [
-                'question' => 'How do I get new candidates?',
-                'answer' => 'Reload the Discover page: each time it loads, you get a fresh, random list of users in your area whom you have not liked yet.',
-            ],
-        ],
-    ],
-
-    'matches' => [
-        'title' => 'Matches',
-        'items' => [
-            'what-is-match' => [
-                'question' => 'What is a match?',
-                'answer' => 'A match is created when two users like each other in Discover, or when someone accepts the other person’s QR invitation. After that you can send each other messages.',
-            ],
-            'where-are-matches' => [
-                'question' => 'Where can I see my matches?',
-                'answer' => 'Under the <strong>“Matches”</strong> menu item: new ones are marked with a “New” label. On the <strong>“Messages”</strong> page, the top bar shows the matches you have not chatted with yet, and the list on the left shows your ongoing conversations.',
-            ],
-            'new-match-notification' => [
-                'question' => 'How do I know I have a new match?',
-                'answer' => 'If you liked first, you get a notification at the bell icon (and a push notification if you turned it on). If your like created the match, the “New match!” message appears immediately. On the Matches page, new matches are marked with a “New” label.',
-            ],
-            'unmatch' => [
-                'question' => 'How do I end a match?',
-                'answer' => 'On the <strong>“Matches”</strong> page, open the card’s menu, choose <strong>“Unmatch”</strong> and confirm. The match and your entire conversation are deleted for both of you, and you can no longer message each other. Later you may meet again in Discover; if you do not want that either, choose <strong>“Block”</strong>.',
-            ],
-            'unmatch-vs-block' => [
-                'question' => 'What is the difference between unmatching and blocking?',
-                'answer' => '<ul><li><strong>Unmatch:</strong> the match ends and the conversation is deleted, but you can like each other again later.</li><li><strong>Block:</strong> the same, and in addition you no longer appear in each other’s Discover and cannot match or message each other - in both directions.</li></ul>In neither case do we send the other person a separate notification.',
-            ],
-            'match-disappeared' => [
-                'question' => 'One of my matches has disappeared. What happened?',
-                'answer' => 'The other person unmatched or blocked you, deleted their account, or their account has been suspended. For privacy reasons we do not reveal which one happened. The conversation cannot be restored in this case.',
-            ],
-            'match-limit' => [
-                'question' => 'Is there a limit on the number of matches?',
-                'answer' => 'There is no limit on the number of matches; the monthly allowance applies to the likes you give (and to accepting QR invitations). The Matches and Messages pages list your :max_listed_matches most recent matches by latest activity.',
-            ],
-            'rematch' => [
-                'question' => 'Can we match again after unmatching?',
-                'answer' => 'Yes, if you both like each other again in Discover (and are within each other’s area). The previous conversation does not come back. After blocking, this is not possible.',
-            ],
-        ],
-    ],
-
-    'chat' => [
-        'title' => 'Messages',
-        'items' => [
-            'who-can-message' => [
-                'question' => 'Who can I send messages to?',
-                'answer' => 'Only your matches. If there is no match between you (or one of you has blocked the other), you cannot send each other messages.',
-            ],
-            'start-conversation' => [
-                'question' => 'How do I start a conversation?',
-                'answer' => 'Open the <strong>“Messages”</strong> page and, in the top bar, click the match you have not chatted with yet. Type your message (“Write a message...”) and click <strong>“Send”</strong> or press Enter.',
-            ],
-            'messages-disappeared' => [
-                'question' => 'Why have my messages disappeared?',
-                'answer' => 'To protect your privacy, messages are deleted automatically :chat_ttl_minutes minutes after they are sent - the conversation list then shows “Messages have expired”. A conversation is also deleted if one of you unmatches or blocks the other. Deleted messages cannot be restored.',
-            ],
-            'save-messages' => [
-                'question' => 'Can I save a conversation?',
-                'answer' => 'There is no separate save function. <strong>“Download my data”</strong> (on the My account page) includes the messages that still exist at the time of the download, but messages are deleted after :chat_ttl_minutes minutes anyway.',
-            ],
-            'message-length' => [
-                'question' => 'How long can a message be, and can I send pictures?',
-                'answer' => 'A message can be at most 2000 characters long. You can insert emojis with the emoji button. Pictures, files and voice messages cannot be sent at the moment.',
-            ],
-            'cannot-send' => [
-                'question' => '“Failed to send the message.” What should I do?',
-                'answer' => 'Check your internet connection and reload the page. If the error says you are not matched or that one of you has blocked the other, the match has ended in the meantime - then no more messages can be sent.',
-            ],
-            'read-receipts' => [
-                'question' => 'Can the other person see that I have read their message?',
-                'answer' => 'No, we do not show read receipts. Only you see the number of your unread messages on your side; when you open a conversation, its messages are marked as read.',
-            ],
-            'unread-badge' => [
-                'question' => 'What does the number next to the Messages menu item mean?',
-                'answer' => 'The number of your unread messages. When you open the conversation in question, the number goes down.',
-            ],
-            'online-status' => [
-                'question' => 'What do “Online” and “Offline” mean?',
-                'answer' => '“Online” means your match has the site open in a browser right now (on any page); a few minutes after they close it, it changes to “Offline”. Only your matches can see your status, and it cannot be hidden. If neither label is shown for a match, their status is unknown - for example because they use the app in another geographic region (e.g. outside Europe), or because the real-time service is temporarily unavailable.',
-            ],
-            'realtime-unavailable' => [
-                'question' => '“The real-time service is currently unavailable.” What does it mean?',
-                'answer' => 'Instant message delivery is temporarily unavailable. Messages can still be sent and do arrive, but the list refreshes about every 20 seconds instead of instantly, and online status is not shown. It usually recovers by itself - reload the page later.',
-            ],
-            'new-message-notification' => [
-                'question' => 'Do I get notified about new messages when I am not on the site?',
-                'answer' => 'Yes, if you have turned on push notifications (on the <strong>“Notifications and location sharing”</strong> page, or with the <strong>“Enable notifications”</strong> button on the Messages page). For one conversation we send at most one notification every :push_coalesce_seconds seconds so as not to flood you. New messages are not shown at the bell icon but as the number next to the Messages menu item.',
-            ],
-            'older-messages' => [
-                'question' => 'How can I see earlier messages in a conversation?',
-                'answer' => 'Scroll up in the conversation - earlier messages load automatically. Only messages that have not expired yet (newer than :chat_ttl_minutes minutes) are available.',
-            ],
-            'report-from-chat' => [
-                'question' => 'How can I report or block someone from a conversation?',
-                'answer' => 'Open the conversation menu in the header of the conversation and choose <strong>“Report”</strong> or <strong>“Block”</strong>. Details are in the “Safety: blocking and reporting” section.',
             ],
         ],
     ],
@@ -494,21 +246,9 @@ return [
     'notifications' => [
         'title' => 'Notifications',
         'items' => [
-            'bell' => [
-                'question' => 'What does the bell icon show?',
-                'answer' => 'Your unread notifications: new matches and messages from our team. Clicking a notification opens the related page, and the <strong>“Mark all as read”</strong> button marks them all as read at once. New chat messages are not shown here but as the number next to the Messages menu item.',
-            ],
-            'read-notifications' => [
-                'question' => 'Where can I find notifications I have already read?',
-                'answer' => 'We do not keep read notifications: as soon as you open a notification (or click <strong>“Mark all as read”</strong>), it is deleted. Unread notifications are deleted automatically after :notification_ttl_days days. You can always find your new matches on the <strong>“Matches”</strong> page.',
-            ],
             'enable-push' => [
                 'question' => 'How do I turn on push notifications?',
-                'answer' => 'Click your name, open <strong>“Notifications and location sharing”</strong> and turn on the <strong>“Push notifications”</strong> switch; your browser asks for permission - choose “Allow”. The <strong>“Enable notifications”</strong> button on the Messages page does the same. The setting applies per browser, so you need to turn it on separately on each device.',
-            ],
-            'push-content' => [
-                'question' => 'What do I get push notifications about?',
-                'answer' => 'About new messages (at most one every :push_coalesce_seconds seconds per conversation), new matches and messages from our team - when the site is not open. If it is open, you see the news on the site right away, and we do not send a push notification.',
+                'answer' => 'Click your name, open <strong>“Notifications”</strong> and turn on the <strong>“Push notifications”</strong> switch; your browser asks for permission - choose “Allow”. The setting applies per browser, so you need to turn it on separately on each device.',
             ],
             'push-denied' => [
                 'question' => 'It says notifications for this site are blocked in my browser. What should I do?',
@@ -524,111 +264,11 @@ return [
             ],
             'disable-push' => [
                 'question' => 'How do I turn off push notifications?',
-                'answer' => 'With the <strong>“Push notifications”</strong> switch on the <strong>“Notifications and location sharing”</strong> page: after that we no longer send push notifications to this device. The browser permission stays - if you also want to revoke it, use the padlock icon next to the address bar. If you block notifications in the browser, the switch follows this automatically.',
+                'answer' => 'With the <strong>“Push notifications”</strong> switch on the <strong>“Notifications”</strong> page: after that we no longer send push notifications to this device. The browser permission stays - if you also want to revoke it, use the padlock icon next to the address bar. If you block notifications in the browser, the switch follows this automatically.',
             ],
             'emails' => [
                 'question' => 'What emails do you send?',
                 'answer' => 'Only emails about your account: email confirmation, login link, password reset, email address change, confirmation codes, payment problems and payment confirmation, invoices, withdrawal confirmation, replies to your issue reports, the outcome of your reports, suspension and appeal decisions. These cannot be turned off. We may only send advertising emails if you have given separate marketing consent. You can withdraw your marketing consent at any time on the <strong>“My account”</strong> page.',
-            ],
-        ],
-    ],
-
-    'qr' => [
-        'title' => 'QR code invitations',
-        'items' => [
-            'what-is-qr' => [
-                'question' => 'What is a QR code invitation for?',
-                'answer' => 'If you meet someone in person, you can show them your QR code: if they scan and accept it, you become a match immediately - Discover, distance and the “Who are you looking for?” setting do not matter.',
-            ],
-            'generate-qr' => [
-                'question' => 'How do I create a QR code?',
-                'answer' => 'Click your name, then <strong>“Invite with QR code”</strong>. Here you see how many codes you can still create today and this month; click <strong>“Yes, give me the QR code”</strong> and the code appears. The other person scans it with their phone camera.',
-            ],
-            'accept-qr' => [
-                'question' => 'How do I accept a QR invitation?',
-                'answer' => 'Scan the code with your phone camera and open the link. If you are not logged in, log in or register first - afterwards we take you back to the invitation. Click <strong>“Accept”</strong>: the match is created and you are taken to the Matches page.',
-            ],
-            'qr-validity' => [
-                'question' => 'How long is a QR code valid?',
-                'answer' => 'For 60 minutes, and it can be accepted only once. You can create a new one with the <strong>“Generate a new QR code”</strong> button - this also uses one from your allowance.',
-            ],
-            'qr-limits' => [
-                'question' => 'How many QR codes can I create?',
-                'answer' => 'Per plan:<ul><li>Free: :qr_daily_free per day, :qr_monthly_free per month,</li><li>Standard: :qr_daily_standard per day, :qr_monthly_standard per month,</li><li>Premium: :qr_daily_premium per day, :qr_monthly_premium per month,</li><li>Platinum: :qr_daily_platinum per day, unlimited per month.</li></ul>Every code you create (including regenerated ones) counts. The daily allowance resets at midnight, the monthly one on the first day of the month.',
-            ],
-            'qr-invalid' => [
-                'question' => '“The QR code is invalid, or has already expired/been used.” What should I do?',
-                'answer' => 'The code has expired (after 60 minutes), someone has already accepted it, or the inviter generated a new one instead. Ask them to create a new code.',
-            ],
-            'own-qr' => [
-                'question' => '“This is your own QR code.” What does it mean?',
-                'answer' => 'You scanned your own invitation - you need to show it to the person you want to connect with. You cannot accept your own invitation.',
-            ],
-            'qr-counts-to-limit' => [
-                'question' => 'Does accepting a QR invitation count towards my monthly allowance?',
-                'answer' => 'Yes, it uses one unit from the accepting person’s monthly allowance (the same one your likes use). If your allowance has run out, you cannot accept the invitation until it resets in the new month or you upgrade to a bigger plan.',
-            ],
-            'already-connected' => [
-                'question' => '“You already connected with this user before.” What does it mean?',
-                'answer' => 'You already have a match, so there is nothing to accept - find them on the Matches or Messages page.',
-            ],
-            'cannot-connect' => [
-                'question' => '“A connection cannot be created with this user.” Why?',
-                'answer' => 'One of you has blocked the other, or one of the accounts is restricted. For privacy reasons we do not reveal the exact reason.',
-            ],
-        ],
-    ],
-
-    'safety' => [
-        'title' => 'Safety: blocking and reporting',
-        'items' => [
-            'how-to-block' => [
-                'question' => 'How do I block someone?',
-                'answer' => 'On the <strong>“Matches”</strong> page in the card’s menu, or in a conversation’s menu, choose <strong>“Block”</strong> and confirm.',
-            ],
-            'block-effects' => [
-                'question' => 'What happens when I block someone?',
-                'answer' => 'Your match ends, your conversation is deleted, and you can no longer message each other, appear in each other’s Discover, or match again - in both directions. They can no longer see your online status either. They receive no separate notification about the block. You can lift the block later in the <strong>“Blocked users”</strong> section of the <strong>“My account”</strong> page.',
-            ],
-            'unblock' => [
-                'question' => 'Can I undo a block?',
-                'answer' => 'Yes. Click your name, open the <strong>“My account”</strong> page, and on the <strong>“Blocked users”</strong> card click <strong>“Manage blocked users”</strong>. In the list, use the <strong>“Unblock”</strong> button next to the person. After that you may appear in each other’s Discover again, but the previous match and conversation are not restored.',
-            ],
-            'how-to-report' => [
-                'question' => 'How do I report someone?',
-                'answer' => 'On the <strong>“Matches”</strong> page with the <strong>“Report”</strong> option in the card’s menu, or with <strong>“Report”</strong> in a conversation’s menu. Choose the reason (spam, harassment, fake profile, inappropriate content, underage user, other), describe briefly what happened if you wish (at most 2000 characters), then click <strong>“Send report”</strong>.',
-            ],
-            'who-can-be-reported' => [
-                'question' => 'Whom can I report?',
-                'answer' => 'Someone you have a match with, or someone who can appear to you as a user in your area. Otherwise you get the message “You can only report someone you have matched with or who is in your area.”',
-            ],
-            'after-report' => [
-                'question' => 'What happens after I report someone?',
-                'answer' => 'Our moderators review it. So that there is evidence even if the messages are deleted automatically in the meantime, when you report we save the most recent messages between you (at most :evidence_limit) for the review. You will receive an email about the outcome: either we have taken action against the person, or we found no violation.',
-            ],
-            'is-report-anonymous' => [
-                'question' => 'Will the reported person find out that I reported them?',
-                'answer' => 'No. We do not reveal who made the report; in case of a suspension, the person only sees the category of the report’s reason.',
-            ],
-            'block-after-report' => [
-                'question' => 'Does reporting also block the person?',
-                'answer' => 'No, reporting does not block automatically. If you do not want to stay in contact, block them separately as well.',
-            ],
-            'when-reported' => [
-                'question' => 'What happens if someone reports me?',
-                'answer' => 'Our moderators review the report. If at least :auto_restrict_reporters different users report you within :auto_restrict_days days, or someone reports you as underage, your account is automatically restricted for the duration of the review: you cannot give new likes and no new match can be created, but your existing conversations keep working. If the report is unfounded, the restriction ends; if the rules were broken, we may suspend your account - you will receive an email about this.',
-            ],
-            'safety-tips' => [
-                'question' => 'What safety tips should I follow?',
-                'answer' => '<ul><li>Never give anyone your password, login link or code - we never ask for these either.</li><li>Do not send money or gift cards to someone you only know online.</li><li>Hold your first meeting in a public place and tell a friend where you are going.</li><li>Do not share personal details (home address, workplace) too early.</li><li>Report suspicious behaviour and block the person.</li></ul>',
-            ],
-            'in-danger' => [
-                'question' => 'What should I do if I feel in danger?',
-                'answer' => 'If you are in immediate danger, call the emergency number (112 in Europe) right away. Then report and block the user concerned so that we can investigate.',
-            ],
-            'scam-suspicion' => [
-                'question' => 'What should I do if I suspect a fake profile or a scammer?',
-                'answer' => 'Report them with the “fake profile” or “spam” reason and block them. Never send money, and do not click suspicious links sent by a stranger.',
             ],
         ],
     ],
@@ -686,11 +326,11 @@ return [
             ],
             'export-data' => [
                 'question' => 'How can I download my data?',
-                'answer' => 'With the <strong>“Download my data”</strong> button on the <strong>“My account”</strong> page you get a JSON file with the data stored for your account: profile, sign-in methods, accepted legal declarations, billing details, invoices, subscriptions, payment history, matches and the messages that still exist, as well as the likes you have given. It can be requested at most 3 times per hour.',
+                'answer' => 'With the <strong>“Download my data”</strong> button on the <strong>“My account”</strong> page you get a JSON file with the data stored for your account: profile, sign-in methods, accepted legal declarations, billing details, invoices, subscriptions and payment history. It can be requested at most 3 times per hour.',
             ],
             'delete-account' => [
                 'question' => 'How do I delete my account?',
-                'answer' => 'At the bottom of the <strong>“My account”</strong> page, in the <strong>“Danger zone”</strong> section, click <strong>“Delete account”</strong>, read the information, tick that you understand it, and confirm (we may ask for your password or an email code). Your personal data (name, email address, phone number, profile, picture, location) is deleted or anonymised, your matches, messages and likes are deleted, and you can no longer log in. Deletion cannot be undone.',
+                'answer' => 'At the bottom of the <strong>“My account”</strong> page, in the <strong>“Danger zone”</strong> section, click <strong>“Delete account”</strong>, read the information, tick that you understand it, and confirm (we may ask for your password or an email code). Your personal data (name, email address, phone number, profile, picture) is deleted or anonymised, and you can no longer log in. Deletion cannot be undone.',
             ],
             'delete-what-remains' => [
                 'question' => 'What is kept about me after my account is deleted?',
@@ -704,10 +344,6 @@ return [
                 'question' => 'Can I register again with the same email address after deleting my account?',
                 'answer' => 'Yes. However, if your deleted account had purchases, we do not give the new account another self-service refund for :abuse_retention_months months (your statutory right of withdrawal remains regardless - in that case write to customer support).',
             ],
-            'pause-account' => [
-                'question' => 'Can I pause my account instead of deleting it?',
-                'answer' => 'There is no separate pause option, but you get a similar result if you turn off location sharing (so you disappear from other people’s Discover), turn off push notifications and cancel your subscription. Your account and your matches remain.',
-            ],
         ],
     ],
 
@@ -716,7 +352,7 @@ return [
         'items' => [
             'plans' => [
                 'question' => 'What plans are there, and what do they offer?',
-                'answer' => '<ul><li><strong>Free:</strong> :limit_free likes per month, QR invitations :qr_daily_free per day and :qr_monthly_free per month.</li><li><strong>Standard:</strong> :limit_standard likes per month, QR invitations :qr_daily_standard per day and :qr_monthly_standard per month.</li><li><strong>Premium:</strong> :limit_premium likes per month, QR invitations :qr_daily_premium per day and :qr_monthly_premium per month.</li><li><strong>Platinum:</strong> unlimited likes, QR invitations :qr_daily_platinum per day and unlimited per month, plus manual location choice (you can search from another city too).</li></ul>You can see the current monthly prices in your own currency on the plans page.',
+                'answer' => '<ul><li><strong>Free:</strong> the basic features.</li><li><strong>Standard</strong>, <strong>Premium</strong> and <strong>Platinum:</strong> progressively higher limits and additional features.</li></ul>You can see the current monthly prices in your own currency on the plans page.',
             ],
             'how-to-subscribe' => [
                 'question' => 'How do I subscribe?',
@@ -744,7 +380,7 @@ return [
             ],
             'subscription-ended' => [
                 'question' => 'What happens when my subscription ends?',
-                'answer' => 'You go back to the allowances of the Free plan. Your matches and conversations remain. If you used a manual location with Platinum, your real location takes effect again with the next location update.',
+                'answer' => 'You go back to the allowances of the Free plan.',
             ],
             'refund' => [
                 'question' => 'Can I get a refund?',
@@ -836,7 +472,7 @@ return [
             ],
             'what-can-i-do' => [
                 'question' => 'What can I do while suspended?',
-                'answer' => 'You can only reach the appeal page: here you can submit an appeal, log out and, if you are entitled, withdraw from your subscription. While suspended, you do not appear in other people’s Discover and no new match can be created with you.',
+                'answer' => 'You can only reach the appeal page: here you can submit an appeal, log out and, if you are entitled, withdraw from your subscription.',
             ],
             'how-to-appeal' => [
                 'question' => 'How do I appeal?',
@@ -849,10 +485,6 @@ return [
             'billing-during-suspension' => [
                 'question' => 'What happens to my subscription during the suspension?',
                 'answer' => 'While the suspension lasts, billing for your subscription is paused, and we do not charge you. If your appeal is rejected, or the suspension lasts longer than :suspension_cancel_days days without an appeal under review, we cancel your subscription; in that case we do not refund the fee for the period already paid. Within :withdrawal_days days of your purchase, your statutory right of withdrawal remains even during the suspension (“Start withdrawal”).',
-            ],
-            'restricted' => [
-                'question' => 'I cannot give new likes (“A match cannot be created with this user.”), but my old conversations work. Why?',
-                'answer' => 'Your account is probably under a temporary restriction because reports about you have been received and we are still reviewing them. During this time no new match can be created, but your existing conversations keep working. If the reports turn out to be unfounded, the restriction ends by itself.',
             ],
         ],
     ],
@@ -876,10 +508,6 @@ return [
                 'question' => 'How can I withdraw my marketing consent?',
                 'answer' => 'Click your name, open the <strong>“My account”</strong> page, and on the <strong>“Marketing consent”</strong> card click <strong>“Withdraw consent”</strong>. The withdrawal takes effect immediately, is added to the log of your accepted declarations, and does not affect your account or your use of the service. You can give your consent again in the same place with the <strong>“I consent”</strong> button. The card is only shown if a marketing declaration is published for your country.',
             ],
-            'what-data' => [
-                'question' => 'What data do you store about me?',
-                'answer' => 'Your registration and profile data (name, email address, date of birth, gender, preference, profile picture, phone number if given), your location (if you share it), your matches, your likes, your messages that have not expired yet, your legal acceptances, and - if you make a purchase - your billing and payment data. You can find the exact list in the <strong>“Download my data”</strong> file and the details in the Privacy Policy.',
-            ],
             'data-sharing' => [
                 'question' => 'Do you share my data?',
                 'answer' => 'We do not sell your data. To run the service we use contracted data processors (for example Stripe for card payments, an invoicing provider for invoices, and Amazon Web Services for delivering SMS messages). From Google and Facebook we only receive your ID and your email address, and we never post on your behalf. Details are in the Privacy Policy.',
@@ -887,40 +515,6 @@ return [
             'gdpr-rights' => [
                 'question' => 'How can I exercise my data protection rights?',
                 'answer' => '<ul><li><strong>Access, data portability:</strong> “Download my data” on the My account page.</li><li><strong>Rectification:</strong> on the Profile and My account pages; anything you cannot change there, via the issue reporting page.</li><li><strong>Erasure:</strong> “Delete account” on the My account page.</li><li><strong>Objection, restriction, other requests:</strong> write to us on the issue reporting page.</li></ul>The details are in the Privacy Policy.',
-            ],
-            'message-privacy' => [
-                'question' => 'Who can see my messages?',
-                'answer' => 'Only you and the person you are chatting with. Messages are deleted automatically after :chat_ttl_minutes minutes. Exception: if one of you reports the other, at the time of the report we save the most recent messages (at most :evidence_limit) for the moderators.',
-            ],
-        ],
-    ],
-
-    'travel' => [
-        'title' => 'Travel and region changes',
-        'items' => [
-            'temporary-or-permanent' => [
-                'question' => 'I am abroad, and it asks whether I am staying here temporarily or permanently. What should I choose?',
-                'answer' => 'Legal documents can differ by region, which is why we ask. If you are just travelling, choose <strong>“I am staying here temporarily.”</strong>: the documents of your own region continue to apply, and this is reset automatically when you get home. If you have moved here for good, choose <strong>“This is my permanent location.”</strong> - then the documents here apply to you, and you may need to accept them.',
-            ],
-            'region-blocked' => [
-                'question' => '“This region is temporarily unavailable.” What does it mean?',
-                'answer' => 'The app runs on separate servers in each geographic region (for example in Europe and America). If your account changes region faster than would be physically possible, as a precaution we restrict access from the new region for :region_cooldown_minutes minutes (counted from the last change). The page shows from when you can use it; until then you can use your previous region without restriction. This is often caused by a VPN - turn it off.',
-            ],
-            'vpn' => [
-                'question' => 'Can I use a VPN?',
-                'answer' => 'We do not forbid it, but we do not recommend it: because of a VPN we may detect the wrong country, which can lead to unnecessary region questions, different legal documents and currency, a temporary region restriction and an inaccurate location.',
-            ],
-            'discover-abroad' => [
-                'question' => 'Who does Discover show while I am travelling?',
-                'answer' => 'With location sharing turned on, people within :radius_km km of your current location. With the Platinum plan you can also set your destination city manually before the trip, in the <strong>“Change location”</strong> section of the <strong>“Notifications and location sharing”</strong> page.',
-            ],
-            'chat-other-region' => [
-                'question' => 'Can I chat with a match who is in another region?',
-                'answer' => 'Yes, messages arrive in this case too. Their online status, however, is not always shown.',
-            ],
-            'currency-abroad' => [
-                'question' => 'Abroad I see the prices in a different currency. Why?',
-                'answer' => 'As long as you have not entered a billing address, we choose the currency based on your current location. Once you save your billing details, the country of your billing address determines it from then on.',
             ],
         ],
     ],

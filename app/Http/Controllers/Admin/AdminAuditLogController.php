@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\BillingAccount;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserMatch;
 use App\Models\Expiration;
 use App\Models\FaqCategory;
 use App\Models\FaqItem;
@@ -86,7 +85,6 @@ class AdminAuditLogController extends Controller
             Subscription::class => __('admin.audit_logs.types.subscription'),
             Refund::class => __('admin.audit_logs.types.refund'),
             UserRegion::class => __('admin.audit_logs.types.user_region'),
-            DynamoUserMatch::class => __('admin.audit_logs.types.match'),
             SupportTicket::class => __('admin.audit_logs.types.support_ticket'),
             SupportTicketReply::class => __('admin.audit_logs.types.support_ticket_reply'),
             LegalDocumentCountry::class => __('admin.audit_logs.types.legal_document_country'),

@@ -22,11 +22,6 @@ hardkódolt <code>2000</code> egység + "Dummy egyszeri fizetés" névvel megy -
 a <code>STRIPE_ONE_TIME_PAYMENT_ENABLED</code> kapcsoló (alapból ki) mögött van: a
 /payment oldalon nem jelenik meg, a végpont 404-et ad. Csak valós
 termékkel/árral együtt kapcsold be. Lásd <a href="{{ route('admin.docs.payment') }}#s3">{{ __('admin-docs.pages.payment.title', [], 'hu') }}</a> 3. pont.</li>
-<li><input disabled type="checkbox"> <strong>Esemény-meghívó csomagok kikapcsolva.</strong> Az esemény/meghívás funkció még nincs
-implementálva, a csomagok (<code>EventInvitePlan</code>, <code>/payment</code> és <code>/subscription</code> kártya, Stripe Checkout) ezért
-az <code>EVENT_INVITES_ENABLED</code> kapcsoló mögött vannak (alapból ki) - élesben maradjon <code>false</code>, a
-<code>STRIPE_PRICE_EVENT_INVITE_*</code> értékek pedig üresek, amíg a funkció nincs kész. Lásd
-<a href="{{ route('admin.docs.payment') }}#s1-4d">{{ __('admin-docs.pages.payment.title', [], 'hu') }}</a> 1.4d pont.</li>
 <li><input disabled type="checkbox"> <strong>Impresszum valós adatai.</strong> Az <code>/impresszum</code> oldal minden adata (cégnév, székhely,
 cégjegyzékszám, adószám, képviselő, elérhetőség, tárhelyszolgáltató, hatóság) fiktív placeholder
 (<code>lang/*/impressum.php</code>) - szolgáltatói azonosítási kötelezettség (Eker. tv., EU e-commerce irányelv), ezért
@@ -181,7 +176,7 @@ env-jében beállítja (az RDS Proxy <code>require_tls = true</code>, TLS nélk�
 elutasítaná a kapcsolatot).</li>
 <li><input disabled type="checkbox"> Jelszó helyett Secrets Manager (vagy ekvivalens), ne raw <code>.env</code>.</li>
 <li><input disabled type="checkbox"> <strong>RDS Proxy</strong> erősen ajánlott (connection pooling + failover-tűrés).</li>
-<li><input disabled type="checkbox"> ACU tartomány beállítása (min. 1-2 a folyamatos chat-forgalom miatt,
+<li><input disabled type="checkbox"> ACU tartomány beállítása (min. 1-2 a folyamatos forgalom miatt,
 figyelj a "scale to zero" cold-starttal járó késésre).</li>
 <li><input disabled type="checkbox"> Queue worker-eket <code>--max-time</code>/<code>--max-jobs</code>-szal rendszeresen
 újraindítani (failover alatt ne ragadjanak be egy halott
@@ -194,13 +189,12 @@ kapcsolatra).</li>
 írását olvasnád vissza azonnal, explicit write-connection kényszer
 kellhet (lásd <a href="{{ route('admin.docs.aurora') }}#s4">{{ __('admin-docs.pages.aurora.title', [], 'hu') }}</a> 4. pont).</li>
 </ul>
-<h2>3. Redis (cache/session/queue/pub-sub)</h2>
+<h2>3. Redis (cache/session/queue)</h2>
 <p>AWS-oldali lépésről lépésre: <code class="doc-ref" title="booker-infra/AWS.md">booker-infra/AWS.md</code> 4. pont (ElastiCache), 7. pont (SQS), 10. pont (scheduler ECS task).</p>
 <ul>
 <li><input disabled type="checkbox"> Valós, managed Redis (pl. ElastiCache) - <code>REDIS_HOST</code>/<code>PORT</code>/<code>PASSWORD</code>.
 Élesben három csoport (booker-infra <code>redis_split</code>): <code>REDIS_HOST</code> (session, számlálók,
-zárak), <code>REDIS_CACHE_HOST</code> (cache, throttle), <code>REDIS_PUBSUB_HOST</code> (pub/sub,
-presence, booker-node) - a booker-commands <code>deploy.sh</code> a csoportok neve alapján
+zárak), <code>REDIS_CACHE_HOST</code> (cache, throttle), <code>REDIS_PUBSUB_HOST</code> (pub/sub; ma nincs használója) - a booker-commands <code>deploy.sh</code> a csoportok neve alapján
 oldja fel őket, lásd <a href="{{ route('admin.docs.databases') }}">{{ __('admin-docs.pages.databases.title', [], 'hu') }}</a> 5.1.
 Tartós nagy terhelésnél nem burstable node-típus ajánlott (<code>redis_*_node_type</code>).</li>
 <li><input checked disabled type="checkbox"> Redis-időkorlátok (<code>REDIS_TIMEOUT</code>, <code>REDIS_READ_TIMEOUT</code> 2 mp,
@@ -209,7 +203,7 @@ Tartós nagy terhelésnél nem burstable node-típus ajánlott (<code>redis_*_no
 kérések között megtartja a TLS-es kapcsolatot. A kapcsolatonkénti
 <code>persistent_id</code> (config/database.php) választja szét a pool-okat.</li>
 <li><input checked disabled type="checkbox"> <code>QUEUE_CONNECTION=sqs</code> - a booker-infra (<code>queue_connection</code>) és a
-production workflow alapértéke; mind az öt sor külön SQS-sor, lásd
+production workflow alapértéke; mind a négy sor külön SQS-sor, lásd
 <a href="{{ route('admin.docs.queue') }}">{{ __('admin-docs.pages.queue.title', [], 'hu') }}</a>. Visszaállás Redisre: <code>queue_connection = "redis"</code> és a
 <code>QUEUE_CONNECTION</code> repository variable.</li>
 <li><input checked disabled type="checkbox"> <strong>Queue worker konténerek</strong>: @include('admin.docs.partials.queue-groups')</li>
@@ -225,16 +219,12 @@ csúszna, és időnként kihagyna egy percet), máshol
 mérvadó, aktuális lista a <code class="doc-ref" title="routes/console.php">routes/console.php</code>):
 - <code>audit-logs:flush-s3</code> (5 percenként - enélkül az audit log SOSEM
 kerül ki S3-ra, csak Redisben pufferelődik)
-- <code>push:dispatch-pending</code> (5 másodpercenként, csak beállított
-<code>APP_REGION</code> mellett - a másik régióból érkező push-kéréseket állítja sorba,
-lásd <a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 3.5)
 - <code>errors:dispatch-to-github</code>
 (5 percenként - opcionális, lásd 1. pont "Claude auto-fix
 pipeline", <code>GITHUB_DISPATCH_TOKEN</code> nélkül no-op)
 - <code>sql-cache-admin-log:prune-logs</code>, <code>dynamodb-admin-log:prune-logs</code>,
 <code>audit-logs:prune-s3</code> (365 napnál régebbi napi partíciók), <code>model:prune</code> (a <code>ReportedError</code>/<code>LoggedEvent</code> 90 napja lezárt hibasorait - <code>ERROR_REPORTER_PRUNE_AFTER_DAYS</code> -, a lejárt <code>RefreshToken</code>
-családokat törli), <code>queue:prune-failed --hours=720</code> (30 napnál régebbi sikertelen jobok),
-<code>locations:prune-stale</code> (30 napja nem frissült helyadat) (naponta)
+családokat törli), <code>queue:prune-failed --hours=720</code> (30 napnál régebbi sikertelen jobok) (naponta)
 - <code>auth:clear-resets</code> (óránként - a lejárt jelszó-visszaállító tokenek)
 - <code>invoices:reconcile</code> (naponta - lásd 7. pont)
 - <code>suspensions:cancel-subscriptions</code> (naponta - a hosszan felfüggesztett userek előfizetését mondja le visszatérítés nélkül, lásd Felhasználó bejelentések / Felfüggesztés és előfizetés)
@@ -255,22 +245,20 @@ egy megosztott, minden szerver által elért store-nak kell lennie
 </ul>
 <h2>4. DynamoDB</h2>
 <p>AWS-oldali lépésről lépésre (IAM policy, táblák): <code class="doc-ref" title="booker-infra/AWS.md">booker-infra/AWS.md</code> 5. pont.</p>
-<p>Teljes IAM-jogosultsági lista: <a href="{{ route('admin.docs.chat') }}#s4">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 4. pont,
-<a href="{{ route('admin.docs.payment') }}#s3">{{ __('admin-docs.pages.payment.title', [], 'hu') }}</a> 3. pont.</p>
+<p>Teljes IAM-jogosultsági lista: <a href="{{ route('admin.docs.payment') }}#s3">{{ __('admin-docs.pages.payment.title', [], 'hu') }}</a> 3. pont.</p>
 <ul>
 <li><input disabled type="checkbox"> <code>DYNAMODB_CONNECTION=aws</code> (a lokál <code>local</code> helyett).</li>
 <li><input checked disabled type="checkbox"> <code>LEGAL_COMPLIANCE_ACCEPTANCE_DRIVER=dynamodb</code> - a user jogi
 elfogadásai a DynamoDB <code>legal_acceptances</code> táblájába kerülnek (írás és
 olvasás: előzmény-oldal, adatexport); az infra és a booker-commands
 minden task env-jében be van állítva. Lásd <a href="{{ route('admin.docs.databases') }}#s7">{{ __('admin-docs.pages.databases.title', [], 'hu') }}</a> 7. pont.</li>
-<li><input disabled type="checkbox"> Élesben is hozd létre a 8 táblát: <code>php artisan dynamodb:create-tables</code>
-(mind a 9 létrehozó parancsot lefuttatja, idempotens; a
+<li><input disabled type="checkbox"> Élesben is hozd létre a 6 táblát: <code>php artisan dynamodb:create-tables</code>
+(mind a 6 létrehozó parancsot lefuttatja, idempotens; a
 <code>DYNAMODB_TABLE_PREFIX</code> éles környezetben üres). Külön-külön is
 futtathatók (idempotens, ha már létezik, csak jelez és kilép):
-<code>dynamodb:create-messages-table</code>, <code>create-matches-table</code>,
-<code>create-payments-table</code>, <code>create-audit-logs-table</code>,
+<code>dynamodb:create-payments-table</code>, <code>create-audit-logs-table</code>,
 <code>create-fcm-tokens-table</code>, <code>create-legal-acceptances-table</code>,
-<code>create-notifications-table</code>, <code>create-likes-table</code>, <code>create-external-api-logs-table</code>
+<code>create-notifications-table</code>, <code>create-external-api-logs-table</code>
 (a Stripe/Billingo admin napló, TTL-lel: <code>EXTERNAL_API_LOG_RETENTION_DAYS</code>,
 alapból 7 nap; a booker-infra IAM policy-ban erre a táblára és a
 <code>day_bucket-index</code> indexére is kell <code>PutItem</code>/<code>BatchWriteItem</code>/<code>Query</code>/<code>Scan</code>/
@@ -281,9 +269,7 @@ meglévő táblákon ezt a <code>dynamodb:protect-tables</code> pótolja.</li>
 <code>Query</code>, <code>UpdateItem</code>, <code>DeleteItem</code>, <code>BatchGetItem</code>, <code>BatchWriteItem</code>,
 <code>DescribeTable</code>, <code>UpdateTimeToLive</code>, <code>UpdateContinuousBackups</code> (az
 utolsó négy, táblakezelő jog elég a táblákat létrehozó/védő
-identitásnak, lásd <code>dynamodb:create-tables</code>, <code>dynamodb:protect-tables</code>);
-ha a booker-node a Streamet is olvassa (<code>messages</code> tábla), plusz
-<code>DescribeStream</code>/<code>GetRecords</code>/<code>GetShardIterator</code>.</li>
+identitásnak, lásd <code>dynamodb:create-tables</code>, <code>dynamodb:protect-tables</code>).</li>
 <li><input disabled type="checkbox"> Minden tábla <code>PAY_PER_REQUEST</code> billing módban van - nagyon magas,
 kiszámítható forgalomnál érdemes lehet provisioned capacity +
 auto-scaling-re váltani, de csak valós forgalmi adatok alapján.</li>
@@ -294,7 +280,7 @@ auto-scaling-re váltani, de csak valós forgalmi adatok alapján.</li>
 <li><input disabled type="checkbox"> <code>AWS_BUCKET</code> (általános), <code>AWS_AUDIT_BUCKET</code> (audit log archívum, ha
 üres az <code>AWS_BUCKET</code>-et használja), <code>AWS_INVOICES_BUCKET</code> (számla PDF
 archívum, ugyanígy) - lásd <a href="{{ route('admin.docs.invoicing') }}#s11">{{ __('admin-docs.pages.invoicing.title', [], 'hu') }}</a> 11. pont.</li>
-<li><input disabled type="checkbox"> <code>AWS_EXPORTS_BUCKET</code> (GDPR adatexport fájlok, <code>s3_exports</code> disk; üresen az <code>AWS_BUCKET</code>, <code>account-exports/</code> prefix alatt - ezen a bucketen a booker-infra S3 lifecycle szabálya a letöltési határidő +7 nap után lejáratja az objektumokat). Opcionális: <code>ACCOUNT_EXPORT_RETENTION_DAYS</code> (7; ha módosítod, a booker-infra <code>account_export_retention_days</code> értékét is), <code>ACCOUNT_EXPORT_JOB_TIMEOUT</code> (120, kisebb kell legyen a queue visibility timeoutnál), <code>ACCOUNT_EXPORT_JOB_TRIES</code>, <code>ACCOUNT_EXPORT_MESSAGE_PAGE_SIZE</code>, <code>ACCOUNT_EXPORT_STALE_AFTER_MINUTES</code> (lásd a Fióktörlés oldal 1.2 szakaszát).</li>
+<li><input disabled type="checkbox"> <code>AWS_EXPORTS_BUCKET</code> (GDPR adatexport fájlok, <code>s3_exports</code> disk; üresen az <code>AWS_BUCKET</code>, <code>account-exports/</code> prefix alatt - ezen a bucketen a booker-infra S3 lifecycle szabálya a letöltési határidő +7 nap után lejáratja az objektumokat). Opcionális: <code>ACCOUNT_EXPORT_RETENTION_DAYS</code> (7; ha módosítod, a booker-infra <code>account_export_retention_days</code> értékét is), <code>ACCOUNT_EXPORT_JOB_TIMEOUT</code> (120, kisebb kell legyen a queue visibility timeoutnál), <code>ACCOUNT_EXPORT_JOB_TRIES</code>, <code>ACCOUNT_EXPORT_STALE_AFTER_MINUTES</code> (lásd a Fióktörlés oldal 1.2 szakaszát).</li>
 <li><input disabled type="checkbox"> <code>AUDIT_S3_RETENTION_DAYS</code> - üresen (vagy 0-n) hagyva 365 nap
 (<code>config/audit.php</code>): az <code>audit-logs:prune-s3</code> az egy évnél régebbi napi partíciókat törli.
 Ugyanígy működik a booker-infra <code>audit_s3_retention_days</code> mostani alapértékével (0); ott is érdemes
@@ -394,35 +380,12 @@ elérhetővé teszed.</li>
 <li><input disabled type="checkbox"> Kézi admin visszatérítés (<code>/admin/refunds</code>) - ugyanaz az
 admin-jogosultsági blokkoló vonatkozik rá, lásd 0. pont.</li>
 </ul>
-<h2>8. Chat / real-time réteg (booker-node)</h2>
-<p>Teljes lista: <a href="{{ route('admin.docs.chat') }}#s4">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 4. pont. Röviden:</p>
+<h2>8. Push-értesítések (FCM)</h2>
+<p>Real-time (websocket) réteg nincs; az értesítések FCM push-ként és a <code>GET /notifications</code> előzményből jutnak el a userhez.</p>
 <ul>
-<li><input disabled type="checkbox"> A <code>booker-node</code> (testvér-repó, real-time websocket + presence
-szolgáltatás) <strong>külön deploy</strong> - a Laravel oldal csak a hook
-pontokat (Redis pub/sub, DynamoDB Streams, belső HTTP végpont)
-biztosítja, magát a websocket szervert nem.</li>
-<li><input disabled type="checkbox"> A <code>redis.pubsub</code> kapcsolat (<code>REDIS_PUBSUB_HOST</code>) ugyanarra a Redisre
-mutasson, amit a booker-node is használ (élesben a realtime csoport - mindkét
-deploy-script így oldja fel).</li>
-<li><input disabled type="checkbox"> <code>CHAT_REALTIME_TOKEN_SECRET</code> (Laravel) == <code>WS_AUTH_SECRET</code>
-(booker-node) - enélkül a <code>/chat/realtime-token</code> 503-at ad, nincs
-online-státusz/real-time chat.</li>
-<li><input disabled type="checkbox"> <code>CHAT_INTERNAL_SECRET</code> (Laravel) == <code>LARAVEL_INTERNAL_SECRET</code>
-(booker-node) - enélkül a booker-node hibajelentése (<code>/api/internal/errors/report</code>)
-elutasított. A <code>/api/internal/*</code> végpontot hálózati szinten is csak a
-booker-node-ból érhetővé tedd (ne legyen internetről hívható).</li>
-<li><input disabled type="checkbox"> Deploy-sorrend a push-döntés átállásánál: <strong>előbb a base-saas</strong>, utána a
-booker-node. Az új Laravel a régi (pattern-feliratkozásos) node mellett nem küld
-push-t (a PUBLISH-t a régi node mindig megkapja), azt a régi node a meglévő belső
-végponttal intézi; az új node után a Laravel dönt. A két átmeneti
-<code>/api/internal/*/push-fallback</code> végpont ezután törölhető.</li>
-<li><input disabled type="checkbox"> booker-node méretezés: <code>NODE_CPU</code>/<code>NODE_MEMORY</code>/<code>NODE_WS_MAX_CONNECTIONS</code>
-repository variable (booker-node repó), autoscaling CPU-ra és a nyitott websocketek
-taskonkénti átlagára (booker-infra <code>booker_node_max_count</code>,
-<code>booker_node_connections_per_task_target</code>).</li>
-<li><input disabled type="checkbox"> Éles domainen a booker-node websocketjét (<code>/ws</code>) a Laravel-lel
-<strong>azonos origin alá</strong> reverse-proxyold (nginx <code>location /ws {...}</code>
-+ <code>wss://</code>) - elkerüli a mixed-content problémát HTTPS oldalon.</li>
+<li><input disabled type="checkbox"> <code>INTERNAL_SERVICE_SECRET</code>: a külső szolgáltatások (pl. egy Node-szolgáltatás) hibajelentő végpontjának
+(<code>POST /api/internal/errors/report</code>, <code>internal.secret</code> middleware) közös titka. A <code>/api/internal/*</code> végpontot hálózati
+szinten is csak a külső szolgáltatásból érhetővé tedd (ne legyen internetről hívható).</li>
 <li><input disabled type="checkbox"> Push (Firebase/FCM): hozz létre Firebase projektet,
 <code>FIREBASE_CREDENTIALS</code> (service-account JSON, <strong>ne kerüljön
 verziókezelésbe</strong>) + böngésző oldali <code>VITE_FIREBASE_*</code> +
@@ -453,21 +416,7 @@ van a user "kizárva" az új régióból egy régióváltás után
 (<code>EnsureRegionSwitchCooldown</code> middleware, "impossible travel" védelem).</li>
 <li><input disabled type="checkbox"> Mindkét deploymentnek ismernie kell a MÁSIK régió Redis-elérését is
 (<code>REDIS_EU_*</code> a US deploymentnek, <code>REDIS_US_*</code> az EU deploymentnek) -
-lásd <a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 1.4 pont, ez nélkül a cross-region
-chat-badge/pub-sub esemény nem jut el a másik adatközpont real-time
-rétegéhez.</li>
-<li><input disabled type="checkbox"> Ugyanígy mindkét deploymentnek ismernie kell a MÁSIK régió DynamoDB
-<code>messages</code> táblájának elérését is (<code>DYNAMODB_EU_KEY</code>/<code>_SECRET</code>/<code>_REGION</code>
-a US deploymentnek, <code>DYNAMODB_US_KEY</code>/<code>_SECRET</code>/<code>_REGION</code> az EU
-deploymentnek) - lásd <a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 1.5 pont. Ez a
-hitelesítő adat egy, a MÁSIK régió saját <code>messages</code> táblájára
-korlátozott jogú IAM userhez tartozik (nem a futó ECS task role-ja) -
-a tényleges csere a két stack között (ahogy a fenti Redis
-hitelesítő adatoké is) <strong>manuális, egyszeri lépés</strong>.</li>
-<li><input disabled type="checkbox"> <code>queue:work</code> a <code>queue-worker</code> szolgáltatáson figyelje a
-<code>cross-region-messages</code> queue-t is (az éles worker-task <code>default,cross-region-messages</code> konténere, lásd 3. pont) -
-enélkül a cross-region üzenetek MÁSODIK (címzett-oldali) írása sosem
-fut le, lásd <code>App\Jobs\WriteCrossRegionMessageJob</code>.</li>
+ez nélkül az értesítések olvasatlan-számlálójának törlése nem éri el a másik adatközpont Redisét.</li>
 <li><input disabled type="checkbox"> <code>APP_PRIMARY_REGION</code> (pl. <code>EU</code>) minden deploymentben: az ütemezett feladatok, amik a közös MySQL-t érintenek vagy e-mailt/GitHub-issue-t küldenek, csak az elsődleges régióban futnak (<code class="doc-ref" title="routes/console.php">routes/console.php</code>). Üresen minden régió mindent futtat.</li>
 <li><input disabled type="checkbox"> <code>CACHE_INVALIDATION_REPLICATE_TO</code>: a TÖBBI régió cache-Redis kapcsolata (<code>region_us_cache</code> az EU deploymentben, <code>region_eu_cache</code> a US-ben), hogy egy felfüggesztés, jogi dokumentum- vagy GYIK-módosítás a másik régió cache-éből is törlődjön (<code>App\Support\CrossRegionCache</code>). A host a <code>REDIS_EU_HOST</code>/<code>REDIS_US_HOST</code> (külön cache-hoston <code>REDIS_*_CACHE_HOST</code>), a jelszó a meglévő <code>REDIS_*_PASSWORD</code>. A konténerenkénti helyi cache (~30 mp) nem üríthető távolról.</li>
 <li><input disabled type="checkbox"> S3 és e-mail: <code>AWS_S3_REGION</code> és <code>AWS_SES_REGION</code> a másodlagos régióban az ELSŐDLEGES régióra állítva (a fájl-útvonalak a közös MySQL-ben vannak, ezért minden régió az elsődleges bucketjeit használja; a SES-identitás is ott van). Üresen az <code>AWS_DEFAULT_REGION</code>.</li>
@@ -490,7 +439,6 @@ azt itt, az <a href="{{ route('admin.docs.invoicing') }}">{{ __('admin-docs.page
 <li><strong>Jogi megfelelőség</strong>: <code>legal_documents</code>/<code>legal_regions</code>/<code>legal_countries</code>/
 <code>legal_acceptances</code> táblák, <code>LegalComplianceServiceProvider</code> - régiónkénti
 jogi dokumentum-verziózás, seedelése <code>LegalComplianceSeeder</code>-rel történik.</li>
-<li><strong>QR-kód alapú meghívás</strong> (<code>QrController</code>, <code>qr.invite</code>/<code>qr.accept</code> route-ok).</li>
 </ul>
 <h2>12. Gyors deploy-ellenőrzőlista (sorrend)</h2>
 <ol>
@@ -519,11 +467,11 @@ táblát nem érinti); a már meglévő táblák törlésvédelmét/PITR-jét a
 <li>Queue worker(ek) elindítva/felügyelve (3. pont).</li>
 <li>Scheduler cron belépési pont fut (3. pont) - ellenőrizd, hogy az
 <code>invoices:reconcile</code> és <code>audit-logs:flush-s3</code> ténylegesen lefut(ott).</li>
-<li>Stripe webhook + Customer Portal + booker-node secretek szinkronban
+<li>Stripe webhook + Customer Portal + a belső szolgáltatás-titok szinkronban
 (6., 8. pont).</li>
 <li><code>MAIL_MAILER</code> beállítva (0. pont), a dummy egyszeri fizetés kikapcsolva.</li>
 <li>Egy óvatos, korlátozott éles teszt-tranzakció (fizetés → számla →
-audit log → chat üzenet) végigfuttatva, mielőtt teljes forgalmat
+audit log → push-értesítés) végigfuttatva, mielőtt teljes forgalmat
 engedsz rá.</li>
 </ol>
 <h2>13. AWS költség vs. Stripe-bevétel riport (opcionális)</h2>

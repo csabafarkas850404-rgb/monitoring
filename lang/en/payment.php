@@ -61,18 +61,10 @@ return [
     'per_month' => 'month',
 
     'plans' => [
-        'like_limit' => ':count likes per month',
-        'like_limit_unlimited' => 'Unlimited likes',
-    ],
-
-    'event_invites' => [
-        'title' => 'Event invites',
-        'intro' => 'Invite someone to an event via a QR code - the limit below applies both ways: it caps how many people you can invite, and how many events you can be invited to.',
-        'invite_limit' => ':count invites per month',
-        'invite_limit_unlimited' => 'Unlimited invites per month',
-        'daily_invite_limit' => 'max. :count per day',
-        'usage_sent' => 'Sent: :today today / :month this month',
-        'usage_received' => 'Received: :today today / :month this month',
+        'description_free' => 'The basic features.',
+        'description_standard' => 'Higher limits and additional features.',
+        'description_premium' => 'Even higher limits.',
+        'description_platinum' => 'The highest limits and every feature.',
     ],
 
     'type_labels' => [

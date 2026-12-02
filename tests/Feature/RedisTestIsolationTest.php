@@ -19,11 +19,4 @@ class RedisTestIsolationTest extends TestCase
         $this->assertNotContains((string) config('database.redis.pubsub.database'), $devAndDuskDatabases);
         $this->assertNotContains((string) config('database.redis.cache.database'), $devAndDuskDatabases);
     }
-
-    public function test_tests_publish_on_test_only_channels(): void
-    {
-        $this->assertStringStartsWith('test:', config('chat.notify_channel_prefix'));
-        $this->assertStringStartsWith('test:', config('notifications.notify_channel_prefix'));
-        $this->assertStringStartsWith('test:', config('presence.events_channel'));
-    }
 }

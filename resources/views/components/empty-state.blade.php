@@ -1,6 +1,5 @@
 {{--
     Üres állapot: ikon egy lágy körben, (opcionális) cím, magyarázó szöveg és (opcionális) fő művelet a slotban.
-    A JS-ben rajzolt rácsok (discover/matches) ugyanezt a markupot építik (resources/js/grid-empty-state.js).
     Stílus: resources/sass/_empty-state.scss.
 
     :icon  - Bootstrap Icons név (pl. 'inbox')

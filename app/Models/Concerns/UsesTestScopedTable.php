@@ -8,13 +8,10 @@ namespace App\Models\Concerns;
  * táblanevéhez, hogy a tesztek FIZIKAILAG külön táblát használjanak, akkor
  * is, ha a kapcsolat ugyanarra az adatbázisra mutat, mint a dev környezet.
  *
- * Két helyen kell: a DynamoDB-modelleken (lásd UsesTestScopedDynamoTable - a
- * DynamoDB Local -sharedDb módja miatt) és a "locations" Postgres kapcsolat
- * App\Models\UserLocation modelljén - a phpunit.xml ezt a kapcsolatot nem
- * irányítja át (ellentétben a MySQL-lel, ami tesztben in-memory SQLite),
- * így enélkül a tesztek a dev user_locations táblát írták/törölték, és egy
- * közben beérkező dev helyzet-heartbeat a discover-tesztek eredményét is
- * elrontotta.
+ * A DynamoDB-modelleken kell (lásd UsesTestScopedDynamoTable - a DynamoDB
+ * Local -sharedDb módja miatt): a phpunit.xml a DynamoDB-t nem irányítja át
+ * (ellentétben a MySQL-lel, ami tesztben in-memory SQLite), így enélkül a
+ * tesztek a dev táblákat írták/törölték.
  *
  * A Dusk azért kap a PHPUnittól is külön táblákat, mert minden teszt előtt
  * teljesen kiüríti őket (a MySQL-truncate után az ID-k 1-től indulnak újra,

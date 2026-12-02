@@ -26,7 +26,7 @@ return [
         'feature_3_title' => 'Consectetur elit',
         'feature_3_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
         'cta_title' => 'Lorem ipsum dolor sit amet?',
-        'cta_discover' => 'Weiter zu Entdecken',
+        'cta_home' => 'Weiter zur Startseite',
     ],
 
 ];

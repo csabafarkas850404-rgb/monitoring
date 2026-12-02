@@ -2,7 +2,7 @@
 <h2>Üzleti leírás</h2>
 
 <h3>Mire jó</h3>
-<p>A DynamoDB-napló azt mutatja meg, hogy egy oldalbetöltés vagy API-kérés során az alkalmazás milyen DynamoDB-műveleteket (olvasás, írás, keresés, törlés) hajtott végre, melyik táblán, mennyi ideig tartott, és hibázott-e. A DynamoDB-t a chat, a fizetési napló, a hozzájárulások, az értesítések és még több funkció használja, a használata pedig költségtényező (olvasási/írási egységek) - ezért érdemes tudni, melyik kérés hány műveletet generál.</p>
+<p>A DynamoDB-napló azt mutatja meg, hogy egy oldalbetöltés vagy API-kérés során az alkalmazás milyen DynamoDB-műveleteket (olvasás, írás, keresés, törlés) hajtott végre, melyik táblán, mennyi ideig tartott, és hibázott-e. A DynamoDB-t a fizetési napló, a hozzájárulások, az értesítések és még több funkció használja, a használata pedig költségtényező (olvasási/írási egységek) - ezért érdemes tudni, melyik kérés hány műveletet generál.</p>
 
 <h3>Mikor kell használni</h3>
 <ul>

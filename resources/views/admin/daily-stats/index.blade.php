@@ -108,10 +108,6 @@
                         </div>
                     </div>
                     <div class="col-6 col-md-3">
-                        <div class="fs-4">{{ number_format($summary['matches_count'], 0, ',', ' ') }}</div>
-                        <div class="text-muted small">{{ __('admin.daily_stats.matches_count') }}</div>
-                    </div>
-                    <div class="col-6 col-md-3">
                         <div class="fs-4">{{ number_format($summary['account_deletions'], 0, ',', ' ') }}</div>
                         <div class="text-muted small">{{ __('admin.daily_stats.account_deletions') }}</div>
                     </div>
@@ -246,7 +242,6 @@
                         <th scope="col">{{ __('admin.daily_stats.date') }}</th>
                         <th scope="col">{{ __('admin.daily_stats.new_registrations') }}</th>
                         <th scope="col">{{ __('admin.daily_stats.logins') }}</th>
-                        <th scope="col">{{ __('admin.daily_stats.matches_count') }}</th>
                         <th scope="col">{{ __('admin.daily_stats.account_deletions') }}</th>
                         <th scope="col">{{ __('admin.daily_stats.payments') }}</th>
                     </tr>
@@ -260,7 +255,6 @@
                                 {{ number_format($stat->login_count, 0, ',', ' ') }}
                                 <span class="text-muted small">({{ __('admin.daily_stats.unique_users', ['count' => number_format($stat->unique_login_users, 0, ',', ' ')]) }})</span>
                             </td>
-                            <td class="text-end">{{ number_format($stat->matches_count, 0, ',', ' ') }}</td>
                             <td class="text-end">{{ number_format($stat->account_deletions, 0, ',', ' ') }}</td>
                             <td>
                                 <x-admin-payments-by-currency :data="$stat->payments_by_currency ?? []" badge-class="bg-success d-block d-md-inline-block mb-1" />

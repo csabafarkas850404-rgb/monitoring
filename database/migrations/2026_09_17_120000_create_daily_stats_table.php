@@ -20,7 +20,6 @@ return new class extends Migration
             $table->unsignedInteger('new_registrations')->default(0);
             $table->unsignedInteger('login_count')->default(0);
             $table->unsignedInteger('unique_login_users')->default(0);
-            $table->unsignedInteger('matches_count')->default(0);
             $table->unsignedInteger('account_deletions')->default(0);
             $table->json('payments_by_currency')->nullable();
             $table->timestamps();

@@ -17,7 +17,7 @@ class SetSecurityHeadersTest extends TestCase
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->assertHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=()');
+        $response->assertHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
         $response->assertHeaderMissing('Strict-Transport-Security');
     }
 

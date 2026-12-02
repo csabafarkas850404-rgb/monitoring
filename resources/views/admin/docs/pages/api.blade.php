@@ -12,7 +12,7 @@ minimum appverzió (lásd lent) ki nem szorítja.</li>
 A védett végpontok <code>jwt.auth</code> (adatbázis és Redis nélkül) vagy <code>JwtAuthMiddleware::strict()</code> (+1 Redis EXISTS: fiók,
 személyes adat) middleware-t kapnak, a middleware mindig a route-on van.</li>
 <li><strong>Fizetés nincs az appban:</strong> az API nem ad vissza árat, checkout-, Stripe-portál- vagy vásárlási linket; a csomag csak olvasható.
-A csomaghoz kötött hibák csak hibakódot adnak (pl. <code>plan_required</code>), linket nem.</li>
+Az üzleti hibák csak hibakódot adnak, linket nem.</li>
 <li><strong>Válaszok:</strong> API Resource osztályok (<code>App\Http\Resources</code>), ISO 8601 dátumok, a lapozható listák kurzorral.</li>
 <li><strong>Részleges user csapda:</strong> a <code>jwt.auth</code> által beállított user (<code>JwtService::userFromClaims()</code>) csak az
 <code>id</code>, <code>name</code>, <code>email</code>, <code>role</code>, <code>locale</code> és <code>email_verified_at</code> mezőket tartalmazza; a
@@ -102,9 +102,9 @@ Az app a tokent az <code>X-Firebase-AppCheck</code> fejlécben küldi. Az ellen�
 <p>A bejelentkezett végpontokon előbb a hitelesítés (és a megerősítés) dönt, az App Check utána jön. A meglévő IP- és e-mail-cím szerinti korlátok változatlanok. A sorrendet a Laravel middleware-prioritása adja: az IP-nkénti korlát (<code>throttle</code>, <code>throttle.light</code>) az App Check ELŐTT fut, így a Turnstile-tartalék és a replay-ellenőrzés külső hívásai IP-nként korlátosak maradnak (cserébe az elutasított botkérés is a közös, NAT-os IP keretébe számít); az e-mail-címenkénti <code>throttle.email</code> az App Check UTÁN, hogy egy hitelesítetlen bot ne zárhassa ki a cím tulajdonosát (pl. a jelszó-visszaállításból). A sorrendet teszt rögzíti (<code class="doc-ref" title="tests/Feature/Api/AppCheckMiddlewareTest.php">AppCheckMiddlewareTest</code>). A számmal megadott korlátok (<code>max,perc,előtag</code>) mind <code>throttle.light</code>-ot használnak (fix ablak, egyetlen Redis-kör; <code>X-RateLimit-*</code> fejléc nincs, a 429 <code>Retry-After</code> fejléce megmarad); a standard <code>throttle:&lt;név&gt;</code> csak a névvel hivatkozott limitereken (<code>api-login</code>, <code>api-refresh</code>, <code>api-social</code>) maradt, ahol a kliens a fejlécekből is dolgozhat.</p>
 <p><strong>Bevezetési terv.</strong> (1) Firebase konzol, App Check: az Android app regisztrálása Play Integrity-vel, az iOS appé App Attesttel (DeviceCheck tartalékkal); (2) az App Check SDK az appokba, a token az <code>X-Firebase-AppCheck</code> fejlécben (a <code>consume</code> végpontokhoz limited-use token); (3) a szerveren <code>MOBILE_APP_CHECK_APP_IDS</code> kitöltése, <code>MOBILE_APP_CHECK_MODE=report</code>, és a hibajelentő figyelése, amíg a hiányzó/érvénytelen jelentések el nem fogynak; (4) a boltokba kikerült, App Check-es buildekre állított <code>MOBILE_*_MINIMUM_VERSION</code> mellett <code>MOBILE_APP_CHECK_MODE=enforce</code>. Az <code>off</code> és <code>report</code> között bármikor lehet váltani, visszaváltás <code>enforce</code>-ból sürgős esetben <code>report</code>-ra.</p>
 <h3>JSON-only törzs (<code>RequireJsonBody</code>)</h3>
-<p>Az <code>api</code> csoport minden írási kérése (POST/PUT/PATCH/DELETE), amelynek van bemenete (törzs vagy query string), csak <code>application/json</code> (vagy <code>*+json</code>) tartalomtípussal mehet, különben <strong>415 <code>unsupported_media_type</code></strong>. Ez zárja ki a böngészős &bdquo;simple request&rdquo;-eket (egy idegen oldalról, preflight nélkül küldhető űrlap-kódolt POST): az API-ra idegen oldal látogatói böngészőjéből nem lehet hitelesítő adatokat próbálgatni vagy SMS-t, e-mailt küldetni. Egyetlen, névvel felvett kivétel a <code>POST /api/v1/profile/avatar</code> (<code>multipart/form-data</code>; a <code>RequireJsonBody::MULTIPART_ROUTES</code> listája): ehhez JWT kell az <code>Authorization</code> fejlécben, amit egy idegen oldal nem küldhet. A booker-node <code>/api/internal/*</code> hívásai JSON-t küldenek, azokat ez nem érinti.</p>
+<p>Az <code>api</code> csoport minden írási kérése (POST/PUT/PATCH/DELETE), amelynek van bemenete (törzs vagy query string), csak <code>application/json</code> (vagy <code>*+json</code>) tartalomtípussal mehet, különben <strong>415 <code>unsupported_media_type</code></strong>. Ez zárja ki a böngészős &bdquo;simple request&rdquo;-eket (egy idegen oldalról, preflight nélkül küldhető űrlap-kódolt POST): az API-ra idegen oldal látogatói böngészőjéből nem lehet hitelesítő adatokat próbálgatni vagy SMS-t, e-mailt küldetni. Egyetlen, névvel felvett kivétel a <code>POST /api/v1/profile/avatar</code> (<code>multipart/form-data</code>; a <code>RequireJsonBody::MULTIPART_ROUTES</code> listája): ehhez JWT kell az <code>Authorization</code> fejlécben, amit egy idegen oldal nem küldhet. </p>
 <h3>CORS</h3>
-<p>A <code>config/cors.php</code> <code>paths</code> listája üres: <strong>egyetlen útvonalra sincs CORS-engedély</strong>, a válaszok nem kapnak <code>Access-Control-*</code> fejlécet. A webes felület same-origin hív, a natív appok nem használnak CORS-t, a booker-node és a Stripe szerver-szerver hív. Ha valaha külső böngészős kliens kell, csak a konkrét útvonal és a konkrét származás vehető fel, soha <code>*</code>.</p>
+<p>A <code>config/cors.php</code> <code>paths</code> listája üres: <strong>egyetlen útvonalra sincs CORS-engedély</strong>, a válaszok nem kapnak <code>Access-Control-*</code> fejlécet. A webes felület same-origin hív, a natív appok nem használnak CORS-t, a Stripe szerver-szerver hív. Ha valaha külső böngészős kliens kell, csak a konkrét útvonal és a konkrét származás vehető fel, soha <code>*</code>.</p>
 
 <h2>3. Hibaformátum és hibakódok</h2>
 <p>Minden <code>api/*</code> kérés hibája egységes JSON (<code>App\Support\ApiErrorResponse</code>, a <code>bootstrap/app.php</code> exception-renderelője;
@@ -126,7 +126,8 @@ A hibák továbbra is eljutnak az error-reporterhez (csak a renderelés változo
 <tr><td>403</td><td><code>account_suspended</code>, <code>email_not_verified</code>, <code>region_switch_cooldown</code>, <code>region_check_required</code>, <code>legal_acceptance_required</code>, <code>profile_incomplete</code></td><td>A hozzáférési kapuk (lásd lent). A belépésnél (<code>POST /api/v1/auth/login</code>) <code>account_suspended</code>, <code>email_not_verified</code> és <code>mfa_required</code> (admin fiók) is előfordul.</td></tr>
 <tr><td>401, 403, 409, 410, 503</td><td><code>invalid_social_token</code> (401), <code>email_not_allowed</code> (403), <code>invalid_verification_link</code> (403), <code>social_email_taken</code> (409), <code>registration_expired</code> (410), <code>social_provider_unavailable</code> (503)</td><td>A 3. fázis végpontjai (regisztráció, aktiválás, közösségi belépés), lásd az 5/c pontot.</td></tr>
 <tr><td>403, 409, 410, 429, 502</td><td><code>confirmation_required</code> (403), <code>invalid_login_link</code> (403), <code>phone_reconfirm_unavailable</code> (403), <code>phone_taken</code> (409), <code>last_sign_in_method</code> (409), <code>challenge_expired</code> (410), <code>resend_wait</code> (429), <code>sms_daily_limit</code> (429), <code>confirmation_locked</code> (429), <code>subscription_cancellation_failed</code> (502), <code>apple_revocation_failed</code> (502), <code>account_deletion_failed</code> (500)</td><td>A 4. fázis végpontjai (SMS-es és linkes belépés, megerősítés, fióktörlés, telefonszám), lásd az 5/d pontot. A <code>resend_wait</code> és a <code>confirmation_locked</code> <code>Retry-After</code> fejléccel és <code>retry_after</code> (másodperc) mezővel jön.</td></tr>
-<tr><td>403, 409, 422</td><td><code>plan_required</code> (403), <code>like_quota_exceeded</code> (403), <code>match_not_allowed</code> (403), <code>report_not_allowed</code> (403), <code>already_matched</code> (409), <code>cannot_match_self</code> (422), <code>cannot_block_self</code> (422), <code>cannot_report_self</code> (422)</td><td>Az 5. fázis végpontjai (profil, felfedezés, match, hely, biztonság), lásd az 5/e pontot. A <code>plan_required</code> és a <code>like_quota_exceeded</code> link nélküli: az appban nincs fizetés. A <code>like_quota_exceeded</code> válaszában a <code>like_quota</code> (<code>limit</code>, <code>used</code>, <code>remaining</code>, <code>resets_at</code>).</td></tr>
+<tr><td>409, 422</td><td><code>cannot_block_self</code> (422), <code>cannot_report_self</code> (422), <code>last_sign_in_method</code> (409), <code>marketing_consent_unavailable</code> (409), <code>social_account_taken</code> (409), <code>social_provider_already_linked</code> (409)</td><td>A funkció-végpontok (profil, biztonság, fiók) üzleti hibái, lásd az 5/e és 5/f pontot. Az <code>App\Exceptions\ApiFeatureException</code> rendereli; csomaghoz kötött hiba nincs, és az appban nincs fizetés, ezért link sincs.</td></tr>
+</tr>
 <tr><td>403</td><td><code>forbidden</code></td><td>Egyéb tiltás (policy, a végpont saját szabálya).</td></tr>
 <tr><td>404</td><td><code>not_found</code></td><td>Ismeretlen útvonal vagy nem létező erőforrás (a <code>ModelNotFoundException</code> is).</td></tr>
 <tr><td>403</td><td><code>app_check_failed</code></td><td>Az eszköz-hitelesítés (App Check) hiányzik, érvénytelen vagy nem ellenőrizhető, <code>enforce</code> módban (lásd a 2/a. fejezetet). Az app frissítsen, a Turnstile-tartalék felajánlható.</td></tr>
@@ -186,7 +187,7 @@ az app ezekkel jut el odáig, hogy a kapu hibakódját egyáltalán lássa. Az a
 <td><code>GET /api/v1/app/config</code></td>
 <td><code>api.v1.app.config</code></td>
 <td>nincs (publikus)</td>
-<td><code>throttle.light:60,1</code> (mint a hasonló webes olvasó-végpont, a <code>GET /location/cities</code>)</td>
+<td><code>throttle.light:60,1</code> </td>
 <td>Az app indulási konfigurációja: platformonként <code>minimum_version</code>, <code>latest_version</code>, <code>store_url</code> (üres: <code>null</code>); <code>login_methods</code> (<code>password</code>, <code>email_link</code>, <code>sms</code>, <code>google</code>, <code>facebook</code>, <code>apple</code>: a <code>config/login.php</code> kapcsolóiból és a mobilappra érvényes feltételekből, <code>LoginMethods::isEnabledForApp()</code>: Google - van natív vagy webes kliens-azonosító, Facebook - app-azonosító és -titok, Apple - Bundle ID és aláíró kulcs); <code>locales</code> és <code>default_locale</code>; <code>urls</code> (webes URL-ek): <code>terms</code> (ÁSZF), <code>privacy_policy</code>, <code>support</code>, <code>appeal</code> (a felfüggesztett user nem kap tokent, ezért a fellebbezéshez a webre kell küldeni), <code>impressum</code>. Nincs benne ár, vásárlási vagy előfizetés-kezelő link (az App Store / Google Play a vásárlásra mutató külső linket kifogásolhatja). Nyilvános cache-fejléc (<code>max-age=60</code>), adatbázis-lekérdezés nélkül.</td>
 </tr>
 <tr>
@@ -278,7 +279,7 @@ az app ezekkel jut el odáig, hogy a kapu hibakódját egyáltalán lássa. Az a
 <td><code>api.v1.auth.phone.complete</code></td>
 <td>a <code>registration_token</code></td>
 <td><code>throttle.light:5,1</code> (mint a webes <code>/register/phone/complete</code>)</td>
-<td>A telefonos regisztráció befejezése: <code>registration_token</code> + a webes űrlap mezői (<code>name</code>, <code>email</code>, <code>birthdate</code>, <code>gender</code>, <code>country_code</code>, jogi mezők). 201 <code>verification_required</code> <code>activation_token</code>-nel, token-pár nélkül.</td>
+<td>A telefonos regisztráció befejezése: <code>registration_token</code> + a webes űrlap mezői (<code>name</code>, <code>email</code>, <code>birthdate</code>, <code>country_code</code>, jogi mezők). 201 <code>verification_required</code> <code>activation_token</code>-nel, token-pár nélkül.</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/auth/link/send</code></td>
@@ -365,13 +366,6 @@ az app ezekkel jut el odáig, hogy a kapu hibakódját egyáltalán lássa. Az a
 <td>A token claimjeiből a user alapadatai (<code>CurrentUserResource</code>, adatbázis nélkül).</td>
 </tr>
 <tr>
-<td><code>GET /api/v1/realtime/token</code></td>
-<td><code>api.v1.realtime.token</code></td>
-<td>strict + <code>api.gates</code> (a profil-kapu nélkül)</td>
-<td><code>throttle.light:30,1</code> (mint a webes <code>GET /chat/realtime-token</code>)</td>
-<td>A booker-node websocket-belépője: <code>{token, expires_at, ws_url}</code> (<code>RealtimeTokenResource</code>, <code>Cache-Control: no-store</code>). Ugyanaz a logika, mint a webes végponté (<code>RealtimeSessionService</code>): a token kiadása és a matchelt partnerek presence-listájának (<code>watchable</code>) frissítése; a token aláírt <code>client</code> claimje <code>app</code> (a webes végponté <code>web</code>): ebből tudja a booker-node, hogy az app-csatornákra iratkoztassa a kapcsolatot (lásd az <code>app_state</code> üzenetet az 5/a pontban); a presence-írás hibája nem akadályozza a kiadást. Ha a real-time réteg nincs beállítva: 503, <code>error: realtime_unavailable</code> (az app HTTP-pollozásra vált). A webhez hasonlóan a profilkitöltést nem kéri.</td>
-</tr>
-<tr>
 <td><code>POST /api/v1/devices/push-token</code></td>
 <td><code>api.v1.devices.push-token.store</code></td>
 <td>strict + <code>api.gates</code> (a profil-kapu nélkül)</td>
@@ -389,13 +383,12 @@ az app ezekkel jut el odáig, hogy a kapu hibakódját egyáltalán lássa. Az a
 </table></div>
 
 <h2>5/a. Push-értesítések (FCM)</h2>
-<p>A push <strong>kliens-osztályonként</strong> (web / app) akkor megy ki, ha az esemény az osztály számára élőben (websocketen) nem jutott el, és az osztály nem pollozó-online
-(<code>OfflinePushDispatcher</code>, lásd a <a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> oldal 3.5 pontját). Az app osztályának
-csak az <strong>előtérben</strong> lévő app számít élőnek: egy nyitva felejtett böngészőlap tehát nem nyomja el a telefon pushát, a háttérbe tett app pedig a sajátját nem
-(lásd lent az <code>app_state</code> websocket-üzenetet); a küldést az <code>external</code> queue
-<code>SendChatPushJob</code>/<code>SendNotificationPushJob</code> jobja végzi a <code>PushNotificationService</code>-szel. A címzett tokenjei <strong>platformonként
+<p>Az értesítés létrehozásakor (<code>UserNotificationService</code>) a Laravel, ha az FCM be van állítva
+(<code>PushNotificationService::isConfigured()</code>), a <code>SendNotificationPushJob</code>-ot az <code>external</code> queue-ra teszi, és a
+<code>PushNotificationService</code> küldi ki. A címzett tokenjei <strong>platformonként
 csoportosítva</strong> kapnak külön multicastot, a platformnak megfelelő csomagolással (az egyik platform hibája nem akadályozza a többit; az érvénytelen/ismeretlen
-tokeneket a küldés törli). A platform nélküli (régi) token webesnek számít.</p>
+tokeneket a küldés törli). A platform nélküli (régi) token webesnek számít. Real-time (websocket) réteg nincs: minden értesítés pushként is kimegy, az app a
+<code>GET /notifications</code> és <code>GET /unread-counts</code> végpontokról szinkronizál.</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>
@@ -405,26 +398,16 @@ tokeneket a küldés törli). A platform nélküli (régi) token webesnek szám�
 </thead>
 <tbody>
 <tr><td><code>web</code></td><td><code>WebPushConfig</code> (magas sürgősség); a <code>data</code>-ban az <code>url</code> is (a böngésző erre navigál).</td></tr>
-<tr><td><code>android</code></td><td><code>AndroidConfig</code>: chatnél magas, egyébként normál prioritás; <code>notification.channel_id</code> a configból (<code>services.firebase.android_channels</code>: <code>chat</code> és <code>default</code>); chatnél a <code>match_id</code> a <code>collapse_key</code> és a <code>notification.tag</code> (a beszélgetés értesítései egymást váltják).</td></tr>
-<tr><td><code>ios</code></td><td><code>ApnsConfig</code>: <code>apns-priority: 10</code>, alapértelmezett hang; <code>thread-id</code> (chatnél a <code>match_id</code>, egyébként az értesítés típusa) és chatnél <code>apns-collapse-id</code> = <code>match_id</code>; <code>badge</code>, lásd lent.</td></tr>
+<tr><td><code>android</code></td><td><code>AndroidConfig</code>: normál prioritás; <code>notification.channel_id</code> a configból (<code>services.firebase.android_channels.default</code>).</td></tr>
+<tr><td><code>ios</code></td><td><code>ApnsConfig</code>: <code>apns-priority: 10</code>, alapértelmezett hang; <code>thread-id</code> (az értesítés típusa); <code>badge</code>, lásd lent.</td></tr>
 </tbody>
 </table></div>
-<p><strong>A <code>data</code> app-semleges</strong> (csupa string): új üzenetnél <code>type=new_message</code>, <code>match_id</code>, <code>sender_id</code>; egyéb értesítésnél
-<code>type</code> (az értesítés típusa, pl. <code>new_match</code>, <code>admin_message</code>) és <code>notification_id</code> (a <code>notifications</code> tábla <code>sort_key</code>-je).
+<p><strong>A <code>data</code> app-semleges</strong> (csupa string): <code>type</code> (az értesítés típusa, pl. <code>admin_message</code>) és <code>notification_id</code> (a <code>notifications</code> tábla <code>sort_key</code>-je).
 Az <code>url</code> csak a webes tokenekhez kerül; a natív app a típusból és az azonosítókból navigál.</p>
-<p><strong>iOS-badge:</strong> az ikonra a <em>chat-olvasatlan + értesítés-olvasatlan</em> összeg kerül (<code>UnreadCountsService</code>, ugyanaz az MGET, mint a webes
-<code>GET /unread-counts</code>). Olcsó: a chat-számláló a küldéskor már frissült (egy Redis-olvasás), az értesítés-számláló hiányakor egyetlen DynamoDB Query számolja újra és
+<p><strong>iOS-badge:</strong> az ikonra az <em>olvasatlan értesítések</em> száma kerül (<code>UnreadCountsService</code>, ugyanaz az érték, mint a webes
+<code>GET /unread-counts</code> <code>notifications</code> mezője). Olcsó: a számláló cache-ből jön, hiányakor egyetlen DynamoDB Query számolja újra és
 cache-eli. Csak iOS-tokennel rendelkező címzettnél, a háttérben (queue) fut; hiba esetén badge nélkül megy a push. Kikapcsolható: <code>FIREBASE_IOS_BADGE=false</code>.
-A beszélgetésenkénti összevonás (<code>chat.push_coalesce_seconds</code>) miatt az ablakon belüli további üzenetnél nincs új push, így a badge az app megnyitásáig az első push
-értékén maradhat; az app megnyitáskor úgyis a <code>GET /unread-counts</code>-ot kérdezi, és ő állítja a badge-et.</p>
-<p><strong>Előtér/háttér jelzés (websocket).</strong> A booker-node websocketjén (<code>ws_url</code>, <code>?token=</code> a <code>GET /realtime/token</code> válaszából) az app két üzenetet használ:
-<code>{"type":"app_state","state":"background"}</code> (az app háttérbe kerül) és <code>{"type":"app_state","state":"foreground"}</code> (visszatér); kapcsolódáskor alapból előtérben van.
-Háttérben a szerver leiratkoztatja az app-csatornákról (a socket nyitva maradhat), így az esemény a telefonra pushként megy; előtérbe váltáskor visszairatkoztatja, és
-<code>{"type":"app_state_ack","state":"foreground"}</code>-tal visszaigazolja. Az <strong>ack után</strong> az app szinkronizáljon a REST-ről (chat <code>?after=</code>, <code>GET /notifications</code>,
-<code>GET /unread-counts</code>) a háttérben kapott eseményekért. Az állapotot a háttérbe váltáskor azonnal el kell küldeni (iOS-en a felfüggesztés előtti rövid ablakban); ha a jelzés
-elmarad, a szerver ping/pong észlelése (kb. 30-60 mp) bontja a kapcsolatot, és a push addig is elmaradhat. Webes kapcsolat az <code>app_state</code>-et hibával utasítja el. A döntés osztályonkénti,
-nem eszközönkénti: két telefon közül az egyik előtérben marad, akkor a másik sem kap pusht. Aktív webes kliens mellett a telefon alapból kap pusht
-(<code>PUSH_MOBILE_WHEN_WEB_ACTIVE=false</code> kikapcsolja).</p>
+Az app megnyitáskor úgyis a <code>GET /unread-counts</code>-ot kérdezi, és ő állítja a badge-et.</p>
 
 <h2>5/b. Mélylinkek (Universal Links / App Links)</h2>
 <p>Két publikus, session és süti nélküli, átirányítás nélküli JSON-fájl (<code>WellKnownController</code>; a <code>web</code> middleware-csoport egésze lemarad róluk,
@@ -443,7 +426,7 @@ nem eszközönkénti: két telefon közül az egyik előtérben marad, akkor a m
 </tbody>
 </table></div>
 <p>Az appnak átadott útvonalak (<code>config/mobile.php</code> <code>deep_links.paths</code>): <code>/email/verify/*</code> (e-mail-aktiválás), <code>/password/reset/*</code>
-(jelszó-visszaállítás), <code>/login/link/*</code> (belépő link), <code>/account/email/confirm/*</code> (e-mail-csere megerősítése), <code>/qr/accept/*</code> (QR-meghívó).
+(jelszó-visszaállítás), <code>/login/link/*</code> (belépő link), <code>/account/email/confirm/*</code> (e-mail-csere megerősítése).
 Minden más link a böngészőben nyílik. Androidon az útvonal-szűrést az app manifestjének intent-filterében kell megismételni (az <code>assetlinks.json</code> csak a
 domain-app kapcsolatot igazolja). Az <code>apple-app-site-association</code> az Apple CDN-jén át is cache-elődik (frissítés akár napok); a CloudFront/ALB nem
 irányíthatja át a <code>/.well-known</code> útvonalakat (lásd a todo oldalt).</p>
@@ -506,7 +489,7 @@ Felfüggesztett fióknál 403, nincs levél. Kikapcsolt belépő linknél a web 
 <li><strong>Új user:</strong> 200 <code>{status: registration_incomplete, registration_token, registration_token_expires_in, email, email_required, name}</code>. Az <code>email</code> a provider
 címe (<code>null</code> és <code>email_required: true</code>, ha nem adott). A token véletlen, 15 percig érvényes (<code>login.social_app.registration_ttl_minutes</code>), a Redis cache-ben
 titkosítva él (a webes session megfelelője), egyszer használható.</li>
-<li><strong>Befejezés</strong> (<code>POST /auth/social/complete</code>): <code>registration_token</code>, <code>name</code>, <code>birthdate</code>, <code>gender</code>, <code>country_code</code>, a jogi
+<li><strong>Befejezés</strong> (<code>POST /auth/social/complete</code>): <code>registration_token</code>, <code>name</code>, <code>birthdate</code>, <code>country_code</code>, a jogi
 mezők, és <code>email</code>, ha a provider nem adott. 201. Igazolt cím esetén <code>status: authenticated</code> (token-pár), ha a user adta meg a címet: <code>verification_required</code>, token nélkül
 (aktiváló levél megy). Lejárt/ismeretlen/felhasznált token: 410 <code>registration_expired</code>. A hibás beküldés nem emészti fel a tokent.</li>
 </ul>
@@ -585,15 +568,13 @@ a felfüggesztett fiók a weben sem törölheti magát (403 <code>account_suspen
 hogy a szám másik fiókhoz tartozik-e, szándékosan csak a kód ellenőrzése után derül ki (409 <code>phone_taken</code>), különben bármelyik belépett user SMS nélkül kitalálhatná, kinek van fiókja egy számmal. Tiltott szám visszaélés-jele a fiókot korlátozottá teszi. Törlés: <code>DELETE /account/phone</code>;
 az utolsó belépési mód nem törölhető (<code>User::hasSignInMethodBesides()</code>, 409 <code>last_sign_in_method</code>), az SMS-belépés kapcsolójától függetlenül.</p>
 
-<h2>5/e. Profil, onboarding, felfedezés, match, hely, biztonság</h2>
-<p>A webes <code>ProfileController</code>, <code>OnboardingController</code>, <code>DiscoverController</code>, <code>MatchController</code>, <code>LocationController</code> és <code>UserSafetyController</code> JSON-os megfelelői
-(<code>App\Http\Controllers\Api\*</code>), a közös logika service-ben: <code>ProfileService</code>, <code>AvatarService</code>, <code>DiscoverService</code> (<code>candidateCards()</code>), <code>DiscoverLikeService</code> (a lájk és a
-"megjelenhet-e a Felfedezésben" ellenőrzés), <code>MatchesService</code> (a lista és a kurzoros lapozás), <code>LikeQuotaService</code> (<code>snapshot()</code>), <code>UserLocationService</code> (<code>setManualCity()</code>),
+<h2>5/e. Profil, onboarding, biztonság</h2>
+<p>A webes <code>ProfileController</code>, <code>OnboardingController</code> és <code>UserSafetyController</code> JSON-os megfelelői
+(<code>App\Http\Controllers\Api\*</code>), a közös logika service-ben: <code>ProfileService</code>, <code>AvatarService</code>,
 <code>UserSafetyService</code> (<code>blockedUsersQuery()</code>). A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>meta</code> a <code>per_page</code> és a <code>next_cursor</code> (<code>null</code> az utolsó lapon).</p>
-<p><strong>Kapuk és hitelesítés.</strong> A kapuk a webes kivételekkel egyeznek: az <em>onboarding, a profil (és a profilkép) és a koordináta-beküldés</em> a kitöltetlen profillal is elérhető
+<p><strong>Kapuk és hitelesítés.</strong> A kapuk a webes kivételekkel egyeznek: az <em>onboarding és a profil (és a profilkép)</em> a kitöltetlen profillal is elérhető
 (<code>AccessGate::ProfileIncomplete</code> kivétel; az aktiválás, a felfüggesztés, a régió és a jogi kapu él), a <em>letiltottak listája</em> a webes <code>account.*</code> módjára a profil és az aktiválás nélkül is; minden más a teljes kapusorral megy
-(<code>profile_incomplete</code> a profil kitöltéséig). A személyes adatot kezelő és az író végpontok <code>strict()</code> tokent kapnak (a kijelentkezett token nem módosíthat), a csak olvasó listák (<code>discover</code>, <code>matches</code>,
-városlista, jelentési okok, szűrő) <code>jwt.auth</code>-ot.</p>
+(<code>profile_incomplete</code> a profil kitöltéséig). A személyes adatot kezelő és az író végpontok <code>strict()</code> tokent kapnak (a kijelentkezett token nem módosíthat), a csak olvasó listák (letiltottak, jelentési okok) <code>jwt.auth</code>-ot.</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>
@@ -610,140 +591,42 @@ városlista, jelentési okok, szűrő) <code>jwt.auth</code>-ot.</p>
 <td><code>api.v1.profile.show</code></td>
 <td>strict (profil-kapu nélkül)</td>
 <td><code>throttle.light:60,1</code> (profile-show)</td>
-<td>A saját profil: <code>name</code>, <code>gender</code>, <code>birthdate</code> (YYYY-MM-DD), <code>looking_for</code>, <code>avatar_url</code>, <code>illustrated_avatar_key</code>, <code>onboarding_step</code> (<code>details</code> / <code>avatar</code> / <code>complete</code>), <code>profile_complete</code>, <code>gender_editable</code>, <code>birthdate_editable</code>. Profil nélkül is válaszol (üres mezők, <code>details</code> lépés).</td>
+<td>A saját profil: <code>id</code>, <code>name</code>, <code>birthdate</code> (YYYY-MM-DD), <code>avatar_url</code>, <code>onboarding_step</code> (<code>details</code> / <code>complete</code>), <code>profile_complete</code>, <code>birthdate_editable</code>. Profil nélkül is válaszol (üres mezők, <code>details</code> lépés).</td>
 </tr>
 <tr>
 <td><code>PATCH /api/v1/profile</code></td>
 <td><code>api.v1.profile.update</code></td>
 <td>strict (profil-kapu nélkül)</td>
 <td><code>throttle.light:30,10</code> (profile-update)</td>
-<td>Részleges módosítás: <code>name</code>, <code>gender</code>, <code>birthdate</code>. A nem és a születési dátum <strong>csak egyszer</strong> adható meg (<code>gender_editable</code> / <code>birthdate_editable</code>); a webbel ellentétben az utólagos módosítási kísérlet 422 (a mezőn), nem csendes figyelmen kívül hagyás - az azonos érték elfogadott. Az 1. fázis kor-szabálya (<code>AdultBirthdate</code>) él. Csak a nevet módosító kérés nem hoz létre üres profilsort. A "kit keresel" nem itt, hanem a Felfedezés szűrőjében állítható.</td>
+<td>Részleges módosítás: <code>name</code>, <code>birthdate</code>. A születési dátum <strong>csak egyszer</strong> adható meg (<code>birthdate_editable</code>); a webbel ellentétben az utólagos módosítási kísérlet 422 (a mezőn), nem csendes figyelmen kívül hagyás - az azonos érték elfogadott. Az 1. fázis kor-szabálya (<code>AdultBirthdate</code>) él. Csak a nevet módosító kérés nem hoz létre üres profilsort.</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/profile/avatar</code></td>
 <td><code>api.v1.profile.avatar.update</code></td>
 <td>strict (profil-kapu nélkül)</td>
 <td><code>throttle.light:10,10</code> (avatar)</td>
-<td>Multipart, <code>avatar</code> fájlmező (jpeg, png, gif, bmp, webp, avif; legfeljebb 8 MB és 2048x2048 px). Az <code>AvatarService</code> 480 px-es WEBP-re alakítja; a választott illusztrált avatart felváltja. Hibás vagy nem feldolgozható kép: 422 (<code>avatar</code>). Válasz: a frissített profil.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/profile/avatar/illustrated</code></td>
-<td><code>api.v1.profile.avatar.illustrated</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:40,10</code> (avatar-illustrated)</td>
-<td>Body: <code>key</code> (a <code>GET /profile/avatars</code> kulcsai). A feltöltött képet felváltja. Válasz: a frissített profil.</td>
+<td>Multipart, <code>avatar</code> fájlmező (jpeg, png, gif, bmp, webp, avif; legfeljebb 8 MB és 2048x2048 px). Az <code>AvatarService</code> 480 px-es WEBP-re alakítja. Hibás vagy nem feldolgozható kép: 422 (<code>avatar</code>). Válasz: a frissített profil.</td>
 </tr>
 <tr>
 <td><code>DELETE /api/v1/profile/avatar</code></td>
 <td><code>api.v1.profile.avatar.destroy</code></td>
 <td>strict (profil-kapu nélkül)</td>
 <td><code>throttle.light:10,10</code> (avatar)</td>
-<td>A profilkép (feltöltött vagy illusztrált) törlése; idempotens, a válasz a frissített profil (a törlés után az <code>onboarding_step</code> újra <code>avatar</code>).</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/profile/avatars</code></td>
-<td><code>api.v1.profile.avatars</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:60,1</code> (profile-avatars)</td>
-<td>A választható illusztrált avatarok: <code>key</code>, <code>url</code>, <code>gender</code>, <code>group</code> (<code>classic</code> / <code>cheeky</code>). Alapból a user nemének avatarjai (nem nélkül az összes), a <code>?gender=male|female</code> felülírja.</td>
+<td>A feltöltött profilkép törlése; idempotens, a válasz a frissített profil. A profilkép nem kötelező, a törlés nem változtatja az <code>onboarding_step</code>-et.</td>
 </tr>
 <tr>
 <td><code>GET /api/v1/onboarding</code></td>
 <td><code>api.v1.onboarding.show</code></td>
 <td>strict (profil-kapu nélkül)</td>
 <td><code>throttle.light:60,1</code> (onboarding-show)</td>
-<td>A regisztráció utáni kötelező lépések állapota: <code>step</code> (<code>details</code> -> <code>avatar</code> -> <code>complete</code>), <code>has_personal_details</code>, <code>has_avatar</code>, <code>profile_complete</code>, <code>minimum_age</code>, <code>max_birthdate</code> (a dátumválasztó felső határa). Az 1. lépés a <code>POST /onboarding/details</code>, a 2. a profilkép-végpontok (mint a weben).</td>
+<td>A regisztráció utáni kötelező lépések állapota: <code>step</code> (<code>details</code> -> <code>complete</code>), <code>has_personal_details</code>, <code>has_avatar</code>, <code>profile_complete</code>, <code>minimum_age</code>, <code>max_birthdate</code> (a dátumválasztó felső határa). Az egyetlen kötelező lépés a <code>POST /onboarding/details</code>; a profilkép opcionális (a profilkép-végpontok, mint a weben).</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/onboarding/details</code></td>
 <td><code>api.v1.onboarding.details.store</code></td>
 <td>strict (profil-kapu nélkül)</td>
 <td><code>throttle.light:30,10</code> (onboarding-details)</td>
-<td>Body: <code>name</code>, <code>birthdate</code>, <code>gender</code> (a webes <code>StoreOnboardingDetailsRequest</code> szabályai). Idempotens: ha a személyes adatok már megvannak, nem ír (a második kérés a jelenlegi állapotot adja). Válasz: az onboarding állapota.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/discover/filter</code></td>
-<td><code>api.v1.discover.filter.show</code></td>
-<td>jwt.auth + <code>api.gates</code></td>
-<td><code>throttle.light:60,1</code> (discover-filter-show)</td>
-<td>A mentett szűrő: <code>set</code> (hamis, amíg nincs mentve), <code>looking_for</code>, <code>age_min</code>, <code>age_max</code>, <code>distance_max</code> (km), és a <code>bounds</code> az app csúszkáihoz (kor 18-99, a távolság a Felfedezés globális sugara). A szélső értékek "nincs korlát"-ot jelentenek.</td>
-</tr>
-<tr>
-<td><code>PUT /api/v1/discover/filter</code></td>
-<td><code>api.v1.discover.filter.update</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:20,1</code> (discover-filter)</td>
-<td>Body: <code>looking_for</code> (<code>male</code> / <code>female</code> / <code>both</code>), <code>age_min</code>, <code>age_max</code>, <code>distance_max</code> (a webes <code>UpdateDiscoverFilterRequest</code>). A szélső értékeket NULL-ként tároljuk. Válasz: a mentett szűrő.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/discover</code></td>
-<td><code>api.v1.discover.index</code></td>
-<td>jwt.auth + <code>api.gates</code></td>
-<td><code>throttle.light:30,1</code> (discover)</td>
-<td>A jelöltek: <code>id</code>, <code>name</code>, <code>avatar_url</code> (ugyanaz az adat, mint a webes <code>/discover/list</code>). <strong>Nincs lapozás</strong>: a lista a mostani kártyák véletlen sorrendű, legfeljebb <code>LOCATION_DISCOVER_MAX_CANDIDATES</code> elemű mintája; nincs "átugrás", a lájkolt, matchelt és letiltott userek kiesnek, a többi minden híváskor újrasorsolódik - egy újabb hívás a következő köteg. A <code>meta.location_required</code> igaz (és a lista üres), ha a usernek nincs tárolt koordinátája: előbb a <code>POST /location</code>. A <code>meta.like_quota</code> a havi lájk-keret.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/matches</code></td>
-<td><code>api.v1.matches.index</code></td>
-<td>jwt.auth + <code>api.gates</code></td>
-<td><code>throttle.light:60,1</code> (matches-list)</td>
-<td>A matchek a legutóbbi aktivitás (utolsó üzenet, hiányában a match ideje) szerint csökkenően, kurzoros lapozással: <code>?limit=</code> (1-50, alapérték 20) és <code>?cursor=</code> (az előző lap <code>meta.next_cursor</code>-a, átlátszatlan; érvénytelen: 422). Elem: <code>user_id</code>, <code>name</code>, <code>avatar_url</code>, <code>match_id</code>, <code>matched_at</code>, <code>has_conversation</code>, <code>last_message</code> (<code>id</code>, <code>body</code> - lejárt üzenetnél null -, <code>sender_id</code>, <code>created_at</code>, <code>read</code>, <code>expired</code>), <code>same_region</code>. Ugyanaz az adat és sorrend, mint a chat áttekintőé, <code>CHAT_MAX_LISTED_MATCHES</code>-re korlátozott halmazból. A felfüggesztett és a törölt partnerek kiszűrődnek a lapokról, ezért egy lap rövidebb lehet a kért darabszámnál - a következő lapot a <code>next_cursor</code> jelzi, nem a lap hossza. Ha közben új üzenet érkezik, az érintett match előrébb kerül, így a lapozás legfeljebb egy elemet kihagyhat vagy duplán ad.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/matches/{user}</code></td>
-<td><code>api.v1.matches.like</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:30,1</code> (match)</td>
-<td>Lájk. A match akkor jön létre, ha a másik fél már lájkolta a usert. Válasz: <code>matched</code> és a lájk utáni <code>like_quota</code>. Hibák: 403 <code>like_quota_exceeded</code> (a <code>like_quota</code>-val, link nélkül), 403 <code>match_not_allowed</code> (a user nincs a Felfedezésben, letiltott vagy korlátozott - a válasz nem árul el semmit a másikról), 409 <code>already_matched</code>, 422 <code>cannot_match_self</code>, 404 nem létező user. Az ismételt lájk nem fogyaszt keretet.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/matches/{user}/unmatch</code></td>
-<td><code>api.v1.matches.unmatch</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:30,1</code> (match)</td>
-<td>Csak a matchet szünteti meg (nem tiltja le a másik felet) és a beszélgetést törli. 204, idempotens (nem létező matchre és userre is).</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/matches/mark-seen</code></td>
-<td><code>api.v1.matches.mark-seen</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:60,1</code> (matches-seen)</td>
-<td>A matchlista megnyitásakor: az összes "új match" értesítést olvasottá teszi. Válasz: <code>new_match_user_ids</code> (ezeket jelölje az app "Új"-nak) és <code>unread_count</code>.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/location</code></td>
-<td><code>api.v1.location.update</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:12,1</code> (location)</td>
-<td>Body: <code>latitude</code>, <code>longitude</code>, <code>explicit</code> (nem kötelező; a "Helyzet megosztása" gombra igaz). Válasz: <code>updated</code>. A tényleges írás gyakoriságát az <code>UserLocationService::recordLocation()</code> dönti el (legalább 5 perc, legalább 1 km elmozdulás), ezért a legtöbb küldésnél <code>updated: false</code> - ez nem hiba. A kézi helyzetet a GPS nem írja felül.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/location</code></td>
-<td><code>api.v1.location.show</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:60,1</code> (location-show)</td>
-<td><code>manual_city</code> (<code>id</code>, <code>name</code>, <code>country</code>; null, ha a GPS-pont érvényes) és <code>manual_location_allowed</code> (a csomag engedi-e a kézi választást; csak olvasható jelzés).</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/location/cities</code></td>
-<td><code>api.v1.location.cities</code></td>
-<td>jwt.auth + <code>api.gates</code></td>
-<td><code>throttle.light:60,1</code> (location-cities)</td>
-<td><code>?country=HU</code>: egy támogatott ország választható városai (<code>id</code>, <code>name</code>).</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/location/manual</code></td>
-<td><code>api.v1.location.manual.store</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:10,10</code> (location-manual)</td>
-<td>Body: <code>city_id</code>. <strong>Platinum-funkció</strong>: csomag nélkül 403 <code>plan_required</code> (link nélkül), ismeretlen városra 422. Válasz: a kézi helyzet állapota. A kézi pont addig él, amíg a user vissza nem állítja.</td>
-</tr>
-<tr>
-<td><code>DELETE /api/v1/location/manual</code></td>
-<td><code>api.v1.location.manual.destroy</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:10,10</code> (location-manual)</td>
-<td>Vissza a valódi helyzethez; csomagtól függetlenül elérhető (egy lejárt Platinum után is). 204, idempotens; a következő GPS-küldés írja be az új pontot.</td>
+<td>Body: <code>name</code>, <code>birthdate</code> (a webes <code>StoreOnboardingDetailsRequest</code> szabályai). Idempotens: ha a személyes adatok már megvannak, nem ír (a második kérés a jelenlegi állapotot adja). Válasz: az onboarding állapota.</td>
 </tr>
 <tr>
 <td><code>GET /api/v1/users/blocked</code></td>
@@ -764,37 +647,37 @@ városlista, jelentési okok, szűrő) <code>jwt.auth</code>-ot.</p>
 <td><code>api.v1.users.block</code></td>
 <td>strict + <code>api.gates</code></td>
 <td><code>throttle.light:30,60</code> (user-block)</td>
-<td>Letiltás; idempotens, 204. A köztük lévő match is megszűnik. Saját magát: 422 <code>cannot_block_self</code>; nem létező user: 404.</td>
+<td>Letiltás; idempotens, 204. Saját magát: 422 <code>cannot_block_self</code>; nem létező user: 404.</td>
 </tr>
 <tr>
 <td><code>DELETE /api/v1/users/{user}/block</code></td>
 <td><code>api.v1.users.unblock</code></td>
 <td>strict + <code>api.gates</code></td>
 <td><code>throttle.light:30,60</code> (user-block)</td>
-<td>A tiltás feloldása; idempotens, 204. A megszűnt matchet nem állítja vissza.</td>
+<td>A tiltás feloldása; idempotens, 204.</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/users/{user}/report</code></td>
 <td><code>api.v1.users.report</code></td>
 <td>strict + <code>api.gates</code></td>
 <td><code>throttle.light:10,60</code> (user-report)</td>
-<td>Body: <code>reason</code> (a report-reasons kulcsai), <code>description</code> (nem kötelező, legfeljebb 2000 karakter). 201: <code>id</code>, <code>reason</code>, <code>created_at</code>. Csak olyan user jelenthető, akivel a jelentő találkozhatott (matchelt vele, vagy a körzetében van - <code>UserSafetyService::mayReport()</code>), egyébként 403 <code>report_not_allowed</code>; saját magát 422 <code>cannot_report_self</code>. A bizonyíték-mentés és az automatikus korlátozás (kiskorú jelzés) szinkron fut, mint a weben.</td>
+<td>Body: <code>reason</code> (a report-reasons kulcsai), <code>description</code> (nem kötelező, legfeljebb 2000 karakter). 201: <code>id</code>, <code>reason</code>, <code>created_at</code>. Bárki jelenthető (saját magát nem: 422 <code>cannot_report_self</code>). Az automatikus korlátozás (kiskorú jelzés) szinkron fut, mint a weben.</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Hibakódok.</strong> A csomaghoz kötött hibák (<code>plan_required</code>, <code>like_quota_exceeded</code>) csak kódot és üzenetet adnak, linket, árat vagy csomagnevet nem. Az 5/e pont hibáit az
-<code>App\Exceptions\ApiFeatureException</code> rendereli (<code>{message, error}</code> + a <code>like_quota</code> a keret-hibánál); a nyelvi szövegek a <code>lang/*/api-features.php</code>-ban és a webes
-<code>matches</code>/<code>safety</code> fájlokban vannak.</p>
+<p><strong>Hibakódok.</strong> Az 5/e pont hibáit az
+<code>App\Exceptions\ApiFeatureException</code> rendereli (<code>{message, error}</code>); a nyelvi szövegek a <code>lang/*/api-features.php</code>-ban és a webes
+<code>safety</code> fájlban vannak. Linket, árat vagy csomagnevet nem adnak.</p>
 
-<h2>5/f. Chat, értesítések, jogi elfogadás, fiók, támogatás, csomag, QR-meghívó</h2>
-<p>A webes <code>ChatController</code>, <code>NotificationController</code>, <code>UnreadCountsController</code>, <code>PresenceController</code>, <code>PublicComplianceController</code>, <code>AccountController</code>, <code>FaqController</code>,
-<code>SupportReportController</code>, <code>SupportTicketController</code>, <code>SupportChatController</code>, <code>SubscriptionController</code> és <code>QrController</code> JSON-os megfelelői (<code>App\Http\Controllers\Api\*</code>). A közös logika service-ben van:
-<code>ChatService</code> (<code>presentMessage()</code>), <code>LegalComplianceService</code> (<code>storeRequestRegion()</code>, <code>recordCheckpointAcceptance()</code>, <code>pendingDocumentsFor()</code>, <code>documentUrlsForAcceptances()</code>),
-<code>AccountEmailChangeService</code>, <code>AccountPasswordService</code>, <code>SocialAccountUnlinkService</code>, <code>SupportTicketService</code>, <code>SubscriptionOverviewService</code> (csak az API-é), <code>QrService</code>.
+<h2>5/f. Értesítések, jogi elfogadás, fiók, támogatás, csomag</h2>
+<p>A webes <code>NotificationController</code>, <code>UnreadCountsController</code>, <code>PublicComplianceController</code>, <code>AccountController</code>, <code>FaqController</code>,
+<code>SupportReportController</code>, <code>SupportTicketController</code>, <code>SupportChatController</code> és <code>SubscriptionController</code> JSON-os megfelelői (<code>App\Http\Controllers\Api\*</code>). A közös logika service-ben van:
+<code>LegalComplianceService</code> (<code>storeRequestRegion()</code>, <code>recordCheckpointAcceptance()</code>, <code>pendingDocumentsFor()</code>, <code>documentUrlsForAcceptances()</code>),
+<code>AccountEmailChangeService</code>, <code>AccountPasswordService</code>, <code>SocialAccountUnlinkService</code>, <code>SupportTicketService</code>, <code>SubscriptionOverviewService</code> (csak az API-é).
 A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>meta</code> a <code>per_page</code> és a <code>next_cursor</code> (<code>null</code> az utolsó lapon).</p>
-<p><strong>Kapuk.</strong> A kapuk a megfelelő webes route-okéval egyeznek: a <em>chat</em> a profil-kapu nélkül (mint a webes chat-JSON), az <em>olvasatlan-számlálók és a presence</em> csak a felfüggesztés kapuját kérik (a webes háttér-végpont kivételek), a <em>jogi végpontok</em> az aktiválás, a profil, a régió és a jogi kapu nélkül
-(ezekkel oldható fel a <code>region_check_required</code> és a <code>legal_acceptance_required</code>), a <em>fiók</em> és a <em>támogatás</em> a profil és az aktiválás nélkül, az értesítések, a csomag és a QR a teljes kapusorral. A <strong>chat, a jogi, a fiók és a támogatás</strong> végpontjai (üzenet, jegy, személyes adat) és minden író végpont
-<code>strict()</code>, a csak olvasó értesítés-lista, csomag és QR-megtekintés <code>jwt.auth</code>, az olvasatlan-számlálók és a presence is <code>jwt.auth</code> (magas gyakoriságú háttér-hívások). Az e-mail- és jelszócsere, valamint a közösségi fiók leválasztása
+<p><strong>Kapuk.</strong> A kapuk a megfelelő webes route-okéval egyeznek: az <em>olvasatlan-számlálók</em> csak a felfüggesztés kapuját kérik (a webes háttér-végpont kivételek), a <em>jogi végpontok</em> az aktiválás, a profil, a régió és a jogi kapu nélkül
+(ezekkel oldható fel a <code>region_check_required</code> és a <code>legal_acceptance_required</code>), a <em>fiók</em> és a <em>támogatás</em> a profil és az aktiválás nélkül, az értesítések és a csomag a teljes kapusorral. A <strong>jogi, a fiók és a támogatás</strong> végpontjai (jegy, személyes adat) és minden író végpont
+<code>strict()</code>, a csak olvasó értesítés-lista és csomag <code>jwt.auth</code>, az olvasatlan-számlálók is <code>jwt.auth</code> (magas gyakoriságú háttér-hívások). Az e-mail- és jelszócsere, valamint a közösségi fiók leválasztása
 <code>api.confirmed</code>-et kér (<code>X-Confirmation-Token</code>, mint a weben a <code>password.confirm</code>); a fióktörlés és a telefonszám a 4. fázis szerint.</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
@@ -807,41 +690,6 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>GET /api/v1/chat/overview</code></td>
-<td><code>api.v1.chat.overview</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:60,1</code> (chat-overview)</td>
-<td>A beszélgetések áttekintője: a <code>GET /matches</code> kurzoros listája (<code>MatchController::index()</code>, azonos adat és sorrend) a chat kapuival. A <code>has_conversation</code> és a <code>last_message</code> alapján választható szét az "új match" sáv és a beszélgetéslista.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/chat/{user}/messages</code></td>
-<td><code>api.v1.chat.messages</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:120,1</code> (chat-messages)</td>
-<td>A beszélgetés üzenetei időrendben (legrégebbi elöl). <code>?before=</code> (egy korábban kapott üzenet <code>id</code>-ja): az annál régebbi lap, ha a user felfelé görget; <code>?after=</code>: az annál újabb üzenetek (valós idejű esemény vagy push után); a kettő kizárja egymást (422). A <code>meta.has_more</code> jelzi a régebbi lapot; a lapméret szerveroldali (<code>chat.max_conversation_messages</code>). <strong>Az üzenet-<code>id</code> <code>#</code> karaktert tartalmaz: query-paraméterben <code>%23</code>-ként kell kódolni.</strong> Match nélkül 403 <code>not_matched</code>.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/chat/{user}/messages</code></td>
-<td><code>api.v1.chat.send</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:60,1</code> (chat-send)</td>
-<td>Body: <code>body</code> (kötelező, legfeljebb 2000 karakter). 201: az üzenet (<code>id</code>, <code>match_id</code>, <code>sender_id</code>, <code>recipient_id</code>, <code>body</code>, <code>created_at</code> ISO 8601, <code>read</code>). A címzett értesítése (valós idejű esemény, ennek hiányában push) a <code>ChatService</code> dolga. Hibák: 403 <code>not_matched</code>, 403 <code>user_blocked</code>.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/chat/{user}/read</code></td>
-<td><code>api.v1.chat.read</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:120,1</code> (chat-read)</td>
-<td>A partnertől kapott üzenetek olvasottnak jelölése; válasz: <code>marked_read</code> (hány üzenet). 403 <code>not_matched</code>.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/chat/unread</code></td>
-<td><code>api.v1.chat.unread</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:60,1</code> (chat-unread)</td>
-<td>Az összes olvasatlan üzenet az összes beszélgetésből, időrendben (egy olcsó index-lekérdezés).</td>
-</tr>
 <tr>
 <td><code>GET /api/v1/notifications</code></td>
 <td><code>api.v1.notifications.index</code></td>
@@ -868,14 +716,7 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 <td><code>api.v1.unread-counts</code></td>
 <td>jwt.auth + csak a felfüggesztés kapuja</td>
 <td><code>throttle.light:30,1</code> (unread-counts)</td>
-<td><code>chat</code> és <code>notifications</code>: az olvasatlanok száma egy Redis-körrel (az értesítés-számláló legfeljebb 200-ig számol). Az app ikonjelvényéhez; websocket nélkül (polling) kb. 30 másodpercenként hívható.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/presence/heartbeat</code></td>
-<td><code>api.v1.presence.heartbeat</code></td>
-<td>jwt.auth + csak a felfüggesztés kapuja</td>
-<td><code>throttle.light:12,1</code> (presence)</td>
-<td>"Élet jel" a presence-modellbe, 204. Csak akkor kell, ha az app websocket nélkül fut (kb. 90 másodpercenként, előtérben); élő kapcsolat mellett a booker-node maga követi a presence-t. Az app saját tagját (<code>laravel-heartbeat-app</code>) írja, így a push-döntés külön látja a webes pollozó klienstől: a heartbeatet küldő, de websocket nélküli app a mobil pusht, a webes lap a webes pusht fojtja el.</td>
+<td><code>notifications</code>: az olvasatlan értesítések száma (legfeljebb 200-ig számol). Az app ikonjelvényéhez; polling esetén kb. 30 másodpercenként hívható.</td>
 </tr>
 <tr>
 <td><code>GET /api/v1/legal/region</code></td>
@@ -939,13 +780,6 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 <td>strict (mint fent)</td>
 <td><code>throttle.light:30,60</code> (account-export-download)</td>
 <td>A kész, le nem járt exportfájl letöltése a Bearer-hitelesített tulajdonosnak (<code>Content-Disposition: attachment</code>, <code>Cache-Control: private, no-store</code>, a tartalom az S3-ról streamelve; a formátum a korábbi szinkron exporttal azonos). <code>404</code>, ha nincs kész vagy már lejárt a fájl (a letöltési határidő <code>config('account-export.retention_days')</code>, alapból 7 nap). Auditja: <code>account_exported</code> a letöltő IP-jével.</td>
-</tr>
-<tr>
-<td><code>PATCH /api/v1/account/location-sharing</code></td>
-<td><code>api.v1.account.location-sharing.update</code></td>
-<td>strict (mint fent)</td>
-<td><code>throttle.light:30,10</code> (location-sharing)</td>
-<td>Body: <code>enabled</code> (boolean). Kikapcsoláskor törli a tárolt pozíciót (a user rögtön kiesik a Felfedezésből). Az "engedélyezve van-e" állapotot az app tárolja (a szerver nem jegyzi, mint a webes localStorage-flag); bekapcsoláskor az app a következő <code>POST /location</code>-nel küldi a pozíciót.</td>
 </tr>
 <tr>
 <td><code>POST</code> / <code>DELETE /api/v1/account/marketing-consent</code></td>
@@ -1043,32 +877,11 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 <td><code>api.v1.subscription.show</code></td>
 <td>jwt.auth + <code>api.gates</code></td>
 <td><code>throttle.light:30,1</code> (subscription-show)</td>
-<td><strong>Csak olvasható</strong> csomag-nézet: <code>plan</code> (<code>key</code>: free/standard/premium/platinum, <code>label</code>), <code>status</code> (<code>none</code>, <code>active</code>, <code>ending</code>: lemondva, a számlázási időszak végéig él), <code>renews_at</code> (aktív előfizetésnél), <code>ends_at</code> (<code>ending</code> állapotban), <code>quotas</code>: <code>likes</code> (a <code>like_quota</code> alakja), <code>qr_invitations</code> (<code>daily</code>, <code>monthly</code>: <code>limit</code>, <code>used</code>, <code>remaining</code>), <code>can_change_location</code>; <code>event_invites</code> (csak ha a funkció be van kapcsolva vagy a usernek van ilyen előfizetése, különben <code>null</code>). <strong>Ár, checkout, számlázási portál vagy vásárlási link nincs a válaszban</strong> (teszt őrzi). A <code>renews_at</code> a Stripe-ból jön (<code>SubscriptionOverviewService</code>), előfizetésenként egy órára cache-elve; Stripe-hibánál <code>null</code> (a hiba jelentve, egy percig nem próbálja újra).</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/qr/invitations</code></td>
-<td><code>api.v1.qr.invitations.store</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:10,1</code> (qr-invite)</td>
-<td>Új QR-meghívó kiállítása (a webes <code>GET /qr/invite</code> megfelelője, közös <code>QrInvitationIssuer</code>/<code>QrService</code> mögött: napi és havi keret csomagonként, a Free napi kerete 1). 201, <code>data</code>: <code>code</code> (32 karakter), <code>url</code> (a QR-ban kódolt elfogadó link, <code>qr.accept</code>; az app ebből rajzolja a QR-képet, és ez a deep link is), <code>expires_at</code> (ISO 8601, 60 perc), <code>quota</code> (<code>daily</code>, <code>monthly</code>: <code>limit</code>, <code>used</code>, <code>remaining</code>; <code>null</code> a korlátlan keret). Elfogyott keretnél 403 <code>qr_quota_exceeded</code> a <code>period</code> (<code>daily</code>/<code>monthly</code>) és a <code>qr_quota</code> mezővel; a sikertelen próba nem fogyaszt keretet, a túllépés a weben is használt <code>qr_daily_limit_exceeded</code> / <code>qr_monthly_limit_exceeded</code> audit-eseményt rögzíti.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/qr/invitations/{code}</code></td>
-<td><code>api.v1.qr.invitations.show</code></td>
-<td>jwt.auth + <code>api.gates</code></td>
-<td><code>throttle.light:30,1</code> (qr-show)</td>
-<td>A QR-ban kódolt link utolsó szegmense (32 karakter) alapján megmutatja, ki hívta meg a usert: <code>inviter</code> (<code>id</code>, <code>name</code>, <code>avatar_url</code>), <code>is_own_code</code>. A megtekintés nem használja el a kódot. Ismeretlen, lejárt vagy felhasznált kód: 404 <code>invalid_qr_code</code>.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/qr/invitations/{code}/accept</code></td>
-<td><code>api.v1.qr.invitations.accept</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:10,1</code> (qr-accept)</td>
-<td>Match a meghívóval (<code>QrService::acceptQrCode()</code>, egy egységet fogyaszt az elfogadó havi lájk-keretéből). Válasz: <code>matched_user_id</code>, <code>like_quota</code>. Hibák: 404 <code>invalid_qr_code</code>, 422 <code>cannot_accept_own_qr_code</code>, 409 <code>already_matched</code>, 403 <code>like_quota_exceeded</code> (a <code>like_quota</code>-val, link nélkül), 403 <code>match_not_allowed</code> (letiltás vagy korlátozás). Hibánál a kód a meghívónál marad; siker után egyszer használatos.</td>
+<td><strong>Csak olvasható</strong> csomag-nézet: <code>plan</code> (<code>key</code>: free/standard/premium/platinum, <code>label</code>), <code>status</code> (<code>none</code>, <code>active</code>, <code>ending</code>: lemondva, a számlázási időszak végéig él), <code>renews_at</code> (aktív előfizetésnél), <code>ends_at</code> (<code>ending</code> állapotban). <strong>Ár, checkout, számlázási portál vagy vásárlási link nincs a válaszban</strong> (teszt őrzi). A <code>renews_at</code> a Stripe-ból jön (<code>SubscriptionOverviewService</code>), előfizetésenként egy órára cache-elve; Stripe-hibánál <code>null</code> (a hiba jelentve, egy percig nem próbálja újra).</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Hibakódok.</strong> Az 5/f pont üzleti hibáit is az <code>App\Exceptions\ApiFeatureException</code> rendereli (<code>{message, error}</code>): <code>not_matched</code>, <code>user_blocked</code>, <code>invalid_qr_code</code>, <code>cannot_accept_own_qr_code</code>, <code>last_sign_in_method</code>, <code>marketing_consent_unavailable</code>, <code>invalid_email_change_link</code>, <code>email_change_taken</code>, <code>qr_quota_exceeded</code>, <code>social_account_taken</code>, <code>social_provider_already_linked</code> (+ a már meglévők: <code>already_matched</code>, <code>like_quota_exceeded</code>, <code>match_not_allowed</code>). Csomaghoz kötött hiba itt sem ad linket vagy árat.</p>
+<p><strong>Hibakódok.</strong> Az 5/f pont üzleti hibáit is az <code>App\Exceptions\ApiFeatureException</code> rendereli (<code>{message, error}</code>): <code>last_sign_in_method</code>, <code>marketing_consent_unavailable</code>, <code>invalid_email_change_link</code>, <code>email_change_taken</code>, <code>social_account_taken</code>, <code>social_provider_already_linked</code>. Csomaghoz kötött hiba nincs, és link vagy ár sincs.</p>
 <p><strong>Szándékosan csak webes funkciók</strong> (nincs API-megfelelő): a fellebbezés (<code>appeal.*</code>: a felfüggesztett user nem kap tokent), a csomag vásárlása, lemondása, visszatérítése, az elállás és a Stripe-portál (az appban nincs fizetés), az admin MFA, a push-feliratkozás (<code>push.*</code>: web push; a natív megfelelő a <code>devices/push-token</code>), a nyilvános jogi dokumentumlista és az impresszum, a vendég-hibabejelentő, a CSRF-heartbeat, az impersonation és az admin. A hiányzó, de tervezett pontok a Teendők oldalon vannak.</p>
 
 <h2>6. Környezeti változók (<code>config/mobile.php</code>)</h2>
@@ -1085,7 +898,7 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 <tr><td><code>MOBILE_IOS_STORE_URL</code>, <code>MOBILE_ANDROID_STORE_URL</code></td><td>Az app tárhely-oldala (App Store, Google Play); a 426-os válaszban és a <code>GET /api/v1/app/config</code>-ban.</td></tr>
 <tr><td><code>IOS_TEAM_ID</code>, <code>IOS_BUNDLE_ID</code></td><td>Az Apple Developer Team ID és az app Bundle ID-ja: az <code>apple-app-site-association</code> <code>appIDs</code> értéke. Bármelyik hiánya: a fájl 404.</td></tr>
 <tr><td><code>ANDROID_PACKAGE_NAME</code>, <code>ANDROID_SHA256_CERT_FINGERPRINTS</code></td><td>Az Android csomagnév és az aláíró tanúsítvány SHA-256 ujjlenyomata(i), vesszővel elválasztva (a feltöltési és a Play App Signing kulcsé is). Bármelyik hiánya: az <code>assetlinks.json</code> 404.</td></tr>
-<tr><td><code>FIREBASE_ANDROID_CHANNEL_CHAT</code>, <code>FIREBASE_ANDROID_CHANNEL_DEFAULT</code></td><td>Az Android notification channel azonosítók (alapérték: <code>chat</code>, <code>general</code>; az app hozza létre őket). <code>config/services.php</code>.</td></tr>
+<tr><td><code>FIREBASE_ANDROID_CHANNEL_DEFAULT</code></td><td>Az Android notification channel azonosítója (alapérték: <code>general</code>; az app hozza létre). <code>config/services.php</code>.</td></tr>
 <tr><td><code>GOOGLE_IOS_CLIENT_ID</code>, <code>GOOGLE_ANDROID_CLIENT_ID</code></td><td>A natív Google-belépés OAuth kliens-azonosítói (az ID token <code>aud</code>-ja); a webes <code>GOOGLE_CLIENT_ID</code> is elfogadott. Üresen (és web kliens nélkül) a mobil Google-belépés kikapcsolt. <code>config/services.php</code>.</td></tr>
 <tr><td><code>FACEBOOK_CLIENT_ID</code>, <code>FACEBOOK_CLIENT_SECRET</code></td><td>A Facebook app azonosítója és titka: a <code>debug_token</code> ellenőrzés (és a webes belépés) ezeket használja. Titok nélkül a mobil Facebook-belépés kikapcsolt.</td></tr>
 <tr><td><code>APPLE_BUNDLE_IDS</code></td><td>Az iOS app Bundle ID-ja (vesszővel több is): az identity token <code>aud</code>-ja és a kód-beváltás/visszavonás <code>client_id</code>-ja. Alapérték: <code>IOS_BUNDLE_ID</code>.</td></tr>
@@ -1098,7 +911,6 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 <tr><td><code>MOBILE_APP_CHECK_APP_IDS</code></td><td>Az engedélyezett Firebase-alkalmazás azonosítók (pl. <code>1:123:android:abc</code>), vesszővel elválasztva. Üresen a projekt bármelyik appja jó.</td></tr>
 <tr><td><code>MOBILE_APP_CHECK_TURNSTILE_FALLBACK</code></td><td>Igaz: az <code>X-Turnstile-Token</code> fejléc érvényes Turnstile-tokenje is elfogadott az App Check helyett (Play Integrity / App Attest nélküli eszközökhöz). <code>TURNSTILE_SECRET_KEY</code> is kell hozzá.</td></tr>
 <tr><td><code>LOGIN_SMS_GLOBAL_HOURLY_LIMIT</code>, <code>LOGIN_SMS_GLOBAL_DAILY_LIMIT</code></td><td>A globális SMS-megszakító: az összes kiküldött SMS óránkénti (alapérték 300) és napi (alapérték 2000, UTC) felső korlátja a weben és az API-n. 0: az adott korlát kikapcsolva. <code>config/login.php</code>.</td></tr>
-<tr><td><code>PUSH_MOBILE_WHEN_WEB_ACTIVE</code></td><td>Ha igaz (alapérték), az app tokenjeire akkor is megy push, amikor a usernek aktív webes klienseje van (nyitott böngészőlap). <code>config/chat.php</code>.</td></tr>
 <tr><td><code>FIREBASE_IOS_BADGE</code></td><td>Az iOS-badge az olvasatlanok összegére (alapérték: igaz). <code>config/services.php</code>.</td></tr>
 </tbody>
 </table></div>

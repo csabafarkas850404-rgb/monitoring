@@ -10,16 +10,17 @@
 <tbody>
 <tr><td><code>local</code></td><td><strong>$0</strong></td><td>Docker Compose a saját gépen, AWS nem kell.</td></tr>
 <tr><td><code>development</code></td><td>kb. <strong>$95-105/hó</strong></td><td>Minimál stack ~5 teszt-userre: sima RDS, 1 Redis node, 4 on-demand Fargate task, NAT Gateway és ALB nélkül.</td></tr>
-<tr><td><code>production</code></td><td>méretprofil szerint: starter kb. <strong>$210-240/hó</strong>, growth kb. <strong>$375-425/hó</strong>, scale kb. <strong>$700-850/hó</strong> (minimál forgalommal $750-900/hó)</td><td>Ugyanaz a stack mindhárom profilban (ALB, Aurora Serverless v2 MySQL + PostgreSQL, ElastiCache, Fargate); a nagyobb profil NAT-ot, readert, RDS Proxyt, Redis replikát és splitet, több taskot ad hozzá. Lásd <a href="#costs-tiers">Méretprofilok</a>.</td></tr>
+<tr><td><code>production</code></td><td>méretprofil szerint: starter kb. <strong>$210-240/hó</strong>, growth kb. <strong>$375-425/hó</strong>, scale kb. <strong>$700-850/hó</strong> (minimál forgalommal $750-900/hó)</td><td>Ugyanaz a stack mindhárom profilban (ALB, Aurora Serverless v2 MySQL, ElastiCache, Fargate); a nagyobb profil NAT-ot, readert, RDS Proxyt, Redis replikát és splitet, több taskot ad hozzá. Lásd <a href="#costs-tiers">Méretprofilok</a>.</td></tr>
 </tbody>
 </table></div>
+
+<p><strong>Megjegyzés (base-saas váz):</strong> az összegek a korábbi (booker) stack mérete szerinti becslések, és még tartalmazzák a PostgreSQL/PostGIS (helyadat) és a real-time szolgáltatás költségét. A base-saas váz ezek nélkül fut: development kb. $15, starter/growth kb. $44-58, scale kb. $90-115 (+ a Postgres RDS Proxy-ja) alacsonyabb, és a real-time Fargate task is elmarad. Az összegek újramérése nyitott feladat.</p>
 
 <h2 id="costs-development">Development ($95-105/hó)</h2>
 <div class="table-responsive"><table class="table">
 <thead><tr><th>Komponens</th><th>Méret</th><th>Havi ár</th></tr></thead>
 <tbody>
 <tr><td>RDS MySQL</td><td><code>db.t4g.micro</code>, single-AZ, 20 GB, Proxy nélkül</td><td>~$15</td></tr>
-<tr><td>RDS PostgreSQL/PostGIS (<code>user_locations</code>)</td><td><code>db.t4g.micro</code></td><td>~$15</td></tr>
 <tr><td>ElastiCache Redis</td><td>1 × <code>cache.t4g.micro</code>, failover nélkül</td><td>~$12</td></tr>
 <tr><td>ECS Fargate (on-demand)</td><td>4 task (web, queue-worker, scheduler, node), 256 CPU / 512 MB. A cluster alapstratégiája Fargate Spot, de a service-ek <code>launch_type = "FARGATE"</code>-tel futnak, ami ezt felülírja; Spoton ~$12-13 lenne</td><td>~$40-42</td></tr>
 <tr><td>Publikus IPv4</td><td>a 4 task publikus IP-je ($0,005/óra/IP)</td><td>~$15</td></tr>
@@ -38,7 +39,6 @@
 <tr><td>Publikus IPv4</td><td>~$22 (ALB 2 + 4 task)</td><td>~$11</td><td>~$15</td></tr>
 <tr><td>NAT Gateway</td><td>$0</td><td>~$38 (1 db)</td><td>~$76 (2 db)</td></tr>
 <tr><td>Aurora MySQL</td><td>~$44-58 (1 writer, 0,5 ACU)</td><td>~$88-117 (writer + reader)</td><td>~$175-230</td></tr>
-<tr><td>Aurora PostgreSQL</td><td>~$44-58</td><td>~$44-58</td><td>~$90-115</td></tr>
 <tr><td>RDS Proxy</td><td>$0</td><td>$0</td><td>~$175-190</td></tr>
 <tr><td>ElastiCache Redis</td><td>~$12-13 (1× <code>t4g.micro</code>)</td><td>~$51-58 (2× <code>t4g.small</code>)</td><td>~$155-175</td></tr>
 <tr><td>ECS Fargate</td><td>~$58 (queue-worker Spoton)</td><td>~$111</td><td>~$110-130</td></tr>
@@ -52,12 +52,11 @@
 <thead><tr><th>Komponens</th><th>Havi ár</th><th>Hogyan csökkenthető</th></tr></thead>
 <tbody>
 <tr><td>Aurora Serverless v2 MySQL (writer + reader, min. 1 ACU)</td><td>~$175-230</td><td><code>aurora_reader_count=0</code> felezi</td></tr>
-<tr><td>RDS Proxy (MySQL + <code>locations</code> PostgreSQL, proxynként min. 8 ACU)</td><td>~$175-190</td><td><code>location_db_proxy=false</code>, <code>db_proxy=false</code> (proxynként -~$88; a starter és a growth profil proxy nélkül fut)</td></tr>
+<tr><td>RDS Proxy (MySQL, proxynként min. 8 ACU)</td><td>~$90-95</td><td><code>db_proxy=false</code> (proxynként -~$88; a starter és a growth profil proxy nélkül fut)</td></tr>
 <tr><td>ElastiCache Redis (3 csoport × 2 <code>cache.t4g.small</code>)</td><td>~$155-175</td><td><code>redis_split=false</code> (-~$100-115)</td></tr>
-<tr><td>Aurora Serverless v2 PostgreSQL (<code>locations</code>, writer + reader, min. 0,5 ACU)</td><td>~$90-115</td><td><code>aurora_postgres_reader_count=0</code></td></tr>
 <tr><td>ECS Fargate (6 task)</td><td>~$110-130</td><td>kevesebb task dev/staging-en; queue-worker/scheduler Fargate Spoton</td></tr>
 <tr><td>NAT Gateway (2 db)</td><td>~$76</td><td><code>nat_gateway_count=1</code> felezi, <code>0</code> (starter) megszünteti</td></tr>
-<tr><td>ALB</td><td>~$25-30</td><td>nem csökkenthető (a web és a booker-node megosztva használja)</td></tr>
+<tr><td>ALB</td><td>~$25-30</td><td>nem csökkenthető</td></tr>
 <tr><td>CloudWatch riasztások és metrika, Secrets Manager, ECR</td><td>~$4-6</td><td>elhanyagolható</td></tr>
 <tr><td><strong>Összesen</strong></td><td><strong>~$700-850</strong></td><td>a fenti lépéseket a starter és a growth profil csomagolja össze (a rendelkezésre állás rovására)</td></tr>
 </tbody>

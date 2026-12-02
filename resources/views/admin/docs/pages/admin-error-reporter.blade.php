@@ -1,7 +1,7 @@
 <h2>Üzleti leírás</h2>
 
 <h3>Mire jó</h3>
-<p>A Hibabejelentések oldal azt mutatja, hogy az alkalmazásban (és a booker-node real-time szolgáltatásban) milyen <strong>egyedi hibák</strong> keletkeztek, melyik útvonalon, hány felhasználó iratkozott fel az adott hibára, és hogy a hiba még <em>nyitott</em> vagy már <em>lezárt</em>. Ha egy felhasználó 500-as hibaoldalt kap, ott feliratkozhat a hibára az e-mail címével: ilyenkor értesítést kap, amikor a hibát megoldottuk. Ez az oldal az a hely, ahol ezt a kört le lehet zárni.</p>
+<p>A Hibabejelentések oldal azt mutatja, hogy az alkalmazásban (és a hibát jelentő külső szolgáltatásokban) milyen <strong>egyedi hibák</strong> keletkeztek, melyik útvonalon, hány felhasználó iratkozott fel az adott hibára, és hogy a hiba még <em>nyitott</em> vagy már <em>lezárt</em>. Ha egy felhasználó 500-as hibaoldalt kap, ott feliratkozhat a hibára az e-mail címével: ilyenkor értesítést kap, amikor a hibát megoldottuk. Ez az oldal az a hely, ahol ezt a kört le lehet zárni.</p>
 <p>Egy hiba egy sor: azonos kivétel-típus és azonos <strong>első saját kódsor</strong> (nem a külső csomagbeli dobás helye) ugyanannak a hibának számít, akárhányszor fordul elő; a sor az előfordulások számát és az utolsó előfordulás idejét is mutatja.</p>
 
 <h3>Mikor kell használni</h3>

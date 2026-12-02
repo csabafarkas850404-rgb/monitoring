@@ -17,10 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  * kliensünk sosem olvassa (a heartbeat-beaconök fire-and-forget módon,
  * a többi végpont axios-szal vagy sima űrlappal hív), ezért ez a middleware
  * csak a KÉRÉS ELŐTTI ellenőrzést + számlálást végzi el. Eredetileg a
- * presence-, location- és CSRF-heartbeatekhez készült (ThrottleHeartbeat
- * néven); azóta minden olyan webes végpont ezt használja, aminek csak
- * visszaélés elleni korlát kell (chat-üzenet, jelentés, avatar stb., lásd
- * routes/web.php).
+ * heartbeatekhez készült (ThrottleHeartbeat néven); azóta minden olyan webes
+ * végpont ezt használja, aminek csak visszaélés elleni korlát kell
+ * (jelentés, avatar stb., lásd routes/web.php).
  *
  * Redis cache-store mellett (élesben) a számlálás EGYETLEN Redis-kör
  * (lásd App\Support\FixedWindowCounter): a RateLimiter tooManyAttempts()/hit()
@@ -28,7 +27,7 @@ use Symfony\Component\HttpFoundation\Response;
  * throttle a fejlécekkel együtt 5-öt. Más store-oknál (tesztek: array) a
  * RateLimiter-re esik vissza, ugyanazzal a fix ablakos szemantikával.
  *
- * A harmadik paraméter ("throttle.light:12,1,presence") a számláló
+ * A harmadik paraméter ("throttle.light:12,1,csrf") a számláló
  * kulcsának előtagja: előtag nélkül a kulcs csak a user (vagy az IP)
  * azonosítója, és minden más előtag nélküli throttle közös számlálót kapna
  * vele - lásd routes/web.php. A kulcs alakja: lásd keyFor().

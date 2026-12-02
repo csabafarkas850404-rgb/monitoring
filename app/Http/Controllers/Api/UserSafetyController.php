@@ -54,8 +54,7 @@ class UserSafetyController extends Controller
     }
 
     /**
-     * Idempotens: a már letiltott user ismételt letiltása is 204. A letiltással a
-     * köztük lévő match is megszűnik (lásd UserSafetyService::block()).
+     * Idempotens: a már letiltott user ismételt letiltása is 204.
      */
     public function block(Request $request, User $user, UserSafetyService $userSafetyService): Response
     {
@@ -75,20 +74,12 @@ class UserSafetyController extends Controller
         return response()->noContent();
     }
 
-    /**
-     * Csak olyan usert lehet bejelenteni, akivel a jelentő találkozhatott - lásd
-     * UserSafetyService::mayReport(); egyébként 403 report_not_allowed.
-     */
     public function report(ReportUserRequest $request, User $user, UserSafetyService $userSafetyService): JsonResponse
     {
         $reporterId = $request->user()->id;
 
         if ($reporterId === $user->id) {
             throw ApiFeatureException::cannotReportSelf();
-        }
-
-        if (! $userSafetyService->mayReport($reporterId, $user->id)) {
-            throw ApiFeatureException::reportNotAllowed();
         }
 
         $report = $userSafetyService->report(

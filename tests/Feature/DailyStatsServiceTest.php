@@ -6,11 +6,9 @@ use App\Jobs\RecordHybridAuditLogJob;
 use App\Models\DailyStat;
 use App\Models\DynamoAuditLog;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserMatch;
 use App\Models\User;
 use App\Services\DailyDigestService;
 use App\Services\DailyStatsService;
-use App\Services\MatchesService;
 use App\Services\PaymentRecordService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -31,7 +29,6 @@ class DailyStatsServiceTest extends TestCase
 
     protected function tearDown(): void
     {
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
         DynamoAuditLog::all()->each(fn (DynamoAuditLog $log) => $log->delete());
         DynamoPaymentRecord::all()->each(fn (DynamoPaymentRecord $record) => $record->delete());
 
@@ -42,7 +39,7 @@ class DailyStatsServiceTest extends TestCase
     {
         $targetDate = Carbon::parse('2026-09-10');
 
-        // A mellékszereplők (match-elő felek, fizetők, törlendő user) a
+        // A mellékszereplők (bejelentkező felek, fizetők, törlendő user) a
         // célnap ELŐTT jönnek létre - a regisztráció-számlálónak KIZÁRÓLAG
         // a lent, a célnapon létrehozott usert szabad számolnia, nem ezeket.
         $this->travelTo($targetDate->copy()->subDay());
@@ -60,9 +57,6 @@ class DailyStatsServiceTest extends TestCase
 
         // Fiók-törlés: deleted_at = now() (a célnapra esik).
         $toDelete->delete();
-
-        // Match: két fél, egy match, két fizikai Dynamo-sor.
-        app(MatchesService::class)->createMatch($userA->id, $userB->id);
 
         // Bejelentkezés: két esemény, két különböző user.
         $this->createLoginAuditLog($userA->id);
@@ -87,7 +81,6 @@ class DailyStatsServiceTest extends TestCase
 
         $this->assertSame(1, $stat->new_registrations);
         $this->assertSame(1, $stat->account_deletions);
-        $this->assertSame(1, $stat->matches_count);
         $this->assertSame(2, $stat->login_count);
         $this->assertSame(2, $stat->unique_login_users);
         $this->assertSame(['count' => 1, 'unique_users' => 1, 'volume' => 5000], $stat->payments_by_currency['HUF']);
@@ -127,14 +120,12 @@ class DailyStatsServiceTest extends TestCase
             'new_registrations' => 3,
             'login_count' => 10,
             'unique_login_users' => 8,
-            'matches_count' => 1,
             'payments_by_currency' => ['HUF' => ['count' => 2, 'unique_users' => 2, 'volume' => 1000]],
         ]);
         $this->createDailyStat('2026-09-19', [
             'new_registrations' => 2,
             'login_count' => 5,
             'unique_login_users' => 4,
-            'matches_count' => 2,
             'account_deletions' => 1,
             'payments_by_currency' => ['HUF' => ['count' => 1, 'unique_users' => 1, 'volume' => 500]],
         ]);
@@ -148,7 +139,6 @@ class DailyStatsServiceTest extends TestCase
         $this->assertSame(3 + 2 + 1, $summary['new_registrations']);
         $this->assertSame(10 + 5, $summary['login_count']);
         $this->assertSame(1, $summary['account_deletions']);
-        $this->assertSame(1 + 2, $summary['matches_count']);
         $this->assertSame(['count' => 3, 'unique_users' => 3, 'volume' => 1500], $summary['payments_by_currency']['HUF']);
     }
 
@@ -282,7 +272,6 @@ class DailyStatsServiceTest extends TestCase
             'new_registrations' => 0,
             'login_count' => 0,
             'unique_login_users' => 0,
-            'matches_count' => 0,
             'account_deletions' => 0,
             'payments_by_currency' => [],
         ], $overrides));

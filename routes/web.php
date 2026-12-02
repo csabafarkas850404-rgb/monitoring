@@ -42,25 +42,19 @@ use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\Auth\PhoneLoginController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\BillingController;
-use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CookieConsentController;
 use App\Http\Controllers\CsrfHeartbeatController;
-use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\ErrorSubscriptionController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpersonateController;
 use App\Http\Controllers\ImpressumController;
-use App\Http\Controllers\LocationController;
-use App\Http\Controllers\MatchController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicComplianceController;
 use App\Http\Controllers\PushSubscriptionController;
-use App\Http\Controllers\QrController;
 use App\Http\Controllers\RegionGuardController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SubscriptionController;
@@ -123,14 +117,6 @@ Auth::routes(['verify' => true]);
 // mindhárom middleware külön, részben eltérő listában sorolta fel ezeket az
 // útvonalakat.
 $pollingEndpointExclusions = [EnsureEmailIsVerified::class, EnsureLegalCompliance::class, EnsureProfileIsComplete::class, EnsureRegionSwitchCooldown::class];
-
-// Az oldalról hívott JSON-végpontok (chat, helyzet-heartbeat), amiken csak a
-// profil-kapu marad el: a kitöltött profilt már az oldal (pl. /chat)
-// betöltése kikényszerítette, itt kérésenként csak egy felesleges
-// profil-cache-olvasás lenne (a chat-oldal booker-node nélkül 20 mp-enként
-// pollozza az áttekintést és a nyitott beszélgetést). A jogi és az aktiválás
-// kapu marad: azok a meleg cache-ből Redis-olvasás nélkül döntenek.
-$jsonEndpointProfileGateExclusion = [EnsureProfileIsComplete::class];
 
 // Az Auth::routes() név nélkül regisztrálja a POST /password/confirm-et -
 // név nélkül a 'password.*' kivétel (EnsureEmailIsVerified,
@@ -217,25 +203,6 @@ Route::post('/login/apple/callback', [SocialLoginController::class, 'appleCallba
 
 Route::get('/home', [HomeController::class, 'index'])->middleware('auth')->name('home');
 
-Route::get('/qr/invite/confirm', [QrController::class, 'confirm'])
-    ->middleware('auth')
-    ->name('qr.confirm');
-
-Route::get('/qr/invite', [QrController::class, 'invite'])
-    ->middleware('auth')
-    ->name('qr.invite');
-
-// A beolvasott QR-kód linkje (GET) csak megmutatja a meghívót, a kódot nem
-// használja el - egy link-előnézet vagy levelező-ellenőrzés így nem
-// fogyaszthatja el; az elfogadás külön POST (lásd QrController).
-Route::get('/qr/accept/{qrCode}', [QrController::class, 'show'])
-    ->where('qrCode', '[A-Za-z0-9]{32}')
-    ->name('qr.accept');
-Route::post('/qr/accept/{qrCode}', [QrController::class, 'accept'])
-    ->where('qrCode', '[A-Za-z0-9]{32}')
-    ->middleware(['auth', 'throttle.light:10,1,qr-accept'])
-    ->name('qr.accept.store');
-
 Route::get('/faq', [FaqController::class, 'index'])->name('faq.index');
 
 Route::get('/impresszum', [ImpressumController::class, 'index'])->name('impressum.index');
@@ -271,7 +238,6 @@ Route::middleware('auth')->prefix('payment')->name('payment.')->group(function (
     Route::get('/', [PaymentController::class, 'choose'])->name('choose');
     Route::post('/one-time', [PaymentController::class, 'checkoutOneTime'])->middleware(['not-impersonating', 'throttle.light:10,1,payment-checkout'])->name('checkout.one-time');
     Route::post('/subscription', [PaymentController::class, 'checkoutSubscription'])->middleware(['not-impersonating', 'throttle.light:10,1,payment-checkout'])->name('checkout.subscription');
-    Route::post('/event-invite-subscription', [PaymentController::class, 'checkoutEventInviteSubscription'])->middleware(['not-impersonating', 'throttle.light:10,1,payment-checkout'])->name('checkout.event-invite-subscription');
     Route::get('/success', [PaymentController::class, 'success'])->name('success');
     Route::get('/status', [PaymentController::class, 'status'])->name('status');
     Route::get('/cancel', [PaymentController::class, 'cancel'])->name('cancel');
@@ -307,7 +273,6 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/email/confirm/{id}/{hash}', [AccountController::class, 'confirmEmail'])->whereId('id')->middleware(['signed', 'throttle.light:6,1,account-email-confirm'])->name('email.confirm');
     Route::delete('/email/pending', [AccountController::class, 'cancelPendingEmail'])->name('email.cancel-pending');
     Route::patch('/password', [AccountController::class, 'updatePassword'])->middleware('password.confirm')->name('password.update');
-    Route::patch('/location-sharing', [AccountController::class, 'updateLocationSharing'])->name('location-sharing.update');
 
     // Belépési mód hozzáadása vagy eltávolítása: az e-mail- és jelszócseréhez
     // hasonlóan friss megerősítést kér, hogy egy ellopott (nem friss) session
@@ -332,19 +297,15 @@ Route::middleware('auth')->prefix('profile')->name('profile.')->group(function (
     Route::get('/', [ProfileController::class, 'edit'])->name('edit');
     Route::patch('/', [ProfileController::class, 'update'])->middleware('throttle.light:30,10,profile-update')->name('update');
     Route::post('/avatar', [ProfileController::class, 'updateAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.update');
-    // Az illusztrált avatar választása olcsó (egy katalógus-kulcs mentése), a böngészés közbeni próbálgatás
-    // gyakori - ezért saját, magasabb korlátot kap, és nem fogyasztja a feltöltés/törlés keretét.
-    Route::post('/avatar/illustrated', [ProfileController::class, 'selectIllustratedAvatar'])->middleware('throttle.light:40,10,avatar-illustrated')->name('avatar.illustrated');
     Route::delete('/avatar', [ProfileController::class, 'destroyAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.destroy');
 });
 
-// A jelszavas regisztráció utáni onboarding: személyes adatok, majd kötelező
-// profilkép - lásd App\Http\Controllers\OnboardingController. Amíg nincs
+// A jelszavas regisztráció utáni onboarding: személyes adatok - lásd
+// App\Http\Controllers\OnboardingController. Amíg nincs
 // kész, az EnsureProfileIsComplete ide irányít minden más oldalról.
 Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(function () {
     Route::get('/details', [OnboardingController::class, 'details'])->name('details');
     Route::post('/details', [OnboardingController::class, 'storeDetails'])->middleware('throttle.light:30,10,onboarding-details')->name('details.store');
-    Route::get('/avatar', [OnboardingController::class, 'avatar'])->name('avatar');
 });
 
 Route::middleware(['auth', 'admin.permission:users'])->prefix('admin/users')->name('admin.users.')->group(function () {
@@ -660,17 +621,6 @@ Route::middleware('auth')->prefix('billing')->name('billing.')->group(function (
     Route::get('/invoices/{invoice}/download', [BillingController::class, 'downloadInvoice'])->whereId('invoice')->name('invoices.download');
 });
 
-Route::middleware('auth')->prefix('match')->name('match.')->group(function () {
-    Route::post('/{matchedUser}', [MatchController::class, 'store'])->whereId('matchedUser')->middleware('throttle.light:30,1,match')->name('store');
-    Route::post('/{matchedUser}/unmatch', [MatchController::class, 'unmatch'])->whereId('matchedUser')->middleware('throttle.light:30,1,match')->name('unmatch');
-});
-
-Route::middleware('auth')->prefix('matches')->name('matches.')->group(function () {
-    Route::get('/', [MatchController::class, 'index'])->name('index');
-    Route::get('/list', [MatchController::class, 'list'])->name('list');
-    Route::post('/mark-seen', [MatchController::class, 'markSeen'])->name('mark-seen');
-});
-
 Route::middleware('auth')->prefix('users/{user}')->name('users.')->group(function () {
     Route::post('/block', [UserSafetyController::class, 'block'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('block');
     Route::delete('/block', [UserSafetyController::class, 'unblock'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('unblock');
@@ -683,45 +633,6 @@ Route::middleware('auth')->prefix('notifications')->name('notifications.')->grou
     Route::post('/read-all', [NotificationController::class, 'readAll'])->name('read-all');
     Route::post('/{sortKey}/read', [NotificationController::class, 'read'])->where('sortKey', '.*')->name('read');
 });
-
-Route::middleware('auth')->prefix('discover')->name('discover.')->group(function () {
-    Route::get('/', [DiscoverController::class, 'index'])->name('index');
-    Route::get('/list', [DiscoverController::class, 'list'])->middleware('throttle.light:30,1,discover')->name('list');
-    Route::put('/filter', [DiscoverController::class, 'updateFilter'])->middleware('throttle.light:20,1,discover-filter')->name('filter.update');
-});
-
-// A kliens oldali geolocation-heartbeat (resources/js/app.js
-// initLocationHeartbeat()) hívja rendszeresen - a throttle.light:12,1
-// csak a végpont visszaélés elleni védelme, a tényleges DB-írás
-// gyakoriságát App\Services\UserLocationService::recordLocation() dönti
-// el. throttle.light: a kliens az X-RateLimit-* fejléceket nem olvassa,
-// így a válasz utáni második számláló-olvasás elmarad (lásd
-// App\Http\Middleware\LightThrottle).
-Route::post('/location', [LocationController::class, 'update'])
-    ->middleware(['auth', 'throttle.light:12,1,location'])
-    ->withoutMiddleware($jsonEndpointProfileGateExclusion)
-    ->name('location.update');
-
-// Platinum kézi helyzet-választó (Értesítések oldal) - lásd
-// App\Http\Controllers\LocationController.
-Route::middleware('auth')->prefix('location')->name('location.')->group(function () {
-    Route::get('/cities', [LocationController::class, 'cities'])->middleware('throttle.light:60,1,location-cities')->name('cities');
-    Route::post('/manual', [LocationController::class, 'setManual'])->middleware('throttle.light:10,10,location-manual')->name('manual.store');
-    Route::delete('/manual', [LocationController::class, 'clearManual'])->middleware('throttle.light:10,10,location-manual')->name('manual.destroy');
-});
-
-// A kliens oldali sitewide presence-heartbeat (resources/js/app.js
-// initPresenceHeartbeat()) hívja rendszeresen - lásd
-// App\Services\PresenceService docblockja. A throttle.light:12,1
-// ugyanazt a limitet érvényesíti, mint a sima throttle:12,1 tenné (a
-// heartbeat 90mp-enként fut, <1/perc, ez bőven headroom, csak a végpont
-// visszaélés elleni védelme), de App\Http\Middleware\LightThrottle
-// könnyített változatban - lásd ott a docblockot, miért éri meg egy ilyen
-// magas-frekvenciás fire-and-forget beacon végpontnál.
-Route::post('/presence/heartbeat', [PresenceController::class, 'heartbeat'])
-    ->middleware(['auth', 'throttle.light:12,1,presence'])
-    ->withoutMiddleware($pollingEndpointExclusions)
-    ->name('presence.heartbeat');
 
 // A nyelvválasztó (<x-language-selector />) beküldése: a választott nyelv a
 // sütibe (bejelentkezettnél a users.locale-ba is) kerül, vendégként is elérhető (lásd RouteAuthenticationTest::
@@ -740,7 +651,8 @@ Route::post('/cookie-consent/cookie-consent', CookieConsentController::class)->m
 // App\Http\Controllers\CsrfHeartbeatController docblockja. SZÁNDÉKOSAN
 // nincs 'auth' middleware, mert vendégeknél (login/register/jelszó-
 // emlékeztető) is meg kell előznie a session lejárta miatti 419-es hibát.
-// throttle.light: lásd fent a /location-nél. A fiókállapot-kapuk (MFA,
+// throttle.light: a kliens az X-RateLimit-* fejléceket nem olvassa (lásd
+// App\Http\Middleware\LightThrottle). A fiókállapot-kapuk (MFA,
 // felfüggesztés) sem futnak rajta: épp az MFA- és a fellebbezés-oldal
 // űrlapjának kell friss CSRF-token, ott egy átirányítás/403 a token
 // frissítését akadályozta meg.
@@ -755,19 +667,6 @@ Route::get('/unread-counts', [UnreadCountsController::class, 'show'])
     ->middleware('auth')
     ->withoutMiddleware($pollingEndpointExclusions)
     ->name('unread-counts');
-
-Route::middleware('auth')->prefix('chat')->name('chat.')->group(function () use ($jsonEndpointProfileGateExclusion) {
-    Route::get('/', [ChatController::class, 'index'])->name('index');
-
-    Route::withoutMiddleware($jsonEndpointProfileGateExclusion)->group(function () {
-        Route::get('/overview', [ChatController::class, 'overview'])->name('overview');
-        Route::get('/realtime-token', [ChatController::class, 'realtimeToken'])->middleware('throttle.light:30,1,realtime-token')->name('realtime-token');
-        Route::get('/unread', [ChatController::class, 'unread'])->name('unread');
-        Route::get('/{otherUserId}/messages', [ChatController::class, 'messages'])->whereId('otherUserId')->name('messages');
-        Route::post('/{otherUserId}/messages', [ChatController::class, 'send'])->whereId('otherUserId')->middleware('throttle.light:60,1,chat-send')->name('send');
-        Route::post('/{otherUserId}/read', [ChatController::class, 'markRead'])->whereId('otherUserId')->name('read');
-    });
-});
 
 Route::middleware('auth')->prefix('push')->name('push.')->group(function () {
     Route::post('/subscribe', [PushSubscriptionController::class, 'store'])->middleware('throttle.light:20,60,push')->name('subscribe');

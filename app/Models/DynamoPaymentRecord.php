@@ -19,7 +19,7 @@ use BaoPham\DynamoDb\Facades\DynamoDb;
  *   így "add vissza X user előzményeit" mindig egyetlen, olcsó Query (nem Scan).
  * - range key: id = zero-padded epoch millisec + '#' + uuid (lásd
  *   App\Support\SortableId::make()) - ugyanaz a minta, mint a
- *   DynamoMessage/DynamoAuditLog sort_key-jénél. Ez teszi lehetővé, hogy
+ *   DynamoAuditLog sort_key-jénél. Ez teszi lehetővé, hogy
  *   PaymentRecordService::getForUser() natív ScanIndexForward=false
  *   Query-vel, legújabb elöl adja vissza a rekordokat, a teljes partíció
  *   beolvasása + PHP-s sortByDesc() nélkül. Az updateStatus() emellett

@@ -21,7 +21,7 @@
 </tbody>
 </table></div>
 <p>Ha jogszabály írja elő, hogy az adat <strong>nem hagyhatja el a régiót</strong>, egyik változat sem elég: az a teljes rendszer home-régiós átalakítása (lásd <a href="{{ route('admin.docs.databases') }}#s7-1">{{ __('admin-docs.pages.databases.title', [], 'hu') }} 7.1</a>), nem csak egy új stack.</p>
-<p><strong>A régió kódja</strong> pontosan 2 karakter (az elfogadási napló <code>region_code</code> oszlopa miatt). Ha a jogi régiónak később saját adatközpontja lesz, a kódja egyezzen az <code>APP_REGION</code>-nel (pl. <code>US</code>), mert a chat-üzenetek tárolási régióját a jogi régió kódjából a <code>data_center_by_legal_region</code> térkép oldja fel adatközponttá (5.1 pont); egy saját adatközpont nélküli jogi régióhoz (pl. <code>UK</code>) elég egy sor a térképben, a kódnak ilyenkor nem kell egyeznie az <code>APP_REGION</code>-nel.</p>
+<p><strong>A régió kódja</strong> pontosan 2 karakter (az elfogadási napló <code>region_code</code> oszlopa miatt). Ha a jogi régiónak később saját adatközpontja lesz, a kódja egyezzen az <code>APP_REGION</code>-nel (pl. <code>US</code>), mert a jogi régió kódjából a <code>data_center_by_legal_region</code> térkép oldja fel az adatközpontot (pl. az adatexport takarításához, 5.1 pont); egy saját adatközpont nélküli jogi régióhoz (pl. <code>UK</code>) elég egy sor a térképben, a kódnak ilyenkor nem kell egyeznie az <code>APP_REGION</code>-nel.</p>
 
 <h2>1. Üzleti döntések</h2>
 <ul>
@@ -29,7 +29,7 @@
 <li><strong>Jogi személy</strong>: a magyar cég értékesít-e a régióba, vagy helyi cég kell (adó, felelősség, bankszámla). A kód ma <strong>egy Stripe-fiókot és egy számlázót</strong> (Billingo, magyar cég) feltételez; helyi cég külön Stripe-fiókkal és számlázóval nagy kódváltozás (3. pont).</li>
 <li><strong>Ár és pénznem</strong>: a régió pénzneme (ma USD és AUD van; pl. GBP és CAD nincs), árszint pénznemenként. A Stripe Price-okon a pénznem <em>currency option</em>-ként kell.</li>
 <li><strong>Fizetési módok</strong>: a régióban szokásos módok a Stripe Dashboardon (a Checkout ezeket kínálja fel).</li>
-<li><strong>Indulási piac</strong>: városonkénti indulás (a Felfedezés 100 km-es körzetben keres), marketing (<a href="{{ route('admin.guides.advertising') }}">Reklámozás útmutató</a>), mobilapp-áruházak, védjegy a régióban.</li>
+<li><strong>Indulási piac</strong>: marketing (<a href="{{ route('admin.guides.advertising') }}">Reklámozás útmutató</a>), mobilapp-áruházak, védjegy a régióban.</li>
 <li><strong>Ügyfélszolgálat és moderáció</strong>: időzóna-lefedettség (a jelentések, fellebbezések és támogatási jegyek a régió nappali idejében érkeznek), nyelv.</li>
 <li><strong>Domain</strong>: ugyanaz a domain földrajzi forgalomirányítással (B változat, 6.3) vagy saját országos domain. A mobilapp és a deep linkek egy domainre épülnek.</li>
 </ul>
@@ -91,11 +91,10 @@
 <h3>5.1 Ami már kész</h3>
 <ul>
 <li><code>APP_REGION</code> és az "impossible travel" védelem (<code>EnsureRegionSwitchCooldown</code>, <code>REGION_SWITCH_COOLDOWN_MINUTES</code>).</li>
-<li>Élő események (chat-badge, értesítés, pub/sub) a címzett régiójának Redisébe (<code>App\Support\RegionalRedis</code>, <a href="{{ route('admin.docs.chat') }}#s1-4">{{ __('admin-docs.pages.chat.title', [], 'hu') }} 1.4</a>); cross-region matchnél a presence elrejtése (<code>same_region</code>).</li>
-<li>Régiónkénti <code>messages</code> tábla dual-write-tal (<code>WriteCrossRegionMessageJob</code>, <code>cross-region-messages</code> queue, <a href="{{ route('admin.docs.chat') }}#s1-5">{{ __('admin-docs.pages.chat.title', [], 'hu') }} 1.5</a>).</li>
+<li>Az értesítés-badge a címzett régiójának Redisébe kerül (<code>App\Support\RegionalRedis</code>).</li>
 <li>Determinisztikus <code>match_id</code> a Global Tables ütközésekhez (<a href="{{ route('admin.docs.databases') }}#s7-2">{{ __('admin-docs.pages.databases.title', [], 'hu') }} 7.2</a>).</li>
 <li>A kijelentkezett API access tokenek listájának replikálása (<code>JWT_BLACKLIST_REPLICATE_TO</code>); a refresh tokenek a közös MySQL-ben.</li>
-<li><strong>Jogi régió &rarr; otthoni adatközpont</strong>: a <code>config('region-guard.data_center_by_legal_region')</code> térkép és az egyetlen feloldó (<code>App\Support\DataCenter</code>). A <code>messages</code> kapcsolat-választás (<code>DynamoMessage::connectionForRegion()</code>) és a same-region/cross-region döntés (<code>ChatService::sendMessage()</code>) a feloldott adatközpontot nézi, nem a jogi kódot. A térképben nem szereplő jogi régió az elsődleges adatközpontra (<code>APP_PRIMARY_REGION</code>) esik vissza. Egy saját adatközpont nélküli jogi régióhoz (pl. <code>UK</code>) elég egy sor a térképben (<code>'UK' =&gt; 'EU'</code>).</li>
+<li><strong>Jogi régió &rarr; otthoni adatközpont</strong>: a <code>config('region-guard.data_center_by_legal_region')</code> térkép és az egyetlen feloldó (<code>App\Support\DataCenter</code>). A térképben nem szereplő jogi régió az elsődleges adatközpontra (<code>APP_PRIMARY_REGION</code>) esik vissza. Egy saját adatközpont nélküli jogi régióhoz (pl. <code>UK</code>) elég egy sor a térképben (<code>'UK' =&gt; 'EU'</code>).</li>
 <li><strong>Régiók közti cache-ürítés</strong>: <code>App\Support\CrossRegionCache</code> a helyi törlés mellett a <code>CACHE_INVALIDATION_REPLICATE_TO</code> felsorolt Redis-kapcsolatain (<code>region_eu_cache</code>/<code>region_us_cache</code>, ugyanaz a kulcs-prefix) is törli a kulcsot; egy elérhetetlen régió nem akasztja meg a helyi műveletet (hibabejelentő). Ide tartozik a user-cache és a felfüggesztés (<code>User</code> mentés/törlés, <code>UserCacheClearingService</code>), a <code>UserRegion</code> cache, a jogi régiók/országok és dokumentumok cache-e, a jogi elfogadás cache-e és a GYIK. A konténerenkénti helyi réteg (<code>NodeLocalCache</code>, ~30 mp) távolról nem üríthető, ott a régi érték legfeljebb a TTL-ig él.</li>
 <li><strong>Ütemezett feladatok</strong>: a <code>APP_PRIMARY_REGION</code> és <code>App\Support\DataCenter::isPrimary()</code> alapján a közös MySQL-t érintő, e-mailt vagy GitHub-issue-t küldő feladatok csak az elsődleges régióban futnak (<code class="doc-ref" title="routes/console.php">routes/console.php</code>, <code>-&gt;when($primaryOnly)</code>); a régiónkénti tárakat takarítók (<code>locations:prune-stale</code>, <code>audit-logs:flush-s3</code>, <code>push:dispatch-pending</code>, a helyi naplók) minden régióban. Üres <code>APP_REGION</code>/<code>APP_PRIMARY_REGION</code> esetén minden fut.</li>
 <li><strong>Migráció csak az elsődleges régióból</strong>: a <code class="doc-ref" title="booker-commands/deploy/deploy.sh">booker-commands deploy.sh</code> <code>RUN_MIGRATIONS=false</code> kapcsolóval kihagyja a migrációt (a másodlagos régió pipeline-jában), az app oldalán nincs külön tiltás. Az elsődleges deploy fusson előbb.</li>
@@ -110,7 +109,6 @@
 <li><strong>Harmadik adatközpont</strong>: a régiók közti kapcsolatok (<code>config/database.php</code> <code>region_eu</code>/<code>region_us</code> és <code>region_*_cache</code> Redis, <code>config/dynamodb.php</code> <code>region_eu</code>/<code>region_us</code>, <code>config/region-guard.php</code> térképei) két régióra vannak megírva. Egy új kód (pl. <code>AU</code>) új kapcsolatokat és env-eket (<code>REDIS_AU_*</code>, <code>DYNAMODB_AU_*</code>) kér, és minden régiónak az összes többit ismernie kell (a <code>JWT_BLACKLIST_REPLICATE_TO</code> és a <code>CACHE_INVALIDATION_REPLICATE_TO</code> listán is).</li>
 <li><strong>Írás a másodlagos régióból</strong>: az Aurora write forwarding csak a kapcsolaton beállított olvasási konzisztencia-szinttel (<code>aurora_replica_read_consistency</code>) továbbítja az írásokat; a <code>mysql</code> kapcsolat beállítását ehhez igazítani kell (az aktuális AWS-dokumentáció szerint ellenőrizendő). Az írás kb. +100 ms.</li>
 <li><strong>DynamoDB Global Tables</strong>: a <code>dynamodb:create-tables</code> nem hoz létre replikát. A <a href="{{ route('admin.docs.databases') }}#s7">{{ __('admin-docs.pages.databases.title', [], 'hu') }} 7.</a> pont szerinti táblákhoz replika kell (parancs vagy kézi lépés), a többi tábla régiónként külön jön létre az új régióban.</li>
-<li><strong>Helyadatok</strong>: régióváltáskor a régi régió Postgres-ében marad a koordináta, takarítani kell (<a href="{{ route('admin.docs.databases') }}#s7">{{ __('admin-docs.pages.databases.title', [], 'hu') }} 7.</a>). A Felfedezés csak a kiszolgáló régió felhasználóit látja.</li>
 <li><strong>Admin nézetek</strong>: a régiónkénti adatok (audit napló, külső API napló, kérésnaplók, AWS monitorozás) csak a kiszolgáló régióból látszanak. Döntés, hogy ez elfogadható-e.</li>
 </ol>
 
@@ -129,17 +127,16 @@
 <h3>6.2 Adatbázisok és tárolók</h3>
 <ul>
 <li><input disabled type="checkbox"> <strong>Aurora MySQL</strong>: egy közös adatbázis marad (<a href="{{ route('admin.docs.databases') }}#s7-1">{{ __('admin-docs.pages.databases.title', [], 'hu') }} 7.1</a>). Az elsődleges clustert Aurora Global Database-zé kell alakítani, az új régióban másodlagos cluster jön létre. Ma az <code>aurora.tf</code> régiónként független clustert építene, ezért ez infra-kódváltozás; először egy próba-stacken, <code>scripts/plan-guard.sh</code>-val.</li>
-<li><input disabled type="checkbox"> <strong>Aurora PostgreSQL</strong> (helyadatok): saját cluster az új régióban (ez a mai felépítés), majd <code>php artisan locations:create-table</code>.</li>
 <li><input disabled type="checkbox"> <strong>Redis</strong>: saját ElastiCache, a másik régióból is elérhetően (hálózat, security group, TLS, jelszó).</li>
 <li><input disabled type="checkbox"> <strong>DynamoDB</strong>: a régiós táblák az új régióban a bootstrap identitással (<code>DYNAMODB_CONNECTION=aws php artisan dynamodb:create-tables</code>, majd <code>dynamodb:protect-tables</code>), a globális táblákhoz replika (5.2/3). A <code>messages</code> tábla régiók közti eléréséhez a stackek <code>messages_peer_access</code> IAM userének kulcsát a másik stack titkába kell tenni (<code>DYNAMODB_EU_KEY</code>/<code>DYNAMODB_US_KEY</code> és <code>_SECRET</code>), és ki kell tölteni a <code>dynamodb_eu_region</code>/<code>dynamodb_us_region</code> tfvars-t. Ez kézi, egyszeri lépés.</li>
-<li><input disabled type="checkbox"> <strong>SQS</strong>: saját sorok az új régióban, a <code>cross-region-messages</code> sorral együtt; a queue-worker ezt is figyelje.</li>
+<li><input disabled type="checkbox"> <strong>SQS</strong>: saját sorok az új régióban; a queue-worker ezeket figyelje.</li>
 <li><input disabled type="checkbox"> <strong>S3 és CDN</strong>: az új stack nem hoz létre bucketet és CloudFrontot (<code>create_s3_buckets = false</code>, <code>shared_s3_buckets</code> az elsődleges bucketjei, <code>s3_region</code>, <code>shared_avatars_cdn_url</code> és <code>shared_public_cdn_url</code> az elsődleges stack <code>avatars_cdn_url</code>/<code>public_cdn_url</code> outputja), lásd 5.1.</li>
 </ul>
 
 <h3>6.3 Forgalomirányítás</h3>
 <ul>
 <li><input disabled type="checkbox"> Egy domain, földrajzi irányítással a régiók ALB-jeire: Route53 geolocation/latency rekordok vagy Cloudflare Load Balancing (fizetős kiegészítő) földrajzi irányítással. A Cloudflare mindkét origin előtt marad (ország-fejléc), és <strong>mindkét</strong> ALB csak a Cloudflare IP-iről fogad forgalmat.</li>
-<li><input disabled type="checkbox"> ACM-tanúsítvány az új régióban; a booker-node a régió saját ALB-jén, ugyanazon az originen (<code>/ws</code>).</li>
+<li><input disabled type="checkbox"> ACM-tanúsítvány az új régióban; a régió saját ALB-jén.</li>
 <li><input disabled type="checkbox"> A Stripe webhook elég az elsődleges régióba (külön hostnév vagy útvonal-szabály); ha mégis mindkettőbe érkezik, a közös MySQL-es dedupe (5.1) egyszer dolgozza fel.</li>
 <li><input disabled type="checkbox"> Az irányítás legyen stabil: régióváltáskor a session elvész, és a user a hűtési időre ki van zárva az új régióból (<a href="{{ route('admin.docs.deploy-production') }}#s10">{{ __('admin-docs.pages.deploy-production.title', [], 'hu') }} 10</a>).</li>
 </ul>
@@ -164,7 +161,7 @@
 <h2>7. Üzemeltetés</h2>
 <ul>
 <li><strong>Kiesési forgatókönyv</strong>: az író régió kiesésekor az Aurora Global Database kezelt failovere kb. 1 perc, legfeljebb kb. 1 mp adatvesztéssel (<a href="{{ route('admin.docs.databases') }}#s7-1">{{ __('admin-docs.pages.databases.title', [], 'hu') }} 7.1</a>); addig a másodlagos régióban az írások hibára futnak. A másodlagos régió kiesésekor a <code>cross-region-messages</code> sor feltorlódik, és a helyreálláskor feldolgozódik. Mindkettőt próba-stacken érdemes kipróbálni.</li>
-<li><strong>Mentés</strong>: az Aurora mentése a globális clusteren, a DynamoDB Point-in-Time Recovery replikánként, a Postgres régiónként.</li>
+<li><strong>Mentés</strong>: az Aurora mentése a globális clusteren, a DynamoDB Point-in-Time Recovery replikánként.</li>
 <li><strong>Megfigyelés</strong>: riasztások és költség régiónként; a hibabejelentő közös (MySQL).</li>
 <li><strong>Csapat</strong>: ügyfélszolgálat, moderáció és ügyelet a régió időzónájához igazítva.</li>
 </ul>
@@ -196,7 +193,7 @@
 <h2>9. Tesztelés</h2>
 <ul>
 <li>Az országonkénti tesztek (<a href="{{ route('admin.docs.expansion-country') }}#s7">{{ __('admin-docs.pages.expansion-country.title', [], 'hu') }} 7</a>) a régió országaira, plusz: a régió ÁSZF-je, a visszatérítési és elállási viselkedés, a korhatár államonként (<code>X-Region-Code</code>).</li>
-<li>B változatban: chat egy EU-s és egy új régiós user között (badge, push, mindkét régióban a másolat), régióváltás VPN-nel (hűtési idő), a Stripe webhook egyszer dolgozódik fel, az ütemezett összesítők egyszer mennek ki, egy felfüggesztés azonnal hat a másik régióban, a migrációs deploy-sorrend, failover-próba a próba-stacken.</li>
+<li>B változatban: értesítés egy EU-s és egy új régiós usernek (olvasatlan-számláló, push), régióváltás VPN-nel (hűtési idő), a Stripe webhook egyszer dolgozódik fel, az ütemezett összesítők egyszer mennek ki, egy felfüggesztés azonnal hat a másik régióban, a migrációs deploy-sorrend, failover-próba a próba-stacken.</li>
 </ul>
 
 <h2>Vigyázat</h2>

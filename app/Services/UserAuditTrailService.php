@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\BillingAccount;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserMatch;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LegalAcceptance;
@@ -69,7 +68,6 @@ class UserAuditTrailService
             Subscription::class => __('account-export.audit_types.subscriptions'),
             Refund::class => __('account-export.audit_types.refunds'),
             UserRegion::class => __('account-export.audit_types.region'),
-            DynamoUserMatch::class => __('account-export.audit_types.matches'),
             SupportTicket::class => __('account-export.audit_types.support_tickets'),
             SupportTicketReply::class => __('account-export.audit_types.support_ticket_replies'),
             WithdrawalRequest::class => __('account-export.audit_types.withdrawal_requests'),
@@ -203,12 +201,11 @@ class UserAuditTrailService
             ]));
         }
 
-        if ($type === DynamoUserMatch::class || $type === DynamoPaymentRecord::class) {
-            // A DynamoPaymentRecord és a DynamoUserMatch elsődleges kulcsa
-            // maga a user_id (lásd a modellek docblockját - "hash key:
-            // user_id"), a HasQueuedAudits ezért ezt írja auditable_id-ként
-            // is, tehát ugyanaz az egy partíció tartalmazza a user ÖSSZES
-            // fizetési eseményét, illetve saját match-sorát.
+        if ($type === DynamoPaymentRecord::class) {
+            // A DynamoPaymentRecord elsődleges kulcsa maga a user_id (lásd a
+            // modell docblockját - "hash key: user_id"), a HasQueuedAudits
+            // ezért ezt írja auditable_id-ként is, tehát ugyanaz az egy
+            // partíció tartalmazza a user ÖSSZES fizetési eseményét.
             return [$user->id];
         }
 

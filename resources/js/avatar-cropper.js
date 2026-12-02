@@ -18,11 +18,6 @@ function setupAvatarCropper(root) {
     const errorBox = root.querySelector('[data-avatar-error]');
     const previewImg = root.querySelector('[data-avatar-preview]');
     const placeholder = root.querySelector('[data-avatar-placeholder]');
-    const saveIllustratedButton = root.querySelector('[data-save-illustrated]');
-    const cancelIllustratedButton = root.querySelector('[data-cancel-illustrated]');
-
-    // Az illusztrált avatar kiválasztott, de még nem mentett kulcsa (null: nincs függő választás).
-    let pendingIllustratedKey = null;
 
     let naturalWidth = 0;
     let naturalHeight = 0;
@@ -124,7 +119,6 @@ function setupAvatarCropper(root) {
 
     function loadFile(file) {
         clearError();
-        cancelIllustratedSelection();
 
         if (!file || !file.type.startsWith('image/')) {
             showError(root.dataset.errorInvalidType || 'Invalid file.');
@@ -217,13 +211,9 @@ function setupAvatarCropper(root) {
     }
 
     /**
-     * A tárolt avatar_path (lásd AvatarService::storeUpload()/
-     * selectIllustrated()) mindig UGYANAZT a fájlnevet írja felül
-     * (avatars/{user_id}.{ext}) - két illusztrált avatar közötti váltásnál
-     * (pl. male-1 -> male-3) az avatarUrl() emiatt SZÓ SZERINT ugyanazt a
-     * URL-t adja vissza. Egy <img>.src-nek ugyanarra a string-re állítása
-     * nem vált ki új letöltést/rerendert a böngészőben - ezért kell egy
-     * cache-busting query paraméter minden frissítéskor.
+     * Egy <img>.src-nek ugyanarra a string-re állítása nem vált ki új
+     * letöltést/rerendert a böngészőben - ezért kell egy cache-busting query
+     * paraméter minden frissítéskor.
      */
     function withCacheBuster(url) {
         const separator = url.includes('?') ? '&' : '?';
@@ -233,13 +223,6 @@ function setupAvatarCropper(root) {
     function applyAvatarUrl(url) {
         const bustedUrl = withCacheBuster(url);
         root.querySelector('[data-remove-avatar]')?.classList.remove('d-none');
-        // A kötelező profilképet kérő onboarding-oldal "Tovább" linkje a kép
-        // elmentéséig inaktív (onboarding/avatar.blade.php).
-        document.querySelectorAll('[data-enable-on-avatar]').forEach((el) => {
-            el.classList.remove('disabled');
-            el.removeAttribute('aria-disabled');
-            el.removeAttribute('tabindex');
-        });
         const currentPreview = root.querySelector('[data-avatar-preview]');
 
         if (currentPreview) {
@@ -301,184 +284,6 @@ function setupAvatarCropper(root) {
         }
     }
 
-    // A mentés előtti élő előnézet visszaállításához: a korábbi kép src-je, vagy (kép nélküli profilnál) jelzés, hogy
-    // a kezdőbetűs helyettesítő helyén ideiglenes <img> van.
-    let previewBackup = null;
-
-    /**
-     * A profilkép előnézete azonnal a kiválasztott avatarra vált (mentés nélkül). Ha a profilnak nincs képe, a
-     * kezdőbetűs helyettesítő rejtve marad, és egy ideiglenes <img> mutatja a választást.
-     */
-    function previewIllustrated(src) {
-        const currentPreview = root.querySelector('[data-avatar-preview]');
-
-        if (currentPreview) {
-            if (previewBackup === null) {
-                previewBackup = { src: currentPreview.getAttribute('src') };
-            }
-            currentPreview.src = src;
-
-            return;
-        }
-
-        const holder = root.querySelector('[data-avatar-placeholder]');
-        if (!holder) {
-            return;
-        }
-
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = '';
-        img.className = 'avatar-cropper-avatar-img';
-        img.setAttribute('data-avatar-preview', '');
-        img.setAttribute('data-avatar-preview-temp', '');
-        holder.classList.add('d-none');
-        holder.after(img);
-        previewBackup = { temp: true };
-    }
-
-    function restorePreview() {
-        if (previewBackup === null) {
-            return;
-        }
-
-        const currentPreview = root.querySelector('[data-avatar-preview]');
-
-        if (previewBackup.temp) {
-            currentPreview?.remove();
-            root.querySelector('[data-avatar-placeholder]')?.classList.remove('d-none');
-        } else if (currentPreview) {
-            currentPreview.src = previewBackup.src;
-        }
-
-        previewBackup = null;
-    }
-
-    /** Sikeres mentés után az ideiglenes előnézet véglegessé válik (a kezdőbetűs helyettesítő megszűnik). */
-    function commitPreview() {
-        if (previewBackup?.temp) {
-            root.querySelector('[data-avatar-preview-temp]')?.removeAttribute('data-avatar-preview-temp');
-            root.querySelector('[data-avatar-placeholder]')?.remove();
-        }
-
-        previewBackup = null;
-    }
-
-    /**
-     * Az illusztrált avatar kiválasztása csak jelölés: a Mentés gomb aktiválódik, a kérés (és az avatar
-     * cseréje) csak annak megnyomására megy el. Egy nyitott vágó-szerkesztő bezárul, mert egyszerre egy
-     * függő módosítás lehet.
-     */
-    function onSelectIllustrated(thumb) {
-        clearError();
-        onCancel();
-
-        pendingIllustratedKey = thumb.dataset.key;
-        previewIllustrated(thumb.getAttribute('src'));
-
-        root.querySelectorAll('[data-illustrated-avatar]').forEach((el) => {
-            const selected = el === thumb;
-            el.classList.toggle('avatar-illustrated-thumb--selected', selected);
-            el.setAttribute('aria-pressed', selected ? 'true' : 'false');
-        });
-
-        saveIllustratedButton.disabled = false;
-        cancelIllustratedButton.disabled = false;
-    }
-
-    function clearIllustratedSelection() {
-        pendingIllustratedKey = null;
-
-        root.querySelectorAll('[data-illustrated-avatar]').forEach((el) => {
-            el.classList.remove('avatar-illustrated-thumb--selected');
-            el.setAttribute('aria-pressed', 'false');
-        });
-
-        if (saveIllustratedButton) {
-            saveIllustratedButton.disabled = true;
-            cancelIllustratedButton.disabled = true;
-        }
-    }
-
-    /** A függő választás elvetése: az előnézet visszaáll a mentett képre. */
-    function cancelIllustratedSelection() {
-        restorePreview();
-        clearIllustratedSelection();
-    }
-
-    async function onSaveIllustrated() {
-        const illustratedUrl = root.dataset.illustratedUrl;
-        if (!illustratedUrl || pendingIllustratedKey === null) {
-            return;
-        }
-
-        clearError();
-        saveIllustratedButton.disabled = true;
-
-        try {
-            const { data } = await axios.post(illustratedUrl, { key: pendingIllustratedKey });
-            applyAvatarUrl(data.avatarUrl);
-            commitPreview();
-            clearIllustratedSelection();
-            flashSaved(saveIllustratedButton);
-        } catch (error) {
-            showError(throttleMessage(error) || root.dataset.errorUpload || 'Upload failed.');
-            // A választás megmarad: a mentés újrapróbálható.
-            saveIllustratedButton.disabled = false;
-        }
-    }
-
-    function setupIllustratedPicker() {
-        const sets = root.querySelectorAll('[data-illustrated-set]');
-        const tabs = root.querySelectorAll('[data-illustrated-tab]');
-        const thumbs = root.querySelectorAll('[data-illustrated-avatar]');
-
-        if (!sets.length) {
-            return;
-        }
-
-        function showSet(setName) {
-            sets.forEach((el) => {
-                el.classList.toggle('d-none', el.dataset.illustratedSet !== setName);
-            });
-            tabs.forEach((tab) => {
-                const isActive = tab.dataset.illustratedTab === setName;
-                tab.classList.toggle('active', isActive);
-                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
-            });
-        }
-
-        thumbs.forEach((thumb) => {
-            const activate = () => onSelectIllustrated(thumb);
-            thumb.addEventListener('click', activate);
-            thumb.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    activate();
-                }
-            });
-        });
-
-        tabs.forEach((tab) => {
-            tab.addEventListener('click', () => showSet(tab.dataset.illustratedTab));
-        });
-
-        saveIllustratedButton?.addEventListener('click', onSaveIllustrated);
-        cancelIllustratedButton?.addEventListener('click', cancelIllustratedSelection);
-
-        // A nem-radiogombok (ha a lapon vannak, pl. /profile) a saját
-        // kártyájukban élnek, nem ez alatt a #avatar-cropper gyökér alatt -
-        // ezért a teljes dokumentumban keressük őket, defenzíven (pl. az
-        // /account oldalon egyáltalán nincs nem-választó).
-        document.querySelectorAll('input[name="gender"]').forEach((radio) => {
-            radio.addEventListener('change', () => {
-                if (radio.checked) {
-                    showSet(radio.value);
-                }
-            });
-        });
-    }
-
     function onCancel() {
         clearError();
         editor.classList.add('d-none');
@@ -515,8 +320,6 @@ function setupAvatarCropper(root) {
     circle.addEventListener('pointercancel', onDragEnd);
     saveButton.addEventListener('click', onSave);
     cancelButton.addEventListener('click', onCancel);
-
-    setupIllustratedPicker();
 }
 
 export function initAvatarCropper() {

@@ -14,7 +14,6 @@ use App\Services\CookieConsent\ConsentCookieFactory;
 use App\Services\CookieConsent\CookieConsentManager;
 use App\Services\CookieConsent\CookieConsentViewDataFactory;
 use App\Services\JwtService;
-use App\Services\LikeQuotaService;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SnsSmsSender;
 use App\Services\Social\AppleSocialiteProvider;
@@ -98,9 +97,6 @@ class AppServiceProvider extends ServiceProvider
         // Kérésenként egyszer származtatja az aláíró kulcsot (a middleware
         // és az Api\AuthController ugyanazt a példányt kapja).
         $this->app->singleton(JwtService::class);
-        // Kérésenként egy példány: a lájk utáni keret-válasz a növeléskor
-        // kapott értékből jön (lásd LikeQuotaService::used()).
-        $this->app->scoped(LikeQuotaService::class);
 
         // A nyelvválasztó: a támogatott nyelvek és a nyelv-süti (lásd
         // App\Support\LocaleManager, ApplyWebLocale).

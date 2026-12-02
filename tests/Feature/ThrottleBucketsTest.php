@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Concerns\ForgetsPresence;
 use Tests\TestCase;
 
 /**
@@ -15,19 +14,7 @@ use Tests\TestCase;
  */
 class ThrottleBucketsTest extends TestCase
 {
-    use ForgetsPresence, RefreshDatabase;
-
-    /**
-     * A heartbeat-kérések "presence:live:{id}" kulcsot hagynak a Redisben, ami
-     * egy későbbi, azonos azonosítójú userrel dolgozó tesztet zavarna - lásd
-     * Tests\Concerns\ForgetsPresence.
-     */
-    protected function tearDown(): void
-    {
-        $this->forgetPresence(...User::pluck('id')->all());
-
-        parent::tearDown();
-    }
+    use RefreshDatabase;
 
     public function test_heartbeats_do_not_use_up_the_budget_of_a_long_window_route(): void
     {
@@ -38,7 +25,7 @@ class ThrottleBucketsTest extends TestCase
         // 2. support report is elakadt.
         for ($heartbeat = 0; $heartbeat < 14; $heartbeat++) {
             $this->travel(90)->seconds();
-            $this->actingAs($user)->postJson('/presence/heartbeat')->assertOk();
+            $this->actingAs($user)->getJson('/csrf-heartbeat')->assertOk();
         }
 
         $this->actingAs($user)->postJson('/support/report', [])->assertUnprocessable();
@@ -53,18 +40,6 @@ class ThrottleBucketsTest extends TestCase
         }
 
         $this->actingAs($user)->postJson('/support/report', [])->assertTooManyRequests();
-    }
-
-    public function test_the_illustrated_avatar_choice_has_its_own_higher_budget(): void
-    {
-        $user = User::factory()->create();
-
-        // A feltöltés/törlés kerete 10 kérés: az illusztrált avatar böngészése ezt nem fogyasztja el.
-        for ($choice = 0; $choice < 15; $choice++) {
-            $this->actingAs($user)->postJson('/profile/avatar/illustrated', [])->assertUnprocessable();
-        }
-
-        $this->actingAs($user)->postJson('/profile/avatar', [])->assertUnprocessable();
     }
 
     public function test_a_throttled_response_tells_when_to_retry(): void
@@ -126,7 +101,7 @@ class ThrottleBucketsTest extends TestCase
             $this->actingAs($user)->post('/payment/subscription', ['plan' => 'standard'])->assertRedirect();
         }
 
-        $this->actingAs($user)->post('/payment/event-invite-subscription', ['plan' => 'standard'])->assertTooManyRequests();
+        $this->actingAs($user)->post('/payment/subscription', ['plan' => 'standard'])->assertTooManyRequests();
     }
 
     public function test_a_guests_password_reminders_do_not_block_registration(): void

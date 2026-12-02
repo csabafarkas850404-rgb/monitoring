@@ -30,9 +30,6 @@ final class Queues
     /** Az audit-napló írása (RecordHybridAuditLogJob) - nagy darabszám, gyors jobok. */
     public const string AUDIT_LOGS = 'audit-logs';
 
-    /** Multi-region üzenetküldés címzett-oldali írása (WriteCrossRegionMessageJob). */
-    public const string CROSS_REGION_MESSAGES = 'cross-region-messages';
-
     /**
      * Külső, lassú API-t hívó jobok (Billingo-számlázás, Claude) - egy-egy
      * job másodpercekig is futhat, és újrapróbálkozik.

@@ -10,9 +10,7 @@ use BaoPham\DynamoDb\DynamoDbModel;
 /**
  * Egy böngésző/eszköz Firebase Cloud Messaging (web push) tokenje - a
  * PushNotificationService ezen keresztül küld push értesítést egy usernek,
- * amikor a chat üzenetet nem sikerült websocketen kézbesíteni (a recipient
- * nincs csatlakozva a booker-node real-time réteghez - lásd
- * /admin/docs/chat 3.1/3.5, App\Http\Controllers\Internal\ChatPushController).
+ * egy értesítésről (lásd App\Services\UserNotificationService).
  *
  * Kulcsstruktúra:
  * - hash key: token -> a token maga eleve egyedi (egy eszköz egy tokent kap),
@@ -37,9 +35,8 @@ class DynamoFcmToken extends DynamoDbModel
     public const string PLATFORM_ANDROID = 'android';
 
     /**
-     * A natív appok platformjai (a webes böngészőtől eltérően nekik nincs
-     * websocketes "online" állapotuk a böngészőn kívül, és a kijelentkezés a
-     * tokenjüket a szerveroldalon is törli).
+     * A natív appok platformjai (a webes böngészőtől eltérően a
+     * kijelentkezés a tokenjüket a szerveroldalon is törli).
      */
     public const array MOBILE_PLATFORMS = [self::PLATFORM_IOS, self::PLATFORM_ANDROID];
 
@@ -48,8 +45,7 @@ class DynamoFcmToken extends DynamoDbModel
     protected $primaryKey = 'token';
 
     /**
-     * SZÁNDÉKOSAN csak a hash kulcs - lásd DynamoMessage::$dynamoDbIndexKeys
-     * ugyanezt: range-dzsel együtt deklarálva a user_id-re szűrő
+     * SZÁNDÉKOSAN csak a hash kulcs - a range-dzsel együtt deklarálva a user_id-re szűrő
      * lekérdezések (PushNotificationService, User::deleted()) az egész GSI-t
      * végigolvasó Scan-né váltak.
      */

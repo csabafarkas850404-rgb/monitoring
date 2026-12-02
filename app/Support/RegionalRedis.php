@@ -6,14 +6,13 @@ use App\Models\UserRegion;
 
 /**
  * Melyik Laravel Redis connection-t kell használni ahhoz, hogy egy MÁSIK
- * usernek (pl. egy chat-üzenet vagy értesítés címzettjének, nem a kérést
- * kiszolgált usernek) ténylegesen a saját régiójába írjunk - a címzett
- * real-time rétege (websocket) és badge-számlálója abban a datacenterben
- * él, ahol épp tartózkodik (App\Models\UserRegion). Lásd config/region-guard.php
+ * usernek (pl. egy értesítés címzettjének, nem a kérést kiszolgált usernek)
+ * ténylegesen a saját régiójába írjunk - a címzett badge-számlálója abban a
+ * datacenterben él, ahol épp tartózkodik (App\Models\UserRegion). Lásd config/region-guard.php
  * "redis_connections" és /admin/docs/databases 5.2 pont.
  *
- * Közös helper, hogy a App\Services\ChatService és a
- * App\Services\UserNotificationService ugyanazzal a szabállyal routoljon.
+ * Közös helper, hogy a régiófüggő szolgáltatások (pl. App\Services\
+ * UserNotificationService) ugyanazzal a szabállyal routoljanak.
  */
 class RegionalRedis
 {
@@ -33,8 +32,8 @@ class RegionalRedis
     /**
      * A user régiókódja, ha a region-guard konfigurálva van - különben null
      * (single-region: minden user "helyi"). Akkor kell külön, ha ugyanarra a
-     * userre több célú kapcsolat is kell (pl. App\Services\OfflinePushDispatcher:
-     * presence a "pubsub", a régióközi push-kérés a "default" kapcsolaton),
+     * userre több célú kapcsolat is kell (pl. egyik a "pubsub", másik a "default"
+     * kapcsolaton),
      * és a UserRegion-t csak egyszer akarjuk kiolvasni.
      */
     public static function regionFor(int $userId): ?string

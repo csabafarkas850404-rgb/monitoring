@@ -177,8 +177,6 @@ return [
         'password_confirmation' => 'تأكيد كلمة المرور',
         'current_password' => 'كلمة المرور الحالية',
         'birthdate' => 'تاريخ الميلاد',
-        'gender' => 'الجنس',
-        'looking_for' => 'أبحث عن',
         'avatar' => 'صورة الملف الشخصي',
         'country_code' => 'الدولة',
         'post_code' => 'الرمز البريدي',

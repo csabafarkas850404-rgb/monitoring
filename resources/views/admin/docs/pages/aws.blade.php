@@ -10,13 +10,13 @@
 </thead>
 <tbody>
 <tr><td><strong>S3</strong></td><td>fájlok: profilkép, jogi dokumentumok, GYIK, számla-PDF, audit archívum, asset-ek</td><td>opcionális (alapból helyi lemez)</td><td><code>s3:PutObject</code>, <code>GetObject</code>, <code>DeleteObject</code>, <code>ListBucket</code> (+<code>PutObjectAcl</code> az avatar bucketre)</td><td><a href="#aws-s3">lent</a>, <a href="{{ route('admin.docs.aws-s3-setup') }}">S3 útmutató</a></td></tr>
-<tr><td><strong>DynamoDB</strong></td><td>chat, matchek, fizetési napló, audit, értesítések, jogi elfogadások, FCM tokenek, külső API napló</td><td>DynamoDB Local konténer (nem AWS)</td><td><code>dynamodb:PutItem/GetItem/UpdateItem/DeleteItem/Query/Scan/BatchWriteItem/BatchGetItem/DescribeTable</code></td><td><a href="#aws-dynamodb">lent</a></td></tr>
+<tr><td><strong>DynamoDB</strong></td><td>fizetési napló, audit, értesítések, jogi elfogadások, FCM tokenek, külső API napló</td><td>DynamoDB Local konténer (nem AWS)</td><td><code>dynamodb:PutItem/GetItem/UpdateItem/DeleteItem/Query/Scan/BatchWriteItem/BatchGetItem/DescribeTable</code></td><td><a href="#aws-dynamodb">lent</a></td></tr>
 <tr><td><strong>SNS (SMS)</strong></td><td>belépési kód SMS-ben (telefonos belépés/regisztráció)</td><td>opcionális (alapból log driver)</td><td><code>sns:Publish</code></td><td><a href="#aws-sns">lent</a>, <a href="{{ route('admin.docs.aws-sms-setup') }}">SMS útmutató</a></td></tr>
 <tr><td><strong>SES</strong></td><td>e-mailek (regisztráció-megerősítés, jelszó-visszaállítás, értesítések)</td><td>nem (log mailer)</td><td><code>ses:SendEmail</code>, <code>ses:SendRawEmail</code></td><td><a href="#aws-ses">lent</a></td></tr>
-<tr><td><strong>SQS</strong></td><td>a queue backendje élesben (mind az öt sor; lokálban Redis)</td><td>nem</td><td><code>sqs:SendMessage/ReceiveMessage/DeleteMessage/ChangeMessageVisibility/GetQueueAttributes/GetQueueUrl</code></td><td><a href="#aws-sqs">lent</a></td></tr>
+<tr><td><strong>SQS</strong></td><td>a queue backendje élesben (mind a négy sor; lokálban Redis)</td><td>nem</td><td><code>sqs:SendMessage/ReceiveMessage/DeleteMessage/ChangeMessageVisibility/GetQueueAttributes/GetQueueUrl</code></td><td><a href="#aws-sqs">lent</a></td></tr>
 <tr><td><strong>CloudWatch + ECS</strong> (olvasás)</td><td>admin AWS monitorozás oldal</td><td>nem (kikapcsolva)</td><td><code>cloudwatch:GetMetricData</code>, <code>ecs:DescribeServices</code></td><td><a href="#aws-monitoring">lent</a></td></tr>
 <tr><td><strong>Cost Explorer</strong></td><td>havi AWS-költség vs. Stripe-bevétel (admin: <a href="{{ route('admin.docs.admin-aws-cost') }}">AWS költség</a>)</td><td>opcionális</td><td><code>ce:GetCostAndUsage</code>, <code>ce:GetDimensionValues</code></td><td><a href="#aws-cost">lent</a>, <a href="{{ route('admin.docs.aws-cost-explorer-setup') }}">Cost Explorer útmutató</a></td></tr>
-<tr><td><strong>ElastiCache, Aurora/RDS</strong></td><td>Redis (session, cache, pub/sub - élesben három csoport), MySQL, PostGIS</td><td>Docker-konténerek (nem AWS)</td><td>infra-szinten (Terraform)</td><td><a href="#aws-redis">lent</a></td></tr>
+<tr><td><strong>ElastiCache, Aurora/RDS</strong></td><td>Redis (session, cache - élesben három csoport), MySQL</td><td>Docker-konténerek (nem AWS)</td><td>infra-szinten (Terraform)</td><td><a href="#aws-redis">lent</a></td></tr>
 <tr><td><strong>Secrets Manager, ECS/ECR, CloudFront</strong></td><td>titkok, futtatás és deploy, CDN</td><td>nem</td><td>infra-szinten (Terraform, task role)</td><td><a href="#aws-secrets">lent</a></td></tr>
 </tbody>
 </table></div>
@@ -47,7 +47,7 @@
   "AWS_MONITORING_AURORA_CLUSTER": "booker-production-aurora",
   "AWS_MONITORING_LOCATIONS_DB_INSTANCE": "booker-production-locations-writer",
   "AWS_MONITORING_REDIS_CLUSTER": "booker-production-redis-001",
-  "AWS_MONITORING_DYNAMODB_TABLES": "messages,matches,notifications,audit_logs,payments",
+  "AWS_MONITORING_DYNAMODB_TABLES": "notifications,audit_logs,payments",
   "AWS_MONITORING_SES": "true"
 }
 
@@ -91,8 +91,8 @@
 
 <h3 id="aws-sqs">SQS (queue)</h3>
 <ul>
-<li><strong>Élesben ez a queue backend</strong> (2026-10-13 óta; booker-infra <code>enable_sqs_queue = true</code>, <code>queue_connection = "sqs"</code>): mind az öt Laravel-sor (<code>default</code>, <code>mail</code>, <code>audit-logs</code>, <code>external</code>, <code>cross-region-messages</code>) külön SQS-sor <code>&lt;sor&gt;-&lt;környezet&gt;</code> néven, saját DLQ-val; env: <code>SQS_PREFIX</code>, <code>SQS_QUEUE</code> (<code>default</code>), <code>SQS_SUFFIX</code>. A queue-worker service a sorok hosszára skálázódik. Lokálban és developmentben Redis.</li>
-<li><strong>IAM:</strong> <code>sqs:SendMessage/ReceiveMessage/DeleteMessage/ChangeMessageVisibility/GetQueueAttributes/GetQueueUrl</code> mind az öt sorra (a task role megkapja, ha az SQS be van kapcsolva; a <code>ChangeMessageVisibility</code> a jobok újrapróbálásához kell). Lépések: <code class="doc-ref" title="booker-infra/SES_SQS.md">SES_SQS.md</code>, a queue-ról: <a href="{{ route('admin.docs.queue') }}">{{ __('admin-docs.pages.queue.title', [], 'hu') }}</a>.</li>
+<li><strong>Élesben ez a queue backend</strong> (2026-10-13 óta; booker-infra <code>enable_sqs_queue = true</code>, <code>queue_connection = "sqs"</code>): mind a négy Laravel-sor (<code>default</code>, <code>mail</code>, <code>audit-logs</code>, <code>external</code>) külön SQS-sor <code>&lt;sor&gt;-&lt;környezet&gt;</code> néven, saját DLQ-val; env: <code>SQS_PREFIX</code>, <code>SQS_QUEUE</code> (<code>default</code>), <code>SQS_SUFFIX</code>. A queue-worker service a sorok hosszára skálázódik. Lokálban és developmentben Redis.</li>
+<li><strong>IAM:</strong> <code>sqs:SendMessage/ReceiveMessage/DeleteMessage/ChangeMessageVisibility/GetQueueAttributes/GetQueueUrl</code> mind a négy sorra (a task role megkapja, ha az SQS be van kapcsolva; a <code>ChangeMessageVisibility</code> a jobok újrapróbálásához kell). Lépések: <code class="doc-ref" title="booker-infra/SES_SQS.md">SES_SQS.md</code>, a queue-ról: <a href="{{ route('admin.docs.queue') }}">{{ __('admin-docs.pages.queue.title', [], 'hu') }}</a>.</li>
 <li><strong>Költség:</strong> kérésenként, az első 1 millió kérés/hó ingyenes; long pollinggal az üresjárat is kevés kérés.</li>
 </ul>
 
@@ -111,8 +111,8 @@
 
 <h3 id="aws-redis">ElastiCache (Redis) és az adatbázisok</h3>
 <ul>
-<li><strong>Lokálisan:</strong> Docker-konténerek (MySQL, Redis, PostGIS), AWS nem kell. <strong>Development:</strong> sima RDS MySQL/PostgreSQL és 1 node ElastiCache. <strong>Production:</strong> Aurora Serverless v2 (MySQL + PostgreSQL, a PostgreSQL-nek is reader és RDS Proxy), RDS Proxy, ElastiCache három csoport (fő, cache, realtime), csoportonként 2 node failoverrel.</li>
-<li><strong>Beállítás:</strong> Terraform (<code class="doc-ref" title="booker-infra">booker-infra</code>), az alkalmazás csak a kapcsolati env-eket kapja (<code>DB_HOST</code>, <code>DB_READ_HOST</code>, <code>REDIS_HOST</code>, <code>REDIS_CACHE_HOST</code>, <code>REDIS_PUBSUB_HOST</code>, <code>LOCATION_DB_HOST</code>, <code>LOCATION_DB_READ_HOST</code>). Részletek: <a href="{{ route('admin.docs.aurora') }}">{{ __('admin-docs.pages.aurora.title', [], 'hu') }}</a>, <a href="{{ route('admin.docs.databases') }}">{{ __('admin-docs.pages.databases.title', [], 'hu') }}</a>.</li>
+<li><strong>Lokálisan:</strong> Docker-konténerek (MySQL, Redis), AWS nem kell. <strong>Development:</strong> sima RDS MySQL és 1 node ElastiCache. <strong>Production:</strong> Aurora Serverless v2 (MySQL), RDS Proxy, ElastiCache három csoport (fő, cache, pub/sub), csoportonként 2 node failoverrel.</li>
+<li><strong>Beállítás:</strong> Terraform (<code class="doc-ref" title="booker-infra">booker-infra</code>), az alkalmazás csak a kapcsolati env-eket kapja (<code>DB_HOST</code>, <code>DB_READ_HOST</code>, <code>REDIS_HOST</code>, <code>REDIS_CACHE_HOST</code>, <code>REDIS_PUBSUB_HOST</code>). Részletek: <a href="{{ route('admin.docs.aurora') }}">{{ __('admin-docs.pages.aurora.title', [], 'hu') }}</a>, <a href="{{ route('admin.docs.databases') }}">{{ __('admin-docs.pages.databases.title', [], 'hu') }}</a>.</li>
 <li><strong>Költség:</strong> ez a production alapköltség nagy része (Aurora, ElastiCache, NAT Gateway) - részletesen: <a href="{{ route('admin.docs.aws-costs') }}">{{ __('admin-docs.pages.aws-costs.title', [], 'hu') }}</a>.</li>
 </ul>
 

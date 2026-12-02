@@ -7,9 +7,8 @@ use Illuminate\Cache\RedisStore;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Atomi (versenyhelyzet-mentes) számláló-növelés lejárattal - használja
- * App\Services\QrService, LikeQuotaService, EventInviteQuotaService (napi/havi
- * meghívás- és lájk-kvóták).
+ * Atomi (versenyhelyzet-mentes) számláló-növelés lejárattal - csomag-kvóták
+ * (napi/havi keretek) számlálásához való.
  *
  * Redisen a növelés egyetlen kör: az INCRBY atomi, és a nem létező kulcsot
  * 1-re hozza létre, lejárat nélkül. A lejáratot csak az a hívó állítja be,
@@ -25,7 +24,7 @@ use Illuminate\Support\Facades\Cache;
  *
  * Az increment() a memón (Cache::memo()) keresztül megy, hogy egy
  * ugyanebben a kérésben korábban memóriába olvasott számláló-érték ne
- * maradjon elavult (lásd QrService::getPlanForUser() docblockja). Az add()
+ * maradjon elavult (lásd SubscriptionPlan::cachedForUser()). Az add()
  * szándékosan NEM: a MemoizedStore-nak nincs saját add()-ja, a Repository
  * ott nem atomi get()+put()-ra esne vissza.
  */

@@ -138,7 +138,7 @@ return [
         'dynamodb_log' => [
             'what' => 'Nach dem Vorbild der SQL-/Cache-Protokolle: protokolliert die pro Anfrage ausgeführten DynamoDB-Operationen (Query, Scan, PutItem, UpdateItem, DeleteItem, GetItem usw.) - mit Tabellenname, Parametern und Dauer. Nur Anfragen, bei denen tatsächlich mindestens eine DynamoDB-Operation ausgeführt wurde, erscheinen in der Liste.',
             'how' => 'Nutzen Sie die Schaltfläche „Öffnen" in einer Zeile, um alle DynamoDB-Operationen für diese Anfrage einschließlich ihrer Parameter und (falls vorhanden) Fehlermeldung zu sehen.',
-            'when' => 'Beim Debuggen eines DynamoDB-bezogenen Fehlers oder einer Verlangsamung (Nachrichten, Matches, FCM-Tokens, rechtliche Zustimmungen, das Audit-Protokoll und Zahlungsdatensätze werden alle in DynamoDB gespeichert). Hinweis: Die Protokollierung ist nur in Nicht-Produktionsumgebungen (Dev/Staging) aktiv.',
+            'when' => 'Beim Debuggen eines DynamoDB-bezogenen Fehlers oder einer Verlangsamung (FCM-Tokens, rechtliche Zustimmungen, das Audit-Protokoll und Zahlungsdatensätze werden alle in DynamoDB gespeichert). Hinweis: Die Protokollierung ist nur in Nicht-Produktionsumgebungen (Dev/Staging) aktiv.',
         ],
 
         'request_log' => [
@@ -148,8 +148,8 @@ return [
         ],
 
         'notifications' => [
-            'what' => 'Sendet eine Live-Benachrichtigung an einen Nutzer oder an alle - wird sofort über die booker-node-Echtzeitschicht zugestellt, falls der Empfänger gerade verbunden ist (auf der Chat-Seite), andernfalls per Web-Push (falls die Berechtigung erteilt wurde) und ist immer auf der eigenen Seite „Meine Benachrichtigungen" des Empfängers sichtbar (dauerhafter Verlauf mit Lesestatus-Tracking).',
-            'how' => 'Für einen Nutzer: Suchen Sie ihn per E-Mail oder ID, füllen Sie Titel/Text und optional einen Link aus (z. B. „/chat") und senden Sie. Für alle: nutzen Sie das separate (rot umrandete) Formular darunter - dies wird im Hintergrund pro Nutzer verarbeitet und kann bei einer großen Nutzerbasis eine Weile dauern.',
+            'what' => 'Sendet eine Live-Benachrichtigung an einen Nutzer oder an alle - wird per Web-Push zugestellt (falls die Berechtigung erteilt wurde) und ist immer im Glockensymbol des Empfängers sichtbar (dauerhafter Verlauf mit Lesestatus-Tracking).',
+            'how' => 'Für einen Nutzer: Suchen Sie ihn per E-Mail oder ID, füllen Sie Titel/Text und optional einen Link aus (z. B. „/subscription") und senden Sie. Für alle: nutzen Sie das separate (rot umrandete) Formular darunter - dies wird im Hintergrund pro Nutzer verarbeitet und kann bei einer großen Nutzerbasis eine Weile dauern.',
             'when' => 'Systemankündigungen, Wartungshinweise, Aktionen oder einmalige Support-Nachrichten. Verwenden Sie „An alle senden" mit Bedacht - es kann nicht rückgängig gemacht werden.',
         ],
 
@@ -186,7 +186,7 @@ return [
         'dynamodb_log_desc' => 'Protokoll der DynamoDB-Operationen (Query, Scan, PutItem usw.) pro Anfrage.',
         'external_api_log_desc' => 'Protokoll der Stripe- und Billingo-API-Aufrufe sowie eingehender Stripe-Webhooks, pro Anfrage/Job.',
         'request_log_desc' => 'MySQL-, Cache- und DynamoDB-Operationen zusammen, pro Anfrage.',
-        'notifications_desc' => 'Senden Sie eine Live-Benachrichtigung an einen Nutzer oder an alle (über booker-node).',
+        'notifications_desc' => 'Senden Sie eine Benachrichtigung an einen Nutzer oder an alle (Push + Glocke).',
         'users_desc' => 'Suchen Sie einen Nutzer, sehen Sie dessen Daten ein, und löschen, aktivieren oder personifizieren Sie sein Konto.',
         'open' => 'Öffnen',
         'groups_title' => 'Funktionsgruppen',
@@ -218,10 +218,6 @@ return [
         'title' => 'Neuregistrierungen der letzten 14 Tage',
         'revenue_title' => 'Umsatz der letzten 14 Tage (:currency)',
         'reports_title' => 'Neue Meldungen der letzten 14 Tage',
-        'gender_title' => 'Geschlechterverteilung',
-        'gender_male' => 'Männlich',
-        'gender_female' => 'Weiblich',
-        'gender_unset' => 'Noch nicht angegeben',
         'no_data' => 'Noch keine Daten.',
     ],
 
@@ -244,8 +240,6 @@ return [
         'report_title' => 'Details der Meldung',
         'description_title' => 'Beschreibung',
         'no_description' => 'Keine Beschreibung angegeben.',
-        'evidence_title' => 'Gesprächsverlauf zum Zeitpunkt der Meldung',
-        'no_evidence' => 'Es wurde kein Gesprächsverlauf erfasst.',
         'prior_reports' => 'Dieser Nutzer wurde bereits :count Mal gemeldet.',
 
         'resolution_note_label' => 'Entscheidungsvermerk (dieser wird auch an die meldende und die gemeldete Person gesendet)',
@@ -336,7 +330,6 @@ return [
             'subscription' => 'Abonnement',
             'refund' => 'Erstattung',
             'user_region' => 'Region des Benutzers',
-            'match' => 'Match',
             'support_ticket' => 'Support-Ticket',
             'support_ticket_reply' => 'Antwort auf Support-Ticket',
             'legal_document_country' => 'Rechtsdokument (Ländertext)',
@@ -662,7 +655,7 @@ return [
         'send_to_user_title' => 'Benachrichtigung senden - :name',
         'title_label' => 'Titel',
         'body_label' => 'Text',
-        'url_label' => 'Link (optional, z. B. /chat)',
+        'url_label' => 'Link (optional, z. B. /subscription)',
         'send_to_user_button' => 'An diesen Nutzer senden',
         'send_to_all_title' => 'An ALLE senden',
         'send_to_all_warning' => 'Dies sendet die Benachrichtigung an jeden registrierten Nutzer (im Hintergrund, pro Nutzer verarbeitet) - dies kann nicht rückgängig gemacht werden.',
@@ -689,8 +682,7 @@ return [
         'create_name_label' => 'Name',
         'create_email_label' => 'E-Mail',
         'create_country_label' => 'Land',
-        'create_profile_checkbox' => 'Auch ein Profil anlegen (durch Angabe von Geschlecht und Geburtsdatum)',
-        'create_gender_label' => 'Geschlecht',
+        'create_profile_checkbox' => 'Auch ein Profil anlegen (durch Angabe des Geburtsdatums)',
         'create_birthdate_label' => 'Geburtsdatum',
         'create_button' => 'Anlegen und Link zum Zurücksetzen des Passworts senden',
         'created' => 'Der Benutzer wurde angelegt und eine E-Mail zum Zurücksetzen des Passworts wurde an ihn gesendet.',
@@ -713,7 +705,6 @@ return [
         'none' => 'keine',
 
         'profile_title' => 'Profil',
-        'profile_gender' => 'Geschlecht',
         'profile_birthdate' => 'Geburtsdatum',
         'profile_none' => 'Dieser Nutzer hat noch kein Profil ausgefüllt.',
 
@@ -838,7 +829,7 @@ return [
         'search_placeholder' => 'ID oder deleted-ID@deleted.local',
         'search_button' => 'Prüfen',
         'not_found' => 'Kein solcher Nutzer. Nach der Löschung ist die E-Mail-Adresse anonymisiert, suche daher nach der ID.',
-        'background_note' => 'Das Löschen der DynamoDB-Daten (Matches, Benachrichtigungen, Push-Tokens) läuft in einem Hintergrundjob: direkt nach der Löschung können sie noch erscheinen, lade die Seite nach einigen Sekunden neu. Nicht geprüft werden das Audit-Log (von RedactUserAuditTrailJob geschwärzt), die Hashes der Missbrauchssignale und die bei Stripe gespeicherten Daten.',
+        'background_note' => 'Das Löschen der DynamoDB-Daten (Benachrichtigungen, Push-Tokens) läuft in einem Hintergrundjob: direkt nach der Löschung können sie noch erscheinen, lade die Seite nach einigen Sekunden neu. Nicht geprüft werden das Audit-Log (von RedactUserAuditTrailJob geschwärzt), die Hashes der Missbrauchssignale und die bei Stripe gespeicherten Daten.',
         'link_from_users' => 'Prüfung gelöschter Konten',
         'summary_ok' => 'Alles in Ordnung: Es ist nichts übrig, was hätte gelöscht werden müssen.',
         'summary_problems' => 'In :count Speichern sind Daten geblieben, die hätten gelöscht werden müssen.',
@@ -872,9 +863,6 @@ return [
             'support_tickets' => 'Support-Tickets',
             'account_exports' => 'Datenexport (Statuszeile und S3-Datei)',
             'abuse_signals' => 'Missbrauchssignale (Karte/Telefon, an ein aktives Konto gebunden)',
-            'locations' => 'Gespeicherte GPS-Position',
-            'matches' => 'Matches',
-            'likes' => 'Abgegebene Likes',
             'notifications' => 'Benachrichtigungen',
             'fcm_tokens' => 'Push-Tokens',
             'reports' => 'Meldungen (als Melder oder Gemeldeter)',

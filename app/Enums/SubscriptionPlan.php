@@ -8,12 +8,17 @@ use App\Enums\Concerns\TieredPlan;
 /**
  * Előfizetési csomagok. A "Free" nem tartozik valós Stripe előfizetéshez -
  * ez az az eset, amikor a usernek nincs aktív "default" subscription-je -
- * explicit csomagként kezeljük (nem null-ként), hogy a hívó oldalon
- * (pl. MatchesService) ne kelljen külön elágazni "nincs előfizetés" esetére.
+ * explicit csomagként kezeljük (nem null-ként), hogy a hívó oldalon ne
+ * kelljen külön elágazni "nincs előfizetés" esetére.
+ *
+ * A csomagokhoz tartozó funkció-korlátok (keretek, jogosultságok) ide, ebbe az
+ * enumba kerülnek új metódusként (pl. `monthlyProjectLimit()`), a hívó
+ * oldalak pedig a SubscriptionPlan::cachedForUser($user)-en keresztül
+ * olvassák őket.
  *
  * A PurchasablePlan implementálásával ez a checkout-folyamatban (lásd
- * PaymentController::checkoutPlan()) ugyanazt a generikus utat használja,
- * mint az App\Enums\EventInvitePlan (esemény-meghívás keret) - lásd ott.
+ * PaymentController::checkoutPlan()) generikus úton fut; egy további,
+ * független csomag-létra hozzáadása ugyanígy egy új enum.
  */
 enum SubscriptionPlan: string implements PurchasablePlan
 {
@@ -23,63 +28,6 @@ enum SubscriptionPlan: string implements PurchasablePlan
     case Standard = 'standard';
     case Premium = 'premium';
     case Platinum = 'platinum';
-
-    /**
-     * Havi lájk-keret: a Felfedezés minden új lájkja és minden elfogadott
-     * QR-meghívó egy egység (lásd MatchesService::likeUser()/
-     * createMatchForUser()). A matchek száma nincs korlátozva. Null a
-     * korlátlan keretet jelenti (Platinum).
-     */
-    public function monthlyLikeLimit(): ?int
-    {
-        return match ($this) {
-            self::Free => 50,
-            self::Standard => 500,
-            self::Premium => 1500,
-            self::Platinum => null,
-        };
-    }
-
-    /**
-     * Napi QR-kód (regisztrációs meghívó) generálási keret - lásd
-     * App\Services\QrService. A havi kerettel (monthlyQrInvitationLimit())
-     * ellentétben ez sosem korlátlan, hogy egy magasabb csomagú user se
-     * tudjon egyetlen nap alatt szokatlanul sok meghívót kiküldeni.
-     */
-    public function dailyQrInvitationLimit(): int
-    {
-        return match ($this) {
-            self::Free => 1,
-            self::Standard => 2,
-            self::Premium => 3,
-            self::Platinum => 5,
-        };
-    }
-
-    /**
-     * Havi QR-kód (regisztrációs meghívó) generálási keret. Null a
-     * korlátlan keretet jelenti (Platinum) - lásd monthlyLikeLimit()
-     * docblockja ugyanerről a mintáról.
-     */
-    public function monthlyQrInvitationLimit(): ?int
-    {
-        return match ($this) {
-            self::Free => 5,
-            self::Standard => 15,
-            self::Premium => 30,
-            self::Platinum => null,
-        };
-    }
-
-    /**
-     * Választhat-e a user kézzel helyzetet (egy listás várost) a GPS-pozíciója
-     * helyett - a Discover és a match-távolság ehhez képest számol, és a
-     * többiek is ott látják (lásd UserLocationService::setManualLocation()).
-     */
-    public function canChangeLocation(): bool
-    {
-        return $this === self::Platinum;
-    }
 
     /**
      * A csomaghoz tartozó Stripe price ID. A Free csomagnak nincs, mert az

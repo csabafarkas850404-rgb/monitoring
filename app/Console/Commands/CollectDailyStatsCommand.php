@@ -16,7 +16,7 @@ class CollectDailyStatsCommand extends Command
 {
     protected $signature = 'stats:collect-daily {date? : Y-m-d formátumú dátum, alapból tegnap}';
 
-    protected $description = 'Egy nap statisztikai összesítőjének (regisztráció, bejelentkezés, fizetés pénznemenként, match, fiók-törlés) kigyűjtése és mentése a daily_stats táblába.';
+    protected $description = 'Egy nap statisztikai összesítőjének (regisztráció, bejelentkezés, fizetés pénznemenként, fiók-törlés) kigyűjtése és mentése a daily_stats táblába.';
 
     public function handle(DailyStatsService $service): int
     {

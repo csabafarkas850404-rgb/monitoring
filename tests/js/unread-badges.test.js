@@ -100,11 +100,10 @@ describe('initUnreadBadges', () => {
         expect(axios.get).not.toHaveBeenCalled();
     });
 
-    it('shows the cached notification count at once, then both counts from one request', async () => {
+    it('shows the cached notification count at once, then the fresh one from the request', async () => {
         const notificationsBadge = mountBadge('notifications-unread-badge');
-        const chatBadge = mountBadge('chat-nav-unread-badge');
         cacheCount(4, 1000);
-        axios.get.mockResolvedValue({ data: { chat: 2, notifications: 6 } });
+        axios.get.mockResolvedValue({ data: { notifications: 6 } });
 
         badges.initUnreadBadges();
         expect(notificationsBadge.textContent).toBe('4');
@@ -113,11 +112,10 @@ describe('initUnreadBadges', () => {
         expect(axios.get).toHaveBeenCalledTimes(1);
         expect(axios.get).toHaveBeenCalledWith(COUNTS_URL);
         expect(notificationsBadge.textContent).toBe('6');
-        expect(chatBadge.textContent).toBe('2');
         expect(cachedCount()).toBe(6);
     });
 
-    it('keeps the shown counts when the request fails', async () => {
+    it('keeps the shown count when the request fails', async () => {
         const notificationsBadge = mountBadge('notifications-unread-badge');
         cacheCount(4, 1000);
         axios.get.mockRejectedValue(new Error('network'));
@@ -128,28 +126,20 @@ describe('initUnreadBadges', () => {
         expect(notificationsBadge.textContent).toBe('4');
     });
 
-    it('polls while there is no live websocket, pauses while it is connected and refreshes at once when it drops', async () => {
+    it('polls periodically while the tab is visible', async () => {
         mountBadge('notifications-unread-badge');
-        mountBadge('chat-nav-unread-badge');
-        axios.get.mockResolvedValue({ data: { chat: 0, notifications: 1 } });
+        axios.get.mockResolvedValue({ data: { notifications: 1 } });
         badges.initUnreadBadges();
         await flushPromises();
         expect(axios.get).toHaveBeenCalledTimes(1);
 
         vi.advanceTimersByTime(badges.UNREAD_BADGES_POLL_INTERVAL_MS);
         expect(axios.get).toHaveBeenCalledTimes(2);
-
-        window.setUnreadBadgesPollActive(false);
-        vi.advanceTimersByTime(badges.UNREAD_BADGES_POLL_INTERVAL_MS * 3);
-        expect(axios.get).toHaveBeenCalledTimes(2);
-
-        window.setUnreadBadgesPollActive(true);
-        expect(axios.get).toHaveBeenCalledTimes(3);
     });
 
     it('does not poll from a hidden tab and refreshes a stale count on returning to it', async () => {
-        const chatBadge = mountBadge('chat-nav-unread-badge');
-        axios.get.mockResolvedValue({ data: { chat: 1, notifications: 0 } });
+        const badge = mountBadge('notifications-unread-badge');
+        axios.get.mockResolvedValue({ data: { notifications: 1 } });
         badges.initUnreadBadges();
         await flushPromises();
         setVisibility('hidden');
@@ -157,17 +147,17 @@ describe('initUnreadBadges', () => {
         vi.advanceTimersByTime(badges.UNREAD_BADGES_POLL_INTERVAL_MS + 1);
         expect(axios.get).toHaveBeenCalledTimes(1);
 
-        axios.get.mockResolvedValue({ data: { chat: 3, notifications: 0 } });
+        axios.get.mockResolvedValue({ data: { notifications: 3 } });
         setVisibility('visible');
         await flushPromises();
 
         expect(axios.get).toHaveBeenCalledTimes(2);
-        expect(chatBadge.textContent).toBe('3');
+        expect(badge.textContent).toBe('3');
     });
 
     it('does not ask again when the tab becomes visible right after a fetch', async () => {
-        mountBadge('chat-nav-unread-badge');
-        axios.get.mockResolvedValue({ data: { chat: 1, notifications: 0 } });
+        mountBadge('notifications-unread-badge');
+        axios.get.mockResolvedValue({ data: { notifications: 1 } });
         badges.initUnreadBadges();
         await flushPromises();
 
@@ -177,18 +167,18 @@ describe('initUnreadBadges', () => {
         expect(axios.get).toHaveBeenCalledTimes(1);
     });
 
-    it('bumps the chat count live and never shows a negative number', () => {
-        const chatBadge = mountBadge('chat-nav-unread-badge');
+    it('bumps the count live and never shows a negative number', () => {
+        const badge = mountBadge('notifications-unread-badge');
         axios.get.mockReturnValue(new Promise(() => {}));
         badges.initUnreadBadges();
 
-        window.bumpChatUnreadBadge();
-        window.bumpChatUnreadBadge();
-        expect(chatBadge.textContent).toBe('2');
+        window.bumpNotificationsUnreadBadge();
+        window.bumpNotificationsUnreadBadge();
+        expect(badge.textContent).toBe('2');
 
-        window.bumpChatUnreadBadge(-5);
-        expect(chatBadge.textContent).toBe('');
-        expect(chatBadge.classList.contains('d-none')).toBe(true);
+        window.bumpNotificationsUnreadBadge(-5);
+        expect(badge.textContent).toBe('');
+        expect(badge.classList.contains('d-none')).toBe(true);
     });
 });
 

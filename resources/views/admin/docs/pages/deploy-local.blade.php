@@ -42,12 +42,12 @@ alatt van, lásd a <a href="{{ route('admin.docs.admin-error-reporter') }}">hiba
 <h2>4. <code>.env</code> létrehozása</h2>
 <pre class="doc-code"><code class="language-bash">cp .env.example .env
 </code></pre>
-<p>A legtöbb env változó (Stripe, Billingo, Firebase, booker-node secretek,
+<p>A legtöbb env változó (Stripe, Billingo, Firebase,
 AWS) üresen maradhat lokál fejlesztéshez - az érintett funkciók (fizetés,
-számlázás, push, real-time chat token) ilyenkor csendben ki vannak kapcsolva
+számlázás, push) ilyenkor csendben ki vannak kapcsolva
 vagy hibaüzenettel jeleznek, lásd a részletes modul-dokumentumokat
 (<a href="{{ route('admin.docs.payment') }}">{{ __('admin-docs.pages.payment.title', [], 'hu') }}</a>, <a href="{{ route('admin.docs.invoicing') }}">{{ __('admin-docs.pages.invoicing.title', [], 'hu') }}</a>,
-<a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a>). Ha ezeket a modulokat is ki akarod próbálni, a
+<a href="{{ route('admin.docs.notifications') }}">{{ __('admin-docs.pages.notifications.title', [], 'hu') }}</a>). Ha ezeket a modulokat is ki akarod próbálni, a
 kapcsolódó <code>.env</code> kulcsokat a linkelt dokumentumok "Tesztelés" fejezete
 írja le részletesen.</p>
 <p>A <code>.env</code>-ben alapból beállított kapcsolati adatok (<code>DB_HOST=127.0.0.1</code>,
@@ -123,22 +123,15 @@ primary→replica replikációra ír - a migrációk (Schema builder) mindig a
 write connection-t használják, lásd <a href="{{ route('admin.docs.aurora') }}">{{ __('admin-docs.pages.aurora.title', [], 'hu') }}</a>.</p>
 <h2>10. DynamoDB táblák létrehozása</h2>
 <p>A DynamoDB Local konténer üres induláskor - a projekt minden DynamoDB-s
-modelljéhez (chat, matches, payments, audit log, FCM tokenek, jogi
-elfogadások, értesítések, lájkok, külső API napló - összesen 9 tábla) van egy-egy
+modelljéhez (payments, audit log, FCM tokenek, jogi
+elfogadások, értesítések, külső API napló - összesen 6 tábla) van egy-egy
 dedikált, idempotens artisan parancs, amiket egyben is lefuttathatsz:</p>
 <pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan dynamodb:create-tables
 </code></pre>
-<p>(Külön-külön: <code>dynamodb:create-messages-table</code>, <code>create-matches-table</code>,
-<code>create-payments-table</code>, <code>create-audit-logs-table</code>, <code>create-fcm-tokens-table</code>,
+<p>(Külön-külön: <code>dynamodb:create-payments-table</code>, <code>create-audit-logs-table</code>, <code>create-fcm-tokens-table</code>,
 <code>create-legal-acceptances-table</code>, <code>create-notifications-table</code>,
-<code>create-likes-table</code>, <code>create-external-api-logs-table</code>.)</p>
+<code>create-external-api-logs-table</code>.)</p>
 <p>Ellenőrzés a DynamoDB admin GUI-n: <a href="http://localhost:8001" target="_blank" rel="noopener noreferrer">http://localhost:8001</a>.</p>
-<h2>10.5 <code>user_locations</code> tábla létrehozása (PostGIS)</h2>
-<p>Ugyanígy a <code>base-saas-postgres</code> (PostGIS) konténer is üres induláskor - a
-felhasználók utolsó ismert GPS-koordinátáját tároló táblát egy dedikált,
-idempotens artisan parancs hozza létre (lásd App\Console\Commands\LocationsCreateTable, config/database.php "locations" kapcsolat):</p>
-<pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan locations:create-table
-</code></pre>
 <h2>11. Seed adatok (opcionális, de ajánlott)</h2>
 <pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan db:seed
 </code></pre>
@@ -162,23 +155,21 @@ seeder forrását a pontos email/jelszóért).</li>
 <h2>13. Automata tesztek</h2>
 <p>A fő adatbázis helyben alapból <code>sqlite :memory:</code> (<code class="doc-ref" title="phpunit.xml">phpunit.xml</code>) -
 a fejlesztői <code>base-saas</code> MySQL adatbázishoz nem nyúl. A DynamoDB-ben külön
-<code>_test</code> táblákat használ (<code>php artisan dynamodb:create-test-tables --env=testing</code>), a <code>locations</code> Postgres adatbázisban a külön
-<code>user_locations_test</code> táblát (<code>php artisan locations:create-table --env=testing</code>, a tábla nevét lásd
-<code>App\Models\Concerns\UsesTestScopedTable</code>; a <code>make test</code> és a <code>make test-mysql</code> mindkét teszttáblát létrehozza, ha hiányzik). A tesztek nem támaszkodhatnak a fejlesztői <code>.env</code> értékeire:
+<code>_test</code> táblákat használ (<code>php artisan dynamodb:create-test-tables --env=testing</code>), (a tábla nevét lásd
+<code>App\Models\Concerns\UsesTestScopedTable</code>; a <code>make test</code> és a <code>make test-mysql</code> létrehozza a teszttáblákat, ha hiányzik). A tesztek nem támaszkodhatnak a fejlesztői <code>.env</code> értékeire:
 a CI a <code>.env.example</code>-t használja (más nyelv, kikapcsolt SMS-belépés, üres közösségi kliens-azonosítók), ezért ami a tesztnek kell,
 azt a <code>phpunit.xml</code> vagy maga a teszt állítja be. Ha egy teszt a környezetet átállítja (<code>$this-&gt;app['env']</code>), a Dynamo-modellek a
 <code>_test</code> utótag nélküli táblákat célozzák: ott a DynamoDB-írásokat (audit-job) le kell fogni. A Redist a fejlesztői
 konténeren éri el, de saját adatbázis-indexen (dev: 0/1, Dusk: 2/3,
 PHPUnit: 4/5, a "másik régió" teszt-kapcsolata: 6) és <code>test:</code> előtagú
-pub/sub csatornákkal, hogy a dev booker-node ne kapja meg a tesztek
-eseményeit (lásd <code class="doc-ref" title="phpunit.xml">phpunit.xml</code>):</p>
+pub/sub csatornákkal (lásd <code class="doc-ref" title="phpunit.xml">phpunit.xml</code>):</p>
 <pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php -d memory_limit=2G vendor/bin/phpunit
 </code></pre>
 <p>A teljes futáshoz 2G memória kell (a konténer alapértéke 512M): az <code>AdminNavLinksSmokeTest</code> a helyi
 <code>storage/sql-cache-admin-log</code> profiler-fájljait is listázza, ezekből fejlesztés közben több tízezer gyűlik össze.
 A <code>make test</code> ugyanígy futtatja. Egy-egy tesztfájlhoz elég az alapérték.</p>
 <p><strong>Egyidejű futások:</strong> a tesztek közös, valódi tárolókat használnak (a <code>_test</code>
-DynamoDB-táblák, a PostgreSQL <code>user_locations_test</code> és a teszt Redis
+DynamoDB-táblák és a teszt Redis
 adatbázisok), ezért két párhuzamos futás egymás adatát rontja, és
 véletlenszerű hibák jönnek (külön-külön futtatva mind zöldek). A
 <code class="doc-ref" title="tests/bootstrap.php">tests/bootstrap.php</code> ezért fájl-zárral
@@ -194,7 +185,7 @@ make test-mysql FILE=tests/Feature/SomeTest.php
 </code></pre>
 <p><strong>Böngészőtesztek (Laravel Dusk, <code>tests/Browser</code>):</strong> a selenium konténer
 Chrome-jával futnak, külön <code>base_saas_dusk</code> adatbázison, a 2-3-as Redis
-adatbázison és <code>_dusk</code> suffixű DynamoDB- és <code>user_locations</code> táblákon (az
+adatbázison és <code>_dusk</code> suffixű DynamoDB-táblákon (az
 <code>APP_ENV=dusk.local</code> miatt, lásd <code>App\Models\Concerns\UsesTestScopedTable</code>) -
 ezeket a <code>make test-dusk</code> hozza létre, és a <code>DuskTestCase</code> minden teszt
 előtt kiüríti. A <code>.env.dusk.local</code> generált fájl: a <code>.env.example</code>-ből és a
@@ -206,11 +197,11 @@ make test-dusk FILE=tests/Browser/LoginTest.php
 </code></pre>
 <p>A Dusk-tesztek a lefordított frontendet (<code>public/build</code>) használják - JS-
 módosítás után előbb <code>npm run build</code> kell.</p>
-<p><strong>JS unit-tesztek (Vitest, <code>tests/js</code>):</strong> a <code>resources/js</code> modulok (pl. a
-<code>realtime.js</code> kapcsolatkezelése, az avatar- és űrlap-helperek) jsdom-
+<p><strong>JS unit-tesztek (Vitest, <code>tests/js</code>):</strong> a <code>resources/js</code> modulok (pl. az
+avatar- és űrlap-helperek, az olvasatlan-jelvény) jsdom-
 környezetben, a hoston futnak (a PHP-konténerben nincs Node):</p>
 <pre class="doc-code"><code class="language-bash">make test-js
-make test-js FILE=tests/js/realtime.test.js
+make test-js FILE=tests/js/unread-badges.test.js
 </code></pre>
 <p>A tesztek a felületi szövegeket a fordítási kulcsokból veszik (<code>__()</code>), a
 böngésző nyelve magyarra van rögzítve (<code>tests/DuskTestCase.php</code>). Admin

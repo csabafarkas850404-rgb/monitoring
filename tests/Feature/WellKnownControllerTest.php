@@ -48,7 +48,6 @@ class WellKnownControllerTest extends TestCase
                             ['/' => '/password/reset/*'],
                             ['/' => '/login/link/*'],
                             ['/' => '/account/email/confirm/*'],
-                            ['/' => '/qr/accept/*'],
                         ],
                     ]],
                 ],
@@ -83,7 +82,6 @@ class WellKnownControllerTest extends TestCase
             '/password/reset/*' => ['/password/reset/'.str_repeat('a', 64), 'password.reset'],
             '/login/link/*' => ['/login/link/'.str_repeat('a', 64), 'login.link.confirm'],
             '/account/email/confirm/*' => ['/account/email/confirm/1/'.str_repeat('a', 40), 'account.email.confirm'],
-            '/qr/accept/*' => ['/qr/accept/'.str_repeat('a', 32), 'qr.accept'],
         ];
 
         $this->assertEqualsCanonicalizing(array_keys($samples), config('mobile.deep_links.paths'));

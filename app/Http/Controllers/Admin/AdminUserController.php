@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\Gender;
 use App\Enums\LoginMethod;
 use App\Enums\Role;
 use App\Exceptions\AccountDeletionInProgressException;
@@ -122,7 +121,6 @@ class AdminUserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'country_code' => ['required', 'string', 'exists:legal_countries,code'],
             'create_profile' => ['nullable', 'boolean'],
-            'gender' => ['required_if:create_profile,1', 'nullable', Rule::enum(Gender::class)],
             'birthdate' => ['nullable', 'date', new AdultBirthdate($request->input('country_code'))],
         ]);
 
@@ -148,7 +146,6 @@ class AdminUserController extends Controller
             if ($request->boolean('create_profile')) {
                 Profile::create([
                     'user_id' => $user->id,
-                    'gender' => $validated['gender'],
                     'birthdate' => $validated['birthdate'] ?? null,
                 ]);
             }

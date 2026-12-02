@@ -49,17 +49,13 @@ class FaqSeederTest extends TestCase
 
     public function test_fills_the_placeholders_from_the_current_configuration(): void
     {
-        config(['location.discover_radius_km' => 42, 'chat.message_ttl_seconds' => 1800]);
+        config(['auth.verification.expire' => 45]);
 
         $this->seed(FaqSeeder::class);
 
-        $category = FaqCategory::where('key', 'chat')->firstOrFail();
-        $answer = $category->items()->get()->firstOrFail(fn (FaqItem $item) => str_contains($item->answer['en'], 'deleted automatically'));
-        $this->assertStringContainsString('30 minutes', $answer->answer['en']);
-        $this->assertStringContainsString('42 km', FaqCategory::where('key', 'general')->firstOrFail()->items()->first()->answer['en']);
-
         $texts = FaqItem::all()->flatMap(fn (FaqItem $item) => [...array_values($item->question), ...array_values($item->answer)]);
         $this->assertSame([], $texts->filter(fn (string $text) => preg_match('/:[a-z_]{3,}/', $text))->values()->all());
+        $this->assertTrue($texts->contains(fn (string $text) => str_contains($text, '45')));
     }
 
     public function test_only_registration_activation_and_login_are_reportable_by_guests(): void

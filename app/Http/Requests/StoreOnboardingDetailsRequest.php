@@ -2,14 +2,12 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\Gender;
 use App\Rules\AdultBirthdate;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
- * Az onboarding első lépése (OnboardingController::storeDetails()): becenév,
- * születési dátum és nem.
+ * Az onboarding lépése (OnboardingController::storeDetails()): becenév és
+ * születési dátum.
  */
 class StoreOnboardingDetailsRequest extends FormRequest
 {
@@ -26,7 +24,6 @@ class StoreOnboardingDetailsRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'birthdate' => ['required', 'date', new AdultBirthdate($this->user()->default_country_code)],
-            'gender' => ['required', Rule::enum(Gender::class)],
         ];
     }
 

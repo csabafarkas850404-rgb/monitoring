@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Models\User;
-use App\Services\QrService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -272,17 +271,5 @@ class AdminAuthorizationTest extends TestCase
         $user = User::factory()->create();
 
         $this->artisan('admin:set-role', ['email' => $user->email, 'role' => '99'])->assertFailed();
-    }
-
-    public function test_a_superadmin_never_reaches_the_daily_qr_invitation_limit(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $qrService = app(QrService::class);
-
-        for ($i = 0; $i < 5; $i++) {
-            $qrService->generateForUser($admin);
-        }
-
-        $this->assertFalse($qrService->hasReachedDailyLimit($admin));
     }
 }

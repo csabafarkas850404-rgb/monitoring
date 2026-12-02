@@ -20,12 +20,12 @@ class WelcomePageTest extends TestCase
             ->assertSee(route('login'), false);
     }
 
-    public function test_a_logged_in_user_is_offered_the_discover_page_instead(): void
+    public function test_a_logged_in_user_is_offered_the_home_page_instead(): void
     {
         $this->actingAs(User::factory()->create())->get('/')
             ->assertOk()
-            ->assertSee(__('pages.welcome.cta_discover'))
-            ->assertSee(route('discover.index'), false)
+            ->assertSee(__('pages.welcome.cta_home'))
+            ->assertSee(route('home'), false)
             ->assertDontSee(__('pages.welcome.cta_title'));
     }
 }

@@ -119,10 +119,6 @@ return [
             'title' => 'AWS Cost Explorer',
             'summary' => 'A havi AWS-költség lekérdezésének előkészítése a Stripe-bevétellel való összevetéshez (tervezett).',
         ],
-        'discover' => [
-            'title' => 'Felfedezés, lájk és match',
-            'summary' => 'Ki jelenik meg a Felfedezésben, hogyan lesz a lájkból match, a havi lájk-keret és a QR-meghívó.',
-        ],
         'auth' => [
             'title' => 'Belépés és hitelesítés',
             'summary' => 'Belépési módok, kötelező aktiválás, jelszó-újramegerősítés, admin MFA, a middleware-lánc és a JWT API.',
@@ -130,10 +126,6 @@ return [
         'api' => [
             'title' => 'Mobil API',
             'summary' => 'Az /api/v1 alapelvei, fejlécei (nyelv, appverzió), egységes hibaformátuma és hibakódjai, a hozzáférési kapuk és a végpontok listája.',
-        ],
-        'chat' => [
-            'title' => 'Chat',
-            'summary' => 'Az 1:1 üzenetküldés DynamoDB-n: kulcsstruktúra, régió-routing, tesztelés és a Node.js real-time réteg.',
         ],
         'notifications' => [
             'title' => 'Értesítések',

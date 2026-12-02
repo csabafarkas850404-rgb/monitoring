@@ -301,14 +301,13 @@ class RegisterControllerTest extends TestCase
         $this->actingAs($user->fresh())->get('/home')->assertRedirect(route('onboarding.details'));
     }
 
-    public function test_registration_ignores_submitted_name_birthdate_and_gender(): void
+    public function test_registration_ignores_submitted_name_and_birthdate(): void
     {
         $this->seedLegalCompliance();
 
         $this->post('/register', $this->validPayload([
             'name' => 'Teszt Elek',
             'birthdate' => '1990-01-01',
-            'gender' => 'female',
         ]))->assertRedirect('/home');
 
         $user = User::where('email', 'teszt.elek@example.com')->first();
@@ -316,7 +315,7 @@ class RegisterControllerTest extends TestCase
         $this->assertNull($user->profile);
     }
 
-    public function test_the_register_form_no_longer_asks_for_name_birthdate_and_gender_but_shows_the_social_data_notice(): void
+    public function test_the_register_form_no_longer_asks_for_name_and_birthdate_but_shows_the_social_data_notice(): void
     {
         $this->seedLegalCompliance();
         // A közösségi gombok (és alattuk a tájékoztató) csak beállított kliens-azonosítóval jelennek meg.
@@ -326,7 +325,6 @@ class RegisterControllerTest extends TestCase
 
         $response->assertDontSee('name="name"', false);
         $response->assertDontSee('name="birthdate"', false);
-        $response->assertDontSee('name="gender"', false);
         $response->assertSee('name="email"', false);
         $response->assertSee(__('auth.data_notice.details'));
     }

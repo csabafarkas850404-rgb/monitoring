@@ -71,17 +71,6 @@
 
                 <div id="create-profile-fields" class="col-12 row g-3 {{ old('create_profile') ? '' : 'd-none' }}">
                     <div class="col-md-4">
-                        <x-input-label for="create_gender" class="form-label">{{ __('admin.users.create_gender_label') }}</x-input-label>
-                        <select name="gender" id="create_gender" class="form-select">
-                            <option value="">{{ __('admin.users.none') }}</option>
-                            @foreach (\App\Enums\Gender::cases() as $genderOption)
-                                <option value="{{ $genderOption->value }}" @selected(old('gender') === $genderOption->value)>
-                                    {{ $genderOption->label() }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-4">
                         <x-input-label for="create_birthdate" class="form-label">{{ __('admin.users.create_birthdate_label') }}</x-input-label>
                         <input type="date" name="birthdate" id="create_birthdate" class="form-control" value="{{ old('birthdate') }}">
                     </div>
@@ -206,9 +195,6 @@
                                     <img src="{{ $profile->avatarUrl() }}" alt="{{ $foundUser->name }}" class="rounded-circle mb-3" width="72" height="72" style="object-fit: cover;">
                                 @endif
                                 <dl class="row mb-0">
-                                    <dt class="col-sm-5">{{ __('admin.users.profile_gender') }}</dt>
-                                    <dd class="col-sm-7">{{ $profile->gender?->label() ?? __('admin.users.none') }}</dd>
-
                                     <dt class="col-sm-5">{{ __('admin.users.profile_birthdate') }}</dt>
                                     <dd class="col-sm-7">{{ $profile->birthdate?->format('Y.m.d.') ?? __('admin.users.none') }}</dd>
                                 </dl>

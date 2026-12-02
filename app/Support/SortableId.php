@@ -8,9 +8,8 @@ use Illuminate\Support\Str;
 /**
  * Lexikografikusan (tehát DynamoDB range/sort key-ként is) időrendben
  * rendezhető azonosító: zero-padded epoch milliszekundum + '#' + uuid - ezt
- * használja a DynamoPaymentRecord, DynamoUserNotification és DynamoMessage
- * sort/range key-je (lásd App\Services\PaymentRecordService,
- * UserNotificationService, ChatService). Az uuid rész csak az egyediséget
+ * használja a DynamoPaymentRecord és a DynamoUserNotification sort/range
+ * key-je (lásd App\Services\PaymentRecordService, UserNotificationService). Az uuid rész csak az egyediséget
  * garantálja (ha két rekord ugyanabban a milliszekundumban jönne létre), a
  * rendezésben nem vesz részt.
  */

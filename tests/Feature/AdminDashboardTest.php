@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Gender;
 use App\Enums\InvoiceStatus;
 use App\Enums\InvoiceType;
 use App\Enums\ReportReason;
@@ -43,7 +42,6 @@ class AdminDashboardTest extends TestCase
         $response->assertSee(__('admin.dashboard_chart.title'));
         $response->assertSee(strip_tags(__('admin.dashboard_chart.revenue_title', ['currency' => config('invoicing.currency')])));
         $response->assertSee(__('admin.dashboard_chart.reports_title'));
-        $response->assertSee(__('admin.dashboard_chart.gender_title'));
     }
 
     public function test_revenue_chart_reflects_an_issued_invoice_but_not_a_pending_one(): void
@@ -115,38 +113,6 @@ class AdminDashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertViewHas('adminDashboardReportsChart', fn (array $chart) => array_sum($chart['counts']) === 1);
-    }
-
-    public function test_gender_breakdown_counts_male_female_and_unset_profiles(): void
-    {
-        $admin = $this->admin();
-
-        User::factory()->create()->profile()->update(['gender' => Gender::Male]);
-        User::factory()->create()->profile()->update(['gender' => Gender::Female]);
-        User::factory()->withoutProfile()->create();
-
-        $response = $this->actingAs($admin)->get('/admin');
-
-        $response->assertOk();
-        $response->assertViewHas('adminDashboardGenderBreakdown', function (array $rows) {
-            $byVariant = collect($rows)->keyBy('variant');
-
-            return $byVariant['male']['count'] >= 1
-                && $byVariant['female']['count'] >= 1
-                && $byVariant['unset']['count'] >= 1;
-        });
-    }
-
-    public function test_gender_breakdown_is_cached_between_dashboard_loads(): void
-    {
-        $service = app(AdminDashboardSummaryService::class);
-        User::factory()->create()->profile()->update(['gender' => Gender::Male]);
-        $service->genderBreakdown();
-        User::factory()->create()->profile()->update(['gender' => Gender::Male]);
-
-        $rows = collect($service->genderBreakdown())->keyBy('variant');
-
-        $this->assertSame(1, $rows['male']['count']);
     }
 
     public function test_an_open_support_ticket_shows_up_as_a_todo(): void

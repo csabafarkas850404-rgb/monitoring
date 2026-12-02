@@ -50,7 +50,7 @@
          lejátszaná az oldal belépő animációit (lásd app.scss .page-title,
          content-fade-in-down és a kártyák/lista animációi), amitől a tartalom
          a második látogatástól "duplán ugrálva" jelent meg (belépés/
-         regisztráció, majd a bejelentkezett oldalak - pl. QR-meghívó, fiók,
+         regisztráció, majd a bejelentkezett oldalak - pl. fiók,
          GYIK - is). Egy navigáció így egyetlen, egyszer animált renderrel jár. --}}
     <meta name="turbo-cache-control" content="no-preview">
 
@@ -94,39 +94,6 @@
                             <span class="app-nav-link-text">{{ __('common.home_link') }}</span>
                         </a>
                     </li>
-                    @auth
-                        <li class="nav-item">
-                            <a class="nav-link app-nav-link @if(request()->routeIs('discover.*')) active @endif" @if(request()->routeIs('discover.*')) aria-current="page" @endif href="{{ route('discover.index') }}">
-                                <i class="bi bi-compass"></i>
-                                <span class="app-nav-link-text">{{ __('discover.nav_label') }}</span>
-                            </a>
-                        </li>
-                        {{-- id + data-turbo-permanent: Turbo Drive (lásd resources/js/app.js
-                             turbo importja) alapból a teljes <body>-t (benne a navbart is)
-                             lecseréli minden navigáción - ez a #chat-nav-unread-badge élő,
-                             JS-vezérelt állapotát (lásd resources/js/unread-badges.js
-                             initChatUnreadBadge(), csak EGYSZER, DOMContentLoaded-kor kötve be)
-                             minden navigáción lenullázná. A data-turbo-permanent elemet Turbo
-                             a régi (élő) DOM-csomópontként hagyja a helyén az új oldalban, ÍGY
-                             viszont a szerver oldali `routeIs('chat.*') ? active` sem frissül
-                             rajta többé - ezt pótolja kliens oldalon resources/js/app.js
-                             syncChatNavActiveState()-je, minden turbo:load-on. --}}
-                        <li class="nav-item" id="chat-nav-item" data-turbo-permanent>
-                            <a class="nav-link app-nav-link @if(request()->routeIs('chat.*')) active @endif" @if(request()->routeIs('chat.*')) aria-current="page" @endif href="{{ route('chat.index') }}">
-                                <span class="app-nav-icon position-relative">
-                                    <i class="bi bi-chat-dots"></i>
-                                    <span id="chat-nav-unread-badge" class="badge rounded-pill bg-danger position-absolute d-none app-nav-badge"></span>
-                                </span>
-                                <span class="app-nav-link-text">{{ __('chat.title') }}</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link app-nav-link @if(request()->routeIs('matches.*')) active @endif" @if(request()->routeIs('matches.*')) aria-current="page" @endif href="{{ route('matches.index') }}">
-                                <i class="bi bi-heart"></i>
-                                <span class="app-nav-link-text">{{ __('matches.nav_label') }}</span>
-                            </a>
-                        </li>
-                    @endauth
                 </ul>
 
                 <ul class="navbar-nav app-navbar-nav ms-auto">
@@ -150,12 +117,16 @@
                             </li>
                         @endif
                     @else
-                        {{-- data-turbo-permanent: lásd a fenti #chat-nav-item kommentjét -
-                             ugyanaz az ok (a #notifications-unread-badge és a dropdown saját,
-                             csak EGYSZER bekötött JS-állapota, lásd resources/js/unread-badges.js
-                             initNotificationsBadge() és app.js initNotificationsDropdown()). Ennek a
-                             linknek nincs szerver oldali `routeIs()`-alapú active-osztálya,
-                             tehát itt nem kell hozzá kliens oldali pótlás. --}}
+                        {{-- data-turbo-permanent: Turbo Drive (lásd resources/js/app.js turbo
+                             importja) alapból a teljes <body>-t (benne a navbart is) lecseréli
+                             minden navigáción - ez a #notifications-unread-badge és a dropdown
+                             saját, csak EGYSZER bekötött JS-állapotát (lásd resources/js/
+                             unread-badges.js initNotificationsBadge() és app.js
+                             initNotificationsDropdown()) minden navigáción lenullázná. A
+                             data-turbo-permanent elemet a Turbo a régi (élő) DOM-csomópontként
+                             hagyja a helyén. Ennek a linknek nincs szerver oldali
+                             `routeIs()`-alapú active-osztálya, tehát kliens oldali pótlás
+                             sem kell hozzá. --}}
                         <li class="nav-item dropdown" id="notifications-nav-item" data-turbo-permanent>
                             <a id="notificationsDropdown" class="nav-link dropdown-toggle notifications-bell-toggle app-nav-pill" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('notifications.bell_label') }}" title="{{ __('notifications.bell_label') }}" data-empty-text="{{ __('notifications.empty_recent') }}">
                                 <span class="app-nav-icon position-relative">
@@ -166,13 +137,12 @@
 
                             {{-- data-turbo="false": ez a menü olyan oldalakra (egyedi
                                  notification-URL-ek) navigál, amik NINCSENEK Turbo-ra
-                                 átalakítva (lásd resources/js/app.js turbo importja,
-                                 illetve resources/js/realtime.js docblockja a 4 "fő" oldalról) -
+                                 átalakítva (lásd resources/js/app.js turbo importja) -
                                  a Turbo alapból MINDEN same-origin linket elfogna, ezt korlátozzuk
                                  vissza a jóváhagyott körre.
 
                                  Nincs "összes megtekintése" link a /notifications oldalra - az
-                                 immár a push/helyzet-megosztás BEÁLLÍTÁSAIT mutatja, nem az
+                                 immár a push BEÁLLÍTÁSAIT mutatja, nem az
                                  értesítések listáját. Ebben a legördülőben (lásd App\Http\
                                  Controllers\NotificationController::recent()) csak a legutóbbi,
                                  OLVASATLAN értesítések látszanak - egy már elolvasott értesítés
@@ -219,9 +189,6 @@
                                 <a class="dropdown-item @if(request()->routeIs('subscription.index')) active @endif" href="{{ route('subscription.index') }}">
                                     <i class="bi bi-arrow-repeat"></i> {{ __('subscription.title') }}
                                 </a>
-                                <a class="dropdown-item @if(request()->routeIs('qr.*')) active @endif" href="{{ route('qr.confirm') }}">
-                                    <i class="bi bi-qr-code"></i> {{ __('common.invite_qr') }}
-                                </a>
                                 <a class="dropdown-item @if(request()->routeIs('support.tickets.*')) active @endif" href="{{ route('support.tickets.index') }}">
                                     <i class="bi bi-life-preserver"></i> {{ __('support.my_tickets_nav_label') }}
                                 </a>
@@ -253,34 +220,6 @@
         <div id="csrf-heartbeat" data-endpoint="{{ route('csrf-heartbeat') }}"></div>
 
         @auth
-            {{-- A geolocation-heartbeatet vezérli (lásd resources/js/app.js
-                 initLocationHeartbeat()) - csak bejelentkezett userre
-                 renderelődik, a DOM-elem létezése jelzi a JS-nek, hogy van
-                 dolga (ugyanaz a minta, mint a #notifications-unread-badge-nál).
-                 SZÁNDÉKOSAN nincs itt data-enabled attribútum: a csendes
-                 háttér-intervallum indítását a JS a böngészőnkénti
-                 `locationSharingEnabled` localStorage-flagből dönti el
-                 (lásd initLocationHeartbeat() docblockja arról, miért nem
-                 szerver-oldali/DB-flag ez). --}}
-            <div id="location-heartbeat" data-endpoint="{{ route('location.update') }}" data-interval-ms="{{ config('location.min_update_interval_minutes') * 60000 }}"></div>
-
-            {{-- A sitewide presence-heartbeatet vezérli (lásd
-                 resources/js/app.js initPresenceHeartbeat(), App\Services\
-                 PresenceService) - ugyanaz a minta, mint a fenti
-                 #location-heartbeat-nél, de nincs data-enabled/opt-in: az
-                 online-státusz eddig is engedély nélkül, a /chat oldal
-                 websocket-kapcsolatának puszta létezéséből adódott, ez a
-                 heartbeat csak minden oldalra kiterjeszti ugyanezt. --}}
-            <div id="presence-heartbeat" data-endpoint="{{ route('presence.heartbeat') }}"></div>
-
-            {{-- A megosztott booker-node websocket-kapcsolatot vezérli (lásd
-                 resources/js/realtime.js, resources/js/app.js syncRealtimeConnection()) -
-                 a DOM-elem létezése + a rajta lévő token-végpont/user id adja meg, mivel
-                 lehet kapcsolódni; magát a kapcsolódás/bontás döntését (az aktuális oldal
-                 a főoldal/felfedezés/chat/matchek egyike-e) már a JS hozza meg, minden
-                 turbo:load-on újra. --}}
-            <div id="realtime-connection" data-realtime-token-url="{{ route('chat.realtime-token') }}" data-user-id="{{ Auth::id() }}"></div>
-
             @if(session(\App\Support\AuditContext::IMPERSONATOR_SESSION_KEY))
                 <div class="alert alert-warning mb-0 rounded-0 text-center py-2 d-flex flex-wrap justify-content-center align-items-center gap-2">
                     <span>{{ __('admin.users.impersonation_banner', ['name' => Auth::user()->name]) }}</span>
@@ -292,7 +231,7 @@
             @endif
             @if(Auth::user()?->role !== \App\Enums\Role::Regular)
                 {{-- data-turbo="false": lásd a navbar dropdown-menük kommentjét - az admin
-                     menü teljes egésze a Turbo-körön (főoldal/felfedezés/chat/matchek)
+                     menü teljes egésze a Turbo-körön (főoldal)
                      kívül eső admin/* oldalakra navigál, saját (nem Turbo-ra átalakított)
                      JS-sel (pl. resources/js/admin-transactions.js). --}}
                 <div class="offcanvas offcanvas-start" tabindex="-1" id="adminSidebar" aria-labelledby="adminSidebarLabel" style="--bs-offcanvas-width: 280px;" data-turbo="false">

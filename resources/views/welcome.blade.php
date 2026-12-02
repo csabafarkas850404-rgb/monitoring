@@ -18,16 +18,16 @@
                         <a href="{{ route('login') }}" class="btn btn-outline-primary btn-lg px-4">{{ __('auth.Login') }}</a>
                     @endif
                 @else
-                    <a href="{{ route('discover.index') }}" class="btn btn-primary btn-lg px-4">{{ __('pages.welcome.cta_discover') }}</a>
+                    <a href="{{ route('home') }}" class="btn btn-primary btn-lg px-4">{{ __('pages.welcome.cta_home') }}</a>
                 @endguest
             </div>
         </div>
 
         <div class="col-12 col-lg-5" aria-hidden="true">
             <div class="welcome-visual">
-                <div class="welcome-visual__card welcome-visual__card--back"><i class="bi bi-chat-heart"></i></div>
+                <div class="welcome-visual__card welcome-visual__card--back"><i class="bi bi-stars"></i></div>
                 <div class="welcome-visual__card welcome-visual__card--front">
-                    <i class="bi bi-heart-fill"></i>
+                    <i class="bi bi-rocket-takeoff-fill"></i>
                     <span class="welcome-visual__line"></span>
                     <span class="welcome-visual__line welcome-visual__line--short"></span>
                 </div>

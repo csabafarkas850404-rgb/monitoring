@@ -8,10 +8,10 @@ vagy <code>US</code>, lásd <code class="doc-ref" title="config/region-guard.php
 logika no-op. Az alábbi felosztás a multi-region deployra vonatkozik (lásd
 <a href="{{ route('admin.docs.deploy-production') }}#s10">{{ __('admin-docs.pages.deploy-production.title', [], 'hu') }}</a> 10. pont).</p>
 <p>A felosztás alapelve: minden régió-deployment a <strong>saját <code>.env</code>-jében</strong> állítja
-a saját régiós hostjait. Ugyanaz a Laravel connection-név (pl. <code>locations</code>,
+a saját régiós hostjait. Ugyanaz a Laravel connection-név (pl. DynamoDB <code>aws</code>,
 Redis <code>default</code>) tehát régiónként más-más fizikai adatbázisra mutat. Külön
-connection-név (<code>region_eu</code>/<code>region_us</code>) csak ott van, ahol a kód
-tudatosan a <strong>másik</strong> régióba ír vagy onnan olvas.</p>
+régió-connection (<code>region_eu</code>/<code>region_us</code>) ma nincs: a kód nem ír a <strong>másik</strong>
+régióba (a korábbi chat modullal együtt a cross-region üzenetírás is megszűnt).</p>
 <h2>1. Áttekintés</h2>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
@@ -27,13 +27,7 @@ tudatosan a <strong>másik</strong> régióba ír vagy onnan olvas.</p>
 <td><code>mysql</code></td>
 <td>Aurora MySQL (Serverless v2 + RDS Proxy)</td>
 <td><strong>Több régiós</strong>: egyetlen, közös cluster</td>
-<td>Minden Eloquent modell (kivéve <code>UserLocation</code>)</td>
-</tr>
-<tr>
-<td><code>locations</code></td>
-<td>Aurora PostgreSQL + PostGIS</td>
-<td><strong>Egy régiós</strong>: régiónként külön cluster</td>
-<td>User GPS-koordináták</td>
+<td>Minden Eloquent modell</td>
 </tr>
 <tr>
 <td>DynamoDB <code>aws</code> / <code>aws_iam_role</code></td>
@@ -42,22 +36,10 @@ tudatosan a <strong>másik</strong> régióba ír vagy onnan olvas.</p>
 <td>Minden <code>Dynamo*</code> modell</td>
 </tr>
 <tr>
-<td>DynamoDB <code>region_eu</code> / <code>region_us</code></td>
-<td>DynamoDB</td>
-<td><strong>Cross-region</strong>: a MÁSIK régió <code>messages</code> táblája</td>
-<td>Csak <code>DynamoMessage</code></td>
-</tr>
-<tr>
 <td>Redis <code>default</code> / <code>cache</code> / <code>pubsub</code></td>
 <td>ElastiCache Redis</td>
 <td><strong>Egy régiós</strong></td>
-<td>Cache, session, queue, badge-számlálók, pub/sub, presence</td>
-</tr>
-<tr>
-<td>Redis <code>region_eu(_pubsub)</code> / <code>region_us(_pubsub)</code></td>
-<td>ElastiCache Redis</td>
-<td><strong>Cross-region</strong>: a MÁSIK régió Redis-e</td>
-<td><code>ChatService</code> és <code>UserNotificationService</code> a címzett felé (<code>App\Support\RegionalRedis</code>)</td>
+<td>Cache, session, queue, badge-számlálók</td>
 </tr>
 </tbody>
 </table></div>
@@ -103,48 +85,8 @@ lejárt sorait az óránkénti <code>auth:clear-resets</code> takarítja, fiókt
 sora is törlődik (a valódi e-mail-címet tárolja). A támogatási jegyeknek nincs megőrzési ideje
 (2026-11-12-i döntés): csak fióktörléskor törlődnek.</li>
 </ul>
-<h2>3. Egy régiós: <code>locations</code> (Aurora PostgreSQL + PostGIS)</h2>
-<p>Régiónként külön cluster, de <strong>nincs</strong> külön régiónkénti connection-név:
-minden deployment a saját <code>LOCATION_DB_HOST</code>-jára mutat. Ez elég, mert a
-koordináta-írás mindig a kérést épp kiszolgáló, saját userre történik (lásd
-<code class="doc-ref" title="config/database.php">config/database.php</code> <code>locations</code> docblock,
-<code>App\Services\UserLocationService</code>). A <code>users</code> tábla nincs itt, nincs
-cross-database FK.</p>
-<ul>
-<li><code>UserLocation</code> (<code>user_locations</code> tábla, <code>protected $connection = 'locations'</code>)
-<ul>
-<li>Megőrzés: a 30 napja nem frissült sort (= 30 napja inaktív user; az aktív user sorát a heartbeat
-naponta frissíti, a kézi helyzetét is) a napi <code>locations:prune-stale</code> törli
-(<code>LOCATION_RETENTION_DAYS</code>, lásd <code>App\Console\Commands\PruneStaleLocationsCommand</code>).
-A user a következő belépéskor az első heartbeattel újra beírja a helyzetét.</li>
-<li>Userenként egyetlen pozíció. <code>is_manual</code> + <code>manual_city_id</code> (2026-10-09):
-a Platinum csomag kézi helyzete - egy listás város (<code>database/data/cities.php</code>,
-GeoNames, <code>php artisan locations:build-city-list</code>) koordinátája, amit a
-GPS-heartbeat nem ír felül, amíg a csomag engedi (lásd
-<code>UserLocationService::setManualLocation()</code>/<code>recordLocation()</code>). Mivel ez az
-egyetlen tárolt pont, a Discover, a match-távolság (<code>DiscoverService::isCandidate()</code>)
-és a jelentés-jogosultság (<code>UserSafetyService::mayReport()</code>) is ebből számol,
-és a többiek is itt látják a usert.</li>
-</ul>
-</li>
-<li><strong>Olvasás/írás szétválasztva</strong> (2026-10-13): a <code>SELECT</code>-ek (Felfedezés
-KNN-lekérdezése, körzet-ellenőrzés) a <code>LOCATION_DB_READ_HOST</code>-ra (Aurora
-reader / RDS Proxy READ_ONLY végpont) mennek, az írások a writerre; <code>sticky</code>,
-mint a <code>mysql</code>-nél. Élesben a scale méretprofilban 1 reader és RDS Proxy (booker-infra
-<code>aurora_postgres_reader_count</code>, <code>location_db_proxy</code>); a starter és a growth profilban
-egyik sincs, ekkor a <code>LOCATION_DB_READ_HOST</code> a cluster reader endpointja, ami a writerre mutat. Proxy mögött a
-kapcsolódáskori <code>SET time zone</code>/<code>SET search_path</code> és a szerveroldali prepare
-ki van kapcsolva (<code>LOCATION_DB_SESSION_SETTINGS=false</code>,
-<code>LOCATION_DB_EMULATE_PREPARES=true</code>), mert ezekre az RDS Proxy a kapcsolatot a
-klienshez kötné („pinning”); a két értéket a <code>locations:create-table</code> a
-szerepkör alapértelmezéseként állítja be (<code>ALTER ROLE ... SET</code>). A pinning
-élesben a CloudWatch <code>DatabaseConnectionsCurrentlySessionPinned</code> metrikáján
-ellenőrizhető.</li>
-<li><strong>Lájk Postgres nélkül:</strong> a Felfedezés-lista kiadott jelöltjeit a
-<code>DiscoverService</code> 15 percig cache-eli (<code>discover_shown_candidates:{id}</code>), és a
-lájk ezekre nem kérdezi le újra a távolságot - lájkonként egy Postgres-kapcsolat
-elmarad.</li>
-</ul>
+<h2>3. (Megszűnt) <code>locations</code></h2>
+<p>A korábbi Aurora PostgreSQL + PostGIS kapcsolat (felhasználói GPS-koordináták) a helyadat-modullal együtt megszűnt: nincs <code>locations</code> connection, <code>LOCATION_DB_*</code> beállítás és Postgres-szolgáltatás. A számozás a hivatkozások miatt változatlan.</p>
 <h2>4. DynamoDB</h2>
 <h3>4.1 Egy régiós: <code>aws</code> / <code>aws_iam_role</code></h3>
 <p><code>DYNAMODB_CONNECTION</code> (élesben <code>aws_iam_role</code>, lokálban <code>local</code>, tesztben
@@ -153,10 +95,9 @@ modelleknél nincs cross-region routing: mindig a kérést kiszolgáló
 deployment régiójának táblájába írnak.</p>
 <p><strong>Tábla-előtag:</strong> a <code>DYNAMODB_TABLE_PREFIX</code> (<code>config/dynamodb.php</code>
 <code>table_prefix</code>) minden tábla neve elé kerül (előtag + név, tesztben + <code>_test</code>),
-pl. <code>development_messages</code>. Akkor kell, ha két környezet ugyanabban az AWS
+pl. <code>development_notifications</code>. Akkor kell, ha két környezet ugyanabban az AWS
 accountban fut: a development stack ezzel nem keveredik az éles táblákkal.
-Élesben és lokálban üres. Az előtag csak a <code>Dynamo*</code> modelleken él (a
-<code>locations</code> PostgreSQL tábla és a MySQL külön adatbázis), és egy környezeten
+Élesben és lokálban üres. Az előtag csak a <code>Dynamo*</code> modelleken él (a MySQL külön adatbázis), és egy környezeten
 belül utólag nem módosítható: az új előtag új, üres táblákat jelent. Az
 összes tábla egy paranccsal létrehozható: <code>php artisan dynamodb:create-tables</code>
 (idempotens; a development stack deploy-ja ezt automatikusan lefuttatja,
@@ -169,14 +110,6 @@ belül utólag nem módosítható: az új előtag új, üres táblákat jelent. 
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>DynamoUserMatch</code></td>
-<td><code>matches</code></td>
-</tr>
-<tr>
-<td><code>DynamoUserLike</code></td>
-<td><code>likes</code> (a Felfedezésben leadott, még nem viszonzott lájkok: hash key a lájkoló <code>user_id</code>, range key a <code>liked_user_id</code>; TTL = <code>LIKES_TTL_DAYS</code>, alapból 90 nap; GSI nincs, a viszonzottság egy kulcsos <code>GetItem</code>)</td>
-</tr>
 <tr>
 <td><code>DynamoUserNotification</code></td>
 <td><code>notifications</code></td>
@@ -203,28 +136,12 @@ belül utólag nem módosítható: az új előtag új, üres táblákat jelent. 
 </tr>
 </tbody>
 </table></div>
-<h3>4.2 Régiónként külön, cross-region eléréssel: <code>messages</code></h3>
-<p>A <code>messages</code> tábla régiónként (EU/US) külön példány, és a <code>DynamoMessage</code>
-az egyetlen modell, ami a MÁSIK régió táblájába is ír/olvas
-(<code>DynamoMessage::onRegion()</code> / <code>connectionForRegion()</code>):</p>
-<ul>
-<li>A match létrejöttekor lefagyasztott <code>home_region_code</code>/<code>peer_region_code</code>
-(<code>DynamoUserMatch</code>, a userek <code>users.default_region_code</code>-ja alapján) dönti
-el a régiót.</li>
-<li>Saját régió vagy üres kód esetén a helyi <code>aws</code>/<code>aws_iam_role</code> connection
-jön, egyébként a <code>config('region-guard.dynamodb_connections')</code> szerinti
-<code>region_eu</code>/<code>region_us</code> (explicit kulcs/secret, <code>DYNAMODB_EU_*</code>/
-<code>DYNAMODB_US_*</code>).</li>
-<li>Cross-region matchnél a címzett-oldali másolatot a
-<code>WriteCrossRegionMessageJob</code> írja (<code>cross-region-messages</code> queue).</li>
-</ul>
-<p>Részletek: <a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 1.5 pont.</p>
 <h2>5. Redis</h2>
 <h3>5.1 Egy régiós: <code>default</code>, <code>cache</code>, <code>pubsub</code></h3>
 <p>Régiónként külön ElastiCache. Élesben a scale méretprofilban (booker-infra <code>redis_split = true</code>,
 2026-10-13; a starter és a growth profilban egy csoport, mindhárom kapcsolat arra mutat) a három kapcsolat <strong>három külön replikációs csoportra</strong> mutat:
 <code>REDIS_HOST</code> (fő), <code>REDIS_CACHE_HOST</code> (cache, <code>allkeys-lru</code>) és
-<code>REDIS_PUBSUB_HOST</code> (realtime; a booker-node is ide csatlakozik). Egy Redis
+<code>REDIS_PUBSUB_HOST</code> (pub/sub; ma nincs használója, lásd lent). Egy Redis
 egyetlen szálon dolgozik, és az app a replikáról nem olvas (az csak
 failoverre van), így ez háromszor annyi parancsot bír, és a cache memóriahiánya
 nem dobja el a session-öket. Üresen a két utóbbi a <code>REDIS_HOST</code>-ra esik vissza
@@ -235,7 +152,7 @@ nem dobja el a session-öket. Üresen a két utóbbi a <code>REDIS_HOST</code>-r
 érvényesült, egy Redis-akadás minden php-fpm workert egy percre lefogott.</p>
 <ul>
 <li><code>default</code>: queue (<code>QUEUE_CONNECTION=redis</code>), session
-(<code>SESSION_DRIVER=redis</code>), a chat badge-számlálói (<code>ChatService</code>), a
+(<code>SESSION_DRIVER=redis</code>), az értesítések olvasatlan-számlálója (<code>UserNotificationService</code>), a
 kijelentkezett API access tokenek listája (<code>AccessTokenBlacklist</code>; több
 régiónál a <code>JWT_BLACKLIST_REPLICATE_TO</code> szerinti kapcsolatokra is kiírja)</li>
 <li><code>cache</code>: a Laravel cache (<code>CACHE_STORE=redis</code>), többek közt a
@@ -244,9 +161,9 @@ A minden kérésen olvasott két globális jogi kulcs (<code>regions_for_countri
 <code>published_legal_document_versions</code>) elé egy konténerenkénti helyi réteg
 került (<code>App\Support\NodeLocalCache</code>, <code>LOCAL_CACHE_TTL_SECONDS</code>, alapból 30 mp):
 kérésenként két Redis-olvasás elmarad</li>
-<li><code>pubsub</code>: prefix nélküli pub/sub a <code>booker-node</code> real-time rétegnek
-(<code>UserNotificationService</code>, <code>ChatService</code>), valamint a presence
-(<code>PresenceService</code>, <code>config('presence.redis_connection')</code>)</li>
+<li><code>pubsub</code>: prefix nélküli kapcsolat pub/sub célra. A real-time réteg (booker-node) és a chat/presence
+eltávolítása óta az alkalmazás semmit nem publikál rajta; a konfiguráció azért marad, hogy egy későbbi real-time
+réteg ne igényeljen infrastruktúra-változást</li>
 </ul>
 <p><strong>Új cache-kulcsok (2026-11-28, a mobil API visszaélés elleni védelme).</strong>
 <code>sms_global_hourly:{sms-global}:{ÓÓ}</code> és <code>sms_global_daily:{sms-global}:{nap}</code> (UTC, <code>YmdH</code> / <code>Ymd</code>): a globális SMS-megszakító
@@ -261,14 +178,13 @@ előtagja <code>bk:c:</code>. Korábban mindkettő az <code>APP_NAME</code>-ből
 (<code>laravel-database-laravel-cache-</code>, 31 bájt minden kulcson: egy 1 bájtos értékű throttle-számláló kulcsa 94 bájt,
 a kulcs+érték 152 bájt volt), és az <code>APP_NAME</code> javítása csendben átírta volna az összes kulcsot. Ezért az értékek
 rövidek és explicitek, és <strong>minden taskban és régióban azonosnak kell lenniük</strong> (a <code>region_*</code>
-kapcsolatok az <code>options.prefix</code>-et öröklik, a <code>pubsub</code> és a <code>region_*_pubsub</code> prefix nélküli;
-a <code>booker-node</code> csak az utóbbit használja). Módosításuk mindenkit kijelentkeztet (a session a Redisben él),
+kapcsolatok az <code>options.prefix</code>-et öröklik, a <code>pubsub</code> és a <code>region_*_pubsub</code> prefix nélküli). Módosításuk mindenkit kijelentkeztet (a session a Redisben él),
 eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a cache-t. A session-süti neve
 (<code>SESSION_COOKIE</code>, alapból <code>base_saas_session</code>) szintén explicit. Beállítás: Terraform
 <code>redis_key_prefix</code>, <code>cache_key_prefix</code>, <code>session_cookie_name</code>, a <code>deploy.sh</code>-ban
 <code>REDIS_PREFIX</code>, <code>CACHE_PREFIX</code>, <code>SESSION_COOKIE</code>.</p>
 <h3>5.3 Redis-kulcs katalógus (2026-11-28)</h3>
-<p>Az alkalmazás minden Redis/cache-kulcsa. <strong>Elnevezési szabály:</strong> <code>snake_case</code> szavak, szegmensek között <code>:</code> (pl. <code>phone_challenge:{hash}</code>, <code>auth_user:{id}</code>); kötőjel és NAGYBETŰ nincs. A cache-kulcsok a <code>bk:c:</code>, a közvetlen <code>default</code>-kulcsok a <code>bk:</code> előtagot viselik (lásd fent); a <code>pubsub</code> kulcsai prefix nélküliek. A <strong>booker-node-dal közös</strong> kulcsokat (<code>presence:*</code>, a <code>chat:user:</code> és <code>notify:user:</code> csatornák) átnevezni tilos, a node ugyanezt a formátumot olvassa/írja; a node semmilyen más Laravel-kulcsot nem használ. Az átnevezés (2026-11-28) a tranziens kulcsokat eldobta (a deploynál minden ilyen kulcs újraépül): az <strong>átnevezett keretszámlálók</strong> (<code>matches_count:</code>, <code>qr_invitations_count:</code>, <code>event_invites:</code>, régi nevükön <code>MATCHES_COUNT:</code>, <code>QR_INVITATIONS_COUNT:</code>, <code>EVENT_INVITES:</code>) a deploy pillanatában nullázódnak, vagyis a hónap közbeni deploy egyszer ad új keretet; az <code>auth_user:</code> átnevezése mindenkit újratölt a cache-ből (nem jelentkeztet ki, a session külön kulcs). A méretek becsültek (érték + a kulcs kb. 40-90 B).</p>
+<p>Az alkalmazás minden Redis/cache-kulcsa. <strong>Elnevezési szabály:</strong> <code>snake_case</code> szavak, szegmensek között <code>:</code> (pl. <code>phone_challenge:{hash}</code>, <code>auth_user:{id}</code>); kötőjel és NAGYBETŰ nincs. A cache-kulcsok a <code>bk:c:</code>, a közvetlen <code>default</code>-kulcsok a <code>bk:</code> előtagot viselik (lásd fent); a <code>pubsub</code> kulcsai prefix nélküliek. Külső szolgáltatással (booker-node) közös kulcs ma nincs: a real-time réteg eltávolítása óta a katalógus minden kulcsát csak az alkalmazás használja. Az <code>auth_user:</code> átnevezése (2026-11-28) mindenkit újratölt a cache-ből (nem jelentkeztet ki, a session külön kulcs). A méretek becsültek (érték + a kulcs kb. 40-90 B).</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>
@@ -277,18 +193,16 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <th>Kapcsolat / store</th>
 <th>TTL</th>
 <th>Méret (kb.)</th>
-<th>booker-node osztja?</th>
 </tr>
 </thead>
 <tbody>
-<tr><th colspan="6">Felhasználói és jogi cache-ek (cache kapcsolat)</th></tr>
+<tr><th colspan="5">Felhasználói és jogi cache-ek (cache kapcsolat)</th></tr>
 <tr>
 <td><code>auth_user:{id}</code></td>
 <td>PrefetchingUserProvider, CacheUserOnLogin, User::findCached</td>
 <td>cache (<code>cache-auth-user.store</code>)</td>
 <td>24 óra (<code>cache-auth-user.ttl</code>)</td>
 <td>kb. 1-2 KB (a user attribútumai)</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>profile:{id}, user_region:{id}</code></td>
@@ -296,7 +210,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>24 óra (<code>PROFILE_CACHE_TTL</code>, <code>region-guard.cache_ttl</code>), írásnál/törlésnél törlődik</td>
 <td>kb. 0,5-1 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>user_name_cache:{id}, user_suspended_cache:{id}</code></td>
@@ -304,31 +217,13 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>24 óra / 1 óra</td>
 <td>kb. 30-60 B</td>
-<td>nem</td>
 </tr>
 <tr>
-<td><code>user_blocks:{id}, liked_user_ids:{id}, matched_user_ids:{id}</code></td>
-<td>UserSafetyService, DynamoUserLike, DynamoUserMatch</td>
+<td><code>user_blocks:{id}</code></td>
+<td>UserSafetyService</td>
 <td>cache</td>
 <td>10 perc</td>
 <td>kb. 0,1-10 KB (azonosítólista)</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>discover_shown_candidates:{id}</code></td>
-<td>DiscoverService</td>
-<td>cache</td>
-<td>15 perc (<code>location.discover_shown_candidates_ttl_minutes</code>)</td>
-<td>kb. 0,1-1 KB</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>user_location:last:{id}</code></td>
-<td>UserLocationService</td>
-<td>cache</td>
-<td><code>location.freshness_touch_hours</code> óra</td>
-<td>kb. 0,1 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>subscription_plan:{típus}:{id}</code></td>
@@ -336,7 +231,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>24 óra</td>
 <td>kb. 30 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>subscription_renewal:{stripe_id}</code></td>
@@ -344,7 +238,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>1 óra (hibánál 1 perc)</td>
 <td>kb. 20 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>user_acceptance:{id}</code></td>
@@ -352,7 +245,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>1 óra</td>
 <td>kb. 0,2-1 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>published_legal_documents:{típus}, published_legal_document_versions[:{ORSZÁG}], regions_for_countries</code></td>
@@ -360,7 +252,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>1 óra (helyi réteg: 30 mp)</td>
 <td>kb. 1-20 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>published_faq_content</code></td>
@@ -368,7 +259,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>1 óra (<code>support.faq.cache_ttl</code>), admin mentésnél törlődik (régiók közt is)</td>
 <td>kb. 20-100 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>stripe_price_localized:{price}:{pénznem}</code></td>
@@ -376,16 +266,14 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>lásd <code>LocalizedPriceService</code></td>
 <td>kb. 0,1 KB</td>
-<td>nem</td>
 </tr>
-<tr><th colspan="6">Belépés, kódok, kihívások (cache kapcsolat)</th></tr>
+<tr><th colspan="5">Belépés, kódok, kihívások (cache kapcsolat)</th></tr>
 <tr>
 <td><code>login_link:{sha256}, login_link_user:{id}, login_link_sent_at:{hmac}</code></td>
 <td>LoginLinkService</td>
 <td>cache</td>
 <td><code>login.email_link.ttl_minutes</code></td>
 <td>kb. 30-70 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>phone_code:{hash}:{kérő}, phone_code_attempts:…, phone_code_resend_reservation:…, phone_code_sent_at:…</code></td>
@@ -393,7 +281,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td><code>login.sms.ttl_minutes</code> (10 perc), újraküldés 60 mp</td>
 <td>kb. 60-100 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>phone_code_daily:{hash}, phone_code_daily_ip:{hash}:{sha1(ip)}</code></td>
@@ -401,7 +288,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>24 óra</td>
 <td>kb. 8 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>sms_global_hourly:{sms-global}:{ÓÓ}, sms_global_daily:{sms-global}:{nap}</code></td>
@@ -409,7 +295,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>ablak vége + 1 perc (EXPIREAT)</td>
 <td>kb. 8 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>sms_global_limit_reported:{ablak}, app_check_reported:{mód}:{ok}, turnstile_not_configured_reported, audit_s3_buffer_reported</code></td>
@@ -417,7 +302,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>1 óra</td>
 <td>kb. 1 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>phone_challenge:{sha256}, phone_registration:{sha256}, phone_login_step_up:{sha256}</code></td>
@@ -425,7 +309,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>10-15 perc</td>
 <td>kb. 0,2-0,5 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>social_registration:{sha256}, social_link_pending:{sha256}, apple_identity_nonce:{sha256}</code></td>
@@ -433,7 +316,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>15 perc / a token lejáratáig</td>
 <td>kb. 0,2-0,5 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>social_jwks:{sha1(url)}</code></td>
@@ -441,7 +323,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td><code>login.social.jwks_ttl_minutes</code> (6 óra)</td>
 <td>kb. 3-5 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>api_confirmation:{sha256}, email_activation_binding:{id}</code></td>
@@ -449,7 +330,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>10-15 perc</td>
 <td>kb. 0,1 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>identity_confirmation:{code|sent_at|attempts}:{id}, mfa:{email_code|email_sent_at|attempts}:{id}</code></td>
@@ -457,7 +337,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>10-15 perc</td>
 <td>kb. 60 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>api_login:{e-mail|ip}, api_login_email:{e-mail}, api_verify_password:{id}</code></td>
@@ -465,7 +344,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>a zárolás ideje (15 perc)</td>
 <td>kb. 8 B + a kulcs (kb. 60 B)</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>email_change_request:{id}:{sha1}</code></td>
@@ -473,16 +351,14 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>60 mp</td>
 <td>kb. 1 B</td>
-<td>nem</td>
 </tr>
-<tr><th colspan="6">Throttle és korlátok (cache kapcsolat)</th></tr>
+<tr><th colspan="5">Throttle és korlátok (cache kapcsolat)</th></tr>
 <tr>
 <td><code>throttle:{előtag}:u{id} | throttle:{előtag}:ip{ip}</code></td>
 <td>LightThrottle (FixedWindowCounter)</td>
 <td>cache (<code>cache.limiter</code>)</td>
 <td>az ablak hossza (általában 1-10 perc, ritkán 1 óra)</td>
 <td>kb. 8 B + kulcs (kb. 40 B)</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>throttle:email:{előtag}:{sha1(e-mail)}</code></td>
@@ -490,7 +366,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>az ablak hossza (óra)</td>
 <td>kb. 8 B + kulcs (kb. 70 B)</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>{named limiter}: api-login, api-refresh, api-social (IP), error_subscribe_minute:{ip}, error_subscribe_hour:{ip}</code></td>
@@ -498,48 +373,14 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>1 perc / 1 óra</td>
 <td>kb. 8 B + kulcs</td>
-<td>nem</td>
 </tr>
-<tr><th colspan="6">Keretszámlálók és zárak (cache kapcsolat)</th></tr>
+<tr><th colspan="5">Keretszámlálók és zárak (cache kapcsolat)</th></tr>
 <tr>
-<td><code>matches_count:{id}:{ÉÉÉÉ-HH}</code></td>
-<td>LikeQuotaService (a név történeti: a lájk-keret)</td>
-<td>cache</td>
-<td>hónap vége</td>
-<td>kb. 8 B</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>qr_invitations_count:{id}:{nap|hónap}</code></td>
-<td>QrService</td>
-<td>cache</td>
-<td>nap vége / hónap vége</td>
-<td>kb. 8 B</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>event_invites:{irány}:{daily|monthly}:{id}:{nap|hónap}</code></td>
-<td>EventInviteQuotaService</td>
-<td>cache</td>
-<td>nap vége / hónap vége</td>
-<td>kb. 8 B</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>qr:{token}</code></td>
-<td>QrService</td>
-<td>cache</td>
-<td>60 perc</td>
-<td>kb. 10 B</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>qr_accept:{kód}, invoice_issue:{id}, invoice_cancel:{id}, invoice_partial_credit_issue:{id}, account_deletion:{id}, voluntary_refund:{id}, checkout_plan:{id}:{típus}</code></td>
-<td>QrService, InvoiceService, AccountDeletionService, VoluntaryRefundService, PaymentController (<code>Cache::lock</code>)</td>
+<td><code>invoice_issue:{id}, invoice_cancel:{id}, invoice_partial_credit_issue:{id}, account_deletion:{id}, voluntary_refund:{id}, checkout_plan:{id}:{típus}</code></td>
+<td>InvoiceService, AccountDeletionService, VoluntaryRefundService, PaymentController (<code>Cache::lock</code>)</td>
 <td>cache</td>
 <td>10 mp - 10 perc (a zár ideje)</td>
 <td>kb. 40 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>open_checkout_session:{id}:{típus}</code></td>
@@ -547,24 +388,14 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>a Stripe checkout-session élettartama</td>
 <td>kb. 0,3 KB</td>
-<td>nem</td>
 </tr>
-<tr>
-<td><code>chat_push:{címzett}:{match}:{kliens}</code></td>
-<td>PushNotificationService</td>
-<td>cache</td>
-<td><code>chat.push_coalesce_seconds</code> (60 mp)</td>
-<td>kb. 1 B</td>
-<td>nem</td>
-</tr>
-<tr><th colspan="6">Üzemeltetés és riasztás (cache kapcsolat)</th></tr>
+<tr><th colspan="5">Üzemeltetés és riasztás (cache kapcsolat)</th></tr>
 <tr>
 <td><code>error_reporter:{fajta}:{window|skipped}:{aláírás}</code></td>
 <td>SignatureWriteThrottle</td>
 <td>cache</td>
 <td>ablak / 1 óra</td>
 <td>kb. 1-8 B</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>claude_client:hard_failure, ai_usage_alert_sent:{ÉÉÉÉ-HH}, admin_broadcast:{sha1}</code></td>
@@ -572,15 +403,13 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>konfigurált lehűlés / hónap vége / rövid zár</td>
 <td>kb. 1 B</td>
-<td>nem</td>
 </tr>
 <tr>
-<td><code>aws_cost:month:{hónap}:{md5}, aws_monitoring:snapshot, invoice_reconciliation:stripe_ledger, admin_dashboard_gender_counts, admin_dashboard_reconciliation_summary</code></td>
+<td><code>aws_cost:month:{hónap}:{md5}, aws_monitoring:snapshot, invoice_reconciliation:stripe_ledger, admin_dashboard_reconciliation_summary</code></td>
 <td>AwsCostService, AwsMonitoringService, StripeLedgerReconciliationService, AdminDashboardSummaryService</td>
 <td>cache</td>
 <td>400 nap / rövid / 3 nap / 10 perc</td>
 <td>kb. 0,1-20 KB</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>sms_log_driver_last:{hash}</code></td>
@@ -588,24 +417,14 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>10 perc</td>
 <td>kb. 0,2 KB</td>
-<td>nem</td>
 </tr>
-<tr><th colspan="6">Közvetlen Redis-kulcsok (<code>default</code> / <code>pubsub</code> kapcsolat)</th></tr>
+<tr><th colspan="5">Közvetlen Redis-kulcsok (<code>default</code> / <code>pubsub</code> kapcsolat)</th></tr>
 <tr>
-<td><code>chat:unread_count:{id}, notifications:unread_count:{id}</code></td>
-<td>ChatService, UserNotificationService</td>
+<td><code>notifications:unread_count:{id}</code></td>
+<td>UserNotificationService</td>
 <td>default (a címzett régiójának Redise)</td>
-<td>chat: a legkorábban lejáró üzenetig (legfeljebb <code>chat.message_ttl_seconds</code>), értesítés: 10 perc</td>
+<td>10 perc</td>
 <td>kb. 8 B</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>push:pending</code></td>
-<td>OfflinePushDispatcher (lista)</td>
-<td>default</td>
-<td>nincs (a scheduler 5 mp-enként üríti)</td>
-<td>kb. 0,3 KB elemenként</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>audit_logs:s3_buffer</code></td>
@@ -613,7 +432,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>default (régiónként helyi)</td>
 <td>nincs: a flush üríti; küszöb: <code>audit.s3_buffer_alert_length</code></td>
 <td>kb. 0,5-1 KB elemenként</td>
-<td>nem</td>
 </tr>
 <tr>
 <td><code>jwt:blacklist:{jti}</code></td>
@@ -621,35 +439,19 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>default (+ <code>JWT_BLACKLIST_REPLICATE_TO</code>)</td>
 <td>a token hátralévő élettartama (max. 5 perc)</td>
 <td>kb. 1 B + kulcs</td>
-<td>nem</td>
-</tr>
-<tr>
-<td><code>presence:live:{id}, presence:watchable:{id}</code></td>
-<td>PresenceService (+ a node írja a live-ot)</td>
-<td>pubsub (prefix nélkül)</td>
-<td>180 mp / 24 óra</td>
-<td>kb. 50-500 B</td>
-<td><strong>igen</strong> (a kulcs formátuma közös: <code>PRESENCE_KEY_PREFIX</code>)</td>
-</tr>
-<tr>
-<td><code>chat:user:{id}[:app], notify:user:{id}[:app] (pub/sub csatornák)</code></td>
-<td>ChatService, UserNotificationService</td>
-<td>pubsub (prefix nélkül)</td>
-<td>nincs (nem tárolt)</td>
-<td>-</td>
-<td><strong>igen</strong> (<code>CHAT_NOTIFY_CHANNEL_PREFIX</code>, <code>NOTIFICATIONS_NOTIFY_CHANNEL_PREFIX</code>)</td>
 </tr>
 </tbody>
 </table></div>
 <p>Más tárolók (session, queue, <code>failed_jobs</code>) a Laravel saját kulcsait használják; a session a <code>default</code> kapcsolaton él, a queue SQS (a Redis-queue csak helyben).</p>
 <h3>5.2 Cross-region: <code>region_eu(_pubsub)</code>, <code>region_us(_pubsub)</code></h3>
-<p>Csak a MÁSIK régióból nézve használatos: ha a <code>ChatService</code> vagy a
+<p>Csak a MÁSIK régióból nézve használatos: ha a
 <code>UserNotificationService</code> egy másik usernek (a címzettnek) ír
-badge-számlálót vagy publikál eseményt, és a címzett <code>UserRegion</code>-je eltér
+olvasatlan-számlálót, és a címzett <code>UserRegion</code>-je eltér
 a saját régiótól, az <code>App\Support\RegionalRedis::connectionFor()</code> a
 <code>config('region-guard.redis_connections')</code> szerinti kapcsolatot adja
-(<code>REDIS_EU_*</code>/<code>REDIS_US_*</code>). Konfigurálatlanul sosem nyílik meg. Részletek:
-<a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 1.4 pont.</p>
+(<code>REDIS_EU_*</code>/<code>REDIS_US_*</code>). Konfigurálatlanul sosem nyílik meg. A
+<code>region_*_pubsub</code> változatok ma nem használtak (a chat és a real-time réteg eltávolításával
+megszűnt a cross-region publikálás).</p>
 <h2>6. Kétféle régió-fogalom</h2>
 <p>A fenti routing kétféle régiót használ, ezeket nem szabad összekeverni:</p>
 @include('admin.docs.partials.region-concepts')
@@ -657,9 +459,7 @@ a saját régiótól, az <code>App\Support\RegionalRedis::connectionFor()</code>
 <p>A fenti 1-6. pont a <strong>mai</strong> állapotot írja le. Ez a rész azt rögzíti, merre
 visszük, ha tényleg lesz második régió. Az ok: ma minden adattípust más
 szabály oszt régiókra (a kiszolgáló deployment, a <code>UserRegion</code> vagy a
-<code>default_region_code</code>), és ezek ellentmondanak egymásnak. Például a
-<code>createMatch()</code> mindkét match-sort a helyi táblába írja, a match üzeneteit
-viszont <code>home_region_code</code> szerint routolja.</p>
+<code>default_region_code</code>), és ezek ellentmondanak egymásnak.</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>
@@ -675,14 +475,9 @@ viszont <code>home_region_code</code> szerint routolja.</p>
 <td>Lásd lent</td>
 </tr>
 <tr>
-<td><code>fcm_tokens</code>, <code>legal_acceptances</code>, <code>payments</code>, <code>matches</code>, <code>likes</code>, <code>notifications</code></td>
+<td><code>fcm_tokens</code>, <code>legal_acceptances</code>, <code>payments</code>, <code>notifications</code></td>
 <td><strong>DynamoDB Global Tables</strong> (minden régióban replika)</td>
-<td>Bármelyik régióból olvasandók, kis forgalmúak; régióváltáskor sem vesznek el. A <code>likes</code> viszonzottság-ellenőrzése (erősen konzisztens <code>GetItem</code>) csak a saját régióban garantált: két, különböző régióban kiszolgált user pontosan egyidejű lájkját a régiók közti replikáció késése miatt egyik oldal sem látja, ilyenkor a match nem jön létre (ismert, ritka korlát).</td>
-</tr>
-<tr>
-<td><code>messages</code></td>
-<td><strong>Régiónként külön</strong>, a mai dual-write-tal (lásd 4.2 pont)</td>
-<td>Nagy forgalmú; a <code>home_region_code</code> szerinti tárolás marad</td>
+<td>Bármelyik régióból olvasandók, kis forgalmúak; régióváltáskor sem vesznek el.</td>
 </tr>
 <tr>
 <td><code>external_api_logs</code></td>
@@ -694,16 +489,6 @@ viszont <code>home_region_code</code> szerint routolja.</p>
 <td><strong>Régiónként külön</strong></td>
 <td>Csak hozzáfűzés; a teljes kép az S3/Athena archívumból jön. Az admin felületen egy user előzménye csak a kiszolgáló régióból látszik.</td>
 </tr>
-<tr>
-<td><code>locations</code></td>
-<td>Régiónként külön (marad)</td>
-<td>Régióváltáskor a régi régióban maradt koordinátát takarítani kell</td>
-</tr>
-<tr>
-<td>Redis live-események (chat, értesítés)</td>
-<td><strong><code>UserRegion</code> szerint routolva</strong> a címzett régiójába</td>
-<td>A websocket-kapcsolat ott van, ahol a user épp tartózkodik</td>
-</tr>
 </tbody>
 </table></div>
 <h3>7.1 Miért nem bontjuk szét a MySQL-t régiónként</h3>
@@ -713,14 +498,14 @@ lásd <a href="{{ route('admin.docs.invoicing') }}">{{ __('admin-docs.pages.invo
 <ul>
 <li>a belépéshez globális email → régió jegyzék kell, az email-egyediséget két
 adatbázis között kell biztosítani;</li>
-<li>cross-region matchnél a másik fél profilja, avatarja és blokkolásai a másik
-régióban vannak, tehát ugyanúgy cross-region olvasás kellene;</li>
+<li>a másik régióban kiszolgált user profilja és blokkolásai a másik
+régióban lennének, tehát ugyanúgy cross-region olvasás kellene;</li>
 <li>jogi dokumentumok, FAQ, Stripe-árak mindkét régióban kellenek, szinkronban;</li>
 <li>admin, riportok, napi statisztika kétfelé bomlanak; a számlaszám-
 folytonosság a számlázó jogi egységhez kötött, nem régióhoz.</li>
 </ul>
-<p>A MySQL nem szűk keresztmetszet: a nagy forgalmú adatok (üzenetek, matchek,
-értesítések) DynamoDB-ben vannak, a MySQL-t főleg (cache-elt) olvasás
+<p>A MySQL nem szűk keresztmetszet: a nagy forgalmú adatok (értesítések,
+fizetési rekordok, audit naplók) DynamoDB-ben vannak, a MySQL-t főleg (cache-elt) olvasás
 terheli. Aurora Global Database-nél a második régió helyi replikáról olvas,
 az írás (ritka) az író régióba megy kb. +100 ms-mal, de nem blokkol. Az író
 régió kiesésekor kezelt failover van (kb. 1 perc, legfeljebb kb. 1 mp
@@ -731,25 +516,14 @@ home-régiós modellre áll át, nem csak a MySQL.</p>
 <p>A régiók közti replikáció kb. 1 mp, ütközésnél az utolsó írás nyer, és
 nincs régiók közti feltételes írás / tranzakció.</p>
 <ul>
-<li><strong><code>matches</code></strong>: két régióban egyidejűleg létrehozott ugyanazon match két
-különböző <code>match_id</code>-t kaphatna, és a <code>messages</code> kettéválna. <strong>Megoldva:</strong>
-a <code>match_id</code> a párból számolt UUIDv5 (<code>DynamoUserMatch::matchIdFor()</code>),
-így mindkét régió ugyanazt írja. Mivel egy újra-match így ugyanazt a
-<code>match_id</code>-t kapja, az unmatch és a letiltás
-(<code>DynamoUserMatch::dissolveBetween()</code>) a beszélgetés üzeneteit is törli,
-mindkét régióból (<code>DynamoMessage::deleteConversation()</code>) - különben a
-régi beszélgetés visszajönne. (A bevezetés előtti matchek véletlen
-<code>match_id</code>-je marad, ez nem okoz gondot.)</li>
 <li><strong><code>payments</code></strong>: a Stripe webhook elég egy régióba (egy endpoint); ha mégis két régióba érkezik, a közös MySQL <code>stripe_webhook_events</code> táblája miatt egyszer dolgozódik fel.</li>
 </ul>
 <h3>7.3 Teendők</h3>
 <p>Az adatbázisokon túli multi-region teendők megoldott részei (régiók közti cache-ürítés, ütemezett feladatok, migráció, S3, SES, jogi régió és adatközpont összekötése, a Stripe webhook MySQL-es dedupe-ja): <a href="{{ route('admin.docs.expansion-region') }}#s5-1">{{ __('admin-docs.pages.expansion-region.title', [], 'hu') }} 5.1</a>, a még nyitott hiányok és a teljes indítási lista: <a href="{{ route('admin.docs.expansion-region') }}#s5-2">{{ __('admin-docs.pages.expansion-region.title', [], 'hu') }} 5.2</a>.</p>
 <p>Kód:</p>
 <ul>
-<li><input checked disabled type="checkbox"> Értesítések (<code>UserNotificationService</code>) élő kézbesítése és
-olvasatlan-számláló törlése a címzett <code>UserRegion</code>-je szerinti
-Redisbe (a <code>ChatService</code> mintájára, közös <code>App\Support\RegionalRedis</code>).</li>
-<li><input checked disabled type="checkbox"> <code>matches</code> ütközés kezelése: determinisztikus <code>match_id</code>, unmatch/letiltás törli a beszélgetést (7.2 pont).</li>
+<li><input checked disabled type="checkbox"> Az értesítések (<code>UserNotificationService</code>) olvasatlan-számlálójának törlése a címzett
+<code>UserRegion</code>-je szerinti Redisben (közös <code>App\Support\RegionalRedis</code>).</li>
 </ul>
 <p>Infra (booker-infra):</p>
 <ul>
@@ -765,18 +539,11 @@ access token a másik régióban a lejáratáig (5 perc) még használható.</li
 célállapotnak megfelelően frissítve.</li>
 </ul>
 <h2>8. Index-átvizsgálás (2026-09-28)</h2>
-<p>A kulcsok alapvetően jól vannak megválasztva: a DynamoDB-táblák user,
-match vagy entitás szerint oszlanak el. Az alábbiakat javítottuk.</p>
-<h3>8.1 Discover (Postgres)</h3>
-<p><code>UserLocationService::nearbyUserIds()</code> korábban a 100 km-en belüli ÖSSZES
-user ID-t visszaadta, a korlát csak a MySQL-ben jött - egy nagyvárosban ez
-több tízezer elemű <code>WHERE id IN (...)</code> lett volna minden oldalbetöltésnél.
-Most a legközelebbi <code>location.discover_nearby_limit</code> (2000) usert adja
-vissza (KNN, <code>ORDER BY geo &lt;-&gt; pont</code>, GiST index), és kihagyja a
-<code>location.discover_max_location_age_days</code>-nél (30) régebbi koordinátákat.
-Hogy egy aktív, de egy helyben lévő user ne avuljon el, a
-<code>recordLocation()</code> naponta (<code>location.freshness_touch_hours</code>) frissíti az
-<code>updated_at</code>-et.</p>
+<p>A kulcsok alapvetően jól vannak megválasztva: a DynamoDB-táblák user
+vagy entitás szerint oszlanak el. Az alábbiakat javítottuk.</p>
+<h3>8.1 Discover (Postgres) (megszűnt)</h3>
+<p>A Felfedezés és a hozzá tartozó PostGIS-alapú helyadat-tárolás (KNN-lekérdezés, <code>locations</code> connection)
+a base-saas vázból kikerült; az itteni korábbi javítások már nem relevánsak. A számozás a hivatkozások miatt változatlan.</p>
 <h3>8.2 <code>audit_logs</code> napi GSI: hot partition</h3>
 <p>A <code>day_bucket-index</code> hash kulcsa a napi dátum volt: a nap összes
 audit-írása egyetlen GSI-kulcsra ment (kulcsonként max. ~1000 WCU/s,
@@ -791,28 +558,18 @@ alaptábla írásait is visszafogja. Most:</p>
 időablakot a <code>sort_key</code> range kulcson KEY condition-ként szűri.</li>
 </ul>
 <p>A <code>payments</code> napi GSI-je kis forgalmú, azon maradt a sima
-<code>day_bucket-index</code>; a <code>matches</code> tábláé csak-<code>matched_at</code> projekciót kapott,
-lásd 8.6 pont.</p>
+<code>day_bucket-index</code>.</p>
 <h3>8.3 GSI-k, amik valójában Scan-ként futottak</h3>
 <p>A baopham csomag csak akkor Query-zik egy GSI-n, ha a <code>$dynamoDbIndexKeys</code>-
 ben deklarált hash ÉS range kulcsra is van feltétel - különben az egész
-GSI-t végigolvasó Scan-t futtat. Emiatt az olvasatlan üzenetek
-(<code>ChatService::getUnreadMessages()</code>) és a push-tokenek
+GSI-t végigolvasó Scan-t futtat. Emiatt a push-tokenek
 (<code>PushNotificationService</code>, minden push-nál) lekérdezése az összes user
-adatát olvasta. Javítás: a <code>DynamoMessage</code> és a <code>DynamoFcmToken</code> indexe
+adatát olvasta. Javítás: a <code>DynamoFcmToken</code> indexe
 csak a hash kulcsot deklarálja (range-feltétellel ezeket nem kérdezzük). A
 <code>DynamoLegalAcceptance</code> ugyanezt egy "mindenre illeszkedő" range-
 feltétellel oldja meg (<code>MIN_ULID</code>). <strong>Új GSI-nél erre figyelni kell.</strong></p>
-<p>Mellékhatás: a <code>markConversationAsRead()</code> most a GSI-n csak a user
-olvasatlan üzeneteit olvassa, nem a teljes beszélgetést.</p>
 <h3>8.4 Kisebb pontok</h3>
 <ul>
-<li><strong>Chat TTL:</strong> a DynamoDB a lejárt elemeket csak késve (napokon belül)
-törli - a <code>ChatService</code> olvasáskor kiszűri a lejárt üzeneteket
-(<code>expires_at</code>), különben az 1 órás üzenetek tovább látszódtak volna és az
-olvasatlan-számlálóba is beleszámítottak volna. A fiók-export és a
-moderációs bizonyíték szándékosan a még fizikailag meglévő üzeneteket is
-látja.</li>
 <li><strong><code>InvoiceReconciliationService::orphanedPayments()</code>:</strong> teljes <code>payments</code>
 Scan helyett naponkénti Query a <code>day_bucket-index</code>-en.</li>
 <li><strong>MySQL indexek:</strong> <code>invoices(type, status, created_at)</code> és <code>invoices(type, issued_at)</code> a reconciliation és
@@ -825,65 +582,23 @@ deploy - és a booker-infra/-dev Terraformban is) - enélkül élesben a
 <li><strong><code>notifications</code> tábla jogai:</strong> a booker-infra/-dev <code>dynamodb_table_names</code>
 listájából kimaradt, így az app role-ja nem érte volna el - pótolva.</li>
 </ul>
-<h3>8.5 Lejárt üzenet az oldalsáv előnézetében (megoldva, 2026-09-29)</h3>
-<p>A <code>DynamoUserMatch</code> sorokon denormalizált "utolsó üzenet" előnézetnek
-(<code>last_message_*</code>) nincs TTL-je, ezért a lejárt üzenet szövege is látszott
-a chat oldalsávban. Döntés: a beszélgetés az oldalsávban marad, csak a
-szöveg tűnik el. <code>MatchesService::getMatchesForUserWithDetails()</code> lejárt
-üzenetnél <code>body: null</code>, <code>expired: true</code> értéket ad (a szöveg le sem jut a
-böngészőbe), a <code>chat.js</code> helyette "Az üzenetek lejártak" feliratot mutat,
-és olvasatlanként sem jelöli.</p>
+<h3>8.5 (Megszűnt) Lejárt üzenet az oldalsáv előnézetében</h3>
+<p>A chat modullal együtt megszűnt; a számozás a hivatkozások miatt változatlan.</p>
 <h3>8.6 Lekérdezés-átvizsgálás (2026-10-01)</h3>
 <ul>
-<li><strong><code>matches</code> napi GSI: írás-sokszorozás.</strong> A <code>day_bucket-index</code> <code>ALL</code>
-projekciója miatt minden chat-üzenet előnézet-frissítése (mindkét
-match-soron) a GSI-t is írta, mind a match létrehozásának napi kulcsára.
-Most a <code>day_bucket-index</code> (<code>DynamoUserMatch::DAY_BUCKET_INDEX</code>) csak a
-<code>matched_at</code>-et vetíti (a <code>countMatchesCreatedBetween()</code> erre szűr), így az
-előnézet-frissítés nem írja.</li>
-<li><strong>Előnézet-írás beolvasás nélkül.</strong> A <code>ChatService</code> az előnézetet és az
-"olvasott" jelzést feltételes UpdateItem-mel írja
-(<code>DynamoUserMatch::conditionalUpdate()</code>) a korábbi <code>find()</code> + teljes
-PutItem helyett: üzenetenként és olvasásonként egy erős konzisztenciájú
-GetItem-mel kevesebb, és egy párhuzamos írás nem írhatja vissza a régi
-elemet. A sorrendet az új <code>last_message_id</code> (az üzenet <code>sort_key</code>-je)
-adja: régebbi üzenet nem írhatja felül az újabb előnézetet, és az olvasás
-csak a ténylegesen olvasott üzenet előnézetét jelöli olvasottnak. Az
-előnézet szövege 200 karakterre vágva (kisebb elem, kevesebb WCU/RCU).</li>
-<li><strong>Chat kliens:</strong> egy real-time <code>new_message</code> esemény után a <code>chat.js</code>
-korábban a teljes <code>/chat/overview</code>-t és a beszélgetés teljes lapját
-újratöltötte - most csak az utolsó ismert üzenet utáni üzeneteket kéri
-(<code>GET /chat/{id}/messages?after=&lt;id&gt;</code>, lásd <a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a>).</li>
 <li><strong>Audit S3-puffer:</strong> az <code>audit-logs:flush-s3</code> futtatásonként csak 5000
 bejegyzést írt ki (5 percenként, kb. 16 esemény/mp) - e fölött a Redis-
 lista (nincs TTL-je, nem dobható el) korlátlanul nőtt volna. Most egy
 futtatás a teljes (indításkor mért) puffert kiírja, 5000-es adagokban.</li>
-<li><strong>Presence kulcsok:</strong> a <code>presence:live:{user_id}</code> kulcsoknak nem volt
-lejárata, egy soha vissza nem térő user kulcsa örökre megmaradt. Most
-minden írás kitolja a lejáratot (csak hosszabbít, a Laravel 180 mp-es
-tagját a booker-node 30 mp-es írása nem vágja le); a Laravel heartbeat
-egyetlen Lua-hívás. A booker-node <code>isOnline()</code>/<code>getOnlineMap()</code> csak
-olvasó <code>ZCOUNT</code>-ot futtat (korábban minden hívás írt is) - lásd
-booker-node <code>docs/PRESENCE.md</code>.</li>
 </ul>
 <h3>8.7 Lekérdezés-átvizsgálás, második kör (2026-10-01)</h3>
 <ul>
-<li><strong>Push-fallback job:</strong> a <code>DirectChatPushFallbackJob</code> korábban minden
-chat-üzenetnél a queue-ba került, élő booker-node mellett is (ilyenkor
-semmit nem csinált). Most csak akkor, ha a booker-node nem ismerten él
-(<code>RealtimeGatewayHealthService::isKnownUp()</code>, a cache-elt health-check
-alapján) - élő node mellett legfeljebb
-<code>chat.realtime_health_cache_seconds</code>-onként egy job fut. <em>2026-10-13 óta
-megszűnt: a push-ról a Laravel a <code>PUBLISH</code> eredményéből dönt, lásd 8.11.</em></li>
 <li><strong>Csoportos DynamoDB-törlés:</strong> az elemenkénti <code>DeleteItem</code> helyett
 BatchWriteItem (25 elem/hívás, <code>App\Support\DynamoBatchDelete</code>): "mind
-olvasott", a "Matches" oldal <code>markSeen</code>-je, a beszélgetés törlése (unmatch,
-letiltás, fiók-törlés), a user FCM-tokenjei és az érvénytelen push-tokenek.
+olvasott", a user FCM-tokenjei és az érvénytelen push-tokenek.
 Az egyedi <code>markAsRead</code> és az érvénytelen tokenek törlése előzetes
 beolvasás nélkül, kulcs szerint fut.</li>
-<li><strong>Értesítés-számláló:</strong> a <code>markSeen</code> a már beolvasott lapból cache-eli a
-maradék olvasatlanok számát (a rögtön utána kért számláló nem olvassa újra
-a partíciót); a cache-idő 60 mp helyett 10 perc (minden változás úgyis
+<li><strong>Értesítés-számláló:</strong> a cache-idő 60 mp helyett 10 perc (minden változás úgyis
 eldobja); a lejárt (TTL-ű, de még nem törölt) értesítések nem jelennek
 meg és nem számítanak bele.</li>
 <li><strong><code>audit_logs</code> <code>day_shard-index</code>:</strong> ritka (sparse) GSI lett - csak a
@@ -891,18 +606,8 @@ bejelentkezések kapnak <code>day_shard</code>-ot (<code>DynamoAuditLog::LOGIN_E
 GSI-t csak a login-számlálás olvassa; a többi audit-írás így nem fizet
 extra GSI-írást.</li>
 <li><strong>Erős konzisztenciájú olvasás:</strong> a baopham <code>find()</code> mindig
-<code>ConsistentRead=true</code> (dupla RCU). A chat csak olvasó útjai
-(<code>getConversation()</code>, <code>markConversationAsRead()</code>) eventually consistent
-GetItem-mel olvassák a match-sort (<code>DynamoUserMatch::findEventuallyConsistent()</code>);
-az üzenetküldés marad erős konzisztenciájú. Az FCM-token regisztráció
+<code>ConsistentRead=true</code> (dupla RCU). Az FCM-token regisztráció
 egyetlen PutItem (korábban <code>find()</code> + PutItem).</li>
-<li><strong>Discover:</strong> a matchelt/letiltott userek kizárása PHP-ban, a közeli
-userek listájából (egyetlen <code>whereIn</code>, két <code>NOT IN</code> helyett, üres
-maradéknál SQL nélkül), csak a szükséges <code>users</code>/<code>profiles</code> oszlopokkal; a
-saját profil a cache-ből, a matchelt id-k projekcióval
-(<code>MatchesService::getMatchedUserIds()</code>). Közben javítva: a chat/match
-lista avatar-lekérdezése nem kérte le az <code>illustrated_avatar_key</code>-t, így
-az illusztrált avatarú matchek avatar nélkül jelentek meg.</li>
 </ul>
 <h3>8.8 Lekérdezés-átvizsgálás, harmadik kör (2026-10-01)</h3>
 <ul>
@@ -915,30 +620,17 @@ hibabejelentő táblái: <code>reported_errors(status)</code> (nyitott hibák sz
 <code>reported_errors</code> tábla hibatípusonként egy sort tart (signature szerint egyedi), a
 <code>occurrences</code> és <code>last_seen_at</code> ismétlődésnél egyetlen atomi UPDATE-tel nő, aláírásonként
 fékezve (<code>SignatureWriteThrottle</code>, ugyanaz az ablak, mint a <code>logged_events</code>-nél). A <code>reported_errors.message</code>, a <code>logged_events.message</code> és a <code>logged_events.context</code> írás előtt maszkolt (SQL-literál, e-mail, telefonszám, token nélkül; <code>SensitiveDataMasker</code>), a nyers szöveg csak a stderr/CloudWatch naplósorban él.</li>
-<li><strong>Admin dashboard:</strong> a nemek szerinti bontás (profiles GROUP BY + users
-COUNT) 10 percre cache-elve.</li>
-<li><strong>Halott kód törölve:</strong> <code>ChatService::getLastMessage()</code> /
-<code>getLastMessageForMatch()</code> (csak tesztből hívódott; a <code>limit(1)</code> +
-lejárati szűrő lejárt üzenetenként egy kérést futtatott volna).</li>
 <li><strong>Letiltás-ellenőrzés:</strong> a <code>UserSafetyService::blockedUserIds()</code> cache-elt
 (a <code>block()</code>/<code>unblock()</code> mindkét fél kulcsát eldobja), és az
-<code>isBlocked()</code> ebből dönt - az üzenetküldés üzenetenkénti MySQL-
-lekérdezése így egy cache-olvasás. A 10 perces TTL a régiónkénti cache
+<code>isBlocked()</code> ebből dönt - a letiltás-ellenőrzés így egy cache-olvasás. A 10 perces TTL a régiónkénti cache
 miatt kell (multi-regionnél a másik régió cache-ét a letiltás nem dobja
 el).</li>
 <li><strong>Negatív cache:</strong> a <code>UserRegion::cached()</code> és a
 <code>Profile::cachedByUserId()</code> a "nincs sor" eredményt is megjegyzi (a sor
 létrejöttekor a <code>saved()</code> hook dobja el) - régió/profil nélküli usernél
-ez eddig minden kérésnél SQL volt. A chat beszélgetéslista a matchelt
-userek régióit egy csoportos cache-olvasással kéri
-(<code>UserRegion::cachedMany()</code>, csak multi-regionnél).</li>
-<li><strong>Helyadat:</strong> a <code>recordLocation()</code> írása egyetlen
-<code>INSERT ... ON CONFLICT DO UPDATE</code> (korábban a sort még egyszer
-beolvasta). A <code>location.update</code> végpont szándékosan továbbra is átmegy a
-jogi middleware-en: ez garantálja, hogy elfogadott adatkezelési
-tájékoztató nélkül ne tároljunk helyadatot.</li>
-<li><strong>Redis eviction:</strong> a cache, a session, a queue, a havi limit-számlálók
-és a presence ugyanazon az ElastiCache példányon vannak. Az
+ez eddig minden kérésnél SQL volt.</li>
+<li><strong>Redis eviction:</strong> a cache, a session, a queue és a havi limit-számlálók
+ugyanazon az ElastiCache példányon vannak. Az
 alapértelmezett <code>volatile-lru</code> policy memóriahiánykor a lejárattal
 rendelkező kulcsokat dobja ki - a cache mellett a session-öket
 (kiléptetés) és a limit-számlálókat is (a havi keret "újraindul"); a
@@ -966,22 +658,12 @@ A kijelentkezés/lopás a sort törli, a lejártakat a <code>MassPrunable</code>
 (RateLimiter) számolja az ellenőrzés előtt (párhuzamos kérésekkel sem
 lehet több tippet leadni), és a hibás próbálkozás nem hosszabbítja meg a
 kódot. A belépési linket csak az a kérés használja fel, amelyiknek a
-törlése ténylegesen törölt (a <code>Cache::pull()</code> GET + DEL volt). A chat
-olvasatlan-számlálója egyetlen Lua-hívással nő (EXISTS + INCR + EXPIRE
-helyett).</li>
-<li><strong>Csoportos cache-olvasás:</strong> a /payment oldal árai és meghívó-
-számlálói egy-egy <code>Cache::many()</code>-vel (10 GET helyett 2), a chat
-beszélgetéslista avatarjai <code>Profile::cachedMany()</code>-vel (oldalbetöltésenkénti
-<code>profiles</code> SQL helyett).</li>
-<li><strong>Match-korlátozás:</strong> a két <code>restricted_at</code> lekérdezés egy lett. Szándékosan
-friss SQL, nem a cache-elt user (jogosultsági döntés, lásd
-<code>User::findCached()</code>).</li>
+törlése ténylegesen törölt (a <code>Cache::pull()</code> GET + DEL volt).</li>
+<li><strong>Csoportos cache-olvasás:</strong> a /payment oldal árai
+egy <code>Cache::many()</code>-vel.</li>
 <li><strong>Broadcast értesítés:</strong> egy lap userei BatchWriteItem-mel
-(<code>App\Support\DynamoBatchWrite</code>) kerülnek kiírásra, a számlálók
-kapcsolatonként egy DEL-lel, az élő események kapcsolatonként egy
-pipeline-ban. Az élő esemény az offline usernek is megy: a booker-node
-ebből indítja a push-fallbacket. <em>2026-10-13 óta a push-ról a Laravel dönt
-(lásd 8.11).</em></li>
+(<code>App\Support\DynamoBatchWrite</code>) kerülnek kiírásra, az olvasatlan-számlálók
+törlése kapcsolatonként egy DEL-lel.</li>
 <li><strong>MySQL-indexek:</strong> <code>invoices.cancellation_failed_at</code> és
 <code>invoices.send_failed_at</code> (a napi egyeztetés <code>IS NOT NULL</code> lekérdezései).</li>
 <li><strong>Profiler:</strong> a PHPUnit futás <code>SQL_CACHE_ADMIN_LOG_ENABLED=false</code>-szal fut, nem
@@ -1033,20 +715,14 @@ amit javítottunk:</p>
 <li><strong>Redis:</strong> három csoport, időkorlátok, helyi réteg a globális kulcsoknak
 (lásd 5.1). A queue SQS-re került (booker-infra <code>queue_connection = "sqs"</code>), így a
 sorok nem foglalják a Redis memóriáját.</li>
-<li><strong>booker-node fan-out:</strong> a node csak a nála csatlakozott userek csatornájára
-iratkozik fel, a push-ról a Laravel dönt a <code>PUBLISH</code> eredményéből
-(<a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a> 3.5) - korábban üzenetenként minden
-példány lekérdezte a presence-t, és a példányok számával nőtt a Redis-terhelés.</li>
-<li><strong>Postgres (<code>locations</code>):</strong> olvasás a readerre, RDS Proxy, lájk Postgres
-nélkül (lásd 3.).</li>
 <li><strong>Hibanapló:</strong> a <code>logged_events</code> sorát egy incidens alatt minden azonos
 hiba UPDATE-elte a MySQL writeren (<code>occurrences+1</code>, sorzár). Most
 hibaaláírásonként 10 mp-enként egy írás megy, a többit Redisben számoljuk, és a
 következő írás atomi <code>increment</code>-tel adja hozzá
 (<code>App\Support\ErrorReporting\SignatureWriteThrottle</code>, <code>LOG_DB_THROTTLE_SECONDS</code>).</li>
-<li><strong>Időkorlátok:</strong> MySQL/Postgres kapcsolódás 5 mp (<code>DB_CONNECT_TIMEOUT</code>),
+<li><strong>Időkorlátok:</strong> MySQL kapcsolódás 5 mp (<code>DB_CONNECT_TIMEOUT</code>),
 lekérdezés 60 mp (booker-infra <code>db_statement_timeout_ms</code>: MySQL
-<code>max_execution_time</code>, Postgres <code>statement_timeout</code>), RDS Proxy borrow 10 mp
+<code>max_execution_time</code>), RDS Proxy borrow 10 mp
 (alapból 120 volt), Socialite/Turnstile/SES HTTP-időkorlát.</li>
 </ul>
 <h3>8.12 Index-térkép: melyik index melyik lekérdezést szolgálja (2026-11-29)</h3>
@@ -2154,7 +1830,7 @@ csak egyediség-védelem.</li>
 <li><strong>Migrációk:</strong> a CI deploy (booker-commands <code>deploy/deploy.sh</code>) a
 service-ek frissítése előtt futtatja a <code>php artisan migrate --force --isolated</code>-et egy egyszeri ECS task-ban; ez csak a még le nem futott
 migrációkat futtatja. A CI tesztek csak eldobható konténerekben
-(MySQL service-konténer, DynamoDB Local, PostGIS) futnak. Adatot csak egy olyan
+(MySQL service-konténer, DynamoDB Local) futnak. Adatot csak egy olyan
 migráció veszíthet, aminek az <code>up()</code>-ja maga töröl - ezért egy
 migráció ne töröljön/nevezzen át olyan oszlopot, amit az előző
 (még futó) verzió használ.</li>
@@ -2166,7 +1842,7 @@ migrációt élesben új, javító migrációval kell visszafordítani.</li>
 Point-in-Time Recovery-t kap (35 napra visszamenőleg visszaállítható) -
 új táblán a <code>dynamodb:create-*-table</code>, meglévőn a
 <code>dynamodb:protect-tables</code> (<code>App\Support\DynamoDbTableProtection</code>).</li>
-<li><strong>Aurora (MySQL + <code>user_locations</code>):</strong> automatikus mentés 14 napig
+<li><strong>Aurora (MySQL):</strong> automatikus mentés 14 napig
 (booker-infra <code>db_backup_retention_days</code>, 1-35), élesben törlésvédelem
 és záró snapshot. A booker-infra-dev RDS-én szándékosan nincs mentés
 (teszt-környezet, lásd annak README-jét).</li>

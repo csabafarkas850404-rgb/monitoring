@@ -2,20 +2,14 @@
 
 namespace Tests\Browser;
 
-use App\Enums\Gender;
-use App\Enums\LookingFor;
 use App\Models\SupportTicket;
 use App\Models\User;
-use App\Services\ChatService;
-use App\Services\MatchesService;
 use App\Services\PaymentRecordService;
-use App\Services\UserLocationService;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 /**
- * "Átfésülés": egy valós adatokkal feltöltött user (match, üzenet, értesítés,
- * ticket, fizetési előzmény) minden oldalát megnyitja, és minden oldalon
+ * "Átfésülés": egy valós adatokkal feltöltött user (ticket, fizetési előzmény) minden oldalát megnyitja, és minden oldalon
  * megkeresi a hibákat, amik egy emberi felhasználónak is szemet szúrnának:
  * szerverhiba (5xx), törött link, törött kép, JS-hiba, fel nem oldott
  * fordítási kulcs, "undefined"/"null"/"NaN" szövegek.
@@ -26,27 +20,15 @@ class SiteSweepTest extends DuskTestCase
      * @var list<string>
      */
     private const array PAGES = [
-        '/home', '/discover', '/matches', '/chat', '/profile', '/account', '/account/blocked-users',
+        '/home', '/profile', '/account', '/account/blocked-users',
         '/notifications', '/billing', '/billing/invoices', '/payment', '/payment/history', '/subscription',
-        '/qr/invite/confirm', '/support/my-tickets', '/support/report', '/faq', '/impresszum',
+        '/support/my-tickets', '/support/report', '/faq', '/impresszum',
         '/compliance', '/compliance/history', '/compliance/documents/privacy_policy', '/compliance/documents/terms',
     ];
 
     public function test_every_page_of_a_populated_user_is_free_of_visible_defects(): void
     {
         $user = $this->createCompliantUser(['name' => 'Átfésült Anna']);
-        $user->profile->update(['gender' => Gender::Female, 'looking_for' => LookingFor::Both]);
-        $partner = $this->createCompliantUser(['name' => 'Partner Péter']);
-        $partner->profile->update(['gender' => Gender::Male, 'looking_for' => LookingFor::Both]);
-        $stranger = $this->createCompliantUser(['name' => 'Idegen Ivó']);
-        $stranger->profile->update(['gender' => Gender::Male, 'looking_for' => LookingFor::Both]);
-
-        $locations = app(UserLocationService::class);
-        $locations->recordLocation($user, 47.4979, 19.0402);
-        $locations->recordLocation($stranger, 47.5, 19.05);
-
-        app(MatchesService::class)->createMatch($partner->id, $user->id);
-        app(ChatService::class)->sendMessage($partner->id, $user->id, 'Szia, itt vagyok!');
         app(PaymentRecordService::class)->log($user->id, 'subscription', 'succeeded', ['amount' => 1990, 'currency' => 'huf']);
         SupportTicket::create(['user_id' => $user->id, 'subject' => 'Kérdés', 'original_locale' => 'hu', 'original_body' => 'Segítsetek!', 'status' => 'open']);
 

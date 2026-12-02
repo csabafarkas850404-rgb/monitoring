@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
  * A DailyDigestService élő admin-nézetével ellentétben ez PERZISZTÁLJA az
  * eredményt, hogy a jövőben trend/grafikon építhető legyen anélkül, hogy
  * minden lekérdezésnél újra kellene futtatni a drága, időablakra
- * korlátozott DynamoDB Scan-eket (bejelentkezés, fizetés, match).
+ * korlátozott DynamoDB Scan-eket (bejelentkezés, fizetés).
  *
  * summarizeRelative()/summarizeDateRange() - App\Http\Controllers\Admin\
  * AdminDailyStatsController "időválasztójához" - egy tetszőleges időszakra
@@ -30,7 +30,6 @@ class DailyStatsService
     public function __construct(
         private readonly DailyDigestService $dailyDigestService,
         private readonly TransactionAnalyticsService $transactionAnalytics,
-        private readonly MatchesService $matchesService,
     ) {}
 
     /**
@@ -124,7 +123,7 @@ class DailyStatsService
      * Csak a sikeres fizetések pénznemenkénti összesítője egy időszakra
      * (mindkét dátum a teljes napját fedi, a `to` sosem mehet a jövőbe) -
      * ugyanaz a tárolt + élő logika, mint a summarizeDateRange(), de nem
-     * számolja a bejelentkezést, regisztrációt és matcheket, így a mai
+     * számolja a bejelentkezést és a regisztrációt, így a mai
      * napra eső élő rész is csak a fizetések Dynamo-lekérdezése. Pl. az
      * AWS költség oldal (AdminAwsCostController) használja a hónap bruttó
      * bevételéhez.
@@ -190,7 +189,7 @@ class DailyStatsService
     }
 
     /**
-     * @return array{new_registrations: int, account_deletions: int, login_count: int, unique_login_users: int, matches_count: int, payments_by_currency: array}
+     * @return array{new_registrations: int, account_deletions: int, login_count: int, unique_login_users: int, payments_by_currency: array}
      */
     private function computeMetrics(Carbon $from, Carbon $to): array
     {
@@ -201,7 +200,6 @@ class DailyStatsService
             'account_deletions' => User::onlyTrashed()->whereBetween('deleted_at', [$from, $to])->count(),
             'login_count' => $loginCount,
             'unique_login_users' => $uniqueLoginUsers,
-            'matches_count' => $this->matchesService->countMatchesCreatedBetween($from, $to),
             'payments_by_currency' => $this->paymentsByCurrency($from, $to),
         ];
     }
@@ -213,13 +211,12 @@ class DailyStatsService
             'account_deletions' => 0,
             'login_count' => 0,
             'unique_login_users' => 0,
-            'matches_count' => 0,
             'payments_by_currency' => [],
         ];
     }
 
     /**
-     * A darabszám-mezők (regisztráció, törlés, match, bejelentkezés,
+     * A darabszám-mezők (regisztráció, törlés, bejelentkezés,
      * fizetés darabszám/összeg) pontos összegek. A unique_login_users és
      * a pénznemenkénti unique_users mezők NAPI egyedi számok ÖSSZEGE, NEM
      * az egész időszakra vett dedup - ha egy user több napon is
@@ -239,7 +236,6 @@ class DailyStatsService
             'account_deletions' => $storedRows->sum('account_deletions') + $liveMetrics['account_deletions'],
             'login_count' => $storedRows->sum('login_count') + $liveMetrics['login_count'],
             'unique_login_users' => $storedRows->sum('unique_login_users') + $liveMetrics['unique_login_users'],
-            'matches_count' => $storedRows->sum('matches_count') + $liveMetrics['matches_count'],
             'payments_by_currency' => $this->mergePaymentsByCurrency($paymentSets),
         ];
     }

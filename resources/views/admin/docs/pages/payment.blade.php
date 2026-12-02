@@ -44,15 +44,11 @@ kiegészíti - erre épülhet pl. egy "fizetési előzmények" felület a userne
 </tr>
 <tr>
 <td><code class="doc-ref" title="app/Enums/SubscriptionPlan.php">app/Enums/SubscriptionPlan.php</code></td>
-<td>Csomagok (Free/Standard/Premium/Platinum), Stripe price ID + havi lájk-keret (<code>monthlyLikeLimit()</code>: a Felfedezés lájkjai és az elfogadott QR-meghívók; a matchek száma nincs korlátozva) + sorrend (upgrade/downgrade eldöntéséhez)</td>
-</tr>
-<tr>
-<td><code class="doc-ref" title="app/Enums/EventInvitePlan.php">app/Enums/EventInvitePlan.php</code></td>
-<td>Az esemény-meghívás keret (QR-kódos meghívás) saját, a match-csomagoktól FÜGGETLEN csomag-létrája - saját Stripe price ID-k és saját Cashier subscription type (<code>event_invites</code>), lásd 1.4d</td>
+<td>Csomagok (Free/Standard/Premium/Platinum), Stripe price ID + sorrend (upgrade/downgrade eldöntéséhez)</td>
 </tr>
 <tr>
 <td><code class="doc-ref" title="app/Contracts/PurchasablePlan.php">app/Contracts/PurchasablePlan.php</code></td>
-<td>A két csomag-enum közös szerződése - a <code>PaymentController::checkoutPlan()</code> generikus checkout-útja ezen dolgozik</td>
+<td>A csomag-enum(ok) közös szerződése - a <code>PaymentController::checkoutPlan()</code> generikus checkout-útja ezen dolgozik, így egy új csomag-létra csak egy új enum</td>
 </tr>
 <tr>
 <td><code class="doc-ref" title="app/Services/LocalizedPriceService.php">app/Services/LocalizedPriceService.php</code></td>
@@ -132,12 +128,6 @@ kiegészíti - erre épülhet pl. egy "fizetési előzmények" felület a userne
 <td><code>/payment/subscription</code></td>
 <td><code>payment.checkout.subscription</code></td>
 <td><code>plan</code> paraméterrel: új előfizetés Checkout Session-je, VAGY - ha már van aktív előfizetés - a meglévő swapAndInvoice()-olása az új csomagra</td>
-</tr>
-<tr>
-<td>POST</td>
-<td><code>/payment/event-invite-subscription</code></td>
-<td><code>payment.checkout.event-invite-subscription</code></td>
-<td>Ugyanez az esemény-meghívás csomagokra (<code>EventInvitePlan</code>, lásd 1.4d); <code>EVENT_INVITES_ENABLED=false</code> (alapérték) mellett 404</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -315,11 +305,9 @@ idempotens (<code>idempotency_key</code>, lásd <a href="{{ route('admin.docs.in
 <h3>1.4b Meglévő előfizetés kezelése (csomagváltás, lemondás, visszatérítés)</h3>
 <p>A csomagok sorrendje (<code>App\Enums\SubscriptionPlan::sortOrder()</code>):
 Free &lt; Standard &lt; Premium &lt; Platinum.</p>
-<p><strong>Csomag-cache.</strong> A gyakran kérdezett csomagfüggő döntések (lájk-keret, QR-keret, Platinum kézi helyzet a
-helyzet-heartbeaten és az értesítési oldalon) a <code>SubscriptionPlan::cachedForUser()</code>-t használják: legfeljebb 1
+<p><strong>Csomag-cache.</strong> A gyakran kérdezett csomagfüggő döntések (a csomag-függő funkció-kapuk) a <code>SubscriptionPlan::cachedForUser()</code>-t használják: legfeljebb 1
 napig cache-elt (memón át), a lemondott/próbaidős előfizetés végénél nem tovább. Az előfizetés minden mentése és törlése
-(<code>App\Models\Subscription::booted()</code>) és a Stripe webhook (<code>QrService::forgetCachedPlan()</code>) törli,
-mindkét csomag-létrára (<code>SubscriptionPlan</code>, <code>EventInvitePlan</code>). Pénzügyi döntés (checkout,
+(<code>App\Models\Subscription::booted()</code>) és a Stripe webhook (<code>SubscriptionPlan::forgetCachedForUser()</code>) törli. Pénzügyi döntés (checkout,
 elállás, fióktörlés) továbbra is a friss <code>forUser()</code>-ből.</p>
 <p><strong>Self-service állapot-oldal, <code>GET /subscription</code> (<code>SubscriptionController::index()</code>):</strong>
 a bejelentkezett user aktuális csomagja, előfizetés-állapota (aktív / lemondás
@@ -337,10 +325,8 @@ a Stripe-oldali számláit. Ha a usernek még nincs Stripe customer ID-ja
 <p><strong>Csomagválasztás és „Fizetés indítása” szekció (<code>/payment</code>):</strong>
 a csomag kártyáján a „Csomag kiválasztása” nem indít fizetést: rádiógomb, ami a kártyák alatti
 „Fizetés indítása” szekció űrlapjához tartozik (<code>form</code> attribútum,
-<code>payment/partials/checkout-panel.blade.php</code>). A szekció (csomag-létrásként külön: match-keret és
-esemény-meghívó) inaktív, amíg nincs csomag kiválasztva (<code>resources/js/payment-choose.js</code>); kiválasztás után
-mutatja a csomag nevét/árát, és a <code>POST /payment/subscription</code> (illetve
-<code>/payment/event-invite-subscription</code>) csak itt indul. A jogszabályi elállási joggal
+<code>payment/partials/checkout-panel.blade.php</code>). A szekció inaktív, amíg nincs csomag kiválasztva (<code>resources/js/payment-choose.js</code>); kiválasztás után
+mutatja a csomag nevét/árát, és a <code>POST /payment/subscription</code> csak itt indul. A jogszabályi elállási joggal
 rendelkező (EU) usernél a szekció az „azonnali teljesítés” kérését is rögzíti (2011/83/EU 8. cikk (8), 14. cikk (3)):
 a checkbox <strong>az ÁSZF elfogadási módjától (<code>LEGAL_COMPLIANCE_ACCEPTANCE_MODE</code>) függetlenül</strong> mindig megjelenik és kötelező (a szerver is ellenőrzi,
 <code>immediate_performance</code>, névvel ellátott hibacsomag), mert az irányelv kifejezett kérést vár. Akit az elállás nem illet meg, annál a szekció kérés nélkül, simán
@@ -466,27 +452,9 @@ A sikeres helyesbítés PDF-jét is archiválja (<code>ArchiveInvoicePdfJob</cod
 </ul>
 </li>
 </ul>
-<h3>1.4d Esemény-meghívás csomagok, Stripe Tax, pénznem</h3>
+<h3>1.4d Stripe Tax, pénznem</h3>
 <ul>
-<li><strong>Esemény-meghívás csomagok.</strong> A <code>SubscriptionPlan</code> (lájk-keret) mellett az
-<code>EventInvitePlan</code> egy teljesen független csomag-létra a QR-kódos meghívás
-keretéhez (<code>App\Services\EventInviteQuotaService</code>). Saját Stripe price ID-k
-(<code>STRIPE_PRICE_EVENT_INVITE_STANDARD/PREMIUM/PLATINUM</code>,
-<code>services.stripe.event_invite_plans</code>) és saját Cashier subscription type
-(<code>event_invites</code>) tartozik hozzá, így egy usernek egyszerre lehet mindkettőből
-aktív előfizetése. A checkout-folyamat (új előfizetés / csomagváltás
-<code>swapAndInvoice()</code>-szal / kisebb csomagra váltás tiltása) mindkettőnél
-ugyanaz (<code>PaymentController::checkoutPlan()</code>). Az önkiszolgáló
-lemondás/visszatérítés (<code>SubscriptionController</code>) jelenleg csak a <code>default</code>
-típusú előfizetésre készült.
-<strong>Az esemény/meghívás funkció maga (Event modell, QR-os meghívás, elfogadás) még nincs implementálva</strong> -
-az <code>EventInviteQuotaService::reserveSlotForInvite()</code> egyelőre csak tesztből hívódik. Ezért a
-csomagok az <code>EVENT_INVITES_ENABLED</code> kapcsoló mögött vannak (<code>services.stripe.event_invites_enabled</code>,
-alapból <strong>ki</strong>): kikapcsolva a <code>/payment</code> és a <code>/subscription</code> oldalon nem jelenik meg a kártya
-(a keret-számlálók Redis-olvasása sem fut), a checkout-végpont 404-et ad; a már aktív event_invites előfizetéssel
-rendelkező user a <code>/subscription</code> oldalon továbbra is látja és kezelheti (Stripe portál). Csak az
-esemény-funkció elkészülte után kapcsold be.</li>
-<li><strong>Számlázási adat checkout előtt.</strong> Mindhárom checkout-indítás előtt a
+<li><strong>Számlázási adat checkout előtt.</strong> Minden checkout-indítás előtt a
 <code>PaymentController</code> megköveteli a kitöltött számlázási címet
 (<code>BillingAccount::hasCompleteBillingDetails()</code>); ha hiányzik, a <code>/billing</code>
 oldalra irányít, a szándékolt checkoutot a sessionben megőrzi
@@ -639,7 +607,7 @@ pl. Standard 2000 HUF/hó, Premium 3500 HUF/hó, Platinum 6000 HUF/hó.</li>
 változóiba.</li>
 <li><strong>Árcsere később:</strong> a csomagot az előfizetés price ID-ja azonosítja (<code>TieredPlan::fromStripePrice()</code>).
 Ha egy csomag árát új Price-ra cseréled, a <strong>régi</strong> price ID-t írd a <code>STRIPE_PRICE_STANDARD_LEGACY</code> /
-<code>_PREMIUM_LEGACY</code> / <code>_PLATINUM_LEGACY</code> (esemény-meghívásnál <code>STRIPE_PRICE_EVENT_INVITE_*_LEGACY</code>)
+<code>_PREMIUM_LEGACY</code> / <code>_PLATINUM_LEGACY</code>
 vesszővel elválasztott listájára: a régi áron futó előfizetések így megtartják a csomagjukat, új checkout pedig már az új áron
 indul. Enélkül csendben Free csomagra esnének, pedig fizetnek. A napi ops-összesítő (<code>ops:daily-digest</code>) jelzi, ha van
 aktív előfizetés olyan price ID-n, amit egyik csomag sem ismer fel.</li>
@@ -649,7 +617,7 @@ a <code>php artisan stripe:sync-plan-prices</code> paranccsal (lásd
 <code>App\Console\Commands\SyncStripePlanCurrenciesCommand</code> és
 <code>config/stripe-products.php</code>) - ez a hiányzó Product+Price-okat létrehozza
 (a <code>config/stripe-products.php</code>-ban beállított alap HUF árral), a MÁR meglévő
-Price-okon (pl. a fenti event_invite csomagoknál) pedig beállítja az EUR/USD
+Price-okon pedig beállítja az EUR/USD
 <code>currency_options</code>-t is, a mai árfolyam alapján (lásd <code>--dry-run</code> a
 kockázatmentes előnézethez, mielőtt ténylegesen Stripe-hívást tenne).</p>
 <h3>2.4 Webhook fogadása helyben</h3>
@@ -820,7 +788,7 @@ tartósan hibázó DynamoDB írás ne maradjon észrevétlen.</li>
 <tr>
 <td><code>id</code></td>
 <td>S (string)</td>
-<td>Range key - <code>{13 jegyű epoch millisec}#{uuid}</code> formátum (<code>App\Support\SortableId::make()</code>, a <code>PaymentRecordService::write()</code> hívja); Stripe-számlához kötött rekordnál (megújítás, csomagváltás) <code>{a számla létrehozási ideje}#{in_...}</code> (<code>SortableId::forStripeObject()</code>), hogy több író ugyanazt a sort találja meg; mindkettő úgy készül, hogy a lekérdezés eredménye eleve időrendben érkezzen, ugyanaz a minta, mint a chat <code>sort_key</code>-jénél (lásd <a href="{{ route('admin.docs.chat') }}">{{ __('admin-docs.pages.chat.title', [], 'hu') }}</a>)</td>
+<td>Range key - <code>{13 jegyű epoch millisec}#{uuid}</code> formátum (<code>App\Support\SortableId::make()</code>, a <code>PaymentRecordService::write()</code> hívja); Stripe-számlához kötött rekordnál (megújítás, csomagváltás) <code>{a számla létrehozási ideje}#{in_...}</code> (<code>SortableId::forStripeObject()</code>), hogy több író ugyanazt a sort találja meg; mindkettő úgy készül, hogy a lekérdezés eredménye eleve időrendben érkezzen, ugyanaz a minta, mint a chat <code>sort_key</code>-jénél (lásd a korábbi chat/felfedezés modul (eltávolítva))</td>
 </tr>
 <tr>
 <td><code>type</code></td>

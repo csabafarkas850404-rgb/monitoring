@@ -32,10 +32,6 @@ use RuntimeException;
  *    FaqSeeder tölti fel,
  * 5. a Redis (session, cache, queue) és a cache teljesen kiürül.
  *
- * A Postgres "locations" kapcsolat (városlista) szándékosan kimarad: az
- * statikus referencia-adat, drága újraépíteni (locations:build-city-list),
- * és nem tesztelési állapot.
- *
  * Kettős védelem: csak APP_ENV=local alatt fut, ÉS csak DynamoDB Local
  * endpoint mellett - egy valódi AWS-re mutató (de local-nak címkézett)
  * környezetben megtagadja a törlést.

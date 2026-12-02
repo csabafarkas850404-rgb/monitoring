@@ -119,10 +119,6 @@ return [
             'title' => 'AWS Cost Explorer',
             'summary' => 'Preparing the monthly AWS cost query for comparison with Stripe revenue (planned).',
         ],
-        'discover' => [
-            'title' => 'Discover, likes and matches',
-            'summary' => 'Who appears in Discover, how a like becomes a match, the monthly like quota and the QR invitation.',
-        ],
         'auth' => [
             'title' => 'Sign-in and authentication',
             'summary' => 'Sign-in methods, mandatory activation, password re-confirmation, admin MFA, the middleware chain and the JWT API.',
@@ -130,10 +126,6 @@ return [
         'api' => [
             'title' => 'Mobile API',
             'summary' => 'Principles of /api/v1, headers (language, app version), the unified error format and error codes, access gates and the endpoint list.',
-        ],
-        'chat' => [
-            'title' => 'Chat',
-            'summary' => '1:1 messaging on DynamoDB: key structure, region routing, testing and the Node.js real-time layer.',
         ],
         'notifications' => [
             'title' => 'Notifications',

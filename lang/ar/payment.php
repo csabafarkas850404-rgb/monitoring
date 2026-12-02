@@ -61,18 +61,10 @@ return [
     'per_month' => 'شهر',
 
     'plans' => [
-        'like_limit' => ':count إعجابًا شهريًا',
-        'like_limit_unlimited' => 'إعجابات غير محدودة',
-    ],
-
-    'event_invites' => [
-        'title' => 'دعوات الفعاليات',
-        'intro' => 'ادعُ شخصًا إلى فعالية عبر رمز QR - ينطبق الحد أدناه في الاتجاهين: يحدد عدد الأشخاص الذين يمكنك دعوتهم، وعدد الفعاليات التي يمكن دعوتك إليها.',
-        'invite_limit' => ':count دعوة شهريًا',
-        'invite_limit_unlimited' => 'دعوات غير محدودة شهريًا',
-        'daily_invite_limit' => 'بحد أقصى :count يوميًا',
-        'usage_sent' => 'المرسلة: :today اليوم / :month هذا الشهر',
-        'usage_received' => 'المستلمة: :today اليوم / :month هذا الشهر',
+        'description_free' => 'الميزات الأساسية.',
+        'description_standard' => 'حدود أعلى وميزات إضافية.',
+        'description_premium' => 'حدود أعلى بكثير.',
+        'description_platinum' => 'أعلى الحدود وجميع الميزات.',
     ],
 
     'type_labels' => [

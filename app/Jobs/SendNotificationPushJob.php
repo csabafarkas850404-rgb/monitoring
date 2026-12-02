@@ -12,10 +12,8 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Értesítés-push az "external" queue-n egy olyan címzettnek, akihez az
- * értesítés élőben nem jutott el - lásd App\Services\OfflinePushDispatcher és
- * SendChatPushJob docblockját. Egy admin-broadcast (BroadcastNotificationJob)
- * lapjánál ez offline címzettenként egy job, de már nem egy-egy belső HTTP-kérés.
+ * Értesítés-push az "external" queue-n a címzett regisztrált eszközeire. Egy
+ * admin-broadcast (BroadcastNotificationJob) lapjánál ez címzettenként egy job.
  */
 class SendNotificationPushJob implements ShouldQueue
 {

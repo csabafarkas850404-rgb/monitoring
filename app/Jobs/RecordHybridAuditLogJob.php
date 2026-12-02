@@ -30,8 +30,7 @@ use Throwable;
  *    listába pufferli (S3_BUFFER_KEY), amit a FlushAuditLogsToS3Command
  *    ürít ki rendszeres időközönként (lásd routes/console.php), több
  *    esemény batch-elésével EGY S3 objektumba. Enélkül (eseményenként egy
- *    külön kis S3 objektum) nagy forgalomnál (pl. a DynamoUserMatch minden
- *    matchnél 2 audit eseményt generál) rendkívül sok apró fájl
+ *    külön kis S3 objektum) nagy forgalomnál (pl. egy sűrűn változó modell) rendkívül sok apró fájl
  *    keletkezne - ez nemcsak PUT-kérésenkénti költség, hanem az Athena
  *    "sok apró fájl" jelenség miatt a lekérdezési teljesítményt is rontja.
  *

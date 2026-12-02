@@ -11,10 +11,10 @@
 
     <section class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4">
         @foreach ([
-            ['discover.index', 'compass', __('discover.nav_label'), 1],
-            ['matches.index', 'heart', __('matches.nav_label'), 2],
-            ['chat.index', 'chat-dots', __('chat.title'), 3],
-            ['profile.edit', 'person', __('profile.title'), 4],
+            ['profile.edit', 'person', __('profile.title'), 1],
+            ['account.edit', 'gear', __('account.title'), 2],
+            ['subscription.index', 'arrow-repeat', __('subscription.title'), 3],
+            ['support.report.index', 'life-preserver', __('support.nav_label'), 4],
         ] as [$routeName, $icon, $label, $number])
             <div class="col">
                 <a href="{{ route($routeName) }}" class="card h-100 welcome-feature home-tile text-decoration-none">

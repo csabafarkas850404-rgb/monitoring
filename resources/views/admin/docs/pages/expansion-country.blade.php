@@ -36,7 +36,6 @@
 
 <h2>1. Üzleti döntések</h2>
 <ul>
-<li><strong>Indulási terület</strong>: a Felfedezés 100 km-es körzetben keres (<code>LOCATION_DISCOVER_RADIUS_KM</code>), ezért egy társkereső gyakorlatilag városonként indul. Üres Felfedezés mellett az új felhasználók gyorsan lemorzsolódnak, ezért döntsd el, mely városokra koncentrál az indulási marketing.</li>
 <li><strong>Ár és pénznem</strong>: az ár pénznemenként egy, ugyanaz a Stripe Price a pénzneme szerinti <em>currency option</em>-nel. Minden EUR-os ország ugyanazt az árat látja; országonként eltérő árszint (pl. alacsonyabb vásárlóerő miatt) ma nem lehetséges, az kódváltozás. A nem euróövezeti EU-tagállamok (PL, CZ, SE, DK, RO) is EUR-t látnak (egyszerűsítés); a helyi pénznem (pl. PLN) bevezetése döntés kérdése (lásd 3. és 4. pont).</li>
 <li><strong>Fizetési módok</strong>: a Checkout a Stripe Dashboardon engedélyezett módokat kínálja fel, a kód nem rögzít listát. Döntsd el, kell-e helyi mód (pl. iDEAL - NL, Bancontact - BE, BLIK - PL), és ellenőrizd, hogy támogatja-e az ismétlődő terhelést (előfizetés).</li>
 <li><strong>Nyelv</strong>: a felület nyelvei ma: angol, magyar, német, francia, spanyol (<code>config('language-selector.locales')</code>). Más nyelvű országnál döntés: angol felülettel indul-e, vagy előbb új nyelv készül (4.3).</li>
@@ -50,7 +49,7 @@
 
 <h3>2.1 Jogi dokumentumok az admin felületen</h3>
 <ol>
-<li><strong>Ország felvétele</strong> (Jogi megfelelőség &rarr; Országok): ISO-kód a listából, név, régió és alapértelmezett nyelv. <strong>A régiót elsőre jól add meg</strong>: ha később másik régióba teszed az országot, a már regisztrált felhasználók eltárolt régiója (<code>default_region_code</code>) nem változik, így a régi régió ÁSZF-jét kapják, és a chat tárolási régiója is a régi marad.</li>
+<li><strong>Ország felvétele</strong> (Jogi megfelelőség &rarr; Országok): ISO-kód a listából, név, régió és alapértelmezett nyelv. <strong>A régiót elsőre jól add meg</strong>: ha később másik régióba teszed az országot, a már regisztrált felhasználók eltárolt régiója (<code>default_region_code</code>) nem változik, így a régi régió ÁSZF-jét kapják.</li>
 <li>Felvétel után, amíg a publikált dokumentumokhoz nincs szövege, az országból <strong>nem lehet regisztrálni</strong>, és tartós költözésnek sem választható (<code>LegalComplianceService::uncoveredDocumentTypes()</code>). Ez szándékos és biztonságos köztes állapot.</li>
 <li><strong>Szövegek</strong> (Dokumentumok): a típus (ÁSZF-nél a régió) legfrissebb publikált verziója alatti <em>Szöveg nélküli országok</em> űrlapon add meg az ország szövegét az ÁSZF-hez, az adatkezelési tájékoztatóhoz és a marketing-nyilatkozathoz. A szöveg ugyanabba a verzióba kerül, a meglévő felhasználóknak nem kell újra elfogadniuk.</li>
 <li>Ez csak a már publikált tartalom <strong>fordítására</strong> való. Ha az országhoz tartalmi eltérés kell (pl. nemzeti kikötés), új, magasabb verziót kell publikálni, és az <strong>minden felhasználót</strong> újra-elfogadásra kér: időzítsd.</li>

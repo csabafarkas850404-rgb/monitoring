@@ -78,37 +78,6 @@ return [
             'debug' => env('DYNAMODB_DEBUG'),
             'http' => $httpOptions,
         ],
-        // A "region_eu"/"region_us" kapcsolat CSAK a MÁSIK régióból nézve
-        // releváns - lásd config/region-guard.php "dynamodb_connections" és
-        // /admin/docs/chat 1.5 pont. A saját régió messages táblájához továbbra
-        // is a fenti "aws"/"aws_iam_role" kapcsolat való (DYNAMODB_CONNECTION).
-        // Explicit kulcs/secret párral dolgoznak (nem IAM role assumption),
-        // mert a két deployment között nincs kiépítve cross-account/
-        // cross-region IAM trust - ugyanaz a minta, mint a
-        // config/database.php "region_eu"/"region_us" Redis kapcsolatai
-        // (saját hitelesítő adat, nem a futó ECS task role-ja).
-        'region_eu' => [
-            'credentials' => [
-                'key' => env('DYNAMODB_EU_KEY'),
-                'secret' => env('DYNAMODB_EU_SECRET'),
-            ],
-            'region' => env('DYNAMODB_EU_REGION'),
-            'endpoint' => env('DYNAMODB_EU_ENDPOINT'),
-            'debug' => env('DYNAMODB_DEBUG'),
-            'http' => $httpOptions,
-        ],
-
-        'region_us' => [
-            'credentials' => [
-                'key' => env('DYNAMODB_US_KEY'),
-                'secret' => env('DYNAMODB_US_SECRET'),
-            ],
-            'region' => env('DYNAMODB_US_REGION'),
-            'endpoint' => env('DYNAMODB_US_ENDPOINT'),
-            'debug' => env('DYNAMODB_DEBUG'),
-            'http' => $httpOptions,
-        ],
-
         'local' => [
             'credentials' => [
                 'key' => 'dynamodblocal',

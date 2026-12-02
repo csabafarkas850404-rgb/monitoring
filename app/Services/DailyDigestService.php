@@ -12,11 +12,11 @@ use Laravel\Cashier\Subscription;
 
 /**
  * Egy adott nap összesítője - fizetési napló (DynamoDB), bejelentkezések
- * (DynamoDB audit log), új regisztrációk, új előfizetések, match-ek,
+ * (DynamoDB audit log), új regisztrációk, új előfizetések,
  * fiók-törlések és visszatérítések (MySQL). Az admin "Napi statisztika"
  * nézet "Adott nap" fülének adatforrása (lásd AdminDailyStatsController) -
  * a `payments_by_currency`/`new_registrations`/`login_count`/
- * `unique_login_users`/`matches_count`/`account_deletions` mezők
+ * `unique_login_users`/`account_deletions` mezők
  * SZÁNDÉKOSAN ugyanazt a formát követik, mint App\Services\
  * DailyStatsService::computeMetrics()-é, hogy a nézet összegző kártyája
  * (x-admin-payments-by-currency is) a relatív/tartomány és az "adott nap"
@@ -38,7 +38,6 @@ class DailyDigestService
 {
     public function __construct(
         private readonly TransactionAnalyticsService $transactionAnalytics,
-        private readonly MatchesService $matchesService,
     ) {}
 
     public function forDate(Carbon $date): array
@@ -85,7 +84,6 @@ class DailyDigestService
             'account_deletions' => User::onlyTrashed()->whereBetween('deleted_at', [$from, $to])->count(),
             'login_count' => $loginCount,
             'unique_login_users' => $uniqueLoginUsers,
-            'matches_count' => $this->matchesService->countMatchesCreatedBetween($from, $to),
             'payments_by_currency' => $paymentsByCurrency,
             // Csak az "adott nap" nézetben elérhető, egy-napos részletezés.
             'payment_status_counts' => $paymentStatusCounts,

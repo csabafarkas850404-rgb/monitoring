@@ -24,9 +24,6 @@ return [
     // Másodpercek a próbálkozások között.
     'backoff' => [60, 300],
 
-    // Egy DynamoDB-lekérdezés ennyi üzenetet olvas egyszerre (a memóriahasználat felső korlátja).
-    'message_page_size' => (int) env('ACCOUNT_EXPORT_MESSAGE_PAGE_SIZE', 500),
-
     // Ennyi perc után a függő/futó exportot elakadtnak tekintjük (elveszett job), és a user újra kérhet.
     'stale_after_minutes' => (int) env('ACCOUNT_EXPORT_STALE_AFTER_MINUTES', 60),
 ];

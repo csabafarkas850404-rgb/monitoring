@@ -55,7 +55,6 @@ services:
             - base-saas-mysql
             - base-saas-redis
             - base-saas-dynamodb
-            - base-saas-postgres
     # A ShouldQueue Mail/Notification/Job osztályok (pl. InvoiceReconciliationAlert,
     # RecordHybridAuditLogJob) csak akkor kerülnek ténylegesen kiküldésre/
     # feldolgozásra, ha fut egy queue:work worker - enélkül a Redis-queue-ban
@@ -67,7 +66,7 @@ services:
         container_name: base-saas-queue-worker-container
         build:
             dockerfile: ./docker/php/Dockerfile
-        command: php artisan queue:work --queue=mail,default,audit-logs,cross-region-messages,external --sleep=3 --tries=3 --timeout=120
+        command: php artisan queue:work --queue=mail,default,audit-logs,external --sleep=3 --tries=3 --timeout=120
         volumes:
             - '.:/var/www/html'
             - './docker/php/opcache.ini:/usr/local/etc/php/conf.d/opcache.ini:ro'
@@ -83,7 +82,6 @@ services:
             - base-saas-mysql
             - base-saas-redis
             - base-saas-dynamodb
-            - base-saas-postgres
         restart: unless-stopped
     base-saas-mysql:
         container_name: base-saas-mysql-container
@@ -192,30 +190,6 @@ services:
         networks:
             - base-saas
     # A userek utolsó ismert GPS-koordinátáját tároló régiónkénti Aurora
-    # Postgres+PostGIS cluster (lásd config/database.php "locations"
-    # kapcsolat, /admin/docs/aurora) lokális megfelelője - EGY konténer, nem
-    # külön region_eu/region_us, ugyanaz a minta, mint a base-saas-dynamodb-nél
-    # (a Redis/DynamoDB "region_eu"/"region_us" kapcsolatok is mind ugyanerre
-    # a lokális instance-ra mutatnak, ha egyáltalán be vannak állítva).
-    base-saas-postgres:
-        container_name: base-saas-postgres-container
-        image: postgis/postgis:16-3.4
-        environment:
-            POSTGRES_DB: base_saas_locations
-            POSTGRES_USER: base_saas
-            POSTGRES_PASSWORD: base_saas
-            TZ: Europe/Budapest
-        ports:
-            - '5488:5432'
-        healthcheck:
-            test: ["CMD-SHELL", "pg_isready -U base_saas -d base_saas_locations"]
-            interval: 5s
-            timeout: 5s
-            retries: 20
-        networks:
-            - base-saas
-        volumes:
-            - './docker/postgres/data:/var/lib/postgresql/data'
     # Valódi (headless) Chromium a Dusk (böngésző-)tesztekhez - lásd
     # tests/DuskTestCase.php (DUSK_DRIVER_URL) és .env.dusk.local. Külön
     # konténer, nem a base-saas-php-ba telepített Chrome, mert (a) nem akarjuk

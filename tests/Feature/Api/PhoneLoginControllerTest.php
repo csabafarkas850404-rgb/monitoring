@@ -401,7 +401,6 @@ class PhoneLoginControllerTest extends TestCase
             'name' => 'Teszt Elek',
             'email' => 'teszt.elek@example.com',
             'birthdate' => '1990-01-01',
-            'gender' => 'male',
             'country_code' => 'HU',
             'privacy_policy' => 1,
             'terms' => 1,
@@ -437,7 +436,6 @@ class PhoneLoginControllerTest extends TestCase
         $this->assertNotNull($user->phone_verified_at);
         $this->assertNull($user->email_verified_at);
         $this->assertNull($user->password);
-        $this->assertSame('male', $user->profile->gender->value);
         Notification::assertSentToTimes($user, VerifyEmailQueued::class, 1);
     }
 
@@ -473,7 +471,7 @@ class PhoneLoginControllerTest extends TestCase
         $this->postJson('/api/v1/auth/phone/complete', $this->completePayload($token, ['birthdate' => now()->subYears(10)->toDateString()]))
             ->assertUnprocessable()->assertJsonValidationErrors(['birthdate']);
         $this->postJson('/api/v1/auth/phone/complete', ['registration_token' => $token])
-            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'birthdate', 'gender', 'country_code']);
+            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'birthdate', 'country_code']);
 
         $this->postJson('/api/v1/auth/phone/complete', $this->completePayload($token))->assertCreated();
     }

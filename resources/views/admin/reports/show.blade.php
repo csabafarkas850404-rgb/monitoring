@@ -69,27 +69,6 @@
         </div>
     </div>
 
-    <div class="card mb-4">
-        <div class="card-header">{{ __('admin.reports.evidence_title') }}</div>
-        <div class="card-body">
-            @if(empty($report->evidence_snapshot))
-                <p class="text-muted mb-0">{{ __('admin.reports.no_evidence') }}</p>
-            @else
-                <div class="d-flex flex-column gap-2">
-                    @foreach($report->evidence_snapshot as $message)
-                        <div class="p-2 rounded {{ $message['sender_id'] === $report->reported_user_id ? 'bg-light' : 'bg-body-tertiary border' }}">
-                            <div class="small text-muted">
-                                {{ \Illuminate\Support\Carbon::parse($message['created_at'])->format('Y.m.d. H:i:s') }}
-                                - {{ $message['sender_id'] === $report->reported_user_id ? $report->reportedUser?->name : $report->reporter?->name }}
-                            </div>
-                            <div>{{ $message['body'] }}</div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-    </div>
-
     @if(in_array($report->status, [\App\Enums\ReportStatus::Pending, \App\Enums\ReportStatus::Reviewed]))
         <div class="card">
             <div class="card-body">

@@ -80,14 +80,13 @@ return [
             'sha256_cert_fingerprints' => array_values(array_filter(array_map('trim', explode(',', (string) env('ANDROID_SHA256_CERT_FINGERPRINTS', ''))))),
         ],
         // Az appban megnyitandó webes útvonalak: e-mail-aktiválás,
-        // jelszó-visszaállítás, belépő link, e-mail-csere megerősítése,
-        // QR-meghívó. Minden más link a böngészőben nyílik.
+        // jelszó-visszaállítás, belépő link, e-mail-csere megerősítése.
+        // Minden más link a böngészőben nyílik.
         'paths' => [
             '/email/verify/*',
             '/password/reset/*',
             '/login/link/*',
             '/account/email/confirm/*',
-            '/qr/accept/*',
         ],
     ],
 ];

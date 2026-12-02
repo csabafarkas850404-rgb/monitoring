@@ -50,7 +50,6 @@ class RouteAuthenticationTest extends TestCase
      * Bárki számára elérhető route-ok, az indokkal.
      */
     private const array PUBLIC_ROUTES = [
-        'qr.accept' => 'a beolvasott QR-link vendéget a belépésre irányít és megjegyzi a kódot (az elfogadás POST-ja auth-os)',
         'faq.index' => 'GYIK',
         'impressum.index' => 'impresszum',
         'support.report.index' => 'hibabejelentő vendégeknek is',

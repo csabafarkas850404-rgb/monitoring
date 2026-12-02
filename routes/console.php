@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schedule;
 // datacenter futtatja a schedulert, de az onOneServer() zár régiónként külön
 // Redisben él - a megosztott MySQL-t / globális DynamoDB táblákat érintő, vagy
 // e-mailt/GitHub issue-t küldő feladatok ezért csak a primary régióban futnak
-// ($primaryOnly). A régiónkénti tárakat (locations Postgres, helyi Redis,
+// ($primaryOnly). A régiónkénti tárakat (helyi Redis,
 // régiónkénti DynamoDB táblák, helyi storage naplók) takarító feladatok
 // minden régióban futnak. Single-region (üres APP_REGION) esetén minden fut.
 $primaryOnly = fn (): bool => DataCenter::isPrimary();
@@ -87,14 +87,6 @@ Schedule::command('auth:clear-resets')
     ->hourly()
     ->onOneServer();
 
-// A 30 napja nem frissült helyadat (user_locations) törlése - lásd
-// App\Console\Commands\PruneStaleLocationsCommand.
-// Régiónkénti locations Postgres: minden régióban.
-Schedule::command('locations:prune-stale')
-    ->daily()
-    ->withoutOverlapping()
-    ->onOneServer();
-
 // A lejárt GDPR adatexport fájlok (S3, `account-exports/` prefix) és sorok törlése - lásd
 // App\Console\Commands\PruneAccountExportsCommand. A fájl a kérést kiszolgáló régió
 // diszkjén él, ezért minden régióban fut, és a parancs csak a saját régió sorait törli.
@@ -114,17 +106,6 @@ Schedule::command('account-exports:prune')
 // A helyi Redis audit-puffer kiírása: minden régióban.
 Schedule::command('audit-logs:flush-s3')
     ->everyFiveMinutes()
-    ->withoutOverlapping()
-    ->onOneServer();
-
-// Több régiós futtatásnál a másik régióból érkezett push-kérések (lásd
-// App\Services\OfflinePushDispatcher) - a push késése legfeljebb ennyi
-// másodperc. Single-region futtatásnál (APP_REGION üres) nem fut, a lista
-// ott sosem kap elemet.
-// A helyi Redis push-sora: minden régióban.
-Schedule::command('push:dispatch-pending')
-    ->everyFiveSeconds()
-    ->when(fn (): bool => filled(config('region-guard.region')))
     ->withoutOverlapping()
     ->onOneServer();
 

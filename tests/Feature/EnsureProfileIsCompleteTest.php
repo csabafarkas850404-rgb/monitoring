@@ -79,20 +79,18 @@ class EnsureProfileIsCompleteTest extends TestCase
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->actingAs($user)->get('/discover')->assertRedirect(route('onboarding.details'));
+        $this->actingAs($user)->get('/subscription')->assertRedirect(route('onboarding.details'));
     }
 
     /**
-     * A chat JSON-végpontjain és a helyzet-heartbeaten nincs profil-kapu: a
-     * profilt már az oldal betöltése kikényszerítette (a /chat oldal maga
-     * továbbra is átirányít).
+     * A háttér-poll végpontokon (pl. /unread-counts) nincs profil-kapu: a
+     * profilt már az oldal betöltése kikényszerítette.
      */
-    public function test_a_user_without_a_profile_reaches_the_chat_json_endpoints_but_not_the_chat_page(): void
+    public function test_a_user_without_a_profile_reaches_the_background_polling_endpoints(): void
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->actingAs($user)->getJson('/chat/overview')->assertOk()->assertJsonPath('matches', []);
-        $this->actingAs($user)->get('/chat')->assertRedirect(route('onboarding.details'));
+        $this->actingAs($user)->getJson('/unread-counts')->assertOk();
     }
 
     /**

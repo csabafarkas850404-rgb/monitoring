@@ -62,54 +62,6 @@ class SubscriptionControllerTest extends TestCase
     }
 
     /**
-     * Az esemény-meghívó csomagok funkciója még nincs kész, ezért alapból
-     * kikapcsolt (config/services.php stripe.event_invites_enabled): a
-     * kártya nem látszik, kivéve ha a usernek már van aktív event_invites
-     * előfizetése - azt kezelnie kell tudni.
-     */
-    public function test_index_hides_the_event_invite_card_by_default(): void
-    {
-        $this->assertFalse(config('services.stripe.event_invites_enabled'));
-
-        $this->actingAs(User::factory()->create())
-            ->get('/subscription')
-            ->assertOk()
-            ->assertViewHas('showEventInvites', false)
-            ->assertDontSee(__('payment.event_invites.title'));
-    }
-
-    public function test_index_shows_the_event_invite_card_when_enabled(): void
-    {
-        config(['services.stripe.event_invites_enabled' => true]);
-
-        $this->actingAs(User::factory()->create())
-            ->get('/subscription')
-            ->assertOk()
-            ->assertViewHas('showEventInvites', true)
-            ->assertSee(__('payment.event_invites.title'));
-    }
-
-    public function test_index_still_shows_the_event_invite_card_for_an_existing_event_invite_subscriber(): void
-    {
-        config(['services.stripe.event_invites_enabled' => false]);
-
-        $user = User::factory()->create();
-        $user->subscriptions()->create([
-            'type' => 'event_invites',
-            'stripe_id' => 'sub_test_event_invites',
-            'stripe_status' => 'active',
-            'stripe_price' => 'price_event_invite_standard_test',
-            'quantity' => 1,
-        ]);
-
-        $this->actingAs($user)
-            ->get('/subscription')
-            ->assertOk()
-            ->assertViewHas('showEventInvites', true)
-            ->assertSee(__('payment.event_invites.title'));
-    }
-
-    /**
      * Az ár a LocalizedPriceService napi cache-éből jön (a vevő HU számlázási
      * címe alapján forintban) - így a teszt nem hív Stripe-ot.
      */

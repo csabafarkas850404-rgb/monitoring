@@ -17,7 +17,6 @@ class DailyStat extends Model
         'new_registrations',
         'login_count',
         'unique_login_users',
-        'matches_count',
         'account_deletions',
         'payments_by_currency',
     ];

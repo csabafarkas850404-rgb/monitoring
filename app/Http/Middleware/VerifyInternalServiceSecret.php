@@ -7,16 +7,14 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Szolgáltatás-közötti (nem user-session alapú) authentikáció a booker-node
- * real-time réteg által hívott belső végpontokhoz (jelenleg: a chat push
- * fallback, lásd Internal\ChatPushController). Egyszerű, megosztott titkos
+ * Szolgáltatás-közötti (nem user-session alapú) authentikáció a más
+ * szolgáltatások által hívott belső végpontokhoz (jelenleg: a külső hibajelentés,
+ * lásd Internal\ExternalErrorReportController). Egyszerű, megosztott titkos
  * kulcs összehasonlítás - ezek a végpontok nem user-facing route-ok, ezért
- * nincs szükség session/CSRF-re, de védeni kell őket, mert érzékeny
- * műveletet (push értesítés küldése) váltanak ki.
+ * nincs szükség session/CSRF-re, de védeni kell őket.
  *
- * Éles környezetben ezt egészítsd ki hálózati szintű védelemmel is
- * (a végpont ne legyen az internetről elérhető, csak a booker-node
- * szolgáltatásból).
+ * Éles környezetben ezt egészítsd ki hálózati szintű védelemmel is (a
+ * végpont ne legyen az internetről elérhető, csak a hívó szolgáltatásból).
  */
 class VerifyInternalServiceSecret
 {

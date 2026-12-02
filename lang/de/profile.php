@@ -14,27 +14,11 @@ return [
     'avatar_upload_error' => 'Das Bild konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.',
     'avatar_throttled' => 'Zu viele Versuche. Versuche es in :time erneut.',
     'avatar_saved' => 'Gespeichert',
-    'avatar_illustrated_heading' => '...oder wählen Sie einen illustrierten Avatar',
-    'avatar_tab_male' => 'Männer',
-    'avatar_tab_female' => 'Frauen',
-    'avatar_illustrated_option' => ':gender-Avatar :n auswählen',
-    'avatar_group_classic' => 'Klassisch',
-    'avatar_group_cheeky' => 'Frech 😉',
     'avatar_remove_button' => 'Profilbild entfernen',
     'avatar_remove_confirm' => 'Möchtest du dein Profilbild wirklich entfernen? Stattdessen wird der Anfangsbuchstabe deines Namens angezeigt.',
     'avatar_removed' => 'Dein Profilbild wurde entfernt.',
 
     'name_label' => 'Name',
-
-    'gender_label' => 'Geschlecht',
-    'gender_male' => 'Männlich',
-    'gender_female' => 'Weiblich',
-
-    'looking_for_label' => 'Auf der Suche nach?',
-    'looking_for_unset' => 'Nicht angegeben',
-    'looking_for_male' => 'Männern',
-    'looking_for_female' => 'Frauen',
-    'looking_for_both' => 'Allen',
 
     'birthdate_label' => 'Geburtsdatum',
 

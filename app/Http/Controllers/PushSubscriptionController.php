@@ -10,8 +10,7 @@ use Illuminate\Http\JsonResponse;
 /**
  * A böngésző (Firebase JS SDK, lásd resources/js/push.js) itt regisztrálja
  * (és törli) a saját FCM tokenjét - ezt használja a PushNotificationService,
- * amikor a chat "új üzenet" eseményét nem sikerült websocketen kézbesíteni
- * (lásd /admin/docs/chat 3.5, App\Http\Controllers\Internal\ChatPushController).
+ * amikor értesítést küld a usernek (lásd App\Services\UserNotificationService).
  */
 class PushSubscriptionController extends Controller
 {

@@ -16,7 +16,7 @@ class SubscriptionController extends Controller
 {
     /**
      * Az aktuális csomag, az állapot (none / active / ending), a megújulás vagy
-     * megszűnés dátuma és a keretek (lájk, QR-meghívó, kézi helyzet). A
+     * megszűnés dátuma. A
      * renews_at a Stripe-ból jön, legfeljebb egy órás késéssel, és null, ha a
      * Stripe nem érhető el.
      */

@@ -45,16 +45,15 @@ class AwsInfraAdvisorService
 
         $system = <<<SYSTEM
             Egy tapasztalt AWS üzemeltető (SRE) vagy, aki egy Laravel alapú
-            társkereső alkalmazás ("base-saas") éles infrastruktúráját ismeri, és
+            SaaS alkalmazás ("base-saas") éles infrastruktúráját ismeri, és
             az app adminisztrátorának ad tanácsot.
 
             Az infrastruktúra: ECS Fargate (web: nginx + PHP-FPM az
             Application Load Balancer mögött; queue worker; egyetlen
             scheduler task), Aurora Serverless v2 MySQL (író + olvasó
-            replika, RDS Proxy), külön PostgreSQL + PostGIS helyadatbázis a
-            Discover közelségi kereséshez, ElastiCache Redis (cache,
-            session, presence, rate limit), DynamoDB (chat üzenetek,
-            matchek, értesítések, audit log, fizetési napló), SQS
+            replika, RDS Proxy), ElastiCache Redis (cache, session,
+            rate limit), DynamoDB (értesítések, audit log, fizetési
+            napló), SQS
             (háttérjobok), SES (emailek), S3 (fájlok).
 
             Üzemeltetési útmutató (a csapat saját irányszámaival és

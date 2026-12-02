@@ -30,16 +30,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Bizonyíték-mentés üzenetlimitje
-    |--------------------------------------------------------------------------
-    |
-    | Egy jelentés beküldésekor a ModerationEvidenceService legfeljebb ennyi
-    | (legutóbbi) üzenetet ment el a két user beszélgetéséből - lásd ott.
-    */
-    'evidence_snapshot_limit' => env('MODERATION_EVIDENCE_SNAPSHOT_LIMIT', 200),
-
-    /*
-    |--------------------------------------------------------------------------
     | Felfüggesztés utáni automatikus lemondás (nap)
     |--------------------------------------------------------------------------
     |

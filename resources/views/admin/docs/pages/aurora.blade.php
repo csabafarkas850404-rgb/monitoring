@@ -84,8 +84,8 @@ bekötöd, a <code>DB_HOST</code>/<code>DB_READ_HOST</code> a proxy endpointokra
 közvetlenül a cluster endpointokra.</li>
 <li><input disabled type="checkbox"> <strong>ACU (Aurora Capacity Unit) tartomány</strong> - állíts be minimum ACU-t
 (min. 0.5, de gyakorlati okokból inkább 1-2 a folyamatosan aktív
-chat/valós idejű forgalom miatt - egy 0-ról induló scale-up néhány
-másodperces késést okozhat, ami real-time chatnél érezhető). Ha
+forgalom miatt - egy 0-ról induló scale-up néhány
+másodperces késést okozhat). Ha
 bekapcsolod az újabb "scale to zero" funkciót, ezzel a cold-start
 késéssel számolni kell.</li>
 <li><input disabled type="checkbox"> <strong>Failover-tűrés a queue worker-eknél.</strong> A PHP-FPM modellben minden
@@ -124,11 +124,7 @@ projektben - ha a <code>queue:work</code> worker-eket egy fix méretű ECS/Farga
 service futtatja, az NEM skálázódik automatikusan a webes taskok
 számával. Élesben (SQS-sel, lásd <code>.env.example</code>) érdemes egy queue-depth
 alapú (<code>ApproximateNumberOfMessagesVisible</code>) autoscaling policy-t rátenni.</li>
-<li><strong>A real-time réteg (booker-node)</strong> külön szolgáltatás, nincs ebben a
-repóban - ha több instance-ban fut, a WebSocket-kapcsolatok
-instance-hoz-kötöttsége (sticky routing / instance-ok közti koordináció)
-külön átgondolást igényel, ezt innen nem lehet ellenőrizni.</li>
-<li><strong>DynamoDB/S3 oldal</strong> (chat, matches, audit log archívum) már eleve jól
+<li><strong>DynamoDB/S3 oldal</strong> (értesítések, fizetési napló, audit log archívum) már eleve jól
 skálázódik (partícionált kulcsstruktúra, <code>PAY_PER_REQUEST</code>, batch-elt audit
 log írás) - ez a migráció ezen nem változtat, és nem is kell hozzá
 hozzányúlni.</li>

@@ -6,10 +6,7 @@ use App\Models\DynamoAuditLog;
 use App\Models\DynamoExternalApiLog;
 use App\Models\DynamoFcmToken;
 use App\Models\DynamoLegalAcceptance;
-use App\Models\DynamoMessage;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserLike;
-use App\Models\DynamoUserMatch;
 use App\Models\DynamoUserNotification;
 use Aws\DynamoDb\DynamoDbClient;
 
@@ -34,9 +31,6 @@ class DynamoDbTableProtection
     public static function tables(): array
     {
         return array_map(fn (string $model) => (new $model)->getTable(), [
-            DynamoMessage::class,
-            DynamoUserMatch::class,
-            DynamoUserLike::class,
             DynamoPaymentRecord::class,
             DynamoAuditLog::class,
             DynamoFcmToken::class,

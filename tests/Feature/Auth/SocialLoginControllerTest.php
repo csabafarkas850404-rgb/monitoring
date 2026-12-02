@@ -447,7 +447,6 @@ class SocialLoginControllerTest extends TestCase
         return $this->post(route('social.complete.store'), array_merge([
             'name' => 'Teszt Elek',
             'birthdate' => '1990-01-01',
-            'gender' => 'male',
             'country_code' => 'HU',
             'privacy_policy' => 1,
             'terms' => 1,

@@ -15,12 +15,10 @@ use Illuminate\Support\Facades\Artisan;
  * kifejezetten a "test" connection-re váltott volna (az is ugyanazokat a
  * táblákat látná).
  *
- * Ez okozta, hogy a dev-userhez (csaba@oninflo.hu) hozzáadott matchek/
- * üzenetek ismételten "eltűntek": egy teszt-suite futás factory-userei a
+ * Ez okozta, hogy a dev-adatok ismételten "eltűntek": egy teszt-suite futás factory-userei a
  * SQLite (:memory:) teszt-DB saját, alacsonyról induló auto-increment
  * ID-sorozatában könnyen egybeesnek a VALÓDI MySQL user ID-kkal (pl. 19),
- * és egy olyan teszt, ami ezen az ID-n match-et hoz létre/töröl (pl.
- * UserSafetyServiceTest "block removes an existing match on both sides"),
+ * és egy olyan teszt, ami ezen az ID-n rekordot hoz létre/töröl,
  * a KÖZÖS DynamoDB táblában a VALÓDI dev-adatot módosította/törölte.
  *
  * A tényleges elkülönítés App\Models\Concerns\UsesTestScopedDynamoTable-lel

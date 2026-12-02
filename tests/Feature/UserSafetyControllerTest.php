@@ -2,23 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\DynamoUserMatch;
 use App\Models\User;
 use App\Models\UserBlock;
-use App\Services\MatchesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class UserSafetyControllerTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function tearDown(): void
-    {
-        DynamoUserMatch::all()->each(fn (DynamoUserMatch $match) => $match->delete());
-
-        parent::tearDown();
-    }
 
     public function test_a_guest_is_redirected_to_login_for_block(): void
     {
@@ -65,7 +56,6 @@ class UserSafetyControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $target = User::factory()->create();
-        app(MatchesService::class)->createMatch($user->id, $target->id);
 
         $response = $this->actingAs($user)->from('/home')->post("/users/{$target->id}/report", [
             'reason' => 'harassment',
@@ -106,27 +96,13 @@ class UserSafetyControllerTest extends TestCase
         $this->assertDatabaseCount('user_reports', 0);
     }
 
-    public function test_reporting_a_user_the_reporter_never_encountered_returns_403(): void
-    {
-        $user = User::factory()->create();
-        $stranger = User::factory()->create();
-
-        $response = $this->actingAs($user)->postJson("/users/{$stranger->id}/report", [
-            'reason' => 'underage',
-        ]);
-
-        $response->assertForbidden()->assertJson(['message' => __('safety.cannot_report_unknown_user')]);
-        $this->assertDatabaseCount('user_reports', 0);
-        $this->assertNull($stranger->fresh()->restricted_at);
-    }
-
     public function test_reports_stop_with_429_after_the_hourly_limit(): void
     {
         $user = User::factory()->create();
         $target = User::factory()->create();
 
         for ($report = 0; $report < 10; $report++) {
-            $this->actingAs($user)->postJson("/users/{$target->id}/report", ['reason' => 'spam'])->assertForbidden();
+            $this->actingAs($user)->postJson("/users/{$target->id}/report", ['reason' => 'spam'])->assertOk();
         }
 
         $this->actingAs($user)->postJson("/users/{$target->id}/report", ['reason' => 'spam'])->assertTooManyRequests();

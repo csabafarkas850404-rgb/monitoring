@@ -472,7 +472,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     protected static function booted(): void
     {
         // A név- és a felfüggesztés-cache-t a memón át olvassuk (lásd
-        // suspendedAmong(), MatchesService::cachedUserNames()), ezért a
+        // suspendedAmong(), nameCacheKey()), ezért a
         // törlésük is azon megy, különben a kérés további része a memóból a
         // régi értéket látná.
         static::saved(function ($user) {
@@ -530,7 +530,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * A user nevének cache-kulcsa - lásd MatchesService::cachedUserNames().
+     * A user nevének cache-kulcsa.
      * Hosszú (NAME_CACHE_TTL_SECONDS) TTL-lel biztonságosan cache-elhető,
      * mert a fenti booted() saved()/deleted() hookjai minden mezőváltozásra
      * (így az AccountController-en át történő névmódosításra is) törlik.
@@ -561,8 +561,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      * lekérdezés), nem minden alkalommal DB-ből. A jelző a mentéskor törlődik
      * (lásd booted()), ezért a felfüggesztés/feloldás azonnal érvényesül - de
      * csak modell-példányon keresztüli mentésnél (lásd findCached() docblockja).
-     * A memón át olvas, így egy előre, csoportosan betöltött kulcs (lásd
-     * MatchesService::prefetchMatchedUserCaches()) nem jár újabb Redis-körrel.
+     * A memón át olvas, így egy előre, csoportosan betöltött kulcs nem jár újabb Redis-körrel.
      *
      * @param  Collection<int, int>  $userIds
      * @return Collection<int, int>

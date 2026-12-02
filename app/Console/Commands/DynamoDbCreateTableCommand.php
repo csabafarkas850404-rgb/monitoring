@@ -21,7 +21,7 @@ abstract class DynamoDbCreateTableCommand extends Command
 {
     /**
      * A létrehozandó tábla neve - jellemzően a megfelelő Dynamo modell
-     * getTable()-je, pl. `return (new DynamoUserMatch)->getTable();`.
+     * getTable()-je, pl. `return (new DynamoUserNotification)->getTable();`.
      */
     abstract protected function tableName(): string;
 

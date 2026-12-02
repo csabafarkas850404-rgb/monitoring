@@ -5,13 +5,9 @@ namespace Tests;
 use App\Models\DynamoAuditLog;
 use App\Models\DynamoFcmToken;
 use App\Models\DynamoLegalAcceptance;
-use App\Models\DynamoMessage;
 use App\Models\DynamoPaymentRecord;
-use App\Models\DynamoUserLike;
-use App\Models\DynamoUserMatch;
 use App\Models\DynamoUserNotification;
 use App\Models\User;
-use App\Models\UserLocation;
 use App\Services\Sms\LogSmsSender;
 use App\Support\DynamoBatchDelete;
 use BaoPham\DynamoDb\DynamoDbModel;
@@ -22,7 +18,6 @@ use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Dusk\Browser;
@@ -75,8 +70,8 @@ abstract class DuskTestCase extends BaseTestCase
 
     /**
      * Ugyanaz az ok, mint a fenti Redis-ürítésnél: a DatabaseTruncation csak
-     * a MySQL-t üríti, a DynamoDB-ben (matchek, üzenetek, értesítések, ...)
-     * és a Postgres helyzet-táblában egy korábbi teszt adata a következő
+     * a MySQL-t üríti, a DynamoDB-ben (értesítések, ...)
+     * egy korábbi teszt adata a következő
      * teszt ugyanilyen (1-től újrainduló) ID-jű userjeinél jelenne meg. A
      * táblák Dusk alatt "_dusk" suffixet kapnak (lásd App\Models\Concerns\
      * UsesTestScopedTable) - ha egy tábla neve nem ilyen, a környezet rossz,
@@ -85,7 +80,7 @@ abstract class DuskTestCase extends BaseTestCase
     private function clearDuskScopedTables(): void
     {
         $dynamoModels = [
-            DynamoUserMatch::class, DynamoUserLike::class, DynamoMessage::class, DynamoUserNotification::class, DynamoFcmToken::class,
+            DynamoUserNotification::class, DynamoFcmToken::class,
             DynamoLegalAcceptance::class, DynamoAuditLog::class, DynamoPaymentRecord::class,
         ];
 
@@ -97,9 +92,6 @@ abstract class DuskTestCase extends BaseTestCase
             DynamoBatchDelete::models($modelClass::all());
         }
 
-        $locationsTable = (new UserLocation)->getTable();
-        $this->assertDuskScopedTable($locationsTable);
-        DB::connection('locations')->table($locationsTable)->truncate();
     }
 
     private function assertDuskScopedTable(string $table): void
@@ -167,25 +159,16 @@ abstract class DuskTestCase extends BaseTestCase
      *                                            alapértelmezett attribútumokat (lásd User::factory()->create()).
      */
     /**
-     * A jelszavas regisztráció utáni kötelező onboarding mindkét lépése (lásd
-     * App\Http\Controllers\OnboardingController): személyes adatok, majd egy
-     * illusztrált avatar kiválasztása - a "Tovább" gomb a kép elmentéséig
-     * inaktív. A böngésző az onboarding első lépésén kell, hogy álljon.
+     * A jelszavas regisztráció utáni kötelező onboarding (lásd
+     * App\Http\Controllers\OnboardingController): személyes adatok. A böngésző
+     * az onboarding oldalán kell, hogy álljon.
      */
-    protected function completeOnboarding(Browser $browser, string $name, string $gender = 'male', string $birthdate = '1990-05-15'): Browser
+    protected function completeOnboarding(Browser $browser, string $name, string $birthdate = '1990-05-15'): Browser
     {
         $browser->waitForLocation('/onboarding/details')
             ->type('name', $name)
             ->tap(fn (Browser $browser) => $this->fillDate($browser, 'birthdate', $birthdate))
-            ->radio('gender', $gender)
-            ->press(__('onboarding.details_submit'))
-            ->waitForLocation('/onboarding/avatar')
-            ->waitFor('.avatar-illustrated-set:not(.d-none) [data-illustrated-avatar]')
-            ->click('.avatar-illustrated-set:not(.d-none) [data-illustrated-avatar]')
-            ->waitUntilEnabled('[data-save-illustrated]')
-            ->click('[data-save-illustrated]')
-            ->waitUsing(5, 100, fn () => (bool) $browser->script("return ! document.querySelector('[data-enable-on-avatar]').classList.contains('disabled');")[0], 'A Tovább gomb a kép elmentése után sem lett aktív.')
-            ->click('[data-enable-on-avatar]');
+            ->press(__('onboarding.details_submit'));
 
         return $browser;
     }

@@ -88,7 +88,7 @@ return [
         ],
 
         'daily_stats' => [
-            'what' => 'At the top, a summary for a freely chosen period (last X minutes/hours/days/weeks/months/years, a from-to date range, or one SPECIFIC day) - registrations, logins, payments by currency, matches, account deletions - the "Specific day" tab additionally shows a payment-status breakdown, new subscriptions, and refunds. Below it, the list of daily snapshots saved into the daily_stats table on a schedule, newest first.',
+            'what' => 'At the top, a summary for a freely chosen period (last X minutes/hours/days/weeks/months/years, a from-to date range, or one SPECIFIC day) - registrations, logins, payments by currency, account deletions - the "Specific day" tab additionally shows a payment-status breakdown, new subscriptions, and refunds. Below it, the list of daily snapshots saved into the daily_stats table on a schedule, newest first.',
             'how' => 'Pick the relevant tab ("Last...", "From-to date", or "Specific day"), enter the period/date, and press View - each tab has a short note explaining whether it computes live or reads from the archive below. The list below refreshes itself automatically every day via the scheduled stats:collect-daily command (08:15, for the previous day) - it cannot be manually re-run or filtered here.',
             'when' => 'For reviewing trends (e.g. how registrations or payments developed over minutes/hours/weeks/months), OR for a detailed breakdown of a SPECIFIC day (payment statuses, refunds, subscriptions) - use the "Specific day" tab for that. IMPORTANT: the login count\'s source (the DynamoDB audit log) has a 30-day TTL - for a date older than 30 days the login count will falsely show 0.',
         ],
@@ -168,7 +168,7 @@ return [
         'dynamodb_log' => [
             'what' => 'Modeled after the SQL/cache logs: logs the DynamoDB operations (Query, Scan, PutItem, UpdateItem, DeleteItem, GetItem, etc.) executed per request - with table name, parameters and duration. Only requests that actually ran at least one DynamoDB operation show up in the list.',
             'how' => 'Use the "Open" button on a row to see every DynamoDB operation for that request, along with its parameters and (if any) error message.',
-            'when' => 'While debugging a DynamoDB-related error or slowdown (messages, matches, FCM tokens, legal acceptances, the audit log, and payment records are all stored in DynamoDB). Note: logging is only active in non-production (dev/staging) environments.',
+            'when' => 'While debugging a DynamoDB-related error or slowdown (FCM tokens, legal acceptances, the audit log, and payment records are all stored in DynamoDB). Note: logging is only active in non-production (dev/staging) environments.',
         ],
 
         'external_api_log' => [
@@ -202,8 +202,8 @@ return [
         ],
 
         'notifications' => [
-            'what' => 'Sends a live notification to one user or to everyone - delivered instantly through the booker-node real-time layer if the recipient is currently connected (on the chat page), otherwise via web push (if they granted permission) and always visible on the recipient\'s own "My notifications" page (persistent history, with read tracking).',
-            'how' => 'For one user: look them up by email or ID, fill in the title/text and an optional link (e.g. "/chat"), and send. For everyone: use the separate (red-bordered) form below - this is processed per user in the background and can take a while for a large user base.',
+            'what' => 'Sends a live notification to one user or to everyone - delivered via web push (if they granted permission) and always visible on the recipient\'s own "My notifications" page (persistent history, with read tracking).',
+            'how' => 'For one user: look them up by email or ID, fill in the title/text and an optional link (e.g. "/subscription"), and send. For everyone: use the separate (red-bordered) form below - this is processed per user in the background and can take a while for a large user base.',
             'when' => 'System announcements, maintenance notices, promotions, or one-off support messages. Use "send to everyone" carefully - it cannot be undone.',
         ],
 
@@ -246,7 +246,7 @@ return [
 
     'dashboard' => [
         'audit_logs_desc' => 'Search an entity\'s audit history by type and ID.',
-        'daily_stats_desc' => 'A summary for one day or a freely chosen period (registrations, logins, payments, matches), plus the list of daily-saved snapshots for trends.',
+        'daily_stats_desc' => 'A summary for one day or a freely chosen period (registrations, logins, payments), plus the list of daily-saved snapshots for trends.',
         'compliance_desc' => 'Manage legal regions, countries, and documents (terms, privacy policy).',
         'support_tickets_desc' => 'Reply to support tickets submitted by users (logged in or as a guest).',
         'faq_desc' => 'Edit the public FAQ page and the support form\'s "try this first" list.',
@@ -264,7 +264,7 @@ return [
         'expirations_desc' => 'Everything that expires (certificates, domains, API keys, contracts) - with email reminders.',
         'ai_usage_desc' => 'Monthly Claude token consumption of the AI features, broken down per feature, against the monthly budget.',
         'aws_monitoring_desc' => 'Live AWS metrics, per-server-type operations runbook and AI advisor.',
-        'notifications_desc' => 'Send a live notification to one user or everyone (via booker-node).',
+        'notifications_desc' => 'Send a notification to one user or everyone (push + bell).',
         'users_desc' => 'Look up a user, view their data, and delete, activate, or impersonate their account.',
         'open' => 'Open',
         'groups_title' => 'Function groups',
@@ -302,10 +302,6 @@ return [
         'title' => 'New registrations over the last 14 days',
         'revenue_title' => 'Revenue over the last 14 days (:currency)',
         'reports_title' => 'New reports over the last 14 days',
-        'gender_title' => 'Gender distribution',
-        'gender_male' => 'Male',
-        'gender_female' => 'Female',
-        'gender_unset' => 'Not set yet',
         'no_data' => 'No data yet.',
     ],
 
@@ -343,8 +339,6 @@ return [
         'report_title' => 'Report details',
         'description_title' => 'Description',
         'no_description' => 'No description provided.',
-        'evidence_title' => 'Conversation history at the time of the report',
-        'no_evidence' => 'No conversation history was captured.',
         'prior_reports' => 'This user has been reported :count time(s) before.',
 
         'resolution_note_label' => 'Resolution note (this is also sent to the reporter/reported user)',
@@ -439,7 +433,6 @@ return [
             'subscription' => 'Subscription',
             'refund' => 'Refund',
             'user_region' => 'User region',
-            'match' => 'Match',
             'support_ticket' => 'Support ticket',
             'support_ticket_reply' => 'Support ticket reply',
             'legal_document_country' => 'Legal document (country text)',
@@ -626,7 +619,6 @@ return [
         'new_registrations' => 'Registrations',
         'logins' => 'Logins',
         'unique_users' => ':count unique',
-        'matches_count' => 'Matches',
         'account_deletions' => 'Account deletions',
         'payments' => 'Payments by currency',
         'payment_count' => ':count payment(s), :users unique user(s)',
@@ -896,8 +888,8 @@ return [
         'send_to_user_title' => 'Send notification - :name',
         'title_label' => 'Title',
         'body_label' => 'Body',
-        'url_label' => 'Link (optional, e.g. /chat)',
-        'url_invalid' => 'The link must be an in-app path (e.g. /chat) or an https:// URL.',
+        'url_label' => 'Link (optional, e.g. /subscription)',
+        'url_invalid' => 'The link must be an in-app path (e.g. /subscription) or an https:// URL.',
         'duplicate_broadcast' => 'This exact message was already sent to everyone in the last 10 minutes, so it was not sent again.',
         'send_to_user_button' => 'Send to this user',
         'send_to_all_title' => 'Send to EVERYONE',
@@ -928,8 +920,7 @@ return [
         'create_name_label' => 'Name',
         'create_email_label' => 'Email',
         'create_country_label' => 'Country',
-        'create_profile_checkbox' => 'Also create a profile (by providing gender and date of birth)',
-        'create_gender_label' => 'Gender',
+        'create_profile_checkbox' => 'Also create a profile (by providing the date of birth)',
         'create_birthdate_label' => 'Date of birth',
         'create_button' => 'Create and send password reset link',
         'created' => 'The user has been created and a password reset email has been sent to them.',
@@ -952,7 +943,6 @@ return [
         'none' => 'none',
 
         'profile_title' => 'Profile',
-        'profile_gender' => 'Gender',
         'profile_birthdate' => 'Birthdate',
         'profile_none' => 'This user has not filled in a profile yet.',
 
@@ -1016,7 +1006,7 @@ return [
         'list_dynamodb' => 'DynamoDB (Local): every table is deleted and re-created empty.',
         'list_redis' => 'Redis and cache: completely flushed (sessions, cache, queue).',
         'list_admin' => 'Re-seeded: the initial Superadmin (:email) is created again.',
-        'list_kept' => 'NOT deleted: the FAQ content (seeded by FaqSeeder if empty), the Postgres city list (locations), uploaded files, .env and the code.',
+        'list_kept' => 'NOT deleted: the FAQ content (seeded by FaqSeeder if empty), uploaded files, .env and the code.',
         'confirm' => 'Are you sure you want to delete ALL data from the local environment?',
         'legal_legend' => 'Legal base data (regions, countries, documents)',
         'legal_keep_label' => 'Keep: restore the contents from before the wipe',
@@ -1162,7 +1152,7 @@ return [
         'search_placeholder' => 'ID or deleted-ID@deleted.local',
         'search_button' => 'Check',
         'not_found' => 'No such user. After deletion the email address is anonymized, so search by ID.',
-        'background_note' => 'Deleting the DynamoDB data (matches, notifications, push tokens) runs in a background job: right after the deletion it may still show up, so refresh the page in a few seconds. The audit log (redacted by RedactUserAuditTrailJob), the abuse-signal hashes and the data stored at Stripe are not checked.',
+        'background_note' => 'Deleting the DynamoDB data (notifications, push tokens) runs in a background job: right after the deletion it may still show up, so refresh the page in a few seconds. The audit log (redacted by RedactUserAuditTrailJob), the abuse-signal hashes and the data stored at Stripe are not checked.',
         'link_from_users' => 'Deleted account check',
         'summary_ok' => 'All good: nothing is left that should have been deleted.',
         'summary_problems' => 'Data that should have been deleted is left in :count stores.',
@@ -1197,9 +1187,6 @@ return [
             'error_subscriptions' => 'Error notification subscriptions',
             'account_exports' => 'Data export (status row and S3 file)',
             'abuse_signals' => 'Abuse signals (card/phone, tied to a live account)',
-            'locations' => 'Stored GPS position',
-            'matches' => 'Matches',
-            'likes' => 'Likes given',
             'notifications' => 'Notifications',
             'fcm_tokens' => 'Push tokens',
             'reports' => 'Reports (as reporter or reported)',

@@ -8,10 +8,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A user csomagja CSAK OLVASHATÓ nézetben (GET /api/v1/subscription): aktuális
- * csomag, állapot, a keretek és a megújulás / megszűnés dátuma. Az appban nincs
+ * csomag, állapot és a megújulás / megszűnés dátuma. Az appban nincs
  * fizetés, ezért ár, checkout, számlázási portál vagy vásárlási link NINCS a
- * válaszban (lásd App\Services\SubscriptionOverviewService). Az 'event_invites'
- * null, ha az esemény-meghívó csomagok ki vannak kapcsolva.
+ * válaszban (lásd App\Services\SubscriptionOverviewService).
  *
  * @property array<string, mixed> $resource
  */

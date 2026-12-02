@@ -4,8 +4,7 @@ namespace Tests\Unit;
 
 use App\Console\Commands\DynamoDbCreateTables;
 use App\Models\DynamoExternalApiLog;
-use App\Models\DynamoMessage;
-use App\Models\UserLocation;
+use App\Models\DynamoUserNotification;
 use App\Support\DynamoDbTableProtection;
 use Tests\TestCase;
 
@@ -19,14 +18,14 @@ class DynamoTablePrefixTest extends TestCase
     {
         config(['dynamodb.table_prefix' => '']);
 
-        $this->assertSame('messages_test', (new DynamoMessage)->getTable());
+        $this->assertSame('notifications_test', (new DynamoUserNotification)->getTable());
     }
 
     public function test_the_prefix_comes_before_the_name_and_the_test_suffix(): void
     {
         config(['dynamodb.table_prefix' => 'development_']);
 
-        $this->assertSame('development_messages_test', (new DynamoMessage)->getTable());
+        $this->assertSame('development_notifications_test', (new DynamoUserNotification)->getTable());
         $this->assertSame('development_external_api_logs_test', (new DynamoExternalApiLog)->getTable());
     }
 
@@ -42,18 +41,11 @@ class DynamoTablePrefixTest extends TestCase
     public function test_a_model_rehydrated_with_the_resolved_name_is_not_prefixed_twice(): void
     {
         config(['dynamodb.table_prefix' => 'development_']);
-        $message = new DynamoMessage;
+        $notification = new DynamoUserNotification;
 
-        $message->setTable($message->getTable());
+        $notification->setTable($notification->getTable());
 
-        $this->assertSame('development_messages_test', $message->getTable());
-    }
-
-    public function test_the_postgres_locations_table_is_not_prefixed(): void
-    {
-        config(['dynamodb.table_prefix' => 'development_']);
-
-        $this->assertSame('user_locations_test', (new UserLocation)->getTable());
+        $this->assertSame('development_notifications_test', $notification->getTable());
     }
 
     public function test_the_create_tables_command_covers_every_protected_table(): void

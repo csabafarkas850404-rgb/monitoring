@@ -13,10 +13,7 @@ use App\Models\LegalRegion;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\UserBlock;
-use App\Models\UserLocation;
-use App\Services\UserLocationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +21,7 @@ use Tests\Concerns\IssuesApiTokens;
 use Tests\TestCase;
 
 /**
- * GET /api/v1/account, POST|GET /account/export (+ /download), PATCH /account/location-sharing,
+ * GET /api/v1/account, POST|GET /account/export (+ /download),
  * POST|DELETE /account/marketing-consent: a webes AccountController megfelelői.
  */
 class AccountSettingsControllerTest extends TestCase
@@ -66,7 +63,6 @@ class AccountSettingsControllerTest extends TestCase
         $this->postJson('/api/v1/account/export')->assertUnauthorized();
         $this->getJson('/api/v1/account/export')->assertUnauthorized();
         $this->getJson('/api/v1/account/export/download')->assertUnauthorized();
-        $this->patchJson('/api/v1/account/location-sharing', ['enabled' => false])->assertUnauthorized();
         $this->postJson('/api/v1/account/marketing-consent')->assertUnauthorized();
         $this->deleteJson('/api/v1/account/marketing-consent')->assertUnauthorized();
     }
@@ -185,30 +181,6 @@ class AccountSettingsControllerTest extends TestCase
         }
 
         $this->postJson('/api/v1/account/export', [], $this->bearer($user))->assertTooManyRequests();
-    }
-
-    public function test_turning_location_sharing_off_deletes_the_stored_position(): void
-    {
-        Artisan::call('locations:create-table');
-        $user = $this->euUser();
-        app(UserLocationService::class)->recordLocation($user, 47.4979, 19.0402);
-        $this->assertTrue(UserLocation::where('user_id', $user->id)->exists());
-
-        $this->patchJson('/api/v1/account/location-sharing', ['enabled' => true], $this->bearer($user))
-            ->assertOk()->assertJsonPath('data.enabled', true);
-        $this->assertTrue(UserLocation::where('user_id', $user->id)->exists());
-
-        $this->patchJson('/api/v1/account/location-sharing', ['enabled' => false], $this->bearer($user))
-            ->assertOk()->assertJsonPath('data.enabled', false);
-        $this->assertFalse(UserLocation::where('user_id', $user->id)->exists());
-
-        UserLocation::query()->delete();
-    }
-
-    public function test_the_location_sharing_flag_is_required(): void
-    {
-        $this->patchJson('/api/v1/account/location-sharing', [], $this->bearer($this->euUser()))
-            ->assertUnprocessable()->assertJsonValidationErrors('enabled');
     }
 
     public function test_the_marketing_consent_can_be_granted_and_withdrawn(): void
