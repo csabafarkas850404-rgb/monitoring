@@ -1,0 +1,19 @@
+@use 'variables';
+@use 'surfaces';
+@use 'tokens';
+
+@import url('https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap');
+
+// A publikált jogi dokumentumok (ÁSZF, adatkezelési nyilatkozat) önálló
+// stíluslapja - lásd legal-compliance/template.blade.php és
+// App\Services\LegalDocumentPublisher. Szándékosan NEM az app.scss: a
+// statikus S3-as HTML-nek nincs navbarja/footere és JS-e, csak az oldal
+// alapfelülete (Bootstrap a projekt beállításaival + _surfaces.scss) kell.
+// A publisher ennek a lefordított tartalmát tölti fel az S3-ra.
+
+// Olvashatóbb sorhossz a hosszú jogi szövegnek - a Bootstrap törésponton-
+// kénti .container max-width-jeit (lásd _variables.scss) itt egy fix
+// felső korlát váltja (ez a stíluslap csak a publikált dokumentumokra hat).
+.container {
+    max-width: 1080px;
+}

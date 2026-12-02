@@ -1,0 +1,26 @@
+.git
+.github
+.idea
+.vscode
+.agents
+node_modules
+vendor
+auth.json
+.env
+.env.*
+!.env.example
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/sql-cache-admin-log
+docker/mysql/data
+docker/mysql/replica-data
+docker/dynamodb/data
+docker/certs
+tests
+.phpunit.result.cache
+# A helyi fejlesztői gépen generált Laravel cache-ek (packages.php a dev
+# csomagok providereivel, services.php) ne kerüljenek az image-be - az
+# éles image-ben a start.sh építi újra őket a no-dev vendorból.
+bootstrap/cache/*.php

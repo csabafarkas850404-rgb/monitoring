@@ -1,0 +1,145 @@
+@use 'tokens';
+
+// "Matches" aloldal (resources/views/matches/index.blade.php) stílusai.
+// A Bootstrap-ra épül (app.scss már betölti), itt csak a matches-specifikus
+// layout/komponens stílusok vannak - ugyanazok a színek/méretek, mint a
+// chat.scss avatar-mintázatában.
+
+$matches-avatar-size: tokens.$matches-avatar-size;
+$matches-border: tokens.$border-hairline;
+$matches-new: tokens.$accent-blue;
+
+// Mobilon (és minden nagyobb nézetben egészen 1200px-ig) 2, teljes
+// képernyőn (>= 1200px) 4 kártya egymás mellett.
+.matches-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+
+    @media (min-width: 1200px) {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+// Az üres állapot (empty-state) a teljes rácsot átfogja.
+.matches-empty {
+    grid-column: 1 / -1;
+}
+
+.match-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    border: 1px solid $matches-border;
+    border-radius: tokens.$radius-75;
+    background-image: linear-gradient(135deg, tokens.$color-white 0%, tokens.$color-white 70%, tokens.$card-corner-color 100%);
+    transition: box-shadow tokens.$transition-fast ease, transform tokens.$transition-fast ease;
+    box-shadow: tokens.$card-shadow;
+
+    // Lásd discover.scss .discover-card ugyanezen breakpontját - 360px
+    // alatt (pl. 320px-es nézet) szűkebb paddinggel biztosítjuk, hogy a 2
+    // oszlopos rács ne csorduljon túl.
+    @media (max-width: 359.98px) {
+        padding: 1rem 0.5rem;
+    }
+
+    &:hover {
+        box-shadow: 0 0.5rem 1rem rgba(tokens.$color-black, 0.08);
+        transform: translateY(-2px);
+    }
+
+    &--new {
+        border-color: $matches-new;
+        box-shadow: 0 0 0 1px $matches-new;
+    }
+}
+
+[data-bs-theme="dark"] .match-card {
+    background-image: linear-gradient(135deg, var(--bs-card-bg) 0%, var(--bs-card-bg) 70%, tokens.$card-corner-color-dark 100%);
+    box-shadow: tokens.$card-shadow-dark;
+}
+
+.match-card__badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: tokens.$radius-pill;
+    background: $matches-new;
+    color: tokens.$color-white;
+    font-size: tokens.$font-size-70;
+    font-weight: 600;
+}
+
+.match-card__menu {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+}
+
+.match-card__menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    border-radius: tokens.$radius-circle;
+    background: transparent;
+    color: tokens.$muted-gray;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: tokens.$neutral-100;
+        color: tokens.$neutral-700;
+    }
+}
+
+.match-card__avatar {
+    width: $matches-avatar-size;
+    height: $matches-avatar-size;
+    border-radius: tokens.$radius-circle;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: tokens.$font-size-200;
+    font-weight: 600;
+    color: tokens.$color-white;
+    flex-shrink: 0;
+    text-decoration: none;
+
+    @media (max-width: 359.98px) {
+        width: 76px;
+        height: 76px;
+        font-size: tokens.$font-size-150;
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.match-card__name {
+    font-weight: 600;
+    text-align: center;
+    color: tokens.$gray-900;
+    text-decoration: none;
+
+    &:hover {
+        color: $matches-new;
+        text-decoration: underline;
+    }
+}
+
+.match-card__meta {
+    font-size: tokens.$font-size-80;
+    color: tokens.$muted-gray;
+    text-align: center;
+}

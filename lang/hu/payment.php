@@ -1,0 +1,97 @@
+<?php
+
+return [
+
+    'title' => 'Fizetés',
+    'success_title' => 'Sikeres fizetés',
+    'failed_title' => 'Sikertelen fizetés',
+    'history_title' => 'Fizetési előzmények',
+    'choose_method' => 'Válaszd ki a fizetési módot:',
+    'one_time_payment' => 'Egyszeri fizetés',
+    'subscription' => 'Előfizetés',
+    'current_plan' => 'Jelenlegi csomagod:',
+    'current_plan_badge' => '(jelenlegi csomagod)',
+    'recommended_badge' => 'Ajánlott',
+    'free_label' => 'Ingyenes',
+    'back_to_payment' => 'Csomagok megtekintése',
+    'no_payments' => 'Még nincs egyetlen fizetési eseményed sem.',
+    'success_message' => 'Köszönjük! A fizetésed feldolgozása folyamatban van, az állapotot hamarosan automatikusan frissítjük.',
+    'processing_message' => 'A fizetésed feldolgozása folyamatban van...',
+    'processed_message' => 'A fizetésed feldolgozása befejeződött, jelenlegi állapota:',
+    'still_processing_message' => 'A fizetésed feldolgozása a vártnál tovább tart. Ez általában néhány másodpercen belül lezajlik - ha ez az üzenet sokáig látszik, ellenőrizd a fizetési előzményeidet, vagy próbáld frissíteni az oldalt.',
+    'status_not_found' => 'A fizetési rekord nem található.',
+
+    'details' => [
+        'title' => 'Tranzakció adatai',
+        'transaction_id' => 'Tranzakcióazonosító',
+        'subscription_id' => 'Előfizetés-azonosító',
+        'checkout_session_id' => 'Fizetési munkamenet azonosítója',
+        'customer_id' => 'Stripe ügyfél-azonosító',
+    ],
+    'back' => 'Vissza',
+    'back_to_history' => 'Vissza az előzményekhez',
+    'select_plan_button' => 'Csomag kiválasztása',
+    'checkout' => [
+        'title' => 'Fizetés indítása',
+        'pick_plan_hint' => 'Válassz egy csomagot fent, utána itt indíthatod a fizetést.',
+        'selected_plan' => 'Kiválasztott csomag',
+        'consent_checkbox' => 'Kérem, hogy a szolgáltatás a :days napos elállási határidő lejárta előtt megkezdődjön. Tudomásul veszem, hogy elállás esetén az addig teljesített szolgáltatás után arányos díj kerülhet felszámításra.',
+        'consent_required' => 'A fizetés indításához jelöld be, hogy kéred a szolgáltatás azonnali megkezdését.',
+        'start_button' => 'Fizetés indítása',
+    ],
+    'manage_subscription_link' => 'Előfizetésem kezelése →',
+    'subscription_billing_note' => 'A kiválasztott csomag havonta, automatikusan megújul, egészen a lemondásig. Magasabb csomagra váltáskor csak a két csomag közti, időarányos díjkülönbözetet számítjuk fel azonnal - nem a teljes új árat.',
+    'downgrade_hint' => 'Alacsonyabb vagy azonos csomagra csak úgy tudsz váltani, ha előbb lemondod a jelenlegi előfizetésed.',
+    'dummy_product_name' => 'Dummy egyszeri fizetés',
+    'checkout_failed' => 'Nem sikerült elindítani a fizetést. Próbáld újra később.',
+    'checkout_failed_unexpected' => 'Váratlan hiba történt a fizetés indításakor.',
+    'plan_not_configured' => 'Ez az előfizetési csomag jelenleg nincs beállítva.',
+    'downgrade_not_allowed' => 'Kisebb vagy azonos csomagra nem lehet váltani. Ha váltani szeretnél, előbb mondd le a jelenlegi előfizetésed.',
+    'plan_already_active' => 'Már a(z) :plan csomagon vagy.',
+    'checkout_processing' => 'A korábban elindított fizetésed feldolgozása folyamatban van. Néhány perc múlva frissítsd az oldalt.',
+    'plan_change_failed' => 'Nem sikerült a csomagváltás. Próbáld újra később.',
+    'plan_change_payment_failed' => 'A csomagváltás díját nem sikerült levonni, ezért a csomagod nem változott. Ellenőrizd a fizetési módodat az Előfizetéseim oldalon, majd próbáld újra.',
+    'plan_change_success' => 'Sikeresen átváltottál a(z) :plan csomagra - a Stripe csak a két csomag közti időarányos különbözetet vonta le.',
+    'subscription_start_failed' => 'Nem sikerült elindítani az előfizetést. Próbáld újra később.',
+    'subscription_start_failed_unexpected' => 'Váratlan hiba történt az előfizetés indításakor.',
+    'history_load_failed' => 'A fizetési előzmények betöltése jelenleg nem sikerült. Próbáld újra később.',
+    'checkout_cancelled' => 'A fizetést megszakítottad.',
+    'invoice_item_subscription' => 'Előfizetés',
+
+    'per_month' => 'hó',
+
+    'plans' => [
+        'like_limit' => ':count lájk havonta',
+        'like_limit_unlimited' => 'Korlátlan lájk',
+    ],
+
+    'event_invites' => [
+        'title' => 'Esemény-meghívások',
+        'intro' => 'QR-kód alapján hívhatsz meg másokat egy eseményre - a lenti keret mindkét irányban érvényes: azt is korlátozza, hány embert hívhatsz meg, és azt is, hány eseményre hívhatnak meg téged.',
+        'invite_limit' => ':count meghívás havonta',
+        'invite_limit_unlimited' => 'Korlátlan meghívás havonta',
+        'daily_invite_limit' => 'max. :count naponta',
+        'usage_sent' => 'Küldött: :today ma / :month ebben a hónapban',
+        'usage_received' => 'Kapott: :today ma / :month ebben a hónapban',
+    ],
+
+    'type_labels' => [
+        'one_time' => 'Egyszeri fizetés',
+        'subscription' => 'Előfizetés indítása',
+        'subscription_renewal' => 'Előfizetés megújítása',
+        'subscription_change' => 'Csomagváltás',
+        'subscription_refund' => 'Előfizetés visszatérítése',
+        'refund' => 'Visszatérítés',
+        'dispute' => 'Bankkártya-vitatás',
+    ],
+
+    'status_labels' => [
+        'pending' => 'Folyamatban',
+        'succeeded' => 'Sikeres',
+        'failed' => 'Sikertelen',
+        'canceled' => 'Lemondva',
+        'refunded' => 'Visszatérítve',
+        'disputed' => 'Vitatott',
+    ],
+
+];

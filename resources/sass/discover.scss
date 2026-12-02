@@ -1,0 +1,438 @@
+@use 'tokens';
+
+// "Felfedezés" aloldal (resources/views/discover/index.blade.php) stílusai.
+// A Bootstrap-ra épül (app.scss már betölti) - a kártya-rács ugyanazt a
+// mintát követi, mint a matches.scss, csak a kártya maga (nem csak egy
+// avatar/név-link) az egész kattintható felület, mert ide kattintva
+// azonnal létrejön a match.
+
+$discover-border: tokens.$border-hairline;
+$discover-accent: tokens.$accent-pink;
+
+// Mobilon (és minden nagyobb nézetben egészen 1200px-ig) 2, teljes
+// képernyőn (>= 1200px) 4 kártya egymás mellett - lásd matches.scss
+// ugyanezt a mintát.
+.discover-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+
+    @media (min-width: 1200px) {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+// Az üres állapot (empty-state) a teljes rácsot átfogja.
+.discover-empty {
+    grid-column: 1 / -1;
+}
+
+// Álló "portré" kártya: az avatar kitölti a kártyát, alul sötétedő átmenet fölött
+// a név, jobb alul a mindig látható szív-gomb (érintőképernyőn nincs hover).
+.discover-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    border: 0;
+    border-radius: 1.1rem;
+    overflow: hidden;
+    background: tokens.$gray-200;
+    box-shadow: 0 0.25rem 0.75rem rgba(tokens.$gray-900, 0.12);
+    text-align: start;
+    cursor: pointer;
+    transition: box-shadow tokens.$transition-fast ease, transform tokens.$transition-fast ease;
+
+    // Név alatti sötétítés, hogy a fehér felirat bármilyen képen olvasható maradjon.
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 45% 0 0;
+        background: linear-gradient(to top, rgba(tokens.$gray-900, 0.78), rgba(tokens.$gray-900, 0));
+        pointer-events: none;
+    }
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        box-shadow: 0 0.75rem 1.5rem rgba(tokens.$gray-900, 0.22);
+        transform: translateY(-3px);
+
+        .discover-card__avatar img {
+            transform: scale(1.05);
+        }
+
+        .discover-card__hint {
+            background: $discover-accent;
+            color: tokens.$color-white;
+            transform: scale(1.08);
+        }
+    }
+
+    &:focus-visible {
+        outline: 3px solid $discover-accent;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+.discover-card__avatar {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 3.5rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: tokens.$color-white;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+}
+
+.discover-card__name {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: 0.9rem 4rem 0.9rem 1rem;
+    font-size: tokens.$font-size-110;
+    font-weight: 600;
+    line-height: 1.2;
+    color: tokens.$color-white;
+    text-shadow: 0 1px 2px rgba(tokens.$color-black, 0.35);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.discover-card__hint {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: tokens.$radius-circle;
+    background: rgba(tokens.$color-white, 0.95);
+    color: $discover-accent;
+    font-size: 1.1rem;
+    box-shadow: 0 0.15rem 0.5rem rgba(tokens.$color-black, 0.25);
+    transition: background tokens.$transition-fast ease, color tokens.$transition-fast ease, transform tokens.$transition-fast ease;
+}
+
+// A szűrő (kit keresel, kor, távolság) - a kártya a rács fölött. Összezárva
+// egy sorban a mentett beállítások "chip"-jei, kinyitva az űrlap.
+.discover-filter__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.discover-filter__title {
+    margin: 0;
+    font-size: tokens.$font-size-110;
+    font-weight: 600;
+    color: var(--bs-primary-text-emphasis);
+
+    .bi {
+        color: $discover-accent;
+    }
+}
+
+.discover-filter__chips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.discover-filter__chip {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid $discover-border;
+    border-radius: 50rem;
+    background: rgba(var(--bs-primary-rgb), 0.06);
+    font-size: tokens.$font-size-85;
+    white-space: nowrap;
+
+    .bi {
+        color: $discover-accent;
+    }
+}
+
+// A "Szűrő" cím egyben a nyitó/záró gomb: gombkinézet nélkül, a chevron jelzi az állapotát.
+.discover-filter__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--bs-link-color);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 4px;
+        border-radius: 0.25rem;
+    }
+}
+
+.discover-filter__chevron {
+    font-size: 0.8em;
+    transition: transform tokens.$transition-fast ease;
+
+    [aria-expanded='true'] > & {
+        transform: rotate(180deg);
+    }
+}
+
+// A kártya felülete (háttér, színátmenet, árnyék) a ::before-on van, hogy összezáráskor
+// átlátszóvá TUDJON halványulni (a háttérkép és az árnyék közvetlenül nem animálható).
+// A dupla osztály a globális .card / [data-bs-theme] .card szabályokat írja felül.
+.card.discover-filter.discover-filter {
+    background: transparent;
+    box-shadow: none;
+    isolation: isolate;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-color: var(--bs-card-bg);
+        background-image: linear-gradient(135deg, tokens.$color-white 0%, tokens.$color-white 70%, tokens.$card-corner-color 100%);
+        box-shadow: tokens.$card-shadow;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+    }
+
+    .card-body {
+        transition: padding 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+}
+
+[data-bs-theme='dark'] .card.discover-filter.discover-filter::before {
+    background-image: linear-gradient(135deg, var(--bs-card-bg) 0%, var(--bs-card-bg) 70%, tokens.$card-corner-color-dark 100%);
+    box-shadow: tokens.$card-shadow-dark;
+}
+
+// Összezárva a kártya nem kiemelt felület: átlátszó háttér, nincs árnyék, és a tartalma a rács szélével
+// egy vonalban indul.
+.card.discover-filter.discover-filter--collapsed {
+    &::before {
+        opacity: 0;
+    }
+
+    .card-body {
+        padding-inline: 0;
+    }
+}
+
+// Az űrlap magassága a grid-sor 1fr↔0fr váltásával animálódik (a `height: auto` nem animálható).
+// A belső réteg `overflow: hidden`, ezért kap egy kis kompenzált paddingot, hogy a csúszka
+// fogantyúja és a fókusz-gyűrű ne vágódjon le.
+.discover-filter__collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease 0.05s;
+}
+
+.discover-filter__collapse-inner {
+    min-height: 0;
+    padding: 0 0.5rem 0.5rem;
+    margin: 0 -0.5rem -0.5rem;
+    overflow: hidden;
+}
+
+.discover-filter--collapsed .discover-filter__collapse {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition-delay: 0s, 0s;
+}
+
+// A chipek zárt állapotban jelennek meg, nyitáskor elhalványulnak.
+.discover-filter__chips {
+    transition: opacity 0.25s ease;
+}
+
+.discover-filter:not(.discover-filter--collapsed) .discover-filter__chips {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card.discover-filter.discover-filter::before,
+    .card.discover-filter .card-body,
+    .discover-filter__collapse,
+    .discover-filter__chips,
+    .discover-filter__chevron {
+        transition: none;
+    }
+}
+
+.discover-filter__form {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid $discover-border;
+}
+
+.discover-filter__fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.25rem 2.5rem;
+}
+
+// A három mező egyenlő arányban kitölti a teljes szélességet, és csak akkor
+// törik új sorba, ha egy mező már nem fér el 15rem-nél szűkebben.
+.discover-filter__field {
+    flex: 1 1 15rem;
+    min-width: 0;
+}
+
+// A "kit keresel" szegmentált választó: keskeny nézetben a teljes szélességet
+// kitölti, a három gomb egyenlő részt kap.
+.discover-filter__segments {
+    display: flex;
+    width: 100%;
+
+    .btn {
+        flex: 1 1 0;
+    }
+}
+
+.discover-filter__distance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    .form-control {
+        flex: 0 1 7rem;
+        min-width: 4rem;
+        text-align: center;
+    }
+}
+
+// A kor: minimum mező, köztük a csúszka, maximum mező - egy sorban.
+.discover-filter__age {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .form-control {
+        flex: 0 0 4.5rem;
+        min-width: 0;
+        text-align: center;
+    }
+
+    .discover-filter__slider {
+        flex: 1 1 auto;
+        min-width: 4rem;
+    }
+}
+
+// A kor kétfogantyús csúszkája: két egymásra rétegzett range input, amiknek a
+// sávja átlátszó és nem fogad egérrel - csak a fogantyúk. A kiemelt sávot a
+// .discover-filter__slider-fill rajzolja (a discover.js állítja a szélét).
+.discover-filter__slider {
+    position: relative;
+    height: 1.5rem;
+
+    &::before,
+    .discover-filter__slider-fill {
+        content: '';
+        position: absolute;
+        top: 50%;
+        height: 0.25rem;
+        margin-top: -0.125rem;
+        border-radius: 50rem;
+    }
+
+    &::before {
+        inset-inline: 0;
+        background: var(--bs-secondary-bg);
+    }
+
+    .discover-filter__slider-fill {
+        background: $discover-accent;
+    }
+
+    input[type='range'] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        background: transparent;
+        pointer-events: none;
+        appearance: none;
+
+        &::-webkit-slider-runnable-track {
+            background: transparent;
+        }
+
+        &::-moz-range-track {
+            background: transparent;
+        }
+
+        &::-webkit-slider-thumb {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: $discover-accent;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            pointer-events: auto;
+            cursor: pointer;
+            appearance: none;
+        }
+
+        &::-moz-range-thumb {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: $discover-accent;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        &:focus-visible::-webkit-slider-thumb {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+
+        &:focus-visible::-moz-range-thumb {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+    }
+}

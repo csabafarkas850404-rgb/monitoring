@@ -1,0 +1,232 @@
+// A modal nézete a resources/views/components/cookie-consent-modal.blade.php
+// (App\View\Components\CookieConsentModal), a megjelenést pedig itt, a Bootstrap saját --bs-modal-* változóin és az
+// oldal tokenjein keresztül igazítjuk az oldal kártyáihoz (lásd _surfaces.scss
+// .card): lekerekített, szegély nélküli felület, a sarokban rózsás
+// átmenettel, a kategóriák külön "csempék", a gombok jobbra zárt sorban
+// (mobilon egymás alatt, a fő művelet felül).
+@use 'tokens';
+
+#cookieModal {
+    --bs-modal-width: 640px;
+    --bs-modal-border-width: 0;
+    --bs-modal-border-radius: 1.25rem;
+    --bs-modal-inner-border-radius: 1.25rem;
+    --bs-modal-padding: 1.5rem;
+    --bs-modal-header-padding: 1.5rem 1.5rem .5rem;
+    --bs-modal-header-border-width: 0;
+    --bs-modal-footer-border-width: 0;
+
+    .modal-content {
+        background-image: linear-gradient(135deg, var(--bs-modal-bg) 0%, var(--bs-modal-bg) 70%, tokens.$card-corner-color 100%);
+        box-shadow: 0 1.5rem 3.5rem -1rem rgba(tokens.$color-black, .35);
+    }
+
+    .modal-header {
+        align-items: center;
+        gap: .85rem;
+    }
+
+    .cookie-modal__icon {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 50%;
+        font-size: tokens.$font-size-130;
+        color: var(--bs-primary-text-emphasis);
+        background-color: rgba(var(--bs-primary-rgb), .14);
+    }
+
+    .modal-title {
+        flex: 1 1 auto;
+        margin: 0;
+        font-size: tokens.$font-size-130;
+        font-weight: 600;
+        color: var(--bs-primary-text-emphasis);
+    }
+
+    .modal-body {
+        padding-top: .75rem;
+        padding-bottom: .5rem;
+    }
+
+    .cookie-modal__intro {
+        margin-bottom: 1.25rem;
+        font-size: tokens.$font-size-90;
+        color: var(--bs-secondary-color);
+    }
+
+    .cookie-item {
+        margin-bottom: .75rem;
+        padding: .85rem 1.1rem;
+        border: 1px solid tokens.$divider-color;
+        border-radius: .85rem;
+        background-color: rgba(var(--bs-body-color-rgb), .02);
+        transition: border-color tokens.$transition-fast, background-color tokens.$transition-fast;
+
+        &:has(.form-check-input:checked:not(:disabled)) {
+            border-color: rgba(var(--bs-primary-rgb), .55);
+            background-color: rgba(var(--bs-primary-rgb), .05);
+        }
+
+        // A kapcsoló a cím mellett marad mobilon is (a Bootstrap oszlopai ott egymás alá törnének).
+        > .row:first-child {
+            flex-wrap: nowrap;
+            align-items: center;
+
+            > [class*='col-'] {
+                width: auto;
+                max-width: none;
+            }
+
+            > [class*='col-']:first-child {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            > .switch-container {
+                flex: 0 0 auto;
+            }
+        }
+
+        label {
+            font-size: tokens.$font-size-90;
+            font-weight: 600;
+            color: var(--bs-body-color);
+        }
+
+        .cookie-item__lock {
+            margin-right: .25rem;
+            font-size: .8em;
+            color: var(--bs-secondary-color);
+        }
+
+        .switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+
+            .form-switch {
+                min-height: 0;
+                margin: 0;
+                padding: 0;
+            }
+
+            .form-check-input {
+                float: none;
+                width: 2.6rem;
+                height: 1.4rem;
+                margin: 0;
+                cursor: pointer;
+
+                &:disabled {
+                    cursor: not-allowed;
+                    opacity: .6;
+                }
+            }
+        }
+
+        .description {
+            font-size: tokens.$font-size-85;
+            color: var(--bs-secondary-color);
+
+            .description__long {
+                font-size: tokens.$font-size-85;
+            }
+
+            .table {
+                margin-bottom: .25rem;
+                font-size: tokens.$font-size-80;
+
+                > :not(caption) > * > * {
+                    padding: .5rem .6rem;
+                    background-color: transparent;
+                }
+            }
+
+            .details-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: .3rem;
+                margin-top: .35rem;
+                font-size: tokens.$font-size-85;
+                text-decoration: none;
+                // A gombon .text-primary utility is van (!important), a világos
+                // háttéren gyenge kontrasztú nyers szín helyett a kalibrált tokent kapja.
+                color: var(--bs-primary-text-emphasis) !important;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+
+                .details-toggle-label--hide {
+                    display: none;
+                }
+
+                .details-toggle-chevron {
+                    font-size: .75em;
+                    transition: transform tokens.$transition-fast;
+                    transform: rotate(180deg);
+                }
+
+                &.collapsed .details-toggle-chevron {
+                    transform: none;
+                }
+
+                &:not(.collapsed) {
+                    .details-toggle-label--show {
+                        display: none;
+                    }
+
+                    .details-toggle-label--hide {
+                        display: inline;
+                    }
+                }
+            }
+        }
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+        gap: .5rem;
+        padding: .5rem var(--bs-modal-padding) var(--bs-modal-padding);
+
+        > * {
+            margin: 0;
+        }
+
+        .btn {
+            padding-inline: 1.25rem;
+            border-radius: 2rem;
+        }
+
+        @media (max-width: 575.98px) {
+            flex-direction: column-reverse;
+
+            .btn {
+                width: 100%;
+            }
+        }
+    }
+}
+
+[data-bs-theme="dark"] #cookieModal {
+    .modal-content {
+        background-image: linear-gradient(135deg, var(--bs-modal-bg) 0%, var(--bs-modal-bg) 70%, tokens.$card-corner-color-dark 100%);
+        box-shadow: 0 1.5rem 3.5rem -1rem rgba(tokens.$color-black, .7);
+    }
+
+    .cookie-item {
+        border-color: tokens.$divider-color-dark;
+        background-color: rgba(tokens.$color-white, .03);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #cookieModal .cookie-item,
+    #cookieModal .details-toggle-chevron {
+        transition: none;
+    }
+}

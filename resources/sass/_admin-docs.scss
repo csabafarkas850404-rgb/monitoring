@@ -1,0 +1,307 @@
+// Az /admin/docs oldalak stílusai (resources/views/admin/docs/*,
+// App\Support\DocHeadings által generált fejléc-horgonyok és almenü).
+
+@use 'tokens';
+
+.doc-nav {
+    @media (min-width: 992px) {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto;
+        padding-right: .25rem;
+    }
+}
+
+.doc-nav-section + .doc-nav-section {
+    margin-top: 1rem;
+}
+
+.doc-nav-title {
+    font-size: tokens.$font-size-75;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+    padding: 0 .5rem .25rem;
+}
+
+.doc-nav-link {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    padding: .3rem .5rem;
+    border-radius: var(--bs-border-radius);
+    color: var(--bs-body-color);
+    text-decoration: none;
+    font-size: tokens.$font-size-90;
+
+    &:hover {
+        background: var(--bs-tertiary-bg);
+    }
+
+    &.active {
+        background: var(--bs-primary-bg-subtle);
+        color: var(--bs-primary-text-emphasis);
+        font-weight: 600;
+    }
+}
+
+// Az admin oldalak részletes leírása (components/admin-guide.blade.php).
+.admin-guide-toggle {
+    width: 100%;
+    padding: .6rem 1rem;
+}
+
+// Al-oldal (pl. Telepítés/Frissítés → Production) a menüben behúzva.
+.doc-nav-child {
+    margin-left: 1rem;
+}
+
+// Az oldal tetején megjelenő kis tartalomjegyzék-doboz (lásd
+// resources/views/admin/docs/partials/toc.blade.php) - NEM a bal oldali
+// doc-nav-ben (az csak az oldalak közti navigáció), hanem a cikk fölött,
+// hogy minden al-oldalon jól látható legyen, böngészőtől kattintásra a
+// horgonyra ugorjon (natív href="#id", JS nélkül).
+.doc-toc {
+    border: 1px solid var(--bs-border-color);
+    border-left-width: 4px;
+    border-left-color: var(--bs-secondary);
+    border-radius: var(--bs-border-radius);
+    padding: .75rem 1rem;
+    background: var(--bs-tertiary-bg);
+    font-size: tokens.$font-size-85;
+
+    ul {
+        // Sok fejlécnél (pl. hosszú telepítési útmutatók) két hasábban
+        // kompaktabb, mint egy hosszú egyoszlopos lista.
+        @media (min-width: 576px) {
+            columns: 2;
+            column-gap: 1.5rem;
+        }
+    }
+
+    li {
+        break-inside: avoid;
+    }
+}
+
+.doc-toc-title {
+    font-size: tokens.$font-size-75;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+    margin-bottom: .4rem;
+}
+
+.doc-toc a {
+    display: block;
+    padding: .1rem 0;
+    color: var(--bs-body-color);
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.doc-toc-level-3 a {
+    padding-left: 1rem;
+    color: var(--bs-secondary-color);
+}
+
+.doc-content {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+    h2,
+    h3,
+    h4 {
+        scroll-margin-top: 1rem;
+    }
+
+    h2 {
+        font-size: tokens.$font-size-135;
+        margin: 2.25rem 0 1rem;
+        padding-bottom: .4rem;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    h3 {
+        font-size: tokens.$font-size-110;
+        margin: 1.75rem 0 .75rem;
+    }
+
+    h4 {
+        font-size: tokens.$font-size-100;
+        margin: 1.5rem 0 .6rem;
+    }
+
+    .doc-anchor {
+        margin-left: .4rem;
+        font-weight: 400;
+        text-decoration: none;
+        color: var(--bs-secondary-color);
+        opacity: 0;
+    }
+
+    .doc-heading:hover .doc-anchor,
+    .doc-anchor:focus {
+        opacity: 1;
+    }
+
+    code {
+        color: var(--bs-code-color);
+        font-size: tokens.$font-size-875em;
+    }
+
+    // Repó-fájlra / osztályra hivatkozó kód: nem kattintható, az útvonal a title-ben.
+    .doc-ref {
+        border-bottom: 1px dotted var(--bs-secondary-color);
+        cursor: help;
+    }
+
+    pre.doc-code {
+        background: var(--bs-tertiary-bg);
+        border: 1px solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+        padding: .75rem 1rem;
+        font-size: tokens.$font-size-85;
+        overflow-x: auto;
+
+        code {
+            color: inherit;
+            font-size: inherit;
+        }
+    }
+
+    // A globális .table stílus (_tables.scss) bőkezű cella-paddingjét a
+    // dokumentációs táblázatoknál (sok sor, sok szöveg) tömörebbre vesszük.
+    .table.doc-table {
+        font-size: tokens.$font-size-85;
+
+        thead th {
+            padding: .5rem .75rem;
+            color: var(--bs-body-color);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: .45rem .75rem;
+        }
+    }
+
+    blockquote.doc-note {
+        border-left: 4px solid var(--bs-warning);
+        background: var(--bs-warning-bg-subtle);
+        padding: .6rem 1rem;
+        border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0;
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    // Kérés-I/O oldal: a műveletek rövid magyarázata és a "vissza az összesítőhöz" link
+    .doc-op-note {
+        display: block;
+        margin: .1rem 0 .5rem;
+        padding-left: .6rem;
+        border-left: 2px solid var(--bs-border-color);
+        font-size: tokens.$font-size-80;
+        color: var(--bs-secondary-color);
+    }
+
+    .doc-back {
+        margin-left: .75rem;
+        font-size: tokens.$font-size-75;
+        font-weight: 400;
+        text-decoration: none;
+    }
+
+    .doc-group-nav {
+        columns: 2;
+        column-gap: 2rem;
+        font-size: tokens.$font-size-90;
+    }
+
+    // Közös, többször szereplő blokkok (resources/views/admin/docs/partials)
+    .doc-callout {
+        border: 1px solid var(--bs-border-color);
+        border-left-width: 4px;
+        border-radius: var(--bs-border-radius);
+        padding: .75rem 1rem;
+        margin: 1rem 0;
+        background: var(--bs-tertiary-bg);
+
+        &.doc-callout-warning {
+            border-left-color: var(--bs-warning);
+        }
+
+        &.doc-callout-info {
+            border-left-color: var(--bs-info);
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+}
+
+// "Ugrás a tetejére" gomb (lásd resources/views/admin/docs/show.blade.php,
+// resources/js/app.js initDocScrollTop()) - alapból áttűnéssel elrejtve,
+// a JS csak a .doc-scroll-top-visible osztályt kapcsolja görgetésre, a
+// tényleges megjelenést/eltűnést a transition végzi.
+.doc-scroll-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1030;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: none;
+    border-radius: tokens.$radius-circle;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: tokens.$font-size-110;
+    background: var(--bs-primary);
+    color: var(--bs-white);
+    box-shadow: var(--bs-box-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(.5rem);
+    transition: opacity tokens.$transition-fast ease, transform tokens.$transition-fast ease, visibility tokens.$transition-fast;
+
+    &:hover,
+    &:focus {
+        background: var(--bs-primary-text-emphasis);
+        color: var(--bs-white);
+    }
+
+    &.doc-scroll-top-visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// Ellenőrzőlisták (<li><input type="checkbox"> szöveg</li>): az első sor behúzása a jelölőnégyzet mellett
+// marad, a hosszú szöveg a jelölőnégyzet alá nem tör be (lógó behúzás).
+.doc-content li:has(> input[type="checkbox"]:first-child) {
+    position: relative;
+    list-style: none;
+    padding-inline-start: 1.7rem;
+
+    > input[type="checkbox"]:first-child {
+        position: absolute;
+        inset-inline-start: 0;
+        top: .35em;
+        margin: 0;
+    }
+}

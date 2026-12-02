@@ -1,0 +1,119 @@
+@use 'variables';
+@use 'tokens';
+
+$avatar-circle-size: tokens.$avatar-circle-size;
+
+.avatar-cropper-current {
+    display: flex;
+    justify-content: center;
+}
+
+.avatar-cropper-avatar-img,
+.avatar-cropper-placeholder {
+    width: 96px;
+    height: 96px;
+    border-radius: tokens.$radius-circle;
+    object-fit: cover;
+}
+
+.avatar-cropper-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: variables.$primary;
+    color: tokens.$color-white;
+    font-size: tokens.$font-size-200;
+    text-transform: uppercase;
+}
+
+.avatar-cropper-dropzone {
+    border: 2px dashed variables.$gray-400;
+    border-radius: variables.$border-radius;
+    padding: 2rem;
+    text-align: center;
+    color: variables.$gray-600;
+    cursor: pointer;
+    transition: border-color tokens.$transition-fast ease, background-color tokens.$transition-fast ease;
+
+    &:hover,
+    &:focus-visible {
+        border-color: variables.$primary;
+    }
+
+    &--active {
+        border-color: variables.$primary;
+        background-color: rgba(variables.$primary, .05);
+    }
+}
+
+.avatar-cropper-circle {
+    position: relative;
+    width: $avatar-circle-size;
+    height: $avatar-circle-size;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: tokens.$radius-circle;
+    background: variables.$gray-200;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        max-width: none;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+}
+
+.avatar-cropper-editor {
+    max-width: #{$avatar-circle-size + 40px};
+    margin: 0 auto;
+}
+
+// Férfiak/Nők tabok az illusztrált avatarok felett - kompaktabb, mint a
+// Bootstrap alap .nav-tabs, hogy a kártyában ne foglaljon sok helyet.
+.avatar-illustrated-tabs .nav-link {
+    padding: .25rem .75rem;
+    font-size: tokens.$font-size-875;
+}
+
+// A lista 4 avatarsornyi (+ az első csoportcím) magas, a többi görgetéssel
+// érhető el. Egy sor 56px (.avatar-illustrated-thumb) + 0.5rem (gap-2) rés.
+.avatar-illustrated-set {
+    max-height: calc(4 * 56px + 3 * .5rem + 1.75rem + 4px);
+    overflow-y: auto;
+    padding: 2px 4px 2px 2px;
+}
+
+.avatar-illustrated-group-title {
+    color: var(--bs-secondary-color);
+}
+
+.avatar-illustrated-thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color tokens.$transition-fast ease, transform .1s ease;
+
+    &:hover,
+    &:focus-visible {
+        border-color: variables.$primary;
+        transform: scale(1.05);
+    }
+
+    // A kiválasztott (még nem mentett) avatar: erős keret és gyűrű, amíg a Mentés meg nem történik.
+    &--selected {
+        border-color: variables.$primary;
+        outline: 3px solid rgba(var(--bs-primary-rgb), .3);
+        outline-offset: 2px;
+    }
+}

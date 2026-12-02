@@ -1,0 +1,242 @@
+// Közös, Bootstrap-független design-tokenek - szándékosan NEM a
+// _variables.scss-ből jönnek, mert az a teljes Bootstrap-ot @forward-olja,
+// és a discover.scss/matches.scss/chat.scss saját, önálló Vite
+// build-belépési pontok (lásd vite.config.js) - ha ezek is @use-olnák a
+// _variables.scss-t, a teljes Bootstrap CSS-üket megduplázná az app.scss-ben
+// már amúgy is legenerált kimenettel. Ez a fájl kockázat nélkül @use-olható
+// bárhonnan (app.scss és a 3 önálló entry is), mert semmit nem @forward-ol.
+
+// Az oldal háttere és a kártyák felülete (lásd _surfaces.scss): nyugodt, semleges (slate) alap,
+// amiről a fehér kártya a tónusával és egy vékony szegéllyel válik el - nincs mozgó/színes háttér.
+$page-bg: #f8fafc;
+$page-bg-dark: #0f172a;
+$card-bg-dark: #1e293b;
+$card-border: #e2e8f0;
+$card-border-dark: rgba(255, 255, 255, .08);
+// A felületek (kártya, riasztás, legördülő, Felfedezés szűrő, Matchek, Chat) KÖZÖS árnyéka: egy szoros és
+// egy lágy, nagy sugarú réteg. Az árnyékot csak itt kell módosítani.
+$card-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px -12px rgba(15, 23, 42, .1);
+$card-shadow-dark: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -12px rgba(0, 0, 0, .5);
+
+// A háttér lágy, 3D hatású gömbjei (lásd _surfaces.scss body::before): fénypont - közép - árnyék.
+// Világos módban a fénypont fehér, az árnyék halvány slate, sötét módban fordítva (finom, alacsony kontraszt).
+$sphere-highlight: #fff;
+$sphere-mid: #eef2f7;
+$sphere-shade: #dde5ee;
+$sphere-tint: rgba(225, 29, 72, .07);
+$sphere-highlight-dark: #33425b;
+$sphere-mid-dark: #1d2a40;
+$sphere-shade-dark: #162033;
+$sphere-tint-dark: rgba(225, 29, 72, .12);
+
+// Egyetlen, nagyon halvány rózsa-fény az oldal tetején (az elsődleges szín átlátszóan).
+$page-glow: rgba(225, 29, 72, .06);
+$page-glow-dark: rgba(225, 29, 72, .14);
+
+// A kártyák korábbi sarok-átmenetének végszíne (discover.scss .discover-card, matches.scss
+// .match-card, cookie-consent.scss) - egyezik a kártya alapszínével, így az átmenet sík.
+$card-corner-color: #fff;
+$card-corner-color-dark: $card-bg-dark;
+
+// A kártya-rácsok (discover.scss .discover-card, matches.scss .match-card,
+// chat.scss több eleme) szegélyszíne - korábban 2-3 helyen külön,
+// szó szerint ugyanazzal a hex-értékkel megismételt helyi változó volt.
+
+// Elválasztó vonalak (lásd app.scss .admin-dashboard-group-title,
+// _tables.scss .table thead th / tbody tr) - világos/sötét pár.
+$divider-color: #ececec;
+$divider-color-dark: rgba(255, 255, 255, .1);
+
+// Másodlagos/meta szöveg szürkéje (lásd chat.scss időbélyegek,
+// matches.scss .match-card__meta és a menü-gomb színe).
+
+// Szabvány, gyors hover/interakció-átmenet időtartama - a legtöbb
+// transition: ... szabály ezt az időtartamot használja, csak az animált
+// tulajdonság és az easing-görbe különbözik szabályonként.
+$transition-fast: .15s;
+
+// ---------------------------------------------------------------------------
+// Színek - EGYETLEN helyen. A többi .scss fájl (app, chat, matches, discover,
+// a partialok) csak ezekre hivatkozik (tokens.$...), nyers hex/rgba
+// literál nincs bennük (a Bootstrap témaszínei a _variables.scss-ben vannak).
+// ---------------------------------------------------------------------------
+$color-white: #fff;
+$color-black: #000;
+
+// Szürke skála (Tailwind-szerű).
+$gray-100: #f3f4f6;
+$gray-200: #e5e7eb;
+$gray-400: #9ca3af;
+$gray-500: #6b7280;
+$gray-600: #4b5563;
+$gray-700: #374151;
+$gray-800: #1f2937;
+$gray-900: #111827;
+$slate-50: #f8fafc;
+$slate-300: #cbd5e1;
+$indigo-50: #eef2ff;
+
+// Szemantikus álnevek a szürke skálára.
+$border-hairline: $gray-200;
+// Halvány szöveg: a $gray-500 (#6b7280) fehéren 4,8:1, a világos háttéren 4,6:1 (AA). A korábbi $gray-400 csak 2,5:1 volt.
+$muted-gray: $gray-500;
+
+// Semleges (Bootstrap-hangolású) szürkék és a sötét téma testháttere.
+$neutral-100: #f1f3f5;
+$neutral-500: #9aa0a6;
+$neutral-700: #495057;
+$dark-body-bg: $page-bg-dark;
+$page-title-color: #545454;
+// Az oldal- és hős-címek színe: a korábbi szürke (#545454) és a tiszta fekete között félúton (sötét módban a halvány szürke és a fehér között).
+$page-title-strong: #2a2a2a;
+$page-title-strong-dark: #dde2e8;
+
+// Egyedi akcentusok: matches.scss/chat.scss kék, discover.scss rózsaszín,
+// chat.scss online-pötty és olvasatlan-jelvény.
+$accent-blue: #2f6fed;
+$accent-pink: #e11d48;
+$online-green: #22c55e;
+$badge-danger: #ef4444;
+
+// A "Continue with Google" gomb a Google arculati irányelveit követi.
+$google-button-border: #dadce0;
+$google-button-border-hover: #c6c9cc;
+$google-button-text: #3c4043;
+
+// Fizetési állapotok pontjai (admin vezérlőpult legenda).
+$status-succeeded: #198754;
+$status-failed: #dc3545;
+$status-pending: #ffc107;
+$status-canceled: #6c757d;
+$status-refunded: #0dcaf0;
+$status-disputed: #842029;
+
+// Telített .alert-* háttérszínek és a rájuk kalibrált szövegszín (lásd
+// app.scss .alert-success...).
+$alert-success-bg: #26ff9c;
+$alert-danger-bg: #ff2e41;
+$alert-info-bg: #63f0ff;
+$alert-warning-bg: #ffdc6f;
+$alert-danger-text: #1c0000;
+
+// Az admin csempék / bal menü csoportjainak mély akcentus-palettája.
+$palette-orange-900: #7c2d12;
+$palette-orange-800: #9a3412;
+$palette-yellow-900: #713f12;
+$palette-yellow-800: #854d0e;
+$palette-yellow-950: #422006;
+$palette-green-900: #14532d;
+$palette-lime-900: #365314;
+$palette-teal-900: #134e4a;
+$palette-cyan-900: #164e63;
+$palette-sky-900: #0c4a6e;
+$palette-blue-900: #1e3a8a;
+$palette-indigo-800: #3730a3;
+$palette-violet-900: #4c1d95;
+$palette-purple-900: #581c87;
+$palette-pink-900: #831843;
+$palette-red-900: #7f1d1d;
+$palette-slate-900: #0f172a;
+
+// Admin csempék (.btn-admin-tile-N, .admin-dash-card-N) színei.
+$admin-tile-colors: (
+    1: $gray-800,
+    2: $palette-orange-900,
+    3: $palette-yellow-900,
+    4: $palette-green-900,
+    5: $palette-cyan-900,
+    6: $palette-blue-900,
+    7: $palette-violet-900,
+    8: $palette-pink-900,
+    9: $palette-red-900,
+    10: $palette-teal-900,
+    11: $palette-indigo-800,
+    12: $palette-lime-900,
+    13: $palette-yellow-950,
+    14: $palette-sky-900,
+    15: $palette-orange-900,
+    16: $palette-slate-900,
+    17: $palette-purple-900,
+    18: $palette-orange-800,
+    19: $palette-yellow-800,
+    20: $gray-800,
+    21: $palette-orange-900,
+    22: $palette-yellow-900,
+    23: $palette-green-900,
+    24: $palette-cyan-900,
+    25: $palette-blue-900,
+);
+
+// Admin bal menü csoportjainak akcentusa (lásd app.scss .admin-nav-group--*).
+$admin-nav-group-colors: (
+    accounts: $palette-blue-900,
+    finance: $palette-green-900,
+    moderation: $palette-violet-900,
+    logs: $palette-cyan-900,
+    monitoring: $palette-orange-900,
+    guides: $palette-teal-900,
+    test: $palette-yellow-900,
+);
+
+// ---------------------------------------------------------------------------
+// Tipográfiai skála (szemantikus) - az új és az átdolgozott komponensek ezekre hivatkoznak a nyers
+// $font-size-* helyett. A Bootstrap címsorai ugyanezt a lépcsőt követik (lásd _variables.scss $h1..$h6).
+//   caption 12px, small 13px, body 14.4px (a Bootstrap alapja), lead 17.6px,
+//   h3 20px, h2 24px, h1/oldalcím 32px, display (hős-cím) 32-52px.
+// ---------------------------------------------------------------------------
+$type-caption: .75rem;
+$type-small: .8125rem;
+$type-body: .9rem;
+$type-lead: 1.1rem;
+$type-h3: 1.25rem;
+$type-h2: 1.5rem;
+$type-h1: 2rem;
+$type-display: clamp(2rem, 4.5vw, 3.25rem);
+$type-tracking-tight: -.02em;
+$type-tracking-heading: -.011em;
+
+// ---------------------------------------------------------------------------
+// Méretek - betűméret-skála (az érték a rem*100: font-size-85 = .85rem),
+// lekerekítések, és az avatar/ikon méretek.
+// ---------------------------------------------------------------------------
+$font-size-100: 1rem;
+$font-size-110: 1.1rem;
+$font-size-120: 1.2rem;
+$font-size-125: 1.25rem;
+$font-size-130: 1.3rem;
+$font-size-135: 1.35rem;
+$font-size-140: 1.4rem;
+$font-size-150: 1.5rem;
+$font-size-160: 1.6rem;
+$font-size-180: 1.8rem;
+$font-size-200: 2rem;
+$font-size-220: 2.2rem;
+$font-size-65: .65rem;
+$font-size-70: .7rem;
+$font-size-72: .72rem;
+$font-size-75: .75rem;
+$font-size-78: .78rem;
+$font-size-80: .8rem;
+$font-size-85: .85rem;
+$font-size-875: .875rem;
+$font-size-875em: .875em;
+$font-size-90: .9rem;
+
+$radius-100: 1rem;
+$radius-30: .3rem;
+$radius-35: .35rem;
+$radius-37_5: .375rem;
+$radius-40: .4rem;
+$radius-60: .6rem;
+$radius-75: .75rem;
+$radius-circle: 50%;
+$radius-pill: 999px;
+$radius-pill-lg: 50rem;
+
+$dash-card-icon-size: 11rem;
+$avatar-circle-size: 220px;
+$chat-avatar-size: 56px;
+$chat-avatar-size-sm: 44px;
+$payment-status-size: 88px;
+$discover-avatar-size: 120px;
+$matches-avatar-size: 96px;

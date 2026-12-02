@@ -1,0 +1,84 @@
+@use 'tokens';
+
+// Egységes táblázat-stílus, a Colorlib "Table V08" mintáját követve
+// (https://preview.colorlib.com/theme/bootstrap/table-08/, élő böngészőből
+// kiolvasott CSS) - fehér háttér, nincs zebra-csíkozás, csak vékony
+// világosszürke elválasztó vonalak soronként, bőkezű padding, finom árnyék.
+// A 30px eredeti paddinget az app kompaktabb alap-betűméretéhez igazítva
+// 1.25rem-re mérsékeltem.
+//
+// A .table thead th / .table tbody tr / .table tbody td szelektorok
+// szándékosan 3 szintűek (nem csak .table th, .table td, mint a Bootstrap
+// sajátjai), hogy magasabb specificitással felülírják a Bootstrap
+// alapértelmezett table-cella-border/padding szabályait. A table-striped/
+// table-bordered/table-dark/thead-dark módosító osztályok viszont MÉG
+// magasabb specificitásúak ennél - ahol ilyenek szerepeltek, onnan törölve
+// lettek (lásd a blade fájlokat), hogy ez a globális stílus tényleg
+// mindenhol érvényesüljön.
+// A háttér egyetlen, az egész táblázatra kifeszített átlós átmenet (lásd
+// app.scss .card szabálya) - ezért a fejléc/sorok saját háttere
+// átlátszó, különben eltakarnák a .table-re rakott átmenetet.
+.table {
+    box-shadow: none;
+    background-image: none;
+}
+
+.table thead th {
+    border: none;
+    border-bottom: 2px solid tokens.$divider-color;
+    padding: 1.25rem;
+    font-weight: 700;
+    color: tokens.$color-black;
+    background: transparent;
+}
+
+// A Bootstrap a háttérszínt nem a sorra, hanem a CELLÁKRA teszi
+// (var(--bs-table-bg), alapból az oldal háttérszíne) - ezért a tr hiába
+// átlátszó, a td-k eltakarnák a .card átmenetét. A változót a tbody-n
+// írjuk felül (nem a td-n !important-tal), így a sorra tett hover
+// (box-shadow, --bs-table-bg-state) és az esetleges .table-danger stb.
+// sor-osztályok (amik a tr-en állítják a változót) továbbra is működnek.
+.table tbody {
+    --bs-table-bg: transparent;
+}
+
+.table tbody tr {
+    background: transparent !important;
+    border-bottom: 2px solid tokens.$divider-color;
+    transition: .3s;
+}
+
+// Az utolsó sor után nem kell elválasztó vonal - a táblázat saját alsó
+// szegélye/a kártya pereme már lezárja vizuálisan.
+// Lásd resources/js/app.js initClickableRows().
+.table tbody tr.clickable-row {
+    cursor: pointer;
+}
+
+.table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.table tbody td,
+.table tbody th {
+    border: none;
+    padding: 1.25rem;
+    vertical-align: middle;
+}
+
+[data-bs-theme="dark"] {
+    .table {
+        background-image: none;
+    }
+
+    .table thead th {
+        color: var(--bs-body-color);
+        background: transparent;
+        border-bottom-color: tokens.$divider-color-dark;
+    }
+
+    .table tbody tr {
+        background: transparent !important;
+        border-bottom-color: tokens.$divider-color-dark;
+    }
+}

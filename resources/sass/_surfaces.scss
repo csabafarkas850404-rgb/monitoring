@@ -1,0 +1,118 @@
+@use 'tokens';
+
+// Az oldal "felülete": a body háttere és a .card/.card-header megjelenése.
+// Az app.scss mellett a publikált jogi dokumentumok önálló, JS nélküli
+// CSS-e (legal-document.scss, lásd App\Services\LegalDocumentPublisher)
+// is ezt húzza be, hogy a statikus S3-as HTML ugyanúgy nézzen ki, mint az oldal.
+
+// A .card/.alert-*/.user-dropdown-menu árnyéka: a közös token (lásd tokens.$card-shadow) - a Felfedezés,
+// a Matchek és a Chat önálló stíluslapjai közvetlenül a tokent használják.
+$glow-shadow: tokens.$card-shadow;
+$glow-shadow-dark: tokens.$card-shadow-dark;
+
+// Nyugodt, statikus háttér: semleges (slate) alap és EGYETLEN, nagyon halvány rózsa-fény az oldal
+// tetején, ami lefelé eltűnik. Nem animált és nem `fixed` (az oldallal együtt görög) - a korábbi
+// mozgó "aurora" folt-háttér elvonta a figyelmet, és folyamatos újrafestést okozott.
+body {
+    background-color: tokens.$page-bg;
+    background-image: radial-gradient(60rem 26rem at 50% -8rem, tokens.$page-glow, transparent 70%);
+    background-repeat: no-repeat;
+}
+
+[data-bs-theme="dark"] body {
+    background-color: tokens.$page-bg-dark;
+    background-image: radial-gradient(60rem 26rem at 50% -8rem, tokens.$page-glow-dark, transparent 70%);
+}
+
+// Lágy, 3D hatású gömbök a háttérben: három nagy, nagyon halvány forma az oldal tetején (jobb oldalon egy nagy,
+// bal oldalon egy közepes, középen egy kicsi). Az árnyékolás egy eltolt fénypontból (bal-felső) és egy halvány
+// rózsa-árnyalatból (jobb-alsó) áll, a szélük szoros, de lágy. Statikus, nem `fixed` (az oldallal együtt görög),
+// és a képernyő szélességéhez igazodik. A forma a body::before-on van (z-index: -1), így a tartalom és a kártyák
+// fölötte vannak, és nem kell külön elem a nézetekben.
+// Egy gömb 3 réteg (felülről): eltolt fénypont, halvány rózsa-árnyalat a jobb-alsó oldalon és az alap-árnyalat. A
+// `closest-side` miatt a gradiens PONTOSAN a gömb csempéjén belül marad (a csempe a gömb átmérője), így nincs
+// négyzet alakú levágás, és a szél lágyan fut ki. $highlight/$mid/$shade/$tint: lásd tokens.
+@mixin sphere-layers($highlight, $mid, $shade, $tint) {
+    $layers:
+        radial-gradient(circle closest-side at 34% 30%, $highlight 0, transparent 100%),
+        radial-gradient(circle closest-side at 66% 72%, $tint 0, transparent 100%),
+        radial-gradient(circle closest-side at 50% 50%, $mid 0, $shade 82%, transparent 100%);
+
+    // Három gömb (nagy, közepes, kicsi) ugyanazzal a 3 réteggel.
+    background-image: $layers, $layers, $layers;
+}
+
+body {
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: min(60rem, 100%);
+    pointer-events: none;
+    background-repeat: no-repeat;
+    // Gömbönként 3 réteg, a rétegek mérete és helye a gömbé: nagy (jobb felül), közepes (bal, lejjebb), kicsi (jobbra lent).
+    background-size:
+        min(38rem, 92vw) min(38rem, 92vw), min(38rem, 92vw) min(38rem, 92vw), min(38rem, 92vw) min(38rem, 92vw),
+        min(20rem, 54vw) min(20rem, 54vw), min(20rem, 54vw) min(20rem, 54vw), min(20rem, 54vw) min(20rem, 54vw),
+        min(9rem, 24vw) min(9rem, 24vw), min(9rem, 24vw) min(9rem, 24vw), min(9rem, 24vw) min(9rem, 24vw);
+    background-position:
+        calc(100% + 8rem) -10rem, calc(100% + 8rem) -10rem, calc(100% + 8rem) -10rem,
+        -6rem 24rem, -6rem 24rem, -6rem 24rem,
+        74% 36rem, 74% 36rem, 74% 36rem;
+    @include sphere-layers(tokens.$sphere-highlight, tokens.$sphere-mid, tokens.$sphere-shade, tokens.$sphere-tint);
+}
+
+[data-bs-theme="dark"] body::before {
+    @include sphere-layers(tokens.$sphere-highlight-dark, tokens.$sphere-mid-dark, tokens.$sphere-shade-dark, tokens.$sphere-tint-dark);
+}
+
+// Tömör fehér kártya vékony szegéllyel és finom árnyékkal (a háttértől a tónusa választja el).
+.card {
+    --bs-card-border-color: #{tokens.$card-border};
+
+    box-shadow: $glow-shadow;
+    background-image: none;
+}
+
+// Kártyán belüli accordion (GYIK, hibabejelentő, AWS runbook): áttetsző, hogy
+// a kártya háttere (a sarok felé erősödő színátmenet) átlátszódjon rajta.
+// A nyitott fejléc enyhe, szintén áttetsző kiemelést kap.
+.card .accordion {
+    --bs-accordion-bg: transparent;
+    --bs-accordion-btn-bg: transparent;
+    --bs-accordion-active-bg: rgba(var(--bs-primary-rgb), 0.06);
+}
+
+[data-bs-theme="dark"] .card {
+    --bs-card-bg: #{tokens.$card-bg-dark};
+    --bs-card-border-color: #{tokens.$card-border-dark};
+
+    background-image: none;
+    box-shadow: $glow-shadow-dark;
+}
+
+// Alapértelmezett card-header: nincs kitöltött sáv (mint a /admin dashboard
+// csempéin, lásd admin/dashboard.blade.php card-title mintáját),
+// csak elsődleges színű, félkövér cím - transparent hátérrel, hogy a .card
+// saját (sarokban elszíneződő) gradiense zavartalanul átlátsszon a
+// fejléc alatt is, ne törje meg egy attól eltérő, sík színű sáv. A
+// meglévő, explicit bg-danger/bg-primary/stb. felülírású
+// fejlécek (pl. jogi megfelelőség checkpoint, fiók-törlés veszélyzóna)
+// Bootstrap !important-tel felülírják ezt, szándékosan érintetlenek.
+// A szöveg a Bootstrap saját, színmódonként külön kalibrált
+// var(--bs-primary-text-emphasis) tokenje: világos és sötét módban is
+// biztos margóval AA fölötti kontrasztot ad a kártya-háttéren (a nyers
+// $primary sötét háttéren nem lenne elég).
+.card-header {
+    background-color: transparent;
+    border-bottom: none;
+    color: var(--bs-primary-text-emphasis);
+    font-size: tokens.$font-size-120;
+    font-weight: 600;
+}

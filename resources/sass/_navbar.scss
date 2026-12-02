@@ -1,0 +1,164 @@
+@use 'variables';
+@use 'tokens';
+
+// A navbar-toggler/collapse (hamburger) mechanizmust szándékosan nem
+// használjuk többé - minden menüpont MINDIG látszik, mobil nézetben csak a
+// szöveg (.app-nav-link-text) tűnik el, az ikon marad, így minden elfér
+// egy sorban hamburger nélkül is (lásd layouts/app.blade.php).
+.app-navbar {
+    padding-top: 1.2rem;
+    --bs-navbar-color: rgba(var(--bs-emphasis-color-rgb), 0.80);
+    box-shadow: none;
+    border: none;
+    background-color: transparent;
+}
+
+.app-navbar-inner {
+    gap: .75rem;
+    flex-wrap: nowrap;
+}
+
+.app-navbar-nav {
+    // Bootstrap alapból flex-direction:column-t ad a .navbar-nav-nak
+    // (mobil-first, .navbar-expand-* nélkül) - itt mindig sorba rendezve
+    // akarjuk, minden szélességen.
+    flex-direction: row !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+
+    // A .nav-link saját, beépített vízszintes paddingje eddig
+    // egyenetlen rést adott a sima linkek (van padding) és az egyéb elemek
+    // (theme-toggle gomb, nyelvválasztó select - nincs .nav-link padding)
+    // között. Egységesen a flex gap adja a teret, a linkek paddingje 0.
+    .nav-link {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    // FONTOS: Bootstrap a .navbar-nav .dropdown-menu-t alapból
+    // position:static-ra állítja (ez a mobil/összecsukott navbar-nak
+    // szól, ahol a dropdown a helyén, a menü részeként nyílna le) - ezt
+    // csak a .navbar-expand-{bp} osztály hozza vissza position:absolute-ra
+    // egy adott törésponttól felfelé. Mivel ez a navbar szándékosan NEM
+    // használ .navbar-expand-*-ot (lásd a fájl tetején), enélkül a felül
+    // írás nélkül a lenyíló menü kitöltötte volna a helyét a flex-sorban,
+    // szétnyomva a navbar magasságát megnyitáskor - ez itt explicit,
+    // magasabb specificitású visszaállítás.
+    .dropdown-menu {
+        position: absolute;
+    }
+}
+
+// FONTOS: a szelektor .app-navbar-nav-en belülre van skálázva (nem önálló
+// .app-nav-link), NEM stílus/elrendezés miatt, hanem specificitás miatt - a
+// Bootstrap .navbar-nav .nav-link.active/.nav-link:hover szabályai is 2-3
+// osztályból állnak; egy önálló .app-nav-link(.active) ugyanennyi vagy
+// kevesebb specificitással a forrás-sorrend ellenére veszítene (pl. az
+// .active szín korábban némán felülíródott a Bootstrap fehér
+// --bs-navbar-active-color-jével). Az extra .app-navbar-nav szint
+// pontosan a Bootstrap-ekvivalens osztályszámra hozza a specificitást, a
+// forrás-sorrend (ez a fájl a bootstrap UTÁN compile-ol, lásd app.scss
+// @use sorrendje) pedig már a mi javunkra dönt az egyenlőségnél.
+.app-navbar-nav .app-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    white-space: nowrap;
+
+    // A Bootstrap .nav-link saját, --bs-nav-link-* CSS-változókon alapuló
+    // font-méretet/színt/vastagságot ad - itt egységesítve, hogy a bal
+    // oldali linkek (Főoldal, Üzenetek, stb.) egyformán nézzenek ki.
+    font-size: tokens.$font-size-100;
+    font-weight: normal;
+    color: var(--bs-navbar-color);
+    transition: color tokens.$transition-fast ease-in-out;
+
+    // A szöveg a Bootstrap link-színe (világos módban a sötétebb rózsa, sötét módban a világosított): a nyers $primary
+    // a világos háttéren csak 4,49:1 (AA alatt) - lásd _variables.scss $link-color.
+    &:hover,
+    &:focus {
+        color: var(--bs-link-color);
+    }
+
+    // Az aktuális oldalhoz tartozó link megkülönböztetése (lásd
+    // layouts/app.blade.php `request()->routeIs(...)` alapján adott
+    // `active` osztály) - csak az elsődleges szövegszínnel, aláhúzás nélkül.
+    &.active {
+        color: var(--bs-link-color);
+    }
+
+    // Az ikonok a linkszövegnél nagyobbak legyenek - mobil nézetben (lásd
+    // lentebb) csak ez az ikon marad látható, így annak jól látható
+    // méretűnek kell lennie a szöveg eltűnése után is. Az Üzenetek ikon a
+    // jelvény (badge) miatt .app-nav-icon wrapperben van, ezért az nem
+    // közvetlen gyerek - e nélkül kisebbnek látszott a többinél.
+    > i.bi,
+    > .app-nav-icon > i.bi {
+        font-size: tokens.$font-size-140;
+    }
+}
+
+// Az olvasatlan-jelzés badge-ek (üzenetek, értesítések) MINDIG az ikon
+// jobb-felső sarka fölött jelenjenek meg, függetlenül attól, hogy a link
+// mellett van-e (látható) szöveg is - ezért az ikont saját, relatív
+// pozicionálású wrapper fogja körbe (.app-nav-icon) a teljes link helyett,
+// a badge pedig ehhez a wrapperhez van igazítva (lásd
+// layouts/app.blade.php).
+.app-nav-icon {
+    display: inline-flex;
+}
+
+.app-nav-badge {
+    top: -6px;
+    right: -8px;
+    font-size: tokens.$font-size-65;
+}
+
+.nav-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: tokens.$radius-circle;
+    object-fit: cover;
+}
+
+.nav-avatar-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: variables.$primary;
+    color: tokens.$color-white;
+    font-size: tokens.$font-size-85;
+    text-transform: uppercase;
+}
+
+// Mobil nézetben csak az ikonok maradnak látható - a szöveg eltűnik, de a
+// menüpontok maguk MINDIG láthatók maradnak (nincs hamburger mögé rejtve
+// semmi), lásd a fájl tetején lévő megjegyzést. FONTOS: `display: none`
+// helyett vizuálisan rejtjük csak (Bootstrap .visually-hidden mintája) -
+// így a linkszöveg megmarad a hozzáférhetőségi fában, és képernyőolvasóval
+// böngészve az ikon-only linkeknek is van érthető neve (pl. "Főoldal",
+// "Üzenetek"), nem csak egy ikonfont-glyph, amit a screen reader nem tud
+// kimondani.
+@media (max-width: 767.98px) {
+    .app-nav-link-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+// Márkajel (resources/views/components/brand-mark.blade.php): a "Főoldal" navigációs elem ikonja - a logó szerepét
+// a Főoldal link tölti be, külön név-felirat nincs.
+.app-brand-mark {
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    filter: drop-shadow(0 2px 6px rgba(225, 29, 72, .28));
+}

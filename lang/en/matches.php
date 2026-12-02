@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav_label' => 'Matches',
+    'page_description' => 'The people who liked each other.',
+    'empty_title' => 'No matches yet',
+    'empty_action' => 'Go to Discover',
+    'page_title' => 'Matches',
+    'empty_state' => 'You have no matches yet.',
+    'new_badge' => 'New',
+    'menu_toggle' => 'Menu',
+    'menu_unmatch' => 'Unmatch',
+    'menu_block' => 'Block',
+    'menu_report' => 'Report',
+    'unmatch_confirm' => 'Are you sure you want to unmatch :name? This ends your match, and you will no longer be able to message each other.',
+    'unmatch_failed' => 'Failed to unmatch the user.',
+    'unmatched' => 'You unmatched this user.',
+    'success' => 'Match successful!',
+    'liked' => 'Like sent.',
+    'monthly_limit_reached' => 'You have reached your monthly like limit (:limit).',
+    'already_matched' => 'You already matched with this user before.',
+    'cannot_match_self' => 'You cannot match with yourself.',
+    'cannot_match_user' => 'A match cannot be created with this user.',
+    'unexpected_error' => 'An unexpected error occurred while creating the match.',
+];

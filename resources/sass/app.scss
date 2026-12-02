@@ -1,0 +1,1041 @@
+@use 'sass:color';
+@use 'variables';
+@use 'tokens';
+@use 'surfaces';
+@use 'cookie-consent';
+@use 'avatar-cropper';
+@use 'navbar';
+@use 'notifications';
+@use 'tables';
+@use 'social-buttons';
+@use 'form-section';
+@use 'payment-status';
+@use 'welcome';
+@use 'empty-state';
+@use 'skeleton';
+@use 'error-page';
+@use 'interactions';
+@use 'accessibility';
+@use 'aws-monitoring';
+@use 'admin-docs';
+
+@import url('https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap');
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+$page-title-color: tokens.$page-title-color;
+
+// A közös, elválasztó "glow" árnyék a _surfaces.scss-ben él (a publikált
+// jogi dokumentumok önálló CSS-e is azt használja) - itt csak rövid
+// aliasként, hogy a lenti .alert-*/.user-dropdown-menu szabályok változatlanok maradjanak.
+$glow-shadow: surfaces.$glow-shadow;
+$glow-shadow-dark: surfaces.$glow-shadow-dark;
+
+// "Ugrás a tartalomhoz" skip link (lásd layouts/app.blade.php) - a Bootstrap
+// .visually-hidden-focusable alapból csak visszaadja a normál flow-t
+// fókuszkor, itt még jól látható kártyaszerű megjelenést és a fő navbar
+// fölé kerülő z-indexet adunk neki, hogy Tab-bal navigálva biztosan
+// felismerhető legyen az oldal tetején.
+.skip-link {
+    &:focus {
+        position: fixed;
+        top: .5rem;
+        left: .5rem;
+        z-index: 1090;
+        padding: .5rem 1rem;
+        background-color: tokens.$color-white;
+        // A szín a globális (kontraszt-biztos, lásd _variables.scss
+        // $link-color) linkszínt örökli.
+        border-radius: tokens.$radius-37_5;
+        box-shadow: 0 0 0 .2rem rgba(tokens.$color-black, .25);
+    }
+}
+
+// Az oldal lábléce (layouts/app.blade.php): vékony felső elválasztó, két csoportba rendezett linkek (jogi / segítség),
+// jobbra a nyelvválasztó. Kisebb betűméret és halk szín; mobilon a csoportok külön sorba törnek, a nyelvválasztó
+// alájuk kerül. A .btn (Süti beállítások gomb) saját font-size-ét is felül kell írni.
+.app-footer {
+    margin-top: 2.5rem;
+    padding: 1.25rem 0 1.5rem;
+    border-top: 1px solid var(--bs-border-color);
+    background-color: transparent;
+    font-size: tokens.$type-small;
+
+    .btn {
+        font-size: tokens.$type-small;
+    }
+}
+
+.app-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.app-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 0;
+}
+
+.app-footer__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    // A második csoport előtt vékony elválasztó (csak ha mellette van, azaz nem tört új sorba - lásd a mobil szabályt).
+    & + & {
+        margin-inline-start: 1.25rem;
+        padding-inline-start: 1.25rem;
+        border-inline-start: 1px solid var(--bs-border-color);
+    }
+}
+
+// A lábléc linkjei ugyanazt a hover/aktív viselkedést kapják, mint a felső navbar linkjei (lásd _navbar.scss). A szín
+// a szöveg-emphasis szín 75%-a: világos és sötét módban is AA kontraszt.
+.app-footer-link {
+    color: rgba(var(--bs-emphasis-color-rgb), .75);
+    transition: color tokens.$transition-fast ease-in-out;
+
+    &:hover,
+    &:focus-visible,
+    &.active {
+        color: var(--bs-link-color);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .app-footer__nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .9rem;
+    }
+
+    .app-footer__group + .app-footer__group {
+        margin-inline-start: 0;
+        padding-inline-start: 0;
+        border-inline-start: 0;
+    }
+}
+
+// Az aloldalak (pl. /account, /profile, /billing) fő címe - lásd
+// partials/h1.blade.php - és a felső navbar nem dropdown-ban lévő
+// linkjeihez tartozó oldalak (discover, chat, matches) saját h1-je
+// (.page-title-in osztály, lásd az adott view-kat) is ugyanezt az
+// animációt kapja, a .page-title-re jellemző méret/szín nélkül. 250ms
+// várakozás után jobbra csúszva, fokozatosan tűnik elő - a `backwards`
+// fill-mode nélkül a várakozás alatt látszódna a végállapotában (opacity
+// 1), mielőtt animálódna.
+.page-title,
+.page-title-in {
+    animation: page-title-fade-in .35s ease-out .25s backwards;
+}
+
+// Egységes oldalfejléc (resources/views/components/page-header.blade.php): cím, halk leírás, jobbra az
+// elsődleges művelet. A cím félkövér, a szöveg-emphasis színű (nem szürke), szűkített betűközzel; a
+// .page-title (x-form-section, régi h1) ugyanezt a címstílust kapja, hogy egyetlen minta legyen.
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.page-header__text {
+    min-width: 0;
+}
+
+.page-header__title,
+.page-title {
+    margin-bottom: 0;
+    font-size: tokens.$type-h1;
+    font-weight: 700;
+    letter-spacing: tokens.$type-tracking-tight;
+    line-height: 1.2;
+    color: tokens.$page-title-strong;
+}
+
+[data-bs-theme="dark"] .page-header__title,
+[data-bs-theme="dark"] .page-title {
+    color: tokens.$page-title-strong-dark;
+}
+
+.page-header__description {
+    max-width: 42rem;
+    margin: .4rem 0 0;
+    font-size: tokens.$type-lead;
+    line-height: 1.5;
+    color: var(--bs-secondary-color);
+}
+
+.page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.page-header--compact {
+    margin-bottom: 1rem;
+
+    .page-header__title {
+        font-size: tokens.$type-h2;
+    }
+}
+
+// Mobilon kisebb cím és szorosabb térköz.
+@media (max-width: 575.98px) {
+    .page-header {
+        margin-bottom: 1.25rem;
+    }
+
+    .page-header__title,
+    .page-title {
+        font-size: tokens.$type-h2;
+    }
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: tokens.$type-tracking-heading;
+}
+
+@keyframes page-title-fade-in {
+    from {
+        opacity: 0;
+        transform: translateX(-1.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-title,
+    .page-title-in {
+        animation: none;
+    }
+}
+
+// A típushoz illő kis ikon minden .alert-success/-danger/-warning/-info/
+// -primary/-secondary bal oldalán - CSS-ből, a Bootstrap Icons betűtípus
+// content: unicode kódpontjával (lásd node_modules/bootstrap-icons/font/
+// bootstrap-icons.css .bi-XXX::before szabályait), NEM <i class="bi-...">
+// taggel - így nem kell egyenként átírni a projektben szétszórt
+// (több tucat blade fájlban élő) .alert div-eket. Az ikon `position:
+// absolute`-tal ül a szöveg mellett (nem `display:flex`-fel tördelve a
+// tartalmat), hogy bármilyen belső struktúrájú alert-et (sima szöveg,
+// <ul> lista, stb.) törésmentesen kezeljen. Mobil nézetben (< 768px)
+// szándékosan eltűnik, ahol a hely szűkösebb - lásd a media query-t lent.
+.alert-success,
+.alert-danger,
+.alert-warning,
+.alert-info,
+.alert-primary,
+.alert-secondary {
+    position: relative;
+    padding-left: 2.75rem;
+    // Ugyanaz az elválasztó glow, mint a .card-oknál/footernél.
+    box-shadow: $glow-shadow;
+}
+
+[data-bs-theme="dark"] {
+    .alert-success,
+    .alert-danger,
+    .alert-warning,
+    .alert-info,
+    .alert-primary,
+    .alert-secondary {
+        // Lásd a .card dark-mode box-shadow indoklását feljebb - ugyanaz az ok.
+        box-shadow: $glow-shadow-dark;
+    }
+}
+
+.alert-success::before,
+.alert-danger::before,
+.alert-warning::before,
+.alert-info::before,
+.alert-primary::before,
+.alert-secondary::before {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    display: inline-block;
+    font-family: "bootstrap-icons" !important;
+    font-style: normal;
+    font-weight: normal !important;
+    line-height: 1;
+    font-size: tokens.$font-size-110;
+}
+
+.alert-success::before { content: "\f26a"; } // check-circle-fill
+.alert-danger::before { content: "\f336"; } // exclamation-octagon-fill
+.alert-warning::before { content: "\f33a"; } // exclamation-triangle-fill
+.alert-info::before,
+.alert-primary::before,
+.alert-secondary::before { content: "\f430"; } // info-circle-fill
+
+@media (max-width: 767.98px) {
+    .alert-success,
+    .alert-danger,
+    .alert-warning,
+    .alert-info,
+    .alert-primary,
+    .alert-secondary {
+        padding-left: 1rem;
+    }
+
+    .alert-success::before,
+    .alert-danger::before,
+    .alert-warning::before,
+    .alert-info::before,
+    .alert-primary::before,
+    .alert-secondary::before {
+        display: none;
+    }
+}
+
+// Azok a kártya-alcímek, amik nem .card-header-t, hanem a Bootstrap
+// .card-title + .text-primary párost használják (pl. account/edit.blade.php
+// négyzetei) - ugyanaz az elsődleges szín mint a .card-header-nél, ezért
+// ugyanazt a színmódonként kalibrált emphasis-tokent kapják. A
+// .text-primary Bootstrap-utility !important-tel írja a saját színét,
+// ezért ide is !important kell a felülíráshoz.
+.card-title.text-primary {
+    color: var(--bs-primary-text-emphasis) !important;
+    font-size: tokens.$font-size-130;
+}
+
+// A regisztráció/jogi-elfogadás oldalakon (lásd
+// legal-compliance/components/country-selector.blade.php,
+// legal-compliance/components/checkboxes.blade.php,
+// legal-compliance/public/checkpoint.blade.php implicit-notice ága) a
+// dokumentum-linkek (Adatkezelési Nyilatkozat / ÁSZF) a fordítási
+// szövegbe ágyazva, class nélkül generálódnak, tehát a globális (már
+// kontraszt-biztos, lásd _variables.scss $link-color) linkszínt öröklik -
+// itt csak aláhúzást kapnak, hogy az .alert-primary háttéren ne csak a
+// színkülönbség jelezze, hogy linkek.
+.alert-primary a {
+    text-decoration: underline;
+}
+
+// Fülek (pl. admin/reports, admin/audit-logs) - a Bootstrap alap
+// top/left/right szegélyes "kártyalap" hatása helyett csak egy alsó
+// aláhúzás jelzi az aktív fület, a .page-title-lel megegyező színben.
+.nav-tabs .nav-link {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--bs-secondary-color);
+}
+
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:focus {
+    isolation: isolate;
+    border: 0;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+    background-color: transparent;
+    border: 0;
+    border-bottom: 2px solid $page-title-color;
+    color: $page-title-color;
+}
+
+// A .btn-primary az elsődleges (rózsa-bordó) szín; a hover/active állapot sötétebb
+// árnyalat. Az egyedi színű (.btn-admin-tile-N) és az átlátszó hátterű
+// (pl. .btn-outline-*) gombok szándékosan kimaradnak. A nyers szín fehér
+// szöveggel ~4.7:1 kontrasztot ad (AA).
+$btn-primary-color: variables.$brand-primary;
+$btn-primary-color-hover: variables.$brand-primary-hover;
+$btn-primary-color-active: variables.$brand-primary-active;
+
+.btn-primary {
+    --bs-btn-bg: #{$btn-primary-color};
+    --bs-btn-border-color: #{$btn-primary-color};
+    --bs-btn-hover-bg: #{$btn-primary-color-hover};
+    --bs-btn-hover-border-color: #{$btn-primary-color-hover};
+    --bs-btn-active-bg: #{$btn-primary-color-active};
+    --bs-btn-active-border-color: #{$btn-primary-color-active};
+    --bs-btn-disabled-bg: #{$btn-primary-color};
+    --bs-btn-disabled-border-color: #{$btn-primary-color};
+    --bs-btn-focus-shadow-rgb: #{color.channel($btn-primary-color, "red")}, #{color.channel($btn-primary-color, "green")}, #{color.channel($btn-primary-color, "blue")};
+    color: tokens.$color-white;
+
+    &:hover,
+    &:focus,
+    &:active {
+        color: tokens.$color-white;
+    }
+}
+
+// A .badge.bg-primary (pl. "Új" jelvény az értesítéseknél, "Elküldve"
+// státusz a számláknál/visszatérítéseknél, "Aktuális csomag" jelvény,
+// admin query-idő jelvények) háttere az elsődleges szín; a fehér szöveg
+// rajta ~4.7:1 kontrasztú (AA).
+.badge.bg-primary {
+    background-color: variables.$brand-primary !important;
+}
+
+// Az /admin dashboard csempéinek gombjai (lásd
+// admin/dashboard.blade.php) - mindegyik más, kellően sötét
+// egyedi színt kap, hogy a fehér szöveg jól olvasható maradjon rajta
+// (a .btn-primary színe helyett), így könnyebben
+// megkülönböztethetők egymástól.
+// Az /admin dashboard csempéit csoportosító alcímek (lásd
+// admin/dashboard.blade.php) - halvány, "eyebrow"-szerű felirat a
+// .page-title szürkéjében, alsó vonallal elválasztva a csempéktől.
+.admin-dashboard-group-title {
+    color: $page-title-color;
+    font-size: tokens.$font-size-80;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding-bottom: .5rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid tokens.$divider-color;
+}
+
+// Az admin offcanvas menü (#adminSidebar) nyitógombja - korábban a footerben
+// élt szöveges linkként (le kellett görgetni hozzá), most mindig látható,
+// a viewport bal szélén, függőlegesen középre igazítva. z-index a Bootstrap
+// offcanvas backdrop-ja (1040) ALATT marad szándékosan, hogy nyitott
+// állapotban a backdrop takarja - lásd resources/views/layouts/app.blade.php.
+.admin-sidebar-toggle {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 3.5rem;
+    padding: 0;
+    border: none;
+    border-top-right-radius: .5rem;
+    border-bottom-right-radius: .5rem;
+    background-color: tokens.$gray-800;
+    color: tokens.$color-white;
+    font-size: tokens.$font-size-125;
+    box-shadow: 0 0 15px -5px rgba(tokens.$color-black, .5);
+    transition: width tokens.$transition-fast ease, background-color tokens.$transition-fast ease;
+
+    &:hover,
+    &:focus {
+        width: 2.75rem;
+        background-color: tokens.$gray-900;
+        color: tokens.$color-white;
+    }
+}
+
+[data-bs-theme="dark"] .admin-dashboard-group-title {
+    border-bottom-color: tokens.$divider-color-dark;
+}
+
+// Az /admin dashboard "Új regisztrációk" oszlopdiagramja - szándékosan
+// tiszta CSS/HTML (nincs JS chart-könyvtár), az oszlopok magassága a napi
+// darabszám és a 14 napos maximum arányából számolt inline style
+// (admin/dashboard.blade.php). Az oszlop színe megegyezik a
+// .btn-primary gombok ciánjával, hogy egységes maradjon az akcentus-szín.
+.admin-dashboard-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: .35rem;
+    height: 160px;
+    padding-top: 1.5rem;
+    overflow-x: auto;
+}
+
+.admin-dashboard-chart__bar-wrap {
+    flex: 1 1 0;
+    min-width: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+}
+
+.admin-dashboard-chart__bar {
+    width: 100%;
+    max-width: 28px;
+    background-color: $btn-primary-color;
+    border-radius: .3rem .3rem 0 0;
+    transition: height .3s ease;
+}
+
+.admin-dashboard-chart__value {
+    font-size: tokens.$font-size-70;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: $page-title-color;
+    margin-top: .3rem;
+    white-space: nowrap;
+}
+
+.admin-dashboard-chart__label {
+    font-size: tokens.$font-size-65;
+    color: tokens.$gray-500;
+    white-space: nowrap;
+}
+
+// A regisztrációs grafikon (fenti .admin-dashboard-chart__bar) mellé
+// bevezetett további /admin dashboard oszlopdiagramok (lásd
+// x-admin-bar-chart) - a `variant` prop ezekkel az oszlop-szín módosító
+// class-okkal különbözteti meg őket egymástól, a brand-paletta (lásd
+// _variables.scss) színeit használva.
+.admin-dashboard-chart--revenue .admin-dashboard-chart__bar { background-color: variables.$brand-primary; }
+.admin-dashboard-chart--reports .admin-dashboard-chart__bar { background-color: variables.$brand-red; }
+
+// x-admin-breakdown-chart (pl. a nemek megoszlása) vízszintes,
+// szegmensekre osztott sávja + jelmagyarázat-pontjai - lásd a komponens
+// docblockját, miért class-modifier (variant) és nem inline szín.
+.admin-dashboard-breakdown-bar {
+    display: flex;
+    height: 14px;
+    border-radius: tokens.$radius-30;
+    overflow: hidden;
+    background-color: rgba(tokens.$color-black, .06);
+}
+
+[data-bs-theme="dark"] .admin-dashboard-breakdown-bar {
+    background-color: rgba(tokens.$color-white, .08);
+}
+
+.admin-dashboard-breakdown-bar__segment {
+    height: 100%;
+}
+
+.admin-dashboard-breakdown-legend__dot {
+    display: inline-block;
+    width: .65rem;
+    height: .65rem;
+    border-radius: tokens.$radius-circle;
+    flex: 0 0 auto;
+}
+
+.admin-dashboard-breakdown-bar__segment--male,
+.admin-dashboard-breakdown-legend__dot--male { background-color: variables.$brand-sky; }
+
+.admin-dashboard-breakdown-bar__segment--female,
+.admin-dashboard-breakdown-legend__dot--female { background-color: tokens.$accent-pink; }
+
+.admin-dashboard-breakdown-bar__segment--unset,
+.admin-dashboard-breakdown-legend__dot--unset { background-color: tokens.$neutral-500; }
+
+// Az admin "Tranzakciók" oldal (/admin/transactions) státusz-megoszlás
+// chart-ja (x-admin-breakdown-chart) - ugyanazok a színek, mint a fő
+// (Chart.js) vonaldiagram sikeres/sikertelen/egyéb sorai, lásd
+// resources/js/admin-transactions.js, hogy a két chart konzisztens maradjon.
+.admin-dashboard-breakdown-bar__segment--succeeded,
+.admin-dashboard-breakdown-legend__dot--succeeded { background-color: tokens.$status-succeeded; }
+
+.admin-dashboard-breakdown-bar__segment--failed,
+.admin-dashboard-breakdown-legend__dot--failed { background-color: tokens.$status-failed; }
+
+.admin-dashboard-breakdown-bar__segment--pending,
+.admin-dashboard-breakdown-legend__dot--pending { background-color: tokens.$status-pending; }
+
+.admin-dashboard-breakdown-bar__segment--canceled,
+.admin-dashboard-breakdown-legend__dot--canceled { background-color: tokens.$status-canceled; }
+
+.admin-dashboard-breakdown-bar__segment--refunded,
+.admin-dashboard-breakdown-legend__dot--refunded { background-color: tokens.$status-refunded; }
+
+.admin-dashboard-breakdown-bar__segment--disputed,
+.admin-dashboard-breakdown-legend__dot--disputed { background-color: tokens.$status-disputed; }
+
+.admin-dashboard-breakdown-bar__segment--unknown,
+.admin-dashboard-breakdown-legend__dot--unknown { background-color: tokens.$neutral-500; }
+
+// Ugyanezek a csoport-alcímek az admin bal oldali (offcanvas) menüjében
+// (lásd partials/admin-nav.blade.php) - a Bootstrap .dropdown-header
+// alapból 1rem bal paddinget ad, ez kicsit nagyobb (igazodva a csoport
+// alá tartozó, .ps-4-gyel behúzott menüpontokhoz) és kicsit nagyobb
+// betűméretet kap. Szándékosan #adminSidebar-ra szűkítve, hogy a többi
+// (pl. értesítések) dropdown-header-t ne érintse.
+//
+// A csoportcímek mostantól VALÓDI <button>-ök (lásd partials/
+// admin-nav-group.blade.php, .admin-nav-group-toggle) - a fenti .dropdown-header
+// alap-stílus mellett a böngésző natív gomb-kinézetét (border/background/
+// szövegigazítás) is vissza kell állítani, hogy pontosan úgy nézzen ki,
+// mint korábban a sima <h6>.
+#adminSidebar .dropdown-header {
+    padding: .5rem 1rem .5rem 1.5rem;
+    font-size: tokens.$font-size-80;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: $page-title-color;
+    background-color: rgba(tokens.$color-black, .03);
+}
+
+[data-bs-theme="dark"] #adminSidebar .dropdown-header {
+    background-color: rgba(tokens.$color-white, .04);
+}
+
+.admin-nav-group-toggle {
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background-color tokens.$transition-fast, border-left-color tokens.$transition-fast;
+
+    // A böngészők alap (UA) stíluslapja a <button> elemekre (a
+    // `.admin-nav-group-toggle` maga is egy button, lásd nav-group.blade.php)
+    // "white-space: nowrap"-hez hasonló viselkedést ad, ami - mivel a
+    // white-space öröklődik - a benne lévő .admin-nav-group-toggle__preview
+    // span-t is tördelés nélkül hagyta volna, FÜGGETLENÜL a fenti
+    // min-width: 0-tól/d-block-tól. Ez itt explicit felülírja "normal"-ra.
+    white-space: normal;
+
+    &:hover,
+    &:focus-visible {
+        background-color: rgba(tokens.$color-black, .05);
+    }
+}
+
+[data-bs-theme="dark"] .admin-nav-group-toggle {
+    &:hover,
+    &:focus-visible {
+        background-color: rgba(tokens.$color-white, .06);
+    }
+}
+
+// A .admin-nav-group-toggle (szülő gomb) `d-flex` - flex-elemek alapból
+// `min-width: auto`-t kapnak, ami a bennük lévő szöveget a TELJES,
+// tördeletlen szélességéig nyújtaná (a flex konténert túlnyomva/
+// összenyomva a chevron-ikont), ahelyett hogy a rendelkezésre álló helyen
+// belül tördelne - ez volt az oka, hogy a lenti .admin-nav-group-toggle__preview
+// `d-block`-ja önmagában NEM eredményezett több soros tördelést. A
+// min-width: 0 ezt a flexbox-alapviselkedést kapcsolja ki.
+.admin-nav-group-toggle__text {
+    min-width: 0;
+}
+
+.admin-nav-group-toggle__title {
+    display: block;
+}
+
+// A csoport tartalmának kis betűs, összecsukott állapotban is látható
+// felsorolása (lásd nav-group.blade.php $items->pluck('label')) - NEM
+// nagybetűs/ritkított, mint a fenti .dropdown-header, hogy vizuálisan
+// egyértelműen alárendelt maradjon a csoportcímnek. Több sorba törhet, de
+// legfeljebb 3 sorig (a sok menüpontos csoportoknál - pl. Dokumentáció - a
+// felsorolás különben fél képernyőt elfoglalna); a teljes lista a blade-ben
+// title attribútumként elérhető.
+.admin-nav-group-toggle__preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    font-size: tokens.$font-size-70;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    line-height: 1.4;
+    color: tokens.$muted-gray;
+}
+
+// A chevron az aria-expanded (Bootstrap collapse állítja élőben) alapján
+// forog - nyitva lefelé, csukva jobbra mutat, hogy a szokásos "lenyitható
+// szakasz" konvenciót kövesse.
+.admin-nav-group-toggle__chevron {
+    transition: transform tokens.$transition-fast;
+    margin-top: .2rem;
+}
+
+.admin-nav-group-toggle[aria-expanded="false"] .admin-nav-group-toggle__chevron {
+    transform: rotate(-90deg);
+}
+
+// Csoportonként eltérő akcentusszín - ugyanaz a paletta, mint az /admin
+// vezérlőpult csempéinél (lásd fentebb .btn-admin-tile-N), hogy a bal menü
+// és a vezérlőpult vizuálisan összetartozzon ("oldalhoz illőbb" bal menü).
+// A csoport fejlécének bal szegélye ÉS a benne lévő linkek ikonjai is ezt a
+// színt kapják - utóbbi a .dropdown-item saját (fentebb definiált) hover/
+// active szegély-színét NEM írja felül, csak az ikon alap (nem hover/active)
+// színét.
+@each $group, $color in tokens.$admin-nav-group-colors {
+    .admin-nav-group--#{$group} {
+        .admin-nav-group-toggle {
+            border-left-color: rgba($color, .5);
+        }
+
+        .dropdown-item .bi {
+            color: $color;
+        }
+    }
+}
+
+[data-bs-theme="dark"] .admin-nav-group-toggle__preview {
+    color: rgba(tokens.$color-white, .5);
+}
+
+// A csempe-gombok hover/fókusz/aktív háttere az eredeti színnél 10%-kal
+// sötétebb (feketével kevert) árnyalat. Magasabb specificitású szelektor
+// kell (.btn-admin-tile.btn-admin-tile-N), mert a Bootstrap .btn:hover
+// saját --bs-btn-hover-bg háttere (ennél a gombnál világos/átlátszó)
+// különben felülírná az alap háttérszínt.
+
+.btn-admin-tile {
+    color: tokens.$color-white;
+    border: none;
+
+    &:hover,
+    &:focus,
+    &:active {
+        color: tokens.$color-white;
+    }
+}
+
+@each $n, $color in tokens.$admin-tile-colors {
+    .btn-admin-tile-#{$n} {
+        background-color: $color;
+    }
+
+    .btn-admin-tile.btn-admin-tile-#{$n} {
+        &:hover,
+        &:focus,
+        &:active,
+        &:focus-visible {
+            background-color: color.mix(tokens.$color-black, $color, 10%);
+        }
+    }
+}
+
+// Kártyák jobb oldali, a kártya szélességének utolsó harmadára eső,
+// halványszürke háttérikonja - eredetileg az /admin dashboard csempéihez
+// (lásd lejjebb a .btn-admin-tile-N szerinti, egyedi színű változatot),
+// de a jobb felső user-dropdown aloldalainak kártyáin (profil, fiók,
+// értesítések, számlázás stb.) is ugyanezt a mintát használjuk. Dekoráció,
+// ezért pointer-events: none (ne akadályozza a kártya/gomb
+// kattinthatóságát) és a tartalom (card-body/card-header) mögé kerül -
+// mindkettőnek explicit z-index kell, különben a nem pozícionált
+// card-header a pozícionált ikon MÖGÉ kerülne a normál festési sorrend
+// miatt. Az overflow: hidden a kártyán vágja le, ha a betűtípus miatt a
+// nagy ikon kilógna a sarkokból.
+.admin-dash-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-dash-card > .card-body,
+.admin-dash-card > .card-header {
+    position: relative;
+    z-index: 1;
+}
+
+.admin-dash-card-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 33%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 1.5rem 1.75rem 0 0;
+    font-size: tokens.$dash-card-icon-size;
+    line-height: 1;
+    color: rgba(tokens.$color-black, .03);
+    pointer-events: none;
+    z-index: 0;
+}
+
+[data-bs-theme="dark"] .admin-dash-card-icon {
+    color: rgba(tokens.$color-white, .03);
+}
+
+// A csempék háttere a közös elsődleges szín helyett a saját gombjuk (lásd
+// .btn-admin-tile-N fentebb) színének halvány árnyalatába fut át - a
+// gradiens első két megállója átlátszó, így a .card már meglévő fehér/
+// sötét háttere (background-color) marad az alap, csak a sarok kap
+// színezést, ez light/dark módban is automatikusan helyesen működik.
+@each $n, $color in tokens.$admin-tile-colors {
+    .admin-dash-card.admin-dash-card-#{$n} {
+        background-image: linear-gradient(135deg, transparent 0%, transparent 70%, rgba($color, .16) 100%);
+    }
+}
+
+// A .btn-outline-primary hover/active állapota (átlátszó→elsődleges szín háttér)
+// ugyanúgy fehér szöveget mutasson, mint a kitöltött .btn-primary - a
+// Bootstrap saját color-contrast() számítása ezt nem feltétlen így döntené el.
+.btn-outline-primary {
+    // A szöveg a sötétebb rózsa (hover szín): a világos (#f8fafc) háttéren a nyers $primary csak 4,49:1, ez 6+:1.
+    --bs-btn-color: #{variables.$brand-primary-hover};
+    --bs-btn-hover-bg: #{variables.$brand-primary};
+    --bs-btn-hover-border-color: #{variables.$brand-primary};
+    --bs-btn-active-bg: #{variables.$brand-primary-active};
+    --bs-btn-active-border-color: #{variables.$brand-primary-active};
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        color: tokens.$color-white;
+    }
+}
+
+.btn-check:checked + .btn-outline-primary,
+.btn-check:focus + .btn-outline-primary {
+    background-color: variables.$brand-primary;
+    border-color: variables.$brand-primary;
+    color: tokens.$color-white;
+}
+
+.dropdown-menu {
+    border: none;
+    background-color: tokens.$color-white;
+    box-shadow: variables.$box-shadow;
+}
+
+[data-bs-theme="dark"] .dropdown-menu {
+    background-color: var(--bs-body-bg);
+}
+
+.user-dropdown-menu {
+    box-shadow: $glow-shadow;
+}
+
+[data-bs-theme="dark"] .user-dropdown-menu {
+    box-shadow: $glow-shadow-dark;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: tokens.$font-size-100;
+    padding: .65rem 1.25rem;
+    border-left: 3px solid transparent;
+    transition: background-color tokens.$transition-fast ease, border-left-color tokens.$transition-fast ease, color tokens.$transition-fast ease;
+
+    &:hover,
+    &:focus {
+        border-left-color: variables.$primary;
+        background-color: rgba(variables.$primary, .06);
+    }
+
+    // Az aktuális oldalhoz tartozó menüpont (lásd layouts/app.blade.php
+    // `request()->routeIs(...)` alapján adott `active` osztály) fölé vitt
+    // egér ne "essen vissza" a sima hover-kiemelésre (fenti szabály) - az
+    // active háttér/szöveg-szín (Bootstrap --bs-dropdown-link-active-*)
+    // hover/focus alatt is változatlan marad.
+    &.active {
+        &:hover,
+        &:focus {
+            border-left-color: transparent;
+            background-color: var(--bs-dropdown-link-active-bg);
+            color: var(--bs-dropdown-link-active-color);
+        }
+    }
+
+    .bi {
+        font-size: tokens.$font-size-110;
+    }
+}
+
+// A fenti `.dropdown-item.active` szabály a Bootstrap
+// --bs-dropdown-link-active-bg/-color CSS-változóira épít, ezeket viszont
+// maga a Bootstrap KIZÁRÓLAG a .dropdown-menu szabályán belül definiálja
+// (node_modules/bootstrap/scss/_dropdown.scss) - az admin offcanvas
+// sidebar (#adminSidebar, lásd partials/admin-nav.blade.php) itemjei
+// viszont SZÁNDÉKOSAN nem egy .dropdown-menu-n belül élnek (ott a
+// .dropdown-item class önmagában, dropdown-menu szülő nélkül van
+// felhasználva), ezért ott ezek a változók nincsenek beállítva, és a
+// jelenlegi oldalhoz tartozó menüpont `active` osztálya eddig semmilyen
+// látható kiemelést nem adott. Ez a szabály pótolja ugyanazt a kiemelést,
+// explicit színekkel, csak az admin sidebarra szűkítve.
+#adminSidebar .dropdown-item.active {
+    background-color: rgba(variables.$primary, .12);
+    border-left-color: variables.$primary;
+    color: var(--bs-link-color);
+    font-weight: 600;
+
+    &:hover,
+    &:focus {
+        background-color: rgba(variables.$primary, .18);
+        border-left-color: variables.$primary;
+        color: var(--bs-link-color);
+    }
+}
+
+[data-bs-theme="dark"] #adminSidebar .dropdown-item.active {
+    background-color: rgba(variables.$primary, .22);
+
+    &:hover,
+    &:focus {
+        background-color: rgba(variables.$primary, .28);
+    }
+}
+
+// A négy alert-típus itt egy fix, élénk (a Bootstrap "subtle" háttereinél
+// jóval telítettebb) háttérszínt kap, MINDEN színmódban ugyanazt - emiatt a
+// szövegszínt is fixen, explicit módon kell megadni, nem hagyatkozhatunk a
+// Bootstrap saját, színmódonként külön kalibrált --bs-*-text-emphasis
+// tokenjére (az sötét módban egy sötét "subtle" háttérhez lenne
+// kalibrálva, világos szöveggel - ezen az itteni, változatlanul élénk
+// hátteren emiatt majdnem eltűnne, pl. a sárga alert-warning esetén sötét
+// módban gyakorlatilag sárga szöveg lett volna sárga háttéren). Fekete
+// szöveg mind a négy háttéren biztos margóval AA fölötti (legalább ~5.7:1).
+.alert-success {
+    --bs-alert-bg: #{tokens.$alert-success-bg};
+    --bs-alert-color: #{tokens.$color-black};
+}
+
+.alert-danger {
+    --bs-alert-bg: #{tokens.$alert-danger-bg};
+    --bs-alert-color: #{tokens.$alert-danger-text};
+}
+
+.alert-info {
+    --bs-alert-bg: #{tokens.$alert-info-bg};
+    --bs-alert-color: #{tokens.$color-black};
+}
+
+.alert-warning {
+    --bs-alert-bg: #{tokens.$alert-warning-bg};
+    --bs-alert-color: #{tokens.$color-black};
+}
+
+// Ha egymás után több alert box jelenik meg egy oldalon (pl. a push
+// értesítés-beállítások kártyáján, lásd notifications/index.blade.php),
+// legyen köztük legalább .5rem távolság - az egyedi `mb-0`/`mb-3` stb.
+// utility osztályoktól függetlenül, azok felülírása nélkül is (a
+// margin-top csak akkor számít, ha nagyobb, mint az előző alert saját alsó
+// margója - lásd margin collapse). Ugyanez kell egy alertet közvetlenül
+// követő gombra is (pl. a "Push értesítések bekapcsolása" gomb a
+// figyelmeztető alert(ek) alatt) - a <button> nem block elem, emiatt ide
+// margin-collapse nem vonatkozik, explicit margin-top kell neki.
+.alert + .alert,
+.alert + .btn {
+    margin-top: .5rem;
+}
+
+// Belépő animáció a main-en belüli, árnyékolt kártyákhoz - oldalbetöltéskor
+// fentről (100px-ről) esnek be, fokozatosan előtűnve. Szándékosan csak a
+// .card maga animál, a benne lévő elemek (pl. táblázat) nem - egy .card
+// .table szelektor a beágyazott táblázatot KÜLÖN, a kártyától független
+// animációval mozgatná, ami két, egymástól függetlenül csúszó elemként
+// hatna. `backwards` fill-mode nélkül az elem az animáció indulásáig a
+// végállapotában (opacity 1) villanna fel egy kockányit.
+@keyframes content-fade-in-down {
+    from {
+        opacity: 0;
+        transform: translateY(-100px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Az admin súgódobozok (.alert-info.small, lásd components/admin-help) és a
+// flash üzenetek ugyanezt a belépést kapják, hogy a tartalommal együtt
+// csússzanak be, ne villanjanak fel előtte.
+main .card,
+.content-fade-in-down,
+.flash-messages .alert {
+    animation: content-fade-in-down .3s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .card,
+    .content-fade-in-down,
+    .flash-messages .alert {
+        animation: none;
+    }
+}
+
+// A Bootstrap az .invalid-feedback-et csak az azonnal előtte álló
+// .is-invalid testvér-elem mellett jeleníti meg (`.is-invalid ~ .invalid-feedback`),
+// ezért a nem közvetlen testvér input mellett (pl. a .password-input-wrapper
+// belsejében lévő jelszó mező) a hiba láthatatlan maradt. A <x-field-error>
+// csak tényleges hiba esetén renderel, ezért mindig megjeleníthető.
+.invalid-feedback[role="alert"] {
+    display: block;
+}
+
+// Jelszó mező látás/elrejtés ikon-gombja (lásd
+// components/password-input.blade.php, resources/js/app.js
+// initPasswordToggles()) - a gomb az input jobb szélén, abszolút pozícióval
+// ül rajta (nem Bootstrap .input-group, lásd a komponens docblockját), ezért
+// az inputnak jobbról annyi belső paddingot adunk, amennyi a gomb szélessége,
+// hogy a beírt jelszó sose fusson a gomb alá.
+.password-input-wrapper {
+    position: relative;
+
+    .form-control {
+        padding-right: 2.75rem;
+
+        // A Bootstrap saját, .is-invalid-hez tartozó piros
+        // felkiáltójel-ikonja (background-image) ugyanoda (jobb szél)
+        // pozícionálna, mint a saját show/hide gombunk - enélkül a kettő
+        // egymásra csúszna. A .password-input-wrapper .form-control.is-invalid
+        // szelektor (3 class mély) szándékosan specifikusabb a Bootstrap
+        // saját .form-control.is-invalid szabályánál, hogy garantáltan
+        // felülírja azt, a betöltési sorrendtől függetlenül.
+        &.is-invalid {
+            padding-right: 2.75rem;
+            background-image: none;
+        }
+    }
+}
+
+.password-toggle-btn {
+    position: absolute;
+    // 1px-es beljebb-igazítás minden oldalon (a Bootstrap input
+    // szegélyvastagsága) - enélkül a gomb pontosan az input szegélyvonalán
+    // ülne, és mivel a gombnak nincs saját háttere, egy érvénytelen
+    // (piros szegélyű) mezőnél a szegély "átlátszott" volna a gomb szélén,
+    // mintha magának az ikonnak is piros kerete lenne.
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--bs-secondary-color);
+
+    &:hover,
+    &:focus {
+        color: var(--bs-body-color);
+    }
+}
+
+// A meghívás QR-kóddal oldal (qr/show.blade.php) - a $qrCode maga egy
+// fix 500x500-as width/height attribútumú <svg> (lásd QrService::
+// generateForUser(), QrCode::size(500)), ami CSS nélkül nem zsugorodna
+// mobilon. A min-height a navbar/footer közti teret tölti ki, hogy a kód
+// függőlegesen is középen legyen, nem csak a lap tetején.
+.qr-invite-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 360px);
+    text-align: center;
+
+    svg {
+        width: 100%;
+        max-width: 320px;
+        height: auto;
+    }
+}

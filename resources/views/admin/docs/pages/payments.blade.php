@@ -1,0 +1,6 @@
+<p>A befizetéssel kapcsolatos három dokumentum egymásra épül: a <strong>Stripe-os fizetés és előfizetés</strong> (Cashier) webhookja indítja a <strong>számla</strong> kiállítását (Billingo), a <strong>visszatérítés</strong> pedig a visszatérítési szabályok szerint számolódik, és helyesbítő számlát generál.</p>
+<ul>
+<li><a href="{{ route('admin.docs.payment') }}">{{ __('admin-docs.pages.payment.title', [], 'hu') }}</a>: az egyszeri fizetés és az előfizetések folyamata, csomagváltás, lemondás, webhookok, tesztelés, éles teendők.</li>
+<li><a href="{{ route('admin.docs.invoicing') }}">{{ __('admin-docs.pages.invoicing.title', [], 'hu') }}</a>: a provider-független számlázási architektúra, az idempotencia, a PDF-archívum és a napi egyeztetés.</li>
+<li><a href="{{ route('admin.docs.refund-policy') }}">{{ __('admin-docs.pages.refund-policy.title', [], 'hu') }}</a>: a goodwill és a jogszabályi visszatérítés szétválasztása, a policy-k és az ismert korlátok. Az ÁSZF- és checkout-szövegekről, valamint az indulás előtti jogi egyeztetésről a <a href="{{ route('admin.docs.refund-aszf-checklist') }}">{{ __('admin-docs.pages.refund-aszf-checklist.title', [], 'hu') }}</a> és az <a href="{{ route('admin.docs.refund-prelaunch-legal-checklist') }}">{{ __('admin-docs.pages.refund-prelaunch-legal-checklist.title', [], 'hu') }}</a> oldal szól.</li>
+</ul>

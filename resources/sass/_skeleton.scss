@@ -1,0 +1,72 @@
+@use 'tokens';
+
+// Betöltési váz ("skeleton") - a tartalom helyén halvány, finoman csillogó alakzatok, amíg a lista betöltődik
+// (Chat). A JS a tartalom megérkezésekor kiüríti a konténert, így a vázat nem kell külön
+// eltávolítani. A csillogás a prefers-reduced-motion beállítást tiszteletben tartja (kikapcsol).
+@keyframes skeleton-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: .5rem;
+    background-color: rgba(var(--bs-body-color-rgb), .08);
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background-image: linear-gradient(90deg, transparent, rgba(tokens.$color-white, .6), transparent);
+        animation: skeleton-shimmer 1.5s ease-in-out infinite;
+    }
+}
+
+[data-bs-theme="dark"] .skeleton::after {
+    background-image: linear-gradient(90deg, transparent, rgba(tokens.$color-white, .08), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+        display: none;
+    }
+}
+
+.skeleton--circle {
+    border-radius: 50%;
+}
+
+.skeleton--line {
+    height: .7rem;
+    border-radius: 1rem;
+}
+
+// Chat: felső avatar-sor és a beszélgetéslista sorai.
+.skeleton-chat-topbar {
+    display: flex;
+    gap: 1rem;
+}
+
+.skeleton-chat-topbar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+}
+
+.skeleton-chat-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+}
+
+.skeleton-chat-row__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .4rem;
+}

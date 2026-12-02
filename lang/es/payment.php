@@ -1,0 +1,97 @@
+<?php
+
+return [
+
+    'title' => 'Pago',
+    'success_title' => 'Pago realizado correctamente',
+    'failed_title' => 'Pago no realizado',
+    'history_title' => 'Historial de pagos',
+    'choose_method' => 'Elija su método de pago:',
+    'one_time_payment' => 'Pago único',
+    'subscription' => 'Suscripción',
+    'current_plan' => 'Su plan actual:',
+    'current_plan_badge' => '(su plan actual)',
+    'recommended_badge' => 'Recomendado',
+    'free_label' => 'Gratis',
+    'back_to_payment' => 'Ver planes',
+    'no_payments' => 'Todavía no tiene ningún evento de pago.',
+    'success_message' => '¡Gracias! Su pago se está procesando, el estado se actualizará automáticamente en breve.',
+    'processing_message' => 'Su pago se está procesando...',
+    'processed_message' => 'Su pago ha terminado de procesarse; su estado actual es:',
+    'still_processing_message' => 'Su pago está tardando más de lo esperado en procesarse. Esto normalmente finaliza en unos segundos; si este mensaje permanece durante un rato, consulte su historial de pagos o intente actualizar la página.',
+    'status_not_found' => 'No se encontró el registro de pago.',
+
+    'details' => [
+        'title' => 'Detalles de la transacción',
+        'transaction_id' => 'ID de transacción',
+        'subscription_id' => 'ID de suscripción',
+        'checkout_session_id' => 'ID de sesión de pago',
+        'customer_id' => 'ID de cliente de Stripe',
+    ],
+    'back' => 'Volver',
+    'back_to_history' => 'Volver al historial de pagos',
+    'select_plan_button' => 'Elegir plan',
+    'checkout' => [
+        'title' => 'Iniciar el pago',
+        'pick_plan_hint' => 'Elija un plan arriba y después podrá iniciar el pago aquí.',
+        'selected_plan' => 'Plan elegido',
+        'consent_checkbox' => 'Solicito que el servicio comience antes de que expire el plazo de desistimiento de :days días. Reconozco que, si desisto, podrá cobrarse un importe proporcional por el servicio ya prestado.',
+        'consent_required' => 'Para iniciar el pago, confirme que solicita el inicio inmediato del servicio.',
+        'start_button' => 'Iniciar el pago',
+    ],
+    'manage_subscription_link' => 'Gestionar mi suscripción →',
+    'subscription_billing_note' => 'Su plan se renueva automáticamente cada mes hasta que lo cancele. Al mejorar de plan, solo le cobramos de inmediato la diferencia proporcional entre los dos planes, no el precio completo del nuevo plan.',
+    'downgrade_hint' => 'Solo puede cambiar a un plan inferior o igual si primero cancela su suscripción actual.',
+    'dummy_product_name' => 'Pago único de prueba',
+    'checkout_failed' => 'No hemos podido iniciar el pago. Inténtelo de nuevo más tarde.',
+    'checkout_failed_unexpected' => 'Se produjo un error inesperado al iniciar el pago.',
+    'plan_not_configured' => 'Este plan de suscripción no está disponible actualmente.',
+    'downgrade_not_allowed' => 'No puede cambiar a un plan inferior o al mismo plan. Para hacerlo, cancele primero su suscripción actual.',
+    'plan_already_active' => 'Ya tiene el plan :plan.',
+    'checkout_processing' => 'Su pago anterior todavía se está procesando. Actualice la página dentro de unos minutos.',
+    'plan_change_failed' => 'El cambio de plan falló. Inténtelo de nuevo más tarde.',
+    'plan_change_payment_failed' => 'No se pudo cobrar el cambio de plan, por lo que su plan no ha cambiado. Revise su método de pago en la página Mis suscripciones e inténtelo de nuevo.',
+    'plan_change_success' => 'Ha cambiado al plan :plan; Stripe solo le ha cobrado la diferencia proporcional entre ambos planes.',
+    'subscription_start_failed' => 'No hemos podido iniciar la suscripción. Inténtelo de nuevo más tarde.',
+    'subscription_start_failed_unexpected' => 'Se produjo un error inesperado al iniciar la suscripción.',
+    'history_load_failed' => 'No se pudo cargar su historial de pagos. Inténtelo de nuevo más tarde.',
+    'checkout_cancelled' => 'Ha cancelado el pago.',
+    'invoice_item_subscription' => 'Suscripción',
+
+    'per_month' => 'mes',
+
+    'plans' => [
+        'like_limit' => ':count «me gusta» al mes',
+        'like_limit_unlimited' => '«Me gusta» ilimitados',
+    ],
+
+    'event_invites' => [
+        'title' => 'Invitaciones a eventos',
+        'intro' => 'Invite a alguien a un evento mediante un código QR; el límite siguiente se aplica en ambos sentidos: limita a cuántas personas puede invitar y a cuántos eventos puede ser invitado.',
+        'invite_limit' => ':count invitaciones al mes',
+        'invite_limit_unlimited' => 'Invitaciones ilimitadas al mes',
+        'daily_invite_limit' => 'máx. :count al día',
+        'usage_sent' => 'Enviadas: :today hoy / :month este mes',
+        'usage_received' => 'Recibidas: :today hoy / :month este mes',
+    ],
+
+    'type_labels' => [
+        'one_time' => 'Pago único',
+        'subscription' => 'Suscripción iniciada',
+        'subscription_renewal' => 'Renovación de suscripción',
+        'subscription_change' => 'Cambio de plan',
+        'subscription_refund' => 'Reembolso de suscripción',
+        'refund' => 'Reembolso',
+        'dispute' => 'Disputa de tarjeta',
+    ],
+
+    'status_labels' => [
+        'pending' => 'Pendiente',
+        'succeeded' => 'Correcto',
+        'failed' => 'Fallido',
+        'canceled' => 'Cancelado',
+        'refunded' => 'Reembolsado',
+        'disputed' => 'En disputa',
+    ],
+
+];

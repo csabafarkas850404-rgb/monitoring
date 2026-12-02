@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav_label' => 'Matches',
+    'page_description' => 'Die Menschen, die sich gegenseitig gefallen haben.',
+    'empty_title' => 'Noch keine Matches',
+    'empty_action' => 'Zu Entdecken',
+    'page_title' => 'Matches',
+    'empty_state' => 'Sie haben noch keine Matches.',
+    'new_badge' => 'Neu',
+    'menu_toggle' => 'Menü',
+    'menu_unmatch' => 'Match aufheben',
+    'menu_block' => 'Blockieren',
+    'menu_report' => 'Melden',
+    'unmatch_confirm' => 'Sind Sie sicher, dass Sie das Match mit :name aufheben möchten? Dadurch endet Ihr Match, und Sie können einander keine Nachrichten mehr senden.',
+    'unmatch_failed' => 'Das Aufheben des Matches mit dem Benutzer ist fehlgeschlagen.',
+    'unmatched' => 'Sie haben das Match mit diesem Benutzer aufgehoben.',
+    'success' => 'Match erfolgreich!',
+    'liked' => 'Like gesendet.',
+    'monthly_limit_reached' => 'Sie haben Ihr monatliches Like-Limit (:limit) erreicht.',
+    'already_matched' => 'Sie haben bereits zuvor mit diesem Benutzer gematcht.',
+    'cannot_match_self' => 'Sie können nicht mit sich selbst matchen.',
+    'cannot_match_user' => 'Mit diesem Benutzer kann kein Match erstellt werden.',
+    'unexpected_error' => 'Beim Erstellen des Matches ist ein unerwarteter Fehler aufgetreten.',
+];

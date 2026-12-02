@@ -1,0 +1,8 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "docker",
+        "storage",
+        "bootstrap/cache"
+    ]
+}

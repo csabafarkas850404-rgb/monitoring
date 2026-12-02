@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <!-- A tesztek a fejlesztői .env értékeire (hu nyelv) épülnek: a .env.example
+             "en" nyelvével a tesztben kiértékelt __() más nyelvű szöveget adna,
+             mint az (alapértelmezetten magyar) kérés-kiszolgálás. Valódi env változó
+             (pl. CI) továbbra is felülírhatja. -->
+        <env name="APP_LOCALE" value="hu"/>
+        <env name="APP_FAKER_LOCALE" value="hu_HU"/>
+        <!-- Az SMS-es belépés a .env.example-ben alapból ki van kapcsolva; az SMS-es
+             (telefonos) regisztrációs útvonalak tesztjei bekapcsolt módra épülnek
+             (SMS_DRIVER=log, valódi SMS nem megy ki). -->
+        <env name="LOGIN_SMS_ENABLED" value="true"/>
+        <env name="INVOICE_RECONCILIATION_STRIPE_CHECK_ENABLED" value="false"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="LOCAL_CACHE_DRIVER" value="array"/>
+        <!-- A jogi elfogadások tárolója a teljes suite-ban a MySQL (a tesztek
+             az adatbázis-állításaikkal erre épülnek, a DynamoDB-s tábla pedig
+             nem ürül tesztenként). Az éles (dynamodb) utat a
+             DynamoLegalAcceptanceFlowTest külön, saját takarítással fedi le. -->
+        <env name="LEGAL_COMPLIANCE_ACCEPTANCE_DRIVER" value="eloquent"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="MFA_ENABLED" value="false"/>
+        <env name="TURNSTILE_SITE_KEY" value=""/>
+        <env name="TURNSTILE_SECRET_KEY" value=""/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Az SQL/cache admin napló kérés-profilozója ne írjon a dev storage/sql-cache-admin-log
+             könyvtárba minden tesztkérésnél (a .env-ben lokálban be van
+             kapcsolva) - az admin napló-nézet így csak valódi forgalmat mutat. -->
+        <env name="SQL_CACHE_ADMIN_LOG_ENABLED" value="false"/>
+        <!-- A push alapból ki van kapcsolva (a lokál .env-ben lehet
+             FIREBASE_CREDENTIALS): offline címzettnek minden chat-üzenet és
+             értesítés push-jobot indítana (lásd App\Services\OfflinePushDispatcher),
+             ami a sync queue-n azonnal le is futna. A push-ot vizsgáló tesztek
+             maguk kapcsolják be. -->
+        <env name="FIREBASE_CREDENTIALS" value=""/>
+        <!-- A hibanapló DB-írásának fékje (App\Support\ErrorReporting\
+             SignatureWriteThrottle) alapból kikapcsolva: a tesztek egymás után,
+             ugyanarról a sorról naplóznak. A fék saját tesztje bekapcsolja. -->
+        <env name="LOG_DB_THROTTLE_SECONDS" value="0"/>
+        <!-- Redis: a tesztek a fejlesztői Redis-szervert használják, de saját
+             adatbázis-indexen (dev: 0/1, Dusk: 2/3 - lásd tests/Browser/env,
+             PHPUnit: 4/5; a "másik régió" teszt-kapcsolata: 6), hogy ne
+             olvassák/írják/töröljék a dev kulcsait. A pub/sub csatornák az
+             egész szerverre érvényesek (nem indexhez kötöttek), ezért azok
+             "test:" előtagot kapnak - így a dev booker-node nem kapja meg a
+             tesztek chat/értesítés/presence eseményeit. -->
+        <env name="REDIS_DB" value="4"/>
+        <env name="REDIS_CACHE_DB" value="5"/>
+        <env name="CHAT_NOTIFY_CHANNEL_PREFIX" value="test:chat:user:"/>
+        <env name="NOTIFICATIONS_NOTIFY_CHANNEL_PREFIX" value="test:notify:user:"/>
+        <env name="PRESENCE_EVENTS_CHANNEL" value="test:presence:events"/>
+    </php>
+</phpunit>

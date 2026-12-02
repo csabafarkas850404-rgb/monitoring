@@ -1,0 +1,679 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Instanceof between App\\DTOs\\BillingAddressData and App\\DTOs\\BillingAddressData will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Casts/BillingAddressCast.php
+
+		-
+			message: '#^Access to an undefined property App\\Contracts\\PurchasablePlan\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/SyncStripePlanCurrenciesCommand.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/SyncStripePlanCurrenciesCommand.php
+
+		-
+			message: '#^Method App\\Enums\\EventInvitePlan\:\:monthlyInviteLimit\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/EventInvitePlan.php
+
+		-
+			message: '#^Offset ''count'' on array\{count\: int, unique_users\: int, volume\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Admin/AdminAwsCostController.php
+
+		-
+			message: '#^Offset ''volume'' on array\{count\: int, unique_users\: int, volume\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Admin/AdminAwsCostController.php
+
+		-
+			message: '#^Parameter \$completeRegistration of method App\\Services\\UserRegistrationService\:\:registerPasswordless\(\) expects \(Closure\(App\\Models\\User\)\: void\)\|null, Closure\(App\\Models\\User\)\: App\\Models\\SocialAccount given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/SocialLoginController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:fields\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Auth/SocialLoginController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:setScopes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Auth/SocialLoginController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\User\:\:getRaw\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Auth/SocialLoginController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Auth\\SocialLoginController\:\:providerRedirect\(\) should return Illuminate\\Http\\RedirectResponse but returns Symfony\\Component\\HttpFoundation\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Auth/SocialLoginController.php
+
+		-
+			message: '#^Access to an undefined property App\\Contracts\\PurchasablePlan\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/PaymentController.php
+
+		-
+			message: '#^Access to an undefined property Laravel\\Cashier\\Payment\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PaymentController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\DynamoPaymentRecord\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PaymentController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>birthdate" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Symfony\\Component\\HttpFoundation\\Response and ''getContent'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Middleware/TrackExternalApiRequestLifecycle.php
+
+		-
+			message: '#^Access to an undefined property App\\Contracts\\PurchasablePlan\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/CheckoutPlanRequest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoFcmToken\>\:\:withIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/DeleteUserDynamoDataJob.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoUserMatch\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/DeleteUserDynamoDataJob.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoUserMatch\>\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Jobs/DeleteUserDynamoDataJob.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>billingAccount" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Jobs/DocumentExternalRefundsJob.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>user_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Jobs/DocumentExternalRefundsJob.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Listeners/CacheUserOnLogin.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Auth\\StatefulGuard and ''viaRemember'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Listeners/ConfirmIdentityOnFreshLogin.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Auth\\StatefulGuard and ''viaRemember'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Listeners/LogSuccessfulLogin.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Listeners/LogUserLogout.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Listeners/RemoveUserFromCacheOnLogout.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Concerns/HasOptionalDynamoAttributes.php
+
+		-
+			message: '#^Property App\\Models\\DynamoAuditLog\:\:\$optionalAttributes \(list\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Models/DynamoAuditLog.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoFcmToken\>\:\:withIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/DynamoFcmToken.php
+
+		-
+			message: '#^Property App\\Models\\DynamoFcmToken\:\:\$optionalAttributes \(list\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Models/DynamoFcmToken.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Models/DynamoMessage.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Models/DynamoPaymentRecord.php
+
+		-
+			message: '#^Property App\\Models\\DynamoPaymentRecord\:\:\$optionalAttributes \(list\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Models/DynamoPaymentRecord.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 6
+			path: app/Models/DynamoUserLike.php
+
+		-
+			message: '#^Method App\\Models\\DynamoUserMatch\:\:findBothSides\(\) should return array\{static\(App\\Models\\DynamoUserMatch\)\|null, static\(App\\Models\\DynamoUserMatch\)\|null\} but returns array\{Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoUserMatch\>, Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoUserMatch\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/DynamoUserMatch.php
+
+		-
+			message: '#^Property App\\Models\\DynamoUserMatch\:\:\$optionalAttributes \(list\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Models/DynamoUserMatch.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 4
+			path: app/Models/DynamoUserMatch.php
+
+		-
+			message: '#^Property App\\Models\\DynamoUserNotification\:\:\$optionalAttributes \(list\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Models/DynamoUserNotification.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Models/DynamoUserNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LegalDocumentCountry\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/LegalDocumentCountry.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Profile.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Models/Profile.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/SupportTicket.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/SupportTicket.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoFcmToken\>\:\:withIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/UserRegion.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Models/UserRegion.php
+
+		-
+			message: '#^Access to an undefined property Laravel\\Cashier\\Payment\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/PaymentActionRequiredNotification.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoLegalAcceptance\>\:\:decorate\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Repositories/DynamoLegalAcceptanceRepository.php
+
+		-
+			message: '#^Method App\\Services\\AbuseBlocklistService\:\:activeKindHashKeys\(\) should return array\<string, true\> but returns array\<string, bool\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/AbuseBlocklistService.php
+
+		-
+			message: '#^Instanceof between App\\Models\\User and Illuminate\\Contracts\\Auth\\MustVerifyEmail will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Services/AccessGateService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoFcmToken\>\:\:withIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/AccountResidualDataService.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Services/AccountResidualDataService.php
+
+		-
+			message: '#^Instanceof between Throwable and GuzzleHttp\\Exception\\GuzzleException will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Services/AppCheck/FirebaseAppCheckVerifier.php
+
+		-
+			message: '#^Cannot cast Swagger\\Client\\Model\\PaymentStatus to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Comparison operation "\<" between int\<400, 403\>\|int\<405, 407\>\|int\<409, 428\>\|int\<430, 499\> and 500 is always true\.$#'
+			identifier: smaller.alwaysTrue
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Constant App\\Services\\BillingoInvoiceProvider\:\:PROVIDER_NAME is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 4
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$body of method Swagger\\Client\\Api\\PartnerApi\:\:createPartner\(\) expects Swagger\\Client\\Model\\Partner, Swagger\\Client\\Model\\PartnerUpsert given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$from of method Swagger\\Client\\Api\\CurrencyApi\:\:getConversionRate\(\) expects Swagger\\Client\\Model\\Currency, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Parameter \#2 \$to of method Swagger\\Client\\Api\\CurrencyApi\:\:getConversionRate\(\) expects Swagger\\Client\\Model\\Currency, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Parameter \#3 \$date of method Swagger\\Client\\Api\\CurrencyApi\:\:getConversionRate\(\) expects DateTime\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Parameter \$end_date of method Swagger\\Client\\Api\\DocumentApi\:\:listDocument\(\) expects DateTime\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Parameter \$start_date of method Swagger\\Client\\Api\\DocumentApi\:\:listDocument\(\) expects DateTime\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Parameter \$type of method Swagger\\Client\\Api\\DocumentApi\:\:listDocument\(\) expects Swagger\\Client\\Model\\DocumentType\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between float and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Swagger\\Client\\Model\\Partner\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/BillingoInvoiceProvider.php
+
+		-
+			message: '#^Method App\\Services\\ChatService\:\:presentMessage\(\) should return array\{id\: string, match_id\: string, sender_id\: int, recipient_id\: int, body\: string, created_at\: string, read\: bool\} but returns array\{id\: mixed, match_id\: int, sender_id\: mixed, recipient_id\: mixed, body\: mixed, created_at\: mixed, read\: bool\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ChatService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Services/ChatService.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,string\>\:\:contains\(\) expects \(callable\(string, int\)\: bool\)\|string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ChatService.php
+
+		-
+			message: '#^Parameter \#1 \$query of method App\\Services\\ChatService\:\:withoutExpired\(\) expects BaoPham\\DynamoDb\\DynamoDbQueryBuilder, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoMessage\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ChatService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/ChatService.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/CookieConsent/BrowserCookieCleaner.php
+
+		-
+			message: '#^Offset ''status'' on array\{status\: string, currency\: string\|null, amount\: mixed, type\: string\|null, created_at\: string, user_id\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/DailyDigestService.php
+
+		-
+			message: '#^Method App\\Services\\DiscoverService\:\:candidateCards\(\) should return Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string, avatar_url\: string\|null\}\>\|null but returns Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string, avatar_url\: string\|null\}\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/DiscoverService.php
+
+		-
+			message: '#^Method App\\Services\\ExpirationService\:\:dueReminders\(\) should return Illuminate\\Support\\Collection\<int, array\{expiration\: App\\Models\\Expiration, days_before\: list\<int\>\}\> but returns Illuminate\\Support\\Collection\<int, array\{expiration\: App\\Models\\Expiration, days_before\: non\-empty\-list\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ExpirationService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{0\?\: non\-falsy\-string\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/InvoiceService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/InvoiceService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>countryCode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/LocalizedPriceService.php
+
+		-
+			message: '#^Method App\\Services\\MatchesService\:\:getMatchesPageWithDetails\(\) should return array\{matches\: Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, next_cursor\: string\|null\} but returns array\{matches\: Illuminate\\Support\\Collection\<int, array\{user_id\: int, name\: string, avatar_url\: string\|null, match_id\: string, matched_at\: string, has_conversation\: bool, last_message\: array\|null, same_region\: bool\}\>, next_cursor\: string\|null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/MatchesService.php
+
+		-
+			message: '#^Method App\\Services\\MatchesService\:\:matchDetails\(\) should return Illuminate\\Support\\Collection\<int, array\{user_id\: int, name\: string, avatar_url\: string\|null, match_id\: string, matched_at\: string, has_conversation\: bool, last_message\: array\|null, same_region\: bool\}\> but returns Illuminate\\Support\\Collection\<int, array\{user_id\: int, name\: string, avatar_url\: string\|null, match_id\: mixed, matched_at\: mixed, has_conversation\: bool, last_message\: array\{id\: mixed, body\: mixed, sender_id\: mixed, created_at\: mixed, read\: bool, expired\: bool\}\|null, same_region\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/MatchesService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>region_code" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/MatchesService.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method App\\Support\\DynamoQuery\:\:reverseChronological\(\) expects BaoPham\\DynamoDb\\DynamoDbQueryBuilder, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoMessage\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ModerationEvidenceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoPaymentRecord\>\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoPaymentRecord\>\:\:updateIf\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Method App\\Services\\PaymentRecordService\:\:closeIfPending\(\) never returns App\\Models\\DynamoPaymentRecord so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Method App\\Services\\PaymentRecordService\:\:closeIfPending\(\) should return App\\Models\\DynamoPaymentRecord\|null but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoPaymentRecord\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Method App\\Services\\PaymentRecordService\:\:findForUser\(\) should return App\\Models\\DynamoPaymentRecord\|null but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoPaymentRecord\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Method App\\Services\\PaymentRecordService\:\:recordStripeInvoicePayment\(\) should return App\\Models\\DynamoPaymentRecord but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoPaymentRecord\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Method App\\Services\\PaymentRecordService\:\:updateStatus\(\) should return App\\Models\\DynamoPaymentRecord\|null but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\DynamoPaymentRecord\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 3
+			path: app/Services/PaymentRecordService.php
+
+		-
+			message: '#^Method Redis\:\:eval\(\) invoked with 7 parameters, 1\-3 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Services/PresenceService.php
+
+		-
+			message: '#^Method Redis\:\:pipeline\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: app/Services/PresenceService.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Redis\:\:eval\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/PresenceService.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Redis\:\:eval\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/PresenceService.php
+
+		-
+			message: '#^Property App\\Models\\Profile\:\:\$birthdate \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: app/Services/ProfileService.php
+
+		-
+			message: '#^Property App\\Models\\Profile\:\:\$gender \(App\\Enums\\Gender\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: app/Services/ProfileService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoFcmToken\>\:\:withIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/PushNotificationService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>countryCode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/RefundPolicyResolver.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:fields\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Social/FacebookAccessTokenVerifier.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Social/SocialTokenVerifier.php
+
+		-
+			message: '#^Access to an undefined property App\\Contracts\\PurchasablePlan\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/SubscriptionOverviewService.php
+
+		-
+			message: '#^Parameter \#2 \$params of method Stripe\\Service\\SubscriptionService\:\:update\(\) expects array\{add_invoice_items\?\: array\<array\{discountable\?\: bool, discounts\?\: array\<array\{coupon\?\: string, discount\?\: string, promotion_code\?\: string\}\>, metadata\?\: array\<string, string\>, period\?\: array\{end\: array\{timestamp\?\: int, type\: string\}, start\: array\{timestamp\?\: int, type\: string\}\}, price\?\: string, price_data\?\: array\{currency\: string, product\: string, tax_behavior\?\: string, unit_amount\?\: int, unit_amount_decimal\?\: string\}, quantity\?\: int, tax_rates\?\: array\<string\>\|null\}\>, application_fee_percent\?\: float\|null, automatic_tax\?\: array\{enabled\: bool, liability\?\: array\{account\?\: string, type\: string\}\}, billing_cycle_anchor\?\: string, billing_schedules\?\: array\<array\{applies_to\?\: array\<array\{price\?\: string, type\: string\}\>, bill_until\?\: array\{duration\?\: array\{interval\: string, interval_count\?\: int\}, timestamp\?\: int, type\: string\}, key\?\: string\}\>\|null, billing_thresholds\?\: array\{amount_gte\?\: int, reset_billing_cycle_anchor\?\: bool\}\|null, cancel_at\?\: array\|int\|string\|null, cancel_at_period_end\?\: bool, \.\.\.\}\|null, array\{pause_collection\: ''''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SuspensionBillingService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Role\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/AdminNav.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Redis\:\:eval\(\) expects array, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/AtomicCounter.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Redis\:\:eval\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/AtomicCounter.php
+
+		-
+			message: '#^Class Spatie\\LaravelIgnition\\Exceptions\\ViewException not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Support/ErrorReporting/ExceptionOrigin.php
+
+		-
+			message: '#^Method Redis\:\:eval\(\) invoked with 4 parameters, 1\-3 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Support/FixedWindowCounter.php
+
+		-
+			message: '#^Parameter \#2 \$args of method Redis\:\:eval\(\) expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/FixedWindowCounter.php
+
+		-
+			message: '#^Parameter \#3 \$num_keys of method Redis\:\:eval\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/FixedWindowCounter.php
+
+		-
+			message: '#^Call to an undefined method App\\Enums\\IllustratedAvatar\:\:Female1\|App\\Enums\\IllustratedAvatar\:\:Female2\|App\\Enums\\IllustratedAvatar\:\:Female3\|App\\Enums\\IllustratedAvatar\:\:Female4\|App\\Enums\\IllustratedAvatar\:\:Female5\|App\\Enums\\IllustratedAvatar\:\:Male1\|App\\Enums\\IllustratedAvatar\:\:Male2\|App\\Enums\\IllustratedAvatar\:\:Male3\|App\\Enums\\IllustratedAvatar\:\:Male4\|App\\Enums\\IllustratedAvatar\:\:Male5\:\:path\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: database/seeders/BackfillProfileAvatarsSeeder.php

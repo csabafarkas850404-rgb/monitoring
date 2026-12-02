@@ -1,0 +1,52 @@
+@use 'tokens';
+
+// Üres állapot (resources/views/components/empty-state.blade.php és resources/js/grid-empty-state.js):
+// ikon egy lágy körben, cím, szöveg és fő művelet, középre igazítva.
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
+
+.empty-state__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 1.1rem;
+    border-radius: 50%;
+    font-size: 1.7rem;
+    color: var(--bs-primary-text-emphasis);
+    background-color: rgba(var(--bs-primary-rgb), .1);
+    box-shadow: 0 0 0 .5rem rgba(var(--bs-primary-rgb), .05);
+}
+
+.empty-state__title {
+    margin-bottom: .4rem;
+    font-size: tokens.$type-h3;
+    font-weight: 600;
+    color: tokens.$page-title-strong;
+}
+
+[data-bs-theme="dark"] .empty-state__title {
+    color: tokens.$page-title-strong-dark;
+}
+
+.empty-state__text {
+    margin-bottom: 0;
+    color: var(--bs-secondary-color);
+    line-height: 1.55;
+}
+
+.empty-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem;
+    margin-top: 1.25rem;
+}

@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+#
+# Elindítja a base-saas docker-compose stack-et a helyes sorrendben, figyelembe
+# véve a MySQL primary -> replica (Aurora writer/reader endpoint local
+# megfelelője, lásd /admin/docs/aurora) függőségeket:
+#
+#   1. base-saas-mysql (primary) + base-saas-mysql-replica felhúzása, megvárva,
+#      amíg mindkettő healthy
+#   2. base-saas-mysql-replica-init lefuttatása és bevárása (ez állítja be/
+#      indítja a tényleges replikációt - amíg ez le nem fut, a replica
+#      olvasásra használhatatlan, PHP-nek nem szabad előtte elindulnia)
+#   3. base-saas-redis / base-saas-dynamodb / base-saas-postgres (nincs bennük semmi
+#      MySQL-függés, a primary/replica indulásával párhuzamosan mennek -
+#      base-saas-postgres a user_locations PostGIS táblát tárolja, lásd
+#      config/database.php "locations" kapcsolat)
+#   4. base-saas-php + base-saas-queue-worker (csak ezután, hogy a DB_READ_HOST
+#      már valódi replikált adatot szolgáljon ki)
+#   5. base-saas-nginx + base-saas-dynamodb-admin
+#   6. base-saas-stripe-cli (Stripe webhook-fogadás helyben, lásd
+#      /admin/docs/payment 2.4 pont) - csak akkor, ha a .env-ben már ki van
+#      töltve a STRIPE_SECRET, különben nincs értelme elindítani (a konténer
+#      hitelesítő adat nélkül úgyis csak hibázna és restart-loopolna).
+#
+# A base-saas-selenium (Dusk böngésző-tesztekhez) szándékosan NINCS ebben - azt
+# csak teszteléskor érdemes külön felhúzni: `docker compose up -d base-saas-selenium`.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+COMPOSE=(docker compose)
+
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+log()  { echo -e "${GREEN}[start-docker]${NC} $*"; }
+warn() { echo -e "${YELLOW}[start-docker]${NC} $*"; }
+err()  { echo -e "${RED}[start-docker]${NC} $*" >&2; }
+
+wait_healthy() {
+    local name="$1" timeout="${2:-180}" waited=0 status
+
+    log "Várakozás, amíg a(z) ${name} healthy lesz (max ${timeout}s)..."
+    while true; do
+        status="$(docker inspect --format '{{.State.Health.Status}}' "$name" 2>/dev/null || echo "missing")"
+
+        if [ "$status" = "healthy" ]; then
+            log "${name} healthy."
+            return 0
+        fi
+
+        if [ "$status" = "missing" ]; then
+            err "${name} konténer nem található (nem indult el?)."
+            return 1
+        fi
+
+        if [ "$waited" -ge "$timeout" ]; then
+            # A Docker health-státusz cache-elt, elképzelhető, hogy csak lassan
+            # frissül (pl. egy korábbi restart-sorozat után) - egy közvetlen
+            # ping-gel még megpróbáljuk, mielőtt tényleg hibaként kezelnénk.
+            if docker exec "$name" mysqladmin ping -h localhost -uroot -proot >/dev/null 2>&1; then
+                warn "${name} Docker health-státusza még '${status}', de a közvetlen mysqladmin ping válaszol - folytatom."
+                return 0
+            fi
+
+            err "${name} nem lett healthy ${timeout}s alatt (jelenlegi állapot: ${status})."
+            docker logs --tail 50 "$name" || true
+            return 1
+        fi
+
+        sleep 2
+        waited=$((waited + 2))
+    done
+}
+
+require_running() {
+    local name="$1"
+
+    if [ "$(docker inspect --format '{{.State.Running}}' "$name" 2>/dev/null)" != "true" ]; then
+        err "${name} nem fut."
+        docker logs --tail 50 "$name" || true
+        exit 1
+    fi
+}
+
+log "Docker háttértárolók/network ellenőrzése..."
+docker network inspect base-saas >/dev/null 2>&1 || {
+    warn "A 'base-saas' external network nem létezik, létrehozom..."
+    docker network create base-saas
+}
+
+log "[1/6] MySQL primary + replica, valamint Redis/DynamoDB/Postgres indítása..."
+"${COMPOSE[@]}" up -d base-saas-mysql base-saas-mysql-replica base-saas-redis base-saas-dynamodb base-saas-postgres
+
+wait_healthy base-saas-mysql-container 180
+wait_healthy base-saas-mysql-replica-container 180
+wait_healthy base-saas-postgres-container 180
+
+log "[2/6] Replikáció beállítása/ellenőrzése (base-saas-mysql-replica-init)..."
+"${COMPOSE[@]}" up -d base-saas-mysql-replica-init
+
+exit_code="$(docker wait base-saas-mysql-replica-init-container)"
+if [ "$exit_code" != "0" ]; then
+    err "A base-saas-mysql-replica-init sikertelenül futott le (exit code: ${exit_code}). Log:"
+    docker logs base-saas-mysql-replica-init-container
+    exit 1
+fi
+log "Replikáció rendben (lásd /admin/docs/aurora)."
+
+log "[3/6] Redis/DynamoDB/Postgres állapotának ellenőrzése..."
+require_running base-saas-redis-container
+require_running base-saas-dynamodb-container
+require_running base-saas-postgres-container
+
+log "[4/6] PHP-FPM + queue worker indítása..."
+"${COMPOSE[@]}" up -d base-saas-php base-saas-queue-worker
+
+log "[5/6] nginx + dynamodb-admin indítása..."
+"${COMPOSE[@]}" up -d base-saas-nginx base-saas-dynamodb-admin
+
+log "[6/6] Stripe CLI indítása (webhook-fogadás helyben)..."
+if [ -f .env ] && grep -q '^STRIPE_SECRET=sk_' .env; then
+    "${COMPOSE[@]}" up -d base-saas-stripe-cli
+else
+    warn "STRIPE_SECRET nincs kitöltve a .env-ben - base-saas-stripe-cli kihagyva."
+    warn "Állítsd be (Stripe Dashboard > Developers > API keys, teszt mód), majd: docker compose up -d base-saas-stripe-cli"
+fi
+
+log "Kész. Elérhetőségek:"
+log "  https://base-saas.test          (443, mkcert tanúsítvány)"
+log "  http://base-saas.test:70        (dev http)"
+log "  http://localhost:8001        (dynamodb-admin)"
+
+"${COMPOSE[@]}" ps

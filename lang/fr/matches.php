@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav_label' => 'Matchs',
+    'page_description' => 'Les personnes qui se sont plu mutuellement.',
+    'empty_title' => 'Pas encore de match',
+    'empty_action' => 'Aller à Découvrir',
+    'page_title' => 'Matchs',
+    'empty_state' => 'Vous n\'avez pas encore de matchs.',
+    'new_badge' => 'Nouveau',
+    'menu_toggle' => 'Menu',
+    'menu_unmatch' => 'Annuler le match',
+    'menu_block' => 'Bloquer',
+    'menu_report' => 'Signaler',
+    'unmatch_confirm' => 'Êtes-vous sûr de vouloir annuler le match avec :name ? Cela met fin à votre match, et vous ne pourrez plus vous envoyer de messages.',
+    'unmatch_failed' => 'Échec de l\'annulation du match avec cet utilisateur.',
+    'unmatched' => 'Vous avez annulé le match avec cet utilisateur.',
+    'success' => 'Match réussi !',
+    'liked' => 'Like envoyé.',
+    'monthly_limit_reached' => 'Vous avez atteint votre limite mensuelle de likes (:limit).',
+    'already_matched' => 'Vous avez déjà été mis en match avec cet utilisateur auparavant.',
+    'cannot_match_self' => 'Vous ne pouvez pas être mis en match avec vous-même.',
+    'cannot_match_user' => 'Un match ne peut pas être créé avec cet utilisateur.',
+    'unexpected_error' => 'Une erreur inattendue s\'est produite lors de la création du match.',
+];

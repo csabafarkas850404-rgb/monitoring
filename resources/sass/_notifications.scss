@@ -1,0 +1,50 @@
+// A harang-legördülő (resources/views/layouts/app.blade.php,
+// resources/js/app.js initNotificationsBell()) stílusa.
+
+@use 'tokens';
+
+.notifications-bell-toggle::after {
+    // Bootstrap alapból egy lefelé mutató nyilat tenne minden
+    // .dropdown-toggle mögé - a harang ikon mellett ez feleslegesen
+    // zsúfolt lenne, a user-név melletti dropdow-nak már van sajátja.
+    display: none;
+}
+
+// Ugyanaz a méret, mint a többi felső navbar ikoné (lásd .app-nav-link > i.bi
+// a _navbar.scss-ben) - ez az ikon nem .app-nav-link, mert nincs mellette
+// szöveg (.app-nav-link-text), a méretét ezért itt külön kell megadni.
+.notifications-bell-toggle .bi {
+    font-size: tokens.$font-size-140;
+}
+
+.notifications-dropdown-menu {
+    min-width: 320px;
+    max-height: 420px;
+    overflow-y: auto;
+
+    // Bootstrap a navbaron belüli dropdown-oknál szándékosan letiltja a
+    // Popper-t (lásd bootstrap forrás: Dropdown._getPopperConfig()
+    // "Disable Popper if... Dropdown is in Navbar") - a pozíciót itt
+    // kizárólag ez a CSS adja. A sima ".dropdown-menu-end" (right: 0) a
+    // harang saját <li>-jéhez igazít jobbra - mivel az nincs a navbar
+    // jobbszélén (utána még ott a felhasználói menü is), keskeny nézetben
+    // a menü a viewport bal szélén kívülre lógna ki. 576px alatt ezért a
+    // <li> helyett a viewporthoz rögzítjük fixen; a "top"-ot (a navbar
+    // ténylegesen mért magassága) app.js initNotificationsDropdown()
+    // állítja be futásidőben.
+    @media (max-width: 576px) {
+        position: fixed !important;
+        left: .5rem !important;
+        right: .5rem !important;
+        min-width: 0;
+        width: auto;
+    }
+}
+
+.notifications-dropdown-item {
+    white-space: normal;
+
+    &.notifications-dropdown-item--unread {
+        background-color: rgba(var(--bs-primary-rgb), .06);
+    }
+}

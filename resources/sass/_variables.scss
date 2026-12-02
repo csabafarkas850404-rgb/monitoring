@@ -1,0 +1,82 @@
+@use 'sass:color';
+
+// Brand-paletta - MÉG NEM VÉGLEGES, ezért néhány névvel ellátott
+// változóba különítve: ha változik, csak itt kell módosítani, semmi mást
+// nem kell átírni. Az elsődleges szín (rózsa-bordó) fehér szöveggel is ~4.7:1
+// kontrasztú (AA), ezért a gombok/jelvények háttereként nyersen használható.
+$brand-white: #FFFFFF;
+$brand-primary: #E11D48;
+$brand-primary-hover: color.adjust($brand-primary, $lightness: -7%);
+$brand-primary-active: color.adjust($brand-primary, $lightness: -12%);
+$brand-slate: #475569;
+$brand-red: #DF301C;
+$brand-sky: #0EA5E9;
+
+// Letisztult, Google/Apple közötti megjelenés - a Bootstrap hivatalos
+// "with()" konfigurációs mintája (https://getbootstrap.com/docs/5.3/customize/sass/#variable-defaults):
+// @forward-dal kötjük be, hogy a felülírások TÉNYLEG érvényesüljenek (a
+// korábbi különálló @use 'variables' + @use 'bootstrap' páros hatástalan
+// volt - a variables.scss saját, izolált Sass-modulként fordult, semmi nem
+// olvasta vissza az itteni értékeket).
+@forward 'bootstrap/scss/bootstrap' with (
+    $body-bg: $brand-white,
+    // Sötét téma: a slate-skála (lásd tokens.$page-bg-dark / $card-bg-dark).
+    $body-bg-dark: #0f172a,
+    $body-secondary-bg-dark: #1e293b,
+    $font-family-sans-serif: ('Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif),
+    $font-size-base: .9rem,
+    $line-height-base: 1.6,
+    // Tipográfiai skála: a címsorok egységes, szorosabb lépcsője (a tokens.$type-* ugyanezeket az értékeket
+    // adja az egyedi osztályoknak). Inter: 600-as vastagság és enyhén szűkített betűköz a címsoroknál.
+    $h1-font-size: 2rem,
+    $h2-font-size: 1.5rem,
+    $h3-font-size: 1.25rem,
+    $h4-font-size: 1.125rem,
+    $h5-font-size: 1rem,
+    $h6-font-size: .9rem,
+    $headings-font-weight: 600,
+    $headings-line-height: 1.25,
+    $headings-margin-bottom: .6rem,
+    $primary: $brand-primary,
+    // A link-szín az elsődleges szín picit sötétített változata (fehér háttéren
+    // ~6.5:1, AA fölött) - szövegként jelenik meg minden sima <a>, .btn-link,
+    // .alert-link stb. elemen.
+    $link-color: $brand-primary-hover,
+    $secondary: $brand-slate,
+    $info: $brand-sky,
+    $body-color: #0f172a,
+    $border-radius: .625rem,
+    $border-radius-sm: .5rem,
+    $border-radius-lg: .875rem,
+    $box-shadow-sm: 0 1px 2px rgba(16, 24, 40, .06),
+    $box-shadow: 0 4px 16px rgba(16, 24, 40, .08),
+    // FONTOS: 0px, NEM puszta 0 - mértékegység nélküli 0-val a Bootstrap
+    // által belőle számolt --bs-card-inner-border-radius CSS calc()
+    // kifejezése (calc(.625rem - 0)) érvénytelenné válik, emiatt a
+    // .card-header:first-child lekerekítése futásidőben 0-ra esett vissza
+    // (a card teste maga rendben kerekített maradt, csak a fejléc felső
+    // sarkai voltak szögletesek).
+    $card-border-width: 0px,
+    // FONTOS: NE legyen itt statikus $card-bg: #fff felülírás. A Bootstrap
+    // alapértelmezett $card-bg: var(--bs-body-bg) - ez a hivatkozás (nem
+    // másolt érték) teszi lehetővé, hogy a .card háttere sötét módban is
+    // kövesse a body hátterét (lásd [data-bs-theme="dark"] .card lentebb,
+    // app.scss - az onnan hivatkozott var(--bs-card-bg) csak akkor tud
+    // ténylegesen sötétedni, ha ez a lánc nincs megtörve). Egy korábbi,
+    // statikus #fff felülírás emiatt azt okozta, hogy a .card MINDIG
+    // fehér maradt sötét módban is - a rajta lévő (sötét módra szánt,
+    // világos) szöveg emiatt ~1.3:1 kontraszttal gyakorlatilag
+    // olvashatatlanná vált.
+    $card-spacer-y: 1.5rem,
+    $card-spacer-x: 1.5rem,
+    $card-title-spacer-y: 1.5rem,
+    // A Bootstrap alapból már sm (576px) törésponttól kezdve max-width-öt ad
+    // a .container-nek (540px/720px) - itt sm/md szándékosan hiányzik a
+    // térképből, így lg (992px) alatt a .container a saját alap, 100%-os
+    // szélességén marad, csak lg-től kezd max-width-re szorulni.
+    $container-max-widths: (
+        lg: 960px,
+        xl: 1140px,
+        xxl: 1320px,
+    ),
+);

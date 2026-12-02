@@ -1,0 +1,97 @@
+<?php
+
+return [
+
+    'title' => 'Payment',
+    'success_title' => 'Payment successful',
+    'failed_title' => 'Payment unsuccessful',
+    'history_title' => 'Payment history',
+    'choose_method' => 'Choose your payment method:',
+    'one_time_payment' => 'One-time payment',
+    'subscription' => 'Subscription',
+    'current_plan' => 'Your current plan:',
+    'current_plan_badge' => '(your current plan)',
+    'recommended_badge' => 'Recommended',
+    'free_label' => 'Free',
+    'back_to_payment' => 'View plans',
+    'no_payments' => 'You don\'t have any payment events yet.',
+    'success_message' => "Thank you! Your payment is being processed, we'll update the status automatically shortly.",
+    'processing_message' => 'Your payment is being processed...',
+    'processed_message' => 'Your payment has finished processing, its current status is:',
+    'still_processing_message' => 'Your payment is taking longer than expected to process. This usually finishes within a few seconds - if this message stays for a while, check your payment history or try refreshing the page.',
+    'status_not_found' => 'Payment record not found.',
+
+    'details' => [
+        'title' => 'Transaction details',
+        'transaction_id' => 'Transaction ID',
+        'subscription_id' => 'Subscription ID',
+        'checkout_session_id' => 'Checkout session ID',
+        'customer_id' => 'Stripe customer ID',
+    ],
+    'back' => 'Back',
+    'back_to_history' => 'Back to payment history',
+    'select_plan_button' => 'Choose plan',
+    'checkout' => [
+        'title' => 'Start payment',
+        'pick_plan_hint' => 'Choose a plan above, then you can start the payment here.',
+        'selected_plan' => 'Selected plan',
+        'consent_checkbox' => 'I request that the service begins before the :days-day withdrawal period has expired. I acknowledge that if I withdraw, a proportionate fee may be charged for the service already provided.',
+        'consent_required' => 'To start the payment, please confirm that you request the service to begin immediately.',
+        'start_button' => 'Start payment',
+    ],
+    'manage_subscription_link' => 'Manage my subscription →',
+    'subscription_billing_note' => 'Your plan renews automatically every month until you cancel it. When you upgrade, we only charge the prorated difference between the two plans right away - not the full new price.',
+    'downgrade_hint' => 'You can only switch to a lower or the same plan by cancelling your current subscription first.',
+    'dummy_product_name' => 'Dummy one-time payment',
+    'checkout_failed' => 'We couldn\'t start the payment. Please try again later.',
+    'checkout_failed_unexpected' => 'An unexpected error occurred while starting the payment.',
+    'plan_not_configured' => 'This subscription plan is not currently available.',
+    'downgrade_not_allowed' => 'You can\'t switch to a lower or the same plan. To do so, cancel your current subscription first.',
+    'plan_already_active' => 'You are already on the :plan plan.',
+    'checkout_processing' => 'Your earlier payment is still being processed. Please refresh the page in a few minutes.',
+    'plan_change_failed' => 'The plan change failed. Please try again later.',
+    'plan_change_payment_failed' => 'We couldn\'t charge the plan change, so your plan hasn\'t changed. Please check your payment method on the My subscriptions page and try again.',
+    'plan_change_success' => 'You\'ve switched to the :plan plan - Stripe only charged the prorated difference between the two plans.',
+    'subscription_start_failed' => 'We couldn\'t start the subscription. Please try again later.',
+    'subscription_start_failed_unexpected' => 'An unexpected error occurred while starting the subscription.',
+    'history_load_failed' => 'Loading your payment history failed. Please try again later.',
+    'checkout_cancelled' => 'You cancelled the payment.',
+    'invoice_item_subscription' => 'Subscription',
+
+    'per_month' => 'month',
+
+    'plans' => [
+        'like_limit' => ':count likes per month',
+        'like_limit_unlimited' => 'Unlimited likes',
+    ],
+
+    'event_invites' => [
+        'title' => 'Event invites',
+        'intro' => 'Invite someone to an event via a QR code - the limit below applies both ways: it caps how many people you can invite, and how many events you can be invited to.',
+        'invite_limit' => ':count invites per month',
+        'invite_limit_unlimited' => 'Unlimited invites per month',
+        'daily_invite_limit' => 'max. :count per day',
+        'usage_sent' => 'Sent: :today today / :month this month',
+        'usage_received' => 'Received: :today today / :month this month',
+    ],
+
+    'type_labels' => [
+        'one_time' => 'One-time payment',
+        'subscription' => 'Subscription started',
+        'subscription_renewal' => 'Subscription renewal',
+        'subscription_change' => 'Plan change',
+        'subscription_refund' => 'Subscription refund',
+        'refund' => 'Refund',
+        'dispute' => 'Card dispute',
+    ],
+
+    'status_labels' => [
+        'pending' => 'Pending',
+        'succeeded' => 'Succeeded',
+        'failed' => 'Failed',
+        'canceled' => 'Canceled',
+        'refunded' => 'Refunded',
+        'disputed' => 'Disputed',
+    ],
+
+];

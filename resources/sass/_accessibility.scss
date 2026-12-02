@@ -1,0 +1,31 @@
+@use 'tokens';
+
+// Hozzáférhetőség: egységes, jól látható billentyűzet-fókusz.
+//
+// A fókuszgyűrű az elsődleges szín 2 px-es körvonala 2 px-es eltolással (világos és sötét módban is >= 3:1
+// kontraszt, WCAG 2.2 "Focus Appearance"). A Bootstrap alapból halvány box-shadow gyűrűt ad a gomboknak/
+// linkeknek - azt itt egy erősebb körvonalra cseréljük. A szövegmezők (.form-control/.form-select) saját,
+// szegélyszín-váltós gyűrűje marad.
+:where(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.btn-check:focus-visible + .btn,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+.accordion-button:focus-visible,
+.page-link:focus-visible,
+.btn-close:focus-visible,
+.form-check-input:focus-visible,
+.form-range:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+// Kitöltött (primary) gombon a körvonal a gomb színével azonos: az eltolás (2 px) választja el a gomb szélétől.
+.btn-primary:focus-visible {
+    outline-color: var(--bs-primary-text-emphasis);
+}

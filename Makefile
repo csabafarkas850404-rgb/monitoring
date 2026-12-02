@@ -1,0 +1,149 @@
+# Base SaaS Makefile
+# Usage: make <target>
+
+ifneq (,$(wildcard .env))
+    include .env
+    export
+endif
+
+PHP_CONTAINER = base-saas-php-container
+# "-it" csak valódi terminálból (pl. shell/tinker interaktívan) - terminál
+# nélkül (CI, Claude Code, `make ... > log`) a docker exec -t-vel "the input
+# device is not a TTY" hibával leállna.
+TTY_FLAGS    := $(shell [ -t 0 ] && echo -it)
+DOCKER_EXEC   = docker exec $(TTY_FLAGS) $(PHP_CONTAINER)
+
+# ---------------------------------------------------------------------------
+# Docker
+# ---------------------------------------------------------------------------
+
+up: ## Start all containers
+	docker compose up -d
+
+down: ## Stop all containers
+	docker compose down
+
+build: ## Build/rebuild containers
+	docker compose up -d --build
+
+restart: ## Restart all containers
+	docker compose restart
+
+logs: ## Tail container logs
+	docker compose logs -f
+
+ps: ## Show running containers
+	docker compose ps
+
+shell: ## Open a bash shell in the PHP container
+	$(DOCKER_EXEC) bash
+
+# ---------------------------------------------------------------------------
+# Composer
+# ---------------------------------------------------------------------------
+
+install: ## Run composer install
+	$(DOCKER_EXEC) composer install
+
+update: ## Run composer update
+	$(DOCKER_EXEC) composer update
+
+outdated: ## Show outdated direct dependencies
+	$(DOCKER_EXEC) composer outdated --direct
+
+# ---------------------------------------------------------------------------
+# Testing
+# ---------------------------------------------------------------------------
+# A teljes csomaghoz 2G memória kell: az AdminNavLinksSmokeTest a lokális
+# storage/sql-cache-admin-log profiler-fájljait is listázza (több tízezer fájl), a
+# konténer alapértelmezett 512M-ja ezen elfogy.
+test: test-tables ## Run All Test
+	$(DOCKER_EXEC) php -d memory_limit=2G artisan test
+
+# A tesztek "_test" DynamoDB-táblái és a user_locations_test Postgres-tábla
+# (idempotens, a meglévőket nem bántja) - ugyanaz, mint a CI PHPUnit-jobjának
+# előkészítő lépése (.github/workflows/tests.yml).
+test-tables: ## Create the DynamoDB _test tables and user_locations_test if missing
+	$(DOCKER_EXEC) php artisan dynamodb:create-test-tables --env=testing
+	$(DOCKER_EXEC) php artisan locations:create-table --env=testing
+test-filter: ## Run a specific test (usage: make test-filter NAME=testMethodName)
+	$(DOCKER_EXEC) php artisan test --filter=$(NAME)
+
+test-file: ## Run a specific test file (usage: make test-file FILE=tests/Feature/SomeTest.php)
+	$(DOCKER_EXEC) php artisan test $(FILE)
+
+# A JS-modulok unit-tesztjei (tests/js, Vitest) - a hoston fut, mint az
+# npm run build (a PHP-konténerben nincs Node).
+test-js: ## Run the JS unit tests (usage: make test-js [FILE=tests/js/realtime.test.js])
+	npx vitest run $(FILE)
+
+# Ugyanaz a csomag MySQL-en (mint a CI, lásd .github/workflows/tests.yml) -
+# a KÜLÖN base_saas_test adatbázison, a -e felülírások miatt SOSEM a fejlesztői
+# base_saas adatbázison. Ne használj helyette --env=testing-et: .env.testing
+# nincs, így az a .env-re (base_saas) esne vissza.
+MYSQL_TEST_ENV = -e DB_CONNECTION=mysql -e DB_DATABASE=base_saas_test -e DB_READ_HOST=base-saas-mysql
+
+# Böngészőtesztek (Laravel Dusk) a docker-compose selenium konténerével. A
+# .env.dusk.local-t a .env.example + tests/Browser/env/local.env-ből építi
+# (make dusk-env), így nem marad le a .env.example új kulcsaitól. A Dusk a
+# futás idejére a .env helyére teszi, és a végén visszaállítja - külön
+# base_saas_dusk adatbázis, 2-3-as Redis DB és "_dusk" DynamoDB/Postgres
+# táblák, a fejlesztői adatokhoz nem nyúl. Az S3-at igénylő tesztekhez (profilkép)
+# a nem verziózott tests/Browser/env/local.s3.env adja a hozzáférést, ha létezik.
+dusk-env: ## Build .env.dusk.local from .env.example + tests/Browser/env/local.env
+	tests/Browser/env/build-env.sh .env.dusk.local tests/Browser/env/local.env $(wildcard tests/Browser/env/local.s3.env)
+
+test-dusk: dusk-env ## Run the Dusk browser tests (usage: make test-dusk [FILE=tests/Browser/LoginTest.php])
+	docker compose up -d base-saas-selenium
+	docker exec base-saas-mysql-container mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS base_saas_dusk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+	$(DOCKER_EXEC) php artisan dynamodb:create-test-tables --env=dusk.local
+	$(DOCKER_EXEC) php artisan locations:create-table --env=dusk.local
+	$(DOCKER_EXEC) php artisan dusk $(FILE)
+
+test-mysql: test-tables ## Run all tests on MySQL (base_saas_test DB, like CI)
+	docker exec base-saas-mysql-container mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS base_saas_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+	docker exec $(TTY_FLAGS) $(MYSQL_TEST_ENV) $(PHP_CONTAINER) php -d memory_limit=2G artisan test $(FILE)
+
+# ---------------------------------------------------------------------------
+# Code Quality
+# ---------------------------------------------------------------------------
+
+pint: ## Run Laravel Pint (code style fixer)
+	$(DOCKER_EXEC) ./vendor/bin/pint
+
+pint-dry: ## Run Laravel Pint in dry-run mode
+	$(DOCKER_EXEC) ./vendor/bin/pint --test
+
+stan: ## Run static analysis (Larastan, phpstan.neon + phpstan-baseline.neon)
+	$(DOCKER_EXEC) ./vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+
+# ---------------------------------------------------------------------------
+# Laravel
+# ---------------------------------------------------------------------------
+
+migrate: ## Run the database migrations
+	$(DOCKER_EXEC) php artisan migrate
+
+cache-clear: ## Clear all Laravel caches
+	$(DOCKER_EXEC) php artisan config:clear
+	$(DOCKER_EXEC) php artisan cache:clear
+	$(DOCKER_EXEC) php artisan route:clear
+
+optimize: ## Optimize
+	$(DOCKER_EXEC) php artisan optimize:clear
+
+queue: ## Start queue listener
+	$(DOCKER_EXEC) php artisan queue:listen --queue=mail,default,audit-logs,cross-region-messages,external --tries=1
+
+tinker: ## Open Laravel Tinker
+	$(DOCKER_EXEC) php artisan tinker
+
+# ---------------------------------------------------------------------------
+# Help
+# ---------------------------------------------------------------------------
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+.DEFAULT_GOAL := help
+.PHONY: up down build restart logs ps shell install update outdated test test-tables test-filter test-file test-js dusk-env test-dusk test-mysql pint pint-dry stan migrate cache-clear optimize queue tinker help

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav_label' => 'Matchek',
+    'page_description' => 'Azok, akikkel kölcsönösen megtetszettetek egymásnak.',
+    'empty_title' => 'Még nincs matched',
+    'empty_action' => 'Tovább a Felfedezéshez',
+    'page_title' => 'Matchek',
+    'empty_state' => 'Még nincs egyetlen matched sem.',
+    'new_badge' => 'Új',
+    'menu_toggle' => 'Menü',
+    'menu_unmatch' => 'Leválasztás',
+    'menu_block' => 'Letiltás',
+    'menu_report' => 'Jelentés',
+    'unmatch_confirm' => 'Biztosan leválasztod :name-t? Ezzel megszűnik a matchetek, és nem tudtok többé üzenni egymásnak.',
+    'unmatch_failed' => 'Nem sikerült leválasztani a felhasználót.',
+    'unmatched' => 'A matchet megszüntetted.',
+    'success' => 'Sikeres match!',
+    'liked' => 'Lájk elküldve.',
+    'monthly_limit_reached' => 'Elérted a havi lájk-keretedet (:limit).',
+    'already_matched' => 'Ezzel a felhasználóval már korábban match-eltetek.',
+    'cannot_match_self' => 'Nem matchelhetsz saját magaddal.',
+    'cannot_match_user' => 'Nem hozható létre match ezzel a felhasználóval.',
+    'unexpected_error' => 'Váratlan hiba történt a match létrehozásakor.',
+];

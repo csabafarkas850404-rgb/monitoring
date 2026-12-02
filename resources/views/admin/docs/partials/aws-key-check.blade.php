@@ -1,0 +1,2 @@
+{{-- Éles AWS-kulcs ellenőrzése (production, payment, invoicing). --}}
+Egy korábbi élesítés-előkészítés a fejlesztői <code>.env</code>-ben lévő <code>AWS_ACCESS_KEY_ID</code>-t érvénytelennek találta (<code>InvalidAccessKeyId</code> valós S3 hívásnál) - ez az <code>s3</code>, <code>s3_audits</code>, <code>s3_invoices</code> és a többi S3-diszket egyaránt érinti. Élesítés előtt <strong>próbálj ki egy valós S3 írást/olvasást</strong> a célkörnyezet AWS kulcsával (<code>php artisan storage:test-uploads</code>), ne csak feltételezd, hogy jó.

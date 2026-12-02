@@ -1,0 +1,97 @@
+<?php
+
+return [
+
+    'title' => 'Zahlung',
+    'success_title' => 'Zahlung erfolgreich',
+    'failed_title' => 'Zahlung fehlgeschlagen',
+    'history_title' => 'Zahlungsverlauf',
+    'choose_method' => 'Wählen Sie Ihre Zahlungsmethode:',
+    'one_time_payment' => 'Einmalzahlung',
+    'subscription' => 'Abonnement',
+    'current_plan' => 'Ihr aktueller Tarif:',
+    'current_plan_badge' => '(Ihr aktueller Tarif)',
+    'recommended_badge' => 'Empfohlen',
+    'free_label' => 'Kostenlos',
+    'back_to_payment' => 'Tarife ansehen',
+    'no_payments' => 'Sie haben noch keine Zahlungsereignisse.',
+    'success_message' => 'Vielen Dank! Ihre Zahlung wird bearbeitet, der Status wird in Kürze automatisch aktualisiert.',
+    'processing_message' => 'Ihre Zahlung wird bearbeitet...',
+    'processed_message' => 'Die Bearbeitung Ihrer Zahlung ist abgeschlossen, aktueller Status:',
+    'still_processing_message' => 'Die Bearbeitung Ihrer Zahlung dauert länger als erwartet. Dies ist in der Regel innerhalb weniger Sekunden abgeschlossen - falls diese Meldung länger bestehen bleibt, überprüfen Sie Ihren Zahlungsverlauf oder aktualisieren Sie die Seite.',
+    'status_not_found' => 'Zahlungsdatensatz nicht gefunden.',
+
+    'details' => [
+        'title' => 'Transaktionsdetails',
+        'transaction_id' => 'Transaktions-ID',
+        'subscription_id' => 'Abonnement-ID',
+        'checkout_session_id' => 'Checkout-Sitzungs-ID',
+        'customer_id' => 'Stripe-Kunden-ID',
+    ],
+    'back' => 'Zurück',
+    'back_to_history' => 'Zurück zum Zahlungsverlauf',
+    'select_plan_button' => 'Tarif wählen',
+    'checkout' => [
+        'title' => 'Zahlung starten',
+        'pick_plan_hint' => 'Wählen Sie oben ein Paket, danach können Sie hier die Zahlung starten.',
+        'selected_plan' => 'Gewähltes Paket',
+        'consent_checkbox' => 'Ich verlange, dass die Dienstleistung vor Ablauf der :days-tägigen Widerrufsfrist beginnt. Mir ist bekannt, dass im Fall eines Widerrufs ein anteiliges Entgelt für die bis dahin erbrachte Dienstleistung berechnet werden kann.',
+        'consent_required' => 'Um die Zahlung zu starten, bestätigen Sie bitte, dass die Dienstleistung sofort beginnen soll.',
+        'start_button' => 'Zahlung starten',
+    ],
+    'manage_subscription_link' => 'Mein Abonnement verwalten →',
+    'subscription_billing_note' => 'Ihr Tarif verlängert sich automatisch jeden Monat, bis Sie ihn kündigen. Beim Upgrade berechnen wir sofort nur die anteilige Differenz zwischen den beiden Tarifen - nicht den vollen neuen Preis.',
+    'downgrade_hint' => 'Sie können nur dann zu einem niedrigeren oder gleichen Tarif wechseln, wenn Sie zuerst Ihr aktuelles Abonnement kündigen.',
+    'dummy_product_name' => 'Test-Einmalzahlung',
+    'checkout_failed' => 'Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es später erneut.',
+    'checkout_failed_unexpected' => 'Beim Starten der Zahlung ist ein unerwarteter Fehler aufgetreten.',
+    'plan_not_configured' => 'Dieser Abonnement-Tarif ist derzeit nicht verfügbar.',
+    'downgrade_not_allowed' => 'Sie können nicht zu einem niedrigeren oder demselben Tarif wechseln. Kündigen Sie dazu zunächst Ihr aktuelles Abonnement.',
+    'plan_already_active' => 'Sie haben bereits den Tarif :plan.',
+    'checkout_processing' => 'Ihre zuvor gestartete Zahlung wird noch verarbeitet. Bitte aktualisieren Sie die Seite in ein paar Minuten.',
+    'plan_change_failed' => 'Der Tarifwechsel ist fehlgeschlagen. Bitte versuchen Sie es später erneut.',
+    'plan_change_payment_failed' => 'Der Tarifwechsel konnte nicht abgerechnet werden, daher bleibt Ihr Tarif unverändert. Bitte prüfen Sie Ihre Zahlungsmethode auf der Seite „Meine Abonnements“ und versuchen Sie es erneut.',
+    'plan_change_success' => 'Sie sind zum Tarif :plan gewechselt - Stripe hat nur die zeitanteilige Differenz zwischen den beiden Tarifen berechnet.',
+    'subscription_start_failed' => 'Das Abonnement konnte nicht gestartet werden. Bitte versuchen Sie es später erneut.',
+    'subscription_start_failed_unexpected' => 'Beim Starten des Abonnements ist ein unerwarteter Fehler aufgetreten.',
+    'history_load_failed' => 'Das Laden Ihres Zahlungsverlaufs ist fehlgeschlagen. Bitte versuchen Sie es später erneut.',
+    'checkout_cancelled' => 'Sie haben die Zahlung abgebrochen.',
+    'invoice_item_subscription' => 'Abonnement',
+
+    'per_month' => 'Monat',
+
+    'plans' => [
+        'like_limit' => ':count Likes pro Monat',
+        'like_limit_unlimited' => 'Unbegrenzte Likes',
+    ],
+
+    'event_invites' => [
+        'title' => 'Event-Einladungen',
+        'intro' => 'Laden Sie andere per QR-Code zu einem Event ein - das untenstehende Limit gilt in beide Richtungen: Es begrenzt sowohl, wie viele Personen Sie einladen können, als auch, zu wie vielen Events Sie eingeladen werden können.',
+        'invite_limit' => ':count Einladungen pro Monat',
+        'invite_limit_unlimited' => 'Unbegrenzte Einladungen pro Monat',
+        'daily_invite_limit' => 'max. :count pro Tag',
+        'usage_sent' => 'Gesendet: :today heute / :month diesen Monat',
+        'usage_received' => 'Erhalten: :today heute / :month diesen Monat',
+    ],
+
+    'type_labels' => [
+        'one_time' => 'Einmalzahlung',
+        'subscription' => 'Abonnement gestartet',
+        'subscription_renewal' => 'Abonnement-Verlängerung',
+        'subscription_change' => 'Tarifwechsel',
+        'subscription_refund' => 'Abonnement-Rückerstattung',
+        'refund' => 'Rückerstattung',
+        'dispute' => 'Kartenzahlungs-Reklamation',
+    ],
+
+    'status_labels' => [
+        'pending' => 'Ausstehend',
+        'succeeded' => 'Erfolgreich',
+        'failed' => 'Fehlgeschlagen',
+        'canceled' => 'Storniert',
+        'refunded' => 'Zurückerstattet',
+        'disputed' => 'Reklamiert',
+    ],
+
+];

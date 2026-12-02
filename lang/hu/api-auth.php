@@ -1,0 +1,38 @@
+<?php
+
+// Az API autentikáció (App\Http\Controllers\Api\AuthController,
+// App\Http\Middleware\JwtAuthMiddleware) hibaüzenetei.
+
+return [
+    'token_missing' => 'Hiányzik a hozzáférési token.',
+    'token_invalid' => 'Érvénytelen hozzáférési token.',
+    'token_expired' => 'A hozzáférési token lejárt.',
+    'token_revoked' => 'A hozzáférési tokent visszavonták. Jelentkezz be újra.',
+    'refresh_token_invalid' => 'A frissítő token érvénytelen vagy lejárt. Jelentkezz be újra.',
+    'account_suspended' => 'A fiókod fel van függesztve. Fellebbezni a weboldalon tudsz.',
+    'mfa_required' => 'Admin fiókkal csak a weboldalon, kétlépcsős azonosítással lehet bejelentkezni.',
+    'email_not_verified' => 'Az e-mail-címed még nincs megerősítve. Kattints a regisztrációkor kapott levélben lévő linkre, vagy kérj újat a weboldalon.',
+    'region_switch_cooldown' => 'Egy másik régióból jelentkeztél be, és a régióváltás utáni várakozási idő még nem telt le. Próbáld újra később.',
+    'region_check_required' => 'Az országod nem egyezik a fiókod régiójával. A régió megerősítése a weboldalon lehetséges.',
+    'legal_acceptance_required' => 'Új jogi dokumentumot kell elfogadnod a folytatáshoz.',
+    'profile_incomplete' => 'Töltsd ki a profilodat a folytatáshoz.',
+    'invalid_social_token' => 'A belépést nem sikerült ellenőrizni. Próbáld újra.',
+    'social_provider_unavailable' => 'A belépési szolgáltató átmenetileg nem érhető el. Próbáld újra később.',
+    'social_email_taken' => 'Ehhez az e-mail címhez már tartozik fiók. Lépj be a korábban használt belépési móddal, majd a Fiók oldalon kösd össze ezzel a fiókkal.',
+    'email_not_allowed' => 'Ez az e-mail-cím nem használható.',
+    'registration_expired' => 'A regisztráció lejárt. Jelentkezz be újra.',
+    'invalid_verification_link' => 'Az aktiváló link érvénytelen vagy lejárt. Kérj újat.',
+    'verification_password_required' => 'Az aktiváláshoz add meg a regisztrációkor választott jelszavadat.',
+    'registered_verification_sent' => 'A fiókod létrejött. Aktiváló levelet küldtünk: a benne lévő linkkel aktiválhatod a fiókodat.',
+    'verification_email_requested' => 'Ha a cím egy még nem aktivált fiókhoz tartozik, új aktiváló levelet küldtünk.',
+    'email_verified' => 'Az e-mail-címed megerősítve.',
+    'password_reset_requested' => 'Ha a címhez tartozik fiók, küldtünk egy jelszó-visszaállító linket.',
+    'password_reset_done' => 'A jelszavad megváltozott. Jelentkezz be az új jelszóval.',
+    'password_reset_token_invalid' => 'A jelszó-visszaállító link érvénytelen vagy lejárt. Kérj újat.',
+    'challenge_expired' => 'Ez a kódkérés lejárt. Kérj új kódot.',
+    'phone_reconfirm_by_email' => 'A kód helyes. Mivel régóta nem léptél be ezzel a telefonszámmal, biztonsági okból a fiókod e-mail-címére is küldtünk egy belépő linket. Nyisd meg ezen az eszközön a belépéshez.',
+    'phone_reconfirm_unavailable' => 'Mivel régóta nem léptél be ezzel a telefonszámmal, biztonsági okból most az e-mail-címeddel lépj be. Ha a fiókodnak nincs jelszava, az „Elfelejtett jelszó” funkcióval beállíthatsz egyet.',
+    'confirmation_required' => 'Ehhez a művelethez friss megerősítés kell. Erősítsd meg a jelszavaddal (vagy az e-mailben küldött kóddal), és az így kapott tokent küldd az X-Confirmation-Token fejlécben.',
+    'apple_revocation_failed' => 'Az Apple-bejelentkezésed engedélyét nem sikerült visszavonni, ezért a fiók nem törlődött. Próbáld újra később.',
+    'social_link_by_email' => 'Ehhez az e-mail-címhez már tartozik fiók. Biztonsági okból a :provider-fiókot csak megerősítés után kötjük össze vele: belépő linket küldtünk a címre. Nyisd meg ezen az eszközön, és a belépéssel az összekötés is megtörténik.',
+];

@@ -1,0 +1,2 @@
+{{-- A Stripe Customer Portal előfeltétele (payment ×3, production). --}}
+be kell kapcsolni a Stripe <strong>Customer Portal</strong>-t (Dashboard &gt; Settings &gt; Billing &gt; Customer portal) - teszt és élő módban külön -, különben a <code>GET /subscription/portal</code> (<code>subscription.portal</code>) Stripe API hibát ad, és a user nem tudja önkiszolgálóan cserélni a fizetési módját. Hiba esetén a controller barátságos üzenettel visszairányít, nyers 500-as hiba nincs.

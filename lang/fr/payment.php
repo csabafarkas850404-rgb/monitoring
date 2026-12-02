@@ -1,0 +1,97 @@
+<?php
+
+return [
+
+    'title' => 'Paiement',
+    'success_title' => 'Paiement réussi',
+    'failed_title' => 'Paiement échoué',
+    'history_title' => 'Historique des paiements',
+    'choose_method' => 'Choisissez votre mode de paiement :',
+    'one_time_payment' => 'Paiement unique',
+    'subscription' => 'Abonnement',
+    'current_plan' => 'Votre forfait actuel :',
+    'current_plan_badge' => '(votre forfait actuel)',
+    'recommended_badge' => 'Recommandé',
+    'free_label' => 'Gratuit',
+    'back_to_payment' => 'Voir les forfaits',
+    'no_payments' => 'Vous n\'avez encore aucun événement de paiement.',
+    'success_message' => 'Merci ! Votre paiement est en cours de traitement, le statut sera mis à jour automatiquement sous peu.',
+    'processing_message' => 'Votre paiement est en cours de traitement...',
+    'processed_message' => 'Le traitement de votre paiement est terminé, son statut actuel est :',
+    'still_processing_message' => 'Le traitement de votre paiement prend plus de temps que prévu. Cela se termine généralement en quelques secondes - si ce message persiste, consultez votre historique de paiements ou essayez d\'actualiser la page.',
+    'status_not_found' => 'Enregistrement de paiement introuvable.',
+
+    'details' => [
+        'title' => 'Détails de la transaction',
+        'transaction_id' => 'Identifiant de transaction',
+        'subscription_id' => 'Identifiant d\'abonnement',
+        'checkout_session_id' => 'Identifiant de session de paiement',
+        'customer_id' => 'Identifiant client Stripe',
+    ],
+    'back' => 'Retour',
+    'back_to_history' => 'Retour à l\'historique des paiements',
+    'select_plan_button' => 'Choisir le forfait',
+    'checkout' => [
+        'title' => 'Lancer le paiement',
+        'pick_plan_hint' => 'Choisissez une offre ci-dessus, puis lancez le paiement ici.',
+        'selected_plan' => 'Offre choisie',
+        'consent_checkbox' => 'Je demande que le service commence avant l\'expiration du délai de rétractation de :days jours. Je reconnais qu\'en cas de rétractation, un montant proportionnel au service déjà fourni pourra m\'être facturé.',
+        'consent_required' => 'Pour lancer le paiement, veuillez confirmer que vous demandez le début immédiat du service.',
+        'start_button' => 'Lancer le paiement',
+    ],
+    'manage_subscription_link' => 'Gérer mon abonnement →',
+    'subscription_billing_note' => 'Votre formule se renouvelle automatiquement chaque mois jusqu\'à ce que vous l\'annuliez. Lors d\'une mise à niveau, nous ne facturons immédiatement que la différence au prorata entre les deux formules - pas le prix total de la nouvelle formule.',
+    'downgrade_hint' => 'Vous ne pouvez passer à une formule inférieure ou identique qu\'en annulant d\'abord votre abonnement actuel.',
+    'dummy_product_name' => 'Paiement unique factice',
+    'checkout_failed' => 'Nous n\'avons pas pu démarrer le paiement. Veuillez réessayer plus tard.',
+    'checkout_failed_unexpected' => 'Une erreur inattendue s\'est produite lors du démarrage du paiement.',
+    'plan_not_configured' => 'Ce forfait d\'abonnement n\'est actuellement pas disponible.',
+    'downgrade_not_allowed' => 'Vous ne pouvez pas passer à un forfait inférieur ou identique. Pour cela, annulez d\'abord votre abonnement actuel.',
+    'plan_already_active' => 'Vous êtes déjà sur le forfait :plan.',
+    'checkout_processing' => 'Votre paiement précédent est en cours de traitement. Veuillez actualiser la page dans quelques minutes.',
+    'plan_change_failed' => 'Le changement de forfait a échoué. Veuillez réessayer plus tard.',
+    'plan_change_payment_failed' => 'Le changement de forfait n\'a pas pu être débité, votre forfait reste donc inchangé. Veuillez vérifier votre moyen de paiement sur la page « Mes abonnements », puis réessayer.',
+    'plan_change_success' => 'Vous êtes passé au forfait :plan - Stripe n\'a facturé que la différence au prorata entre les deux forfaits.',
+    'subscription_start_failed' => 'Nous n\'avons pas pu démarrer l\'abonnement. Veuillez réessayer plus tard.',
+    'subscription_start_failed_unexpected' => 'Une erreur inattendue s\'est produite lors du démarrage de l\'abonnement.',
+    'history_load_failed' => 'Le chargement de votre historique de paiements a échoué. Veuillez réessayer plus tard.',
+    'checkout_cancelled' => 'Vous avez annulé le paiement.',
+    'invoice_item_subscription' => 'Abonnement',
+
+    'per_month' => 'mois',
+
+    'plans' => [
+        'like_limit' => ':count likes par mois',
+        'like_limit_unlimited' => 'Likes illimités',
+    ],
+
+    'event_invites' => [
+        'title' => 'Invitations aux événements',
+        'intro' => 'Invitez quelqu\'un à un événement via un code QR - la limite ci-dessous s\'applique dans les deux sens : elle plafonne le nombre de personnes que vous pouvez inviter, et le nombre d\'événements auxquels vous pouvez être invité.',
+        'invite_limit' => ':count invitations par mois',
+        'invite_limit_unlimited' => 'Invitations illimitées par mois',
+        'daily_invite_limit' => 'max. :count par jour',
+        'usage_sent' => 'Envoyées : :today aujourd\'hui / :month ce mois-ci',
+        'usage_received' => 'Reçues : :today aujourd\'hui / :month ce mois-ci',
+    ],
+
+    'type_labels' => [
+        'one_time' => 'Paiement unique',
+        'subscription' => 'Abonnement démarré',
+        'subscription_renewal' => 'Renouvellement d\'abonnement',
+        'subscription_change' => 'Changement de forfait',
+        'subscription_refund' => 'Remboursement d\'abonnement',
+        'refund' => 'Remboursement',
+        'dispute' => 'Litige de carte bancaire',
+    ],
+
+    'status_labels' => [
+        'pending' => 'En attente',
+        'succeeded' => 'Réussi',
+        'failed' => 'Échoué',
+        'canceled' => 'Annulé',
+        'refunded' => 'Remboursé',
+        'disputed' => 'Contesté',
+    ],
+
+];

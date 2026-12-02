@@ -1,0 +1,79 @@
+@use 'tokens';
+
+// Mikro-interakciók: finom, rövid visszajelzések. Mind a prefers-reduced-motion beállítást tiszteletben tartja
+// (mozgás nélkül, csak színváltással). A beküldés közbeni gombállapotot resources/js/busy-submit.js állítja.
+
+// Gomb-lenyomás: kattintáskor a gomb egy pillanatra kicsit "benyomódik".
+.btn {
+    transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out,
+        box-shadow .15s ease-in-out, transform .08s ease-out;
+
+    &:not(:disabled):not(.disabled):active {
+        transform: translateY(1px) scale(.985);
+    }
+}
+
+// Beküldés közben a gomb "foglalt": pörgő jelző a szöveg mellett, nem kattintható (dupla beküldés ellen).
+.btn.is-busy {
+    cursor: progress;
+    pointer-events: none;
+    opacity: .85;
+
+    &::after {
+        content: '';
+        display: inline-block;
+        width: .9em;
+        height: .9em;
+        margin-inline-start: .55em;
+        vertical-align: -.12em;
+        border: .16em solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 50%;
+        animation: btn-busy-spin .7s linear infinite;
+    }
+}
+
+@keyframes btn-busy-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Sikeres mentés visszajelzése: a gomb rövid időre zöld lesz és "Mentve" feliratot kap (JS állítja).
+.btn.btn-saved {
+    color: tokens.$color-white;
+    border-color: var(--bs-success);
+    background-color: var(--bs-success);
+    opacity: 1;
+}
+
+// Üzenetek (flash): lágy becsúszás fentről.
+.flash-messages .alert {
+    animation: flash-in .28s ease-out;
+}
+
+@keyframes flash-in {
+    from {
+        opacity: 0;
+        transform: translateY(-.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn:not(:disabled):not(.disabled):active {
+        transform: none;
+    }
+
+    .btn.is-busy::after {
+        animation-duration: 1.8s;
+    }
+
+    .flash-messages .alert {
+        animation: none;
+    }
+}
