@@ -1,4 +1,4 @@
-# Base SaaS Makefile
+# Makefile (a projekt neve az .env APP_SLUG kulcsából jön, lásd README "Új termék indítása")
 # Usage: make <target>
 
 ifneq (,$(wildcard .env))
@@ -6,7 +6,12 @@ ifneq (,$(wildcard .env))
     export
 endif
 
-PHP_CONTAINER = base-saas-php-container
+# A projekt azonosítója (kebab) és snake változata: konténernevek, DB-nevek.
+# Idézőjel nélkül kell az .env-ben (APP_SLUG=my-product). Alapérték: base-saas.
+APP_SLUG ?= base-saas
+APP_SLUG_SNAKE := $(subst -,_,$(APP_SLUG))
+PHP_CONTAINER = $(APP_SLUG)-php-container
+MYSQL_CONTAINER = $(APP_SLUG)-mysql-container
 # "-it" csak valódi terminálból (pl. shell/tinker interaktívan) - terminál
 # nélkül (CI, Claude Code, `make ... > log`) a docker exec -t-vel "the input
 # device is not a TTY" hibával leállna.
@@ -76,16 +81,17 @@ test-js: ## Run the JS unit tests (usage: make test-js [FILE=tests/js/realtime.t
 	npx vitest run $(FILE)
 
 # Ugyanaz a csomag MySQL-en (mint a CI, lásd .github/workflows/tests.yml) -
-# a KÜLÖN base_saas_test adatbázison, a -e felülírások miatt SOSEM a fejlesztői
-# base_saas adatbázison. Ne használj helyette --env=testing-et: .env.testing
-# nincs, így az a .env-re (base_saas) esne vissza.
-MYSQL_TEST_ENV = -e DB_CONNECTION=mysql -e DB_DATABASE=base_saas_test -e DB_READ_HOST=base-saas-mysql
+# a KÜLÖN <APP_SLUG_SNAKE>_test adatbázison (alapból base_saas_test), a -e
+# felülírások miatt SOSEM a fejlesztői adatbázison. Ne használj helyette
+# --env=testing-et: .env.testing nincs, így az a .env-re esne vissza.
+# A DB_READ_HOST a compose service-neve (fix, lásd docker-compose.yml).
+MYSQL_TEST_ENV = -e DB_CONNECTION=mysql -e DB_DATABASE=$(APP_SLUG_SNAKE)_test -e DB_READ_HOST=base-saas-mysql
 
 # Böngészőtesztek (Laravel Dusk) a docker-compose selenium konténerével. A
 # .env.dusk.local-t a .env.example + tests/Browser/env/local.env-ből építi
 # (make dusk-env), így nem marad le a .env.example új kulcsaitól. A Dusk a
 # futás idejére a .env helyére teszi, és a végén visszaállítja - külön
-# base_saas_dusk adatbázis, 2-3-as Redis DB és "_dusk" DynamoDB
+# <APP_SLUG_SNAKE>_dusk (alapból base_saas_dusk) adatbázis, 2-3-as Redis DB és "_dusk" DynamoDB
 # táblák, a fejlesztői adatokhoz nem nyúl. Az S3-at igénylő tesztekhez (profilkép)
 # a nem verziózott tests/Browser/env/local.s3.env adja a hozzáférést, ha létezik.
 dusk-env: ## Build .env.dusk.local from .env.example + tests/Browser/env/local.env
@@ -93,12 +99,12 @@ dusk-env: ## Build .env.dusk.local from .env.example + tests/Browser/env/local.e
 
 test-dusk: dusk-env ## Run the Dusk browser tests (usage: make test-dusk [FILE=tests/Browser/LoginTest.php])
 	docker compose up -d base-saas-selenium
-	docker exec base-saas-mysql-container mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS base_saas_dusk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+	docker exec $(MYSQL_CONTAINER) mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS $(APP_SLUG_SNAKE)_dusk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 	$(DOCKER_EXEC) php artisan dynamodb:create-test-tables --env=dusk.local
 	$(DOCKER_EXEC) php artisan dusk $(FILE)
 
-test-mysql: test-tables ## Run all tests on MySQL (base_saas_test DB, like CI)
-	docker exec base-saas-mysql-container mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS base_saas_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+test-mysql: test-tables ## Run all tests on MySQL (<slug>_test DB, like CI)
+	docker exec $(MYSQL_CONTAINER) mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS $(APP_SLUG_SNAKE)_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 	docker exec $(TTY_FLAGS) $(MYSQL_TEST_ENV) $(PHP_CONTAINER) php -d memory_limit=2G artisan test $(FILE)
 
 # ---------------------------------------------------------------------------

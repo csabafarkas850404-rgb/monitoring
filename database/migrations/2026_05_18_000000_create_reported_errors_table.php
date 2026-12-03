@@ -18,7 +18,7 @@ return new class extends Migration
         Schema::create('reported_errors', function (Blueprint $table) {
             $table->id();
             $table->string('signature')->unique();
-            $table->string('source')->default('base-saas');
+            $table->string('source')->default(config('app.slug'));
             $table->string('route_name')->nullable();
             $table->string('trace_id')->nullable();
             $table->text('exception_class');

@@ -167,7 +167,7 @@ return [
     'jwt' => [
         'secret' => env('JWT_SECRET'),
         'issuer' => env('JWT_ISSUER', env('APP_URL', 'http://localhost')),
-        'audience' => env('JWT_AUDIENCE', 'base-saas-api'),
+        'audience' => env('JWT_AUDIENCE', env('APP_SLUG', 'base-saas').'-api'),
         'access_token_ttl_seconds' => (int) env('JWT_ACCESS_TOKEN_TTL_SECONDS', 300),
 
         // A kényes műveletek előtti megerősítés (POST /api/v1/auth/confirm)

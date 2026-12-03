@@ -12,8 +12,8 @@ set -e
 # fájl is üres marad, nincs auth, nincs viselkedésváltozás.
 if [ -n "${TESTING_BASIC_AUTH_USER:-}" ] && [ -n "${TESTING_BASIC_AUTH_PASSWORD:-}" ]; then
     printf '%s:%s\n' "$TESTING_BASIC_AUTH_USER" "$(openssl passwd -apr1 "$TESTING_BASIC_AUTH_PASSWORD")" > /etc/nginx/.htpasswd
-    cat > /etc/nginx/conf.d/basic_auth.conf <<'EOF'
-auth_basic "base-saas (tesztelés)";
+    cat > /etc/nginx/conf.d/basic_auth.conf <<EOF
+auth_basic "${APP_SLUG:-base-saas} (tesztelés)";
 auth_basic_user_file /etc/nginx/.htpasswd;
 EOF
     echo "[start.sh] Basic Auth bekapcsolva (TESTING_BASIC_AUTH_USER beállítva) - /up végpont kivétel."

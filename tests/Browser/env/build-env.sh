@@ -46,6 +46,21 @@ for overrides in "$@"; do
     done < "$overrides"
 done
 
+# A felülíró fájlokban használható helyettesítők: @APP_SLUG@ (kebab) és
+# @APP_SLUG_SNAKE@ (snake_case). Forrás: APP_SLUG környezeti változó, különben
+# a projekt .env-je (ha nem a kimenet maga), különben az összeállított fájl
+# (.env.example alapértéke: base-saas).
+slug="${APP_SLUG:-}"
+if [ -z "$slug" ] && [ -f "$root/.env" ] && [ "$(cd "$(dirname "$output")" && pwd)/$(basename "$output")" != "$root/.env" ]; then
+    slug="$(grep -E '^APP_SLUG=' "$root/.env" | tail -n 1 | cut -d= -f2- | tr -d "\"' \r" || true)"
+fi
+if [ -z "$slug" ]; then
+    slug="$(grep -E '^APP_SLUG=' "$tmp" | tail -n 1 | cut -d= -f2- | tr -d "\"' \r" || true)"
+fi
+slug="${slug:-base-saas}"
+set_value APP_SLUG "APP_SLUG=${slug}"
+sed -i -e "s/@APP_SLUG_SNAKE@/${slug//-/_}/g" -e "s/@APP_SLUG@/${slug}/g" "$tmp"
+
 if [ -n "$existing_key" ]; then
     set_value APP_KEY "APP_KEY=${existing_key}"
 elif ! grep -qE '^APP_KEY=.+' "$tmp"; then

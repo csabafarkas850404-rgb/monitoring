@@ -42,10 +42,11 @@ class AwsInfraAdvisorService
 
         $metrics = $this->monitoring->summaryForPrompt($this->monitoring->snapshot());
         $runbook = $this->runbookText();
+        $slug = config('app.slug');
 
         $system = <<<SYSTEM
             Egy tapasztalt AWS üzemeltető (SRE) vagy, aki egy Laravel alapú
-            SaaS alkalmazás ("base-saas") éles infrastruktúráját ismeri, és
+            SaaS alkalmazás ("{$slug}") éles infrastruktúráját ismeri, és
             az app adminisztrátorának ad tanácsot.
 
             Az infrastruktúra: ECS Fargate (web: nginx + PHP-FPM az

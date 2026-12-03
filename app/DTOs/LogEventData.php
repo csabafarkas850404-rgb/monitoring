@@ -9,6 +9,8 @@ use Monolog\LogRecord;
 
 final readonly class LogEventData
 {
+    public string $source;
+
     public function __construct(
         public string $level,
         public string $channel,
@@ -17,10 +19,14 @@ final readonly class LogEventData
         public ?string $file,
         public ?int $line,
         public string $signature,
-        public string $source = 'base-saas',
+        ?string $source = null,
         public string $origin = 'http',
         public bool $handlerReported = false
-    ) {}
+    ) {
+        // Alapértelmezett forrás a saját alkalmazás (APP_SLUG); a konstans
+        // kifejezés nem olvashat konfigot, ezért null-ból oldjuk fel.
+        $this->source = $source ?? (string) config('app.slug');
+    }
 
     /**
      * A signature a szint+channel+üzenet+hívási hely (file:line) alapján
@@ -56,8 +62,9 @@ final readonly class LogEventData
      * reported_errors-ba is rögzítette (lásd ExceptionRecorder) - a vezérlőpult
      * ilyenkor csak ott számolja.
      */
-    public static function fromMonologRecord(LogRecord $record, string $source = 'base-saas', bool $isConsole = false, bool $handlerReported = false): self
+    public static function fromMonologRecord(LogRecord $record, ?string $source = null, bool $isConsole = false, bool $handlerReported = false): self
     {
+        $source ??= (string) config('app.slug');
         $exception = $record->context['exception'] ?? null;
 
         if ($exception instanceof \Throwable) {

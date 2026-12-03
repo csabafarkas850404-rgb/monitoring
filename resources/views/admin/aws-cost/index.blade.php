@@ -150,7 +150,7 @@ AWS_COST_EXPLORER_KEY=
 AWS_COST_EXPLORER_SECRET=
 # Opcionális, ha a fiókban más projekt is fut (aktivált cost allocation tag):
 # AWS_COST_EXPLORER_TAG_KEY=Project
-# AWS_COST_EXPLORER_TAG_VALUE=base-saas</code></pre>
+# AWS_COST_EXPLORER_TAG_VALUE={{ config('app.slug') }}</code></pre>
 
                     <p>{{ __('aws-cost.setup.iam_intro') }}</p>
 <pre class="bg-body-tertiary p-3 rounded small"><code>{

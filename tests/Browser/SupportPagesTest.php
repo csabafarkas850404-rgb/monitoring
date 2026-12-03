@@ -91,7 +91,7 @@ class SupportPagesTest extends DuskTestCase
         $user = $this->createCompliantUser(['suspended_at' => now(), 'suspension_reason' => 'Teszt']);
 
         $this->browse(function (Browser $browser) use ($user) {
-            $browser->loginAs($user)->visit('/discover')
+            $browser->loginAs($user)->visit('/home')
                 ->assertPathIs('/appeal');
         });
     }

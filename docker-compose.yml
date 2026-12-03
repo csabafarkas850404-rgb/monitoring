@@ -1,11 +1,17 @@
+# A projekt neve az .env APP_SLUG kulcsából jön (alapérték: base-saas). Ez adja a
+# konténerek ("<slug>-php-container" stb.), a docker network és a nginx
+# hálózati alias ("<slug>.test") nevét. A service-kulcsok ("base-saas-php",
+# "base-saas-mysql" stb.) SZÁNDÉKOSAN fixek: a compose nem interpolálja őket,
+# és belső DNS-névként (DB_HOST, nginx fastcgi_pass) is ezeken érhetők el -
+# új terméknél is maradhatnak. Lásd README "Új termék indítása".
 networks:
     base-saas:
         external: true
-        name: base-saas
+        name: '${APP_SLUG:-base-saas}'
 services:
     base-saas-nginx:
         image: 'nginx:1.28.0'
-        container_name: base-saas-nginx-container
+        container_name: '${APP_SLUG:-base-saas}-nginx-container'
         ports:
             - '70:80'
             - '443:443'
@@ -23,11 +29,11 @@ services:
                 # anélkül, hogy mindegyikben kézzel kellene /etc/hosts-ot
                 # írni.
                 aliases:
-                    - base-saas.test
+                    - '${APP_SLUG:-base-saas}.test'
         depends_on:
             - base-saas-php
     base-saas-php:
-        container_name: base-saas-php-container
+        container_name: '${APP_SLUG:-base-saas}-php-container'
         build:
             dockerfile: ./docker/php/Dockerfile
         volumes:
@@ -63,7 +69,7 @@ services:
     # Lokálisan EGY worker hallgatja az összes queue-t (lásd App\Support\Queues) -
     # élesben ezek külön konténerekben futnak (booker-commands deploy.sh).
     base-saas-queue-worker:
-        container_name: base-saas-queue-worker-container
+        container_name: '${APP_SLUG:-base-saas}-queue-worker-container'
         build:
             dockerfile: ./docker/php/Dockerfile
         command: php artisan queue:work --queue=mail,default,audit-logs,external --sleep=3 --tries=3 --timeout=120
@@ -84,7 +90,7 @@ services:
             - base-saas-dynamodb
         restart: unless-stopped
     base-saas-mysql:
-        container_name: base-saas-mysql-container
+        container_name: '${APP_SLUG:-base-saas}-mysql-container'
         image: mysql:8.0.33
         # server-id/gtid-mode/log-bin: ezek nélkül nem lehet replikát indítani
         # erről a szerverről (lásd base-saas-mysql-replica + /admin/docs/aurora) -
@@ -100,7 +106,7 @@ services:
             - '3296:3306'
         environment:
             MYSQL_ROOT_PASSWORD: root
-            MYSQL_DATABASE: base_saas
+            MYSQL_DATABASE: '${DB_DATABASE:-base_saas}'
             MYSQL_USER: admin
             MYSQL_PASSWORD: admin
             TZ: Europe/Budapest
@@ -120,7 +126,7 @@ services:
     # kezdeti adatokkal és állítja be a replikációt, hogy a DB_READ_HOST-ra
     # irányuló olvasások ténylegesen ugyanazt az adatot lássák, mint az írás.
     base-saas-mysql-replica:
-        container_name: base-saas-mysql-replica-container
+        container_name: '${APP_SLUG:-base-saas}-mysql-replica-container'
         image: mysql:8.0.33
         # read-only/super-read-only SZÁNDÉKOSAN NINCS itt induláskor: a
         # mysql image saját entrypoint-init folyamata (root jelszó,
@@ -155,7 +161,7 @@ services:
     # futó replikáció esetén no-op, tehát nyugodtan lehet `docker compose up`-ot
     # újra futtatni. Lásd docker/mysql/setup-replica.sh.
     base-saas-mysql-replica-init:
-        container_name: base-saas-mysql-replica-init-container
+        container_name: '${APP_SLUG:-base-saas}-mysql-replica-init-container'
         image: mysql:8.0.33
         entrypoint: ["bash", "/scripts/setup-replica.sh"]
         environment:
@@ -172,14 +178,14 @@ services:
         restart: "no"
     base-saas-redis:
         image: redis:7.4
-        container_name: base-saas-redis-container
+        container_name: '${APP_SLUG:-base-saas}-redis-container'
         ports:
             - "6369:6379"
         networks:
             - base-saas
     base-saas-dynamodb:
         image: 'amazon/dynamodb-local:2.5.2'
-        container_name: base-saas-dynamodb-container
+        container_name: '${APP_SLUG:-base-saas}-dynamodb-container'
         user: root
         working_dir: /home/dynamodblocal
         command: '-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data'
@@ -198,13 +204,13 @@ services:
     # párost egymáshoz illő verzióban.
     base-saas-selenium:
         image: 'selenium/standalone-chromium:126.0'
-        container_name: base-saas-selenium-container
+        container_name: '${APP_SLUG:-base-saas}-selenium-container'
         shm_size: 2gb
         networks:
             - base-saas
     base-saas-dynamodb-admin:
         image: 'aaronshaf/dynamodb-admin:latest'
-        container_name: base-saas-dynamodb-admin-container
+        container_name: '${APP_SLUG:-base-saas}-dynamodb-admin-container'
         environment:
             DYNAMO_ENDPOINT: 'http://base-saas-dynamodb:8000'
             AWS_REGION: stub
@@ -228,7 +234,7 @@ services:
     # projekt gyökerében, mielőtt ezt a konténert elindítod.
     base-saas-stripe-cli:
         image: 'stripe/stripe-cli:latest'
-        container_name: base-saas-stripe-cli-container
+        container_name: '${APP_SLUG:-base-saas}-stripe-cli-container'
         entrypoint: ['/bin/sh', '/scripts/stripe-entrypoint.sh']
         environment:
             STRIPE_SECRET: '${STRIPE_SECRET}'
@@ -253,7 +259,7 @@ services:
     # ezt a service-t teljesen kihagyja. Csak a base-saas hálózaton lévő saját
     # konténereket (base-saas-nginx stb.) célozza, külső géphez nincs hozzáférése.
     base-saas-pentest-toolbox:
-        container_name: base-saas-pentest-toolbox-container
+        container_name: '${APP_SLUG:-base-saas}-pentest-toolbox-container'
         profiles: ["pentest"]
         build:
             dockerfile: ./docker/pentest/Dockerfile
@@ -266,7 +272,7 @@ services:
     # "pentest" profil mögött.
     base-saas-pentest-zap:
         image: 'zaproxy/zap-stable:latest'
-        container_name: base-saas-pentest-zap-container
+        container_name: '${APP_SLUG:-base-saas}-pentest-zap-container'
         profiles: ["pentest"]
         command: >
             zap.sh -daemon -host 0.0.0.0 -port 8090

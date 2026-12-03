@@ -39,6 +39,7 @@ docker compose exec base-saas-php php artisan db:seed
 ```
 
 Az artisan-parancsok és a tesztek a `base-saas-php-container` konténerben futnak (a hoston nincs MySQL/PostgreSQL driver).
+A `base-saas` előtag az `.env` `APP_SLUG` kulcsából jön (alapérték: `base-saas`), lásd lent az "Új termék indítása" szakaszt.
 A `make help` listázza a gyakori parancsokat.
 
 ## Tesztek
@@ -58,3 +59,36 @@ A projekt dokumentációja a **`/admin/docs`** oldalakon él (forrás: `resource
 `config/admin-docs.php`): üzemeltetés és telepítés, adatbázisok, AWS, modulok (belépés, értesítések, fizetés,
 számlázás, kimenő levelek), jogi ellenőrzőlisták és a nyitott teendők. A fejlesztői és AI-asszisztens
 konvenciókat az `AGENTS.md` foglalja össze (a projekt-specifikus rész forrása: `.ai/guidelines/base-saas.md`).
+
+## Új termék indítása
+
+A projektnév egyetlen forrása az `.env` `APP_SLUG` kulcsa (kebab-case, idézőjel nélkül; alapérték: `base-saas`),
+a megjelenített név az `APP_NAME`. PHP-ban `config('app.slug')` / `config('app.slug_snake')`, a Docker-,
+Makefile- és shell-oldalon ugyanez a kulcs adja a konténer- és network-neveket.
+
+1. Klónozd a bázist, és nevezd át a remote-ot, hogy a későbbi frissítések behúzhatók maradjanak:
+
+   ```bash
+   git clone <base-saas-repo-url> my-product && cd my-product
+   git remote rename origin upstream
+   git remote add origin <a-termek-sajat-repoja>     # a saját repo az origin
+   ```
+
+2. Az `.env`-ben (másolat az `.env.example`-ből) állítsd be: `APP_SLUG=my-product`, `APP_NAME="My Product"`,
+   `APP_URL`, `DB_DATABASE=my_product` (snake_case), `SESSION_COOKIE=my_product_session`, szükség esetén
+   `JWT_AUDIENCE`. A MySQL-adatbázis neve a compose-ban a `DB_DATABASE`-ből jön.
+3. Fájlok, amiket kézzel át kell írni (a Docker/nginx nem tud változót behelyettesíteni): `docker/nginx/default.conf`
+   (`server_name` és a tanúsítvány fájlnevei), `docker/mysql/init.sql` (adatbázisnév), valamint a `/etc/hosts`
+   bejegyzés és az mkcert tanúsítvány a `<slug>.test` névre. A `docker-compose.yml` service-nevei
+   (`base-saas-php`, `base-saas-mysql` stb.) belső DNS-nevek, szándékosan fixek, ezeket nem kell átírni.
+4. A termék saját kódját külön helyre tedd, hogy a merge-konfliktus minimális legyen: `app/Domain/<Termek>/`
+   (modellek, szolgáltatások, kontrollerek), külön route-fájl (pl. `routes/<termek>.php`, a
+   `bootstrap/app.php`-ban betöltve), saját migrációk és saját `lang/*/<termek>.php`. A bázis fájljait csak ott
+   módosítsd, ahol elkerülhetetlen.
+5. Bázis-frissítés behúzása:
+
+   ```bash
+   git fetch upstream && git merge upstream/<branch>
+   ```
+
+A részletes helyi indítás: `/admin/docs/deploy-local`.

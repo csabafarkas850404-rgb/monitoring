@@ -3,6 +3,7 @@
 ## Running things
 
 - The app runs in Docker. Run Artisan, Composer, Pint and PHPUnit inside the PHP container: `docker exec base-saas-php-container php artisan ...`. The host PHP has no MySQL/PostgreSQL drivers.
+- The `base-saas` prefix of container, network and DB names comes from `APP_SLUG` in `.env` (default `base-saas`; PHP: `config('app.slug')`, `config('app.slug_snake')`). The commands in these docs use the default; compose service names (`base-saas-php`, `base-saas-mysql`) are fixed.
 - One test file: `docker exec base-saas-php-container php artisan test --compact tests/Feature/SomeTest.php`. The full suite needs more memory: `docker exec base-saas-php-container php -d memory_limit=2G vendor/bin/phpunit` (about 8 minutes, run it in the background).
 - Static analysis (Larastan, level 5): `make stan`; CI fails on new errors. Fix new findings, do not grow `phpstan-baseline.neon`. Relations need `@return HasMany<Model, $this>` docblocks.
 - Dusk: `make test-dusk [FILE=...]` (about 11 minutes for everything). It swaps `.env.dusk.local` in for `.env` during the run, so never run it in parallel with PHPUnit. After a JS change run `npm run build` first. Vitest runs on the host: `make test-js`.

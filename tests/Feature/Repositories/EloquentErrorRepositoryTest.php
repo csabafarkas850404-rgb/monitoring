@@ -52,11 +52,13 @@ class EloquentErrorRepositoryTest extends TestCase
         $this->assertSame(ErrorStatus::Open, $error->status);
     }
 
-    public function test_the_source_defaults_to_base_saas_for_throwable_reports(): void
+    public function test_the_source_defaults_to_the_app_slug_for_throwable_reports(): void
     {
+        config()->set('app.slug', 'my-product');
+
         $error = $this->repository->findOrCreate(ErrorData::fromThrowable(new RuntimeException('Tracking failure')));
 
-        $this->assertSame('base-saas', $error->source);
+        $this->assertSame('my-product', $error->source);
     }
 
     public function test_it_accepts_external_reports_with_their_own_source(): void

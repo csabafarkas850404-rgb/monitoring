@@ -12,6 +12,8 @@ final readonly class ErrorData
 
     public const int TRACE_MAX_BYTES = 8000;
 
+    public string $source;
+
     public function __construct(
         public string $exceptionClass,
         public string $message,
@@ -20,9 +22,13 @@ final readonly class ErrorData
         public string $signature,
         public ?string $routeName = null,
         public ?string $traceId = null,
-        public string $source = 'base-saas',
+        ?string $source = null,
         public ?string $stackTrace = null
-    ) {}
+    ) {
+        // Alapértelmezett forrás a saját alkalmazás (APP_SLUG); a konstans
+        // kifejezés nem olvashat konfigot, ezért null-ból oldjuk fel.
+        $this->source = $source ?? (string) config('app.slug');
+    }
 
     /**
      * A hely és az azonosító az ELSŐ SAJÁT (app) kódsor, nem a dobás helye -

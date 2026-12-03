@@ -126,7 +126,7 @@ return [
     */
 
     // Explicit név (nem az APP_NAME-ből): a márkanév változása ne jelentkeztessen ki mindenkit.
-    'cookie' => env('SESSION_COOKIE', 'base_saas_session'),
+    'cookie' => env('SESSION_COOKIE', str_replace('-', '_', (string) env('APP_SLUG', 'base-saas')).'_session'),
 
     /*
     |--------------------------------------------------------------------------

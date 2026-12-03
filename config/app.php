@@ -17,6 +17,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Slug
+    |--------------------------------------------------------------------------
+    |
+    | A projekt gépi azonosítója (kebab-case, pl. "base-saas"): ebből képződik a
+    | JWT audience, a session cookie neve, az errors/logs "source" alapértéke
+    | stb. A Docker/Makefile/shell oldal ugyanezt az APP_SLUG kulcsot olvassa az
+    | .env-ből. A megjelenített név külön van (APP_NAME). Új terméknél csak az
+    | .env-ben kell átírni, lásd README "Új termék indítása".
+    |
+    | A "slug_snake" a snake_case változat (adatbázis-/cookie-nevekhez).
+    |
+    */
+
+    'slug' => env('APP_SLUG', 'base-saas'),
+
+    'slug_snake' => str_replace('-', '_', (string) env('APP_SLUG', 'base-saas')),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

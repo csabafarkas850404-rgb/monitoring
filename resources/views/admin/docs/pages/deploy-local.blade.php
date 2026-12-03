@@ -42,6 +42,15 @@ alatt van, lásd a <a href="{{ route('admin.docs.admin-error-reporter') }}">hiba
 <h2>4. <code>.env</code> létrehozása</h2>
 <pre class="doc-code"><code class="language-bash">cp .env.example .env
 </code></pre>
+<p><strong>Projektnév (<code>APP_SLUG</code>).</strong> Az <code>.env</code> <code>APP_SLUG</code> kulcsa (alapérték:
+<code>base-saas</code>) adja a konténerek (<code>&lt;slug&gt;-php-container</code> stb.), a docker network és az nginx
+<code>&lt;slug&gt;.test</code> aliasának nevét, valamint a JWT audience, a session cookie és a hibanapló
+<code>source</code> alapértékét; a megjelenített név az <code>APP_NAME</code>. Ebben a dokumentumban a
+<code>base-saas-...</code> konténer- és hostnevek az alapértékre vonatkoznak: más <code>APP_SLUG</code>-nál
+a <code>base-saas</code> előtag helyére azt kell érteni. A <code>docker compose</code> service-nevek
+(<code>base-saas-php</code>, <code>base-saas-mysql</code> stb.) viszont fixek, azok nem változnak.
+Új termék indítása (klón + <code>upstream</code> remote) a <code>README.md</code> "Új termék indítása" szakaszában
+van.</p>
 <p>A legtöbb env változó (Stripe, Billingo, Firebase,
 AWS) üresen maradhat lokál fejlesztéshez - az érintett funkciók (fizetés,
 számlázás, push) ilyenkor csendben ki vannak kapcsolva

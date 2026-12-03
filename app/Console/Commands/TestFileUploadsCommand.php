@@ -88,7 +88,7 @@ class TestFileUploadsCommand extends Command
     {
         $disk = Storage::disk($diskName);
         $path = 'diagnostics/'.now()->format('Ymd-His').'-'.Str::random(8).'.txt';
-        $content = 'base-saas storage:test-uploads - '.now()->toIso8601String();
+        $content = config('app.slug').' storage:test-uploads - '.now()->toIso8601String();
 
         try {
             if (! $disk->put($path, $content)) {

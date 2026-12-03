@@ -29,6 +29,14 @@ cd "$SCRIPT_DIR"
 
 COMPOSE=(docker compose)
 
+# A projekt azonosítója: környezeti változó, különben az .env APP_SLUG sora,
+# különben base-saas (lásd README "Új termék indítása"). Konténer- és network-nevek
+# ebből képződnek; a compose service-nevek ("base-saas-mysql" stb.) fixek.
+if [ -z "${APP_SLUG:-}" ] && [ -f .env ]; then
+    APP_SLUG="$(grep -E '^APP_SLUG=' .env | tail -n 1 | cut -d= -f2- | tr -d "\"' \r" || true)"
+fi
+APP_SLUG="${APP_SLUG:-base-saas}"
+
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
@@ -85,31 +93,31 @@ require_running() {
 }
 
 log "Docker háttértárolók/network ellenőrzése..."
-docker network inspect base-saas >/dev/null 2>&1 || {
-    warn "A 'base-saas' external network nem létezik, létrehozom..."
-    docker network create base-saas
+docker network inspect "$APP_SLUG" >/dev/null 2>&1 || {
+    warn "A '${APP_SLUG}' external network nem létezik, létrehozom..."
+    docker network create "$APP_SLUG"
 }
 
 log "[1/6] MySQL primary + replica, valamint Redis/DynamoDB indítása..."
 "${COMPOSE[@]}" up -d base-saas-mysql base-saas-mysql-replica base-saas-redis base-saas-dynamodb
 
-wait_healthy base-saas-mysql-container 180
-wait_healthy base-saas-mysql-replica-container 180
+wait_healthy "${APP_SLUG}-mysql-container" 180
+wait_healthy "${APP_SLUG}-mysql-replica-container" 180
 
 log "[2/6] Replikáció beállítása/ellenőrzése (base-saas-mysql-replica-init)..."
 "${COMPOSE[@]}" up -d base-saas-mysql-replica-init
 
-exit_code="$(docker wait base-saas-mysql-replica-init-container)"
+exit_code="$(docker wait "${APP_SLUG}-mysql-replica-init-container")"
 if [ "$exit_code" != "0" ]; then
     err "A base-saas-mysql-replica-init sikertelenül futott le (exit code: ${exit_code}). Log:"
-    docker logs base-saas-mysql-replica-init-container
+    docker logs "${APP_SLUG}-mysql-replica-init-container"
     exit 1
 fi
 log "Replikáció rendben (lásd /admin/docs/aurora)."
 
 log "[3/6] Redis/DynamoDB állapotának ellenőrzése..."
-require_running base-saas-redis-container
-require_running base-saas-dynamodb-container
+require_running "${APP_SLUG}-redis-container"
+require_running "${APP_SLUG}-dynamodb-container"
 
 log "[4/6] PHP-FPM + queue worker indítása..."
 "${COMPOSE[@]}" up -d base-saas-php base-saas-queue-worker
@@ -126,8 +134,8 @@ else
 fi
 
 log "Kész. Elérhetőségek:"
-log "  https://base-saas.test          (443, mkcert tanúsítvány)"
-log "  http://base-saas.test:70        (dev http)"
+log "  https://${APP_SLUG}.test          (443, mkcert tanúsítvány)"
+log "  http://${APP_SLUG}.test:70        (dev http)"
 log "  http://localhost:8001        (dynamodb-admin)"
 
 "${COMPOSE[@]}" ps
