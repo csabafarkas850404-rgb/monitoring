@@ -1,0 +1,18 @@
+<?php
+
+/*
+ * A monitoring termék route-jainak oldalnevei (lásd route_names.php, amely ezt a fájlt
+ * hozzáfűzi). Új, nevesített monitoring route-hoz ide kell egy sor mind a hat nyelven.
+ */
+
+return [
+    'monitors.index' => 'sur la page Moniteurs',
+    'monitors.create' => 'sur le formulaire de nouveau moniteur',
+    'monitors.store' => 'lors de la création d\'un moniteur',
+    'monitors.show' => 'sur la page de détail d\'un moniteur',
+    'monitors.edit' => 'sur la page de modification d\'un moniteur',
+    'monitors.update' => 'lors de l\'enregistrement d\'un moniteur',
+    'monitors.destroy' => 'lors de la suppression d\'un moniteur',
+    'monitors.pause' => 'lors de la mise en pause d\'un moniteur',
+    'monitors.resume' => 'lors de la reprise d\'un moniteur',
+];

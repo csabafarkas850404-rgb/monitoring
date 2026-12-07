@@ -685,3 +685,6 @@ Route::withoutMiddleware('web')->group(function () {
     Route::get('/.well-known/assetlinks.json', [WellKnownController::class, 'assetLinks'])
         ->name('well-known.assetlinks');
 });
+
+// A monitoring termék route-jai (lásd routes/monitoring.php).
+require __DIR__.'/monitoring.php';

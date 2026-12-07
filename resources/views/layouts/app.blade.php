@@ -94,6 +94,15 @@
                             <span class="app-nav-link-text">{{ __('common.home_link') }}</span>
                         </a>
                     </li>
+                    {{-- Monitoring termék: a fő navigáció bejelentkezett usereknek (lásd routes/monitoring.php). --}}
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link @if(request()->routeIs('monitors.*')) active @endif" @if(request()->routeIs('monitors.*')) aria-current="page" @endif href="{{ route('monitors.index') }}">
+                                <i class="bi bi-activity" aria-hidden="true"></i>
+                                <span class="app-nav-link-text">{{ __('monitoring.nav.monitors') }}</span>
+                            </a>
+                        </li>
+                    @endauth
                 </ul>
 
                 <ul class="navbar-nav app-navbar-nav ms-auto">

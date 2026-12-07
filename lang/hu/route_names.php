@@ -196,4 +196,4 @@ return [
     'verification.verify' => 'az e-mail-cím megerősítésekor',
     'well-known.apple-app-site-association' => 'az iOS-alkalmazás-hozzárendelés lekérésekor',
     'well-known.assetlinks' => 'az Android-alkalmazás-hozzárendelés lekérésekor',
-];
+] + require __DIR__.'/monitoring_route_names.php';

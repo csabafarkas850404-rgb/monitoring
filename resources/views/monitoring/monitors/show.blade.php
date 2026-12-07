@@ -1,0 +1,154 @@
+@extends('layouts.app')
+
+@section('content')
+@php
+    $errors_presenter = app(\App\Domain\Monitoring\Support\MonitorErrorPresenter::class);
+    $expiry = function (?\Carbon\CarbonInterface $at): ?array {
+        return $at === null ? null : ['date' => $at->format('Y-m-d'), 'days' => (int) now()->diffInDays($at, false)];
+    };
+    $ssl = $expiry($monitor->ssl_expires_at);
+    $domain = $expiry($monitor->domain_expires_at);
+@endphp
+<div class="container">
+    <x-page-header :title="$monitor->name" :description="$monitor->targetLabel()">
+        <x-slot:actions>
+            <x-monitoring.status-badge :monitor="$monitor" class="fs-6" />
+            <a href="{{ route('monitors.edit', $monitor) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil" aria-hidden="true"></i> {{ __('monitoring.detail.edit') }}
+            </a>
+            @if ($monitor->is_paused)
+                <form method="POST" action="{{ route('monitors.resume', $monitor) }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-play-fill" aria-hidden="true"></i> {{ __('monitoring.detail.resume') }}</button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('monitors.pause', $monitor) }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-pause-fill" aria-hidden="true"></i> {{ __('monitoring.detail.pause') }}</button>
+                </form>
+            @endif
+            <form method="POST" action="{{ route('monitors.destroy', $monitor) }}" class="d-inline" data-confirm="{{ __('monitoring.detail.delete_confirm') }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> {{ __('monitoring.detail.delete') }}</button>
+            </form>
+        </x-slot:actions>
+    </x-page-header>
+
+    <p class="small text-body-secondary">
+        <a href="{{ route('monitors.index') }}" class="text-decoration-none"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ __('monitoring.detail.back') }}</a>
+        &middot; {{ __('monitoring.detail.checked') }}: {{ $monitor->last_checked_at ? $monitor->last_checked_at->diffForHumans() : __('monitoring.dashboard.never') }}
+        &middot; {{ __('monitoring.detail.interval') }}: {{ __('monitoring.form.interval.'.$monitor->check_interval_seconds) }}
+    </p>
+
+    <section class="card mb-4" aria-labelledby="uptime-title">
+        <div class="card-body">
+            <h2 id="uptime-title" class="h5 text-primary">{{ __('monitoring.detail.uptime_title') }}</h2>
+            <div class="row row-cols-2 row-cols-md-4 g-3">
+                @foreach (['24h', '7d', '30d', '90d'] as $period)
+                    <div class="col">
+                        <div class="text-body-secondary small">{{ __('monitoring.detail.uptime_'.$period) }}</div>
+                        <div class="fs-3 fw-semibold text-body-emphasis">
+                            {{ $uptime[$period] === null ? __('monitoring.detail.no_data') : rtrim(rtrim(number_format($uptime[$period], 2, '.', ''), '0'), '.').' %' }}
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="response-title">
+        <div class="card-body">
+            <h2 id="response-title" class="h5 text-primary">{{ __('monitoring.detail.response_title') }}</h2>
+            <x-monitoring.response-chart :series="$series" />
+        </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+        @foreach ([['ssl', $ssl, 'shield-lock', $monitor->usesHttps()], ['domain', $domain, 'globe2', $monitor->targetHost() !== null && filter_var($monitor->targetHost(), FILTER_VALIDATE_IP) === false]] as [$key, $info, $icon, $applies])
+            @if ($applies)
+                <div class="col-12 col-md-6">
+                    <section class="card h-100" aria-labelledby="{{ $key }}-title">
+                        <div class="card-body">
+                            <h2 id="{{ $key }}-title" class="h5 text-primary"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i> {{ __('monitoring.detail.'.$key.'_title') }}</h2>
+                            @if ($info === null)
+                                <p class="mb-0 text-body-secondary">{{ __('monitoring.detail.expiry_unknown') }}</p>
+                            @elseif ($info['days'] < 0)
+                                <p class="mb-0 text-danger fw-semibold">{{ __('monitoring.detail.expired', ['date' => $info['date']]) }}</p>
+                            @else
+                                <p class="mb-0 @if ($info['days'] <= 7) text-danger fw-semibold @elseif ($info['days'] <= 30) text-warning-emphasis @endif">
+                                    {{ __('monitoring.detail.expires_on', ['date' => $info['date'], 'days' => $info['days']]) }}
+                                </p>
+                            @endif
+                        </div>
+                    </section>
+                </div>
+            @endif
+        @endforeach
+    </div>
+
+    <section class="card mb-4" aria-labelledby="incidents-title">
+        <div class="card-body pb-0">
+            <h2 id="incidents-title" class="h5 text-primary">{{ __('monitoring.detail.incidents_title') }}</h2>
+        </div>
+        @if ($incidents->isEmpty())
+            <div class="card-body pt-0"><p class="mb-0 text-body-secondary">{{ __('monitoring.detail.incidents_none') }}</p></div>
+        @else
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">{{ __('monitoring.detail.incident_started') }}</th>
+                            <th scope="col">{{ __('monitoring.detail.incident_duration') }}</th>
+                            <th scope="col">{{ __('monitoring.detail.incident_cause') }}</th>
+                            <th scope="col">{{ __('monitoring.dashboard.col_status') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($incidents as $incident)
+                            <tr>
+                                <td class="text-nowrap">{{ $incident->started_at->format('Y-m-d H:i') }}</td>
+                                <td>{{ $incident->started_at->diffForHumans($incident->resolved_at ?? now(), ['syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE, 'parts' => 2, 'join' => true]) }}</td>
+                                <td>{{ $errors_presenter->describe($incident->last_error) }}</td>
+                                <td>
+                                    @if ($incident->isOpen())
+                                        <span class="badge text-bg-danger">{{ __('monitoring.detail.incident_open') }}</span>
+                                    @else
+                                        <span class="badge text-bg-success">{{ __('monitoring.detail.incident_resolved') }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
+    <section class="card mb-4" aria-labelledby="audit-title">
+        <div class="card-body">
+            <h2 id="audit-title" class="h5 text-primary">{{ __('monitoring.detail.audit_title') }}</h2>
+            @if ($audit === null)
+                <p class="mb-0 text-body-secondary">{{ __('monitoring.detail.audit_none') }}</p>
+            @else
+                <p>{{ __('monitoring.detail.audit_score', ['score' => $audit->score, 'date' => $audit->ran_at->format('Y-m-d')]) }}</p>
+                @if ($audit->issues->isEmpty())
+                    <p class="mb-0 text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ __('monitoring.detail.audit_clean') }}</p>
+                @else
+                    @foreach ($audit->issues->groupBy(fn ($issue) => $issue->category->value) as $category => $issues)
+                        <h3 class="h6 mt-3">{{ \App\Domain\Monitoring\Enums\AuditIssueCategory::from($category)->label() }}</h3>
+                        <ul class="list-unstyled mb-0">
+                            @foreach ($issues as $issue)
+                                <li class="d-flex gap-2 align-items-start mb-1">
+                                    <span class="badge @if ($issue->severity->value === 'critical') text-bg-danger @elseif ($issue->severity->value === 'warning') text-bg-warning @else text-bg-secondary @endif">{{ $issue->severity->label() }}</span>
+                                    <span>{{ \Illuminate\Support\Facades\Lang::has('monitoring.audit.issues.'.$issue->code) ? __('monitoring.audit.issues.'.$issue->code, $issue->message_params ?? []) : $issue->code }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endforeach
+                @endif
+            @endif
+        </div>
+    </section>
+</div>
+@endsection

@@ -15,6 +15,7 @@ export default defineConfig({
                 'resources/js/payment-choose.js',
                 'resources/js/admin-transactions.js',
                 'resources/js/admin-aws-advisor.js',
+                'resources/js/monitoring-form.js',
             ],
             refresh: true,
         }),

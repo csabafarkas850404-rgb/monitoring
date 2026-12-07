@@ -160,6 +160,16 @@ class Monitor extends Model
         return $this->type->usesUrl() && strtolower((string) parse_url((string) $this->url, PHP_URL_SCHEME)) === 'https';
     }
 
+    /**
+     * A felületen megjelenő állapot: a szüneteltetett monitor "paused", egyébként a tényleges állapot.
+     *
+     * @return 'paused'|'pending'|'up'|'degraded'|'down'
+     */
+    public function displayStatus(): string
+    {
+        return $this->is_paused ? 'paused' : $this->status->value;
+    }
+
     public function isDown(): bool
     {
         return $this->status === MonitorStatus::Down;

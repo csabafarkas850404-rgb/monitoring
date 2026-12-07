@@ -1,0 +1,111 @@
+{{-- A monitor létrehozó és szerkesztő űrlap közös része. A típushoz nem tartozó mezőket a resources/js/monitoring-form.js rejti. --}}
+@php
+    $current = old('type', $monitor->type?->value ?? 'http');
+@endphp
+
+<div id="monitor-form">
+    <x-required-note />
+
+    <div class="mb-3">
+        <x-input-label for="name" class="form-label" required>{{ __('monitoring.form.name_label') }}</x-input-label>
+        <input type="text" name="name" id="name" maxlength="100" class="form-control @error('name') is-invalid @enderror"
+               value="{{ old('name', $monitor->name) }}" required @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+        <x-field-error field="name" />
+    </div>
+
+    <div class="mb-3">
+        <x-input-label for="type" class="form-label" required>{{ __('monitoring.form.type_label') }}</x-input-label>
+        <select name="type" id="type" data-monitor-type class="form-select @error('type') is-invalid @enderror" required @error('type') aria-invalid="true" aria-describedby="type-error" @enderror>
+            @foreach ($types as $type)
+                <option value="{{ $type->value }}" @selected($current === $type->value)>{{ $type->label() }}</option>
+            @endforeach
+        </select>
+        <x-field-error field="type" />
+    </div>
+
+    <div class="mb-3" data-for-types="http keyword">
+        <x-input-label for="url" class="form-label" required>{{ __('monitoring.form.url_label') }}</x-input-label>
+        <input type="url" name="url" id="url" maxlength="2048" class="form-control @error('url') is-invalid @enderror" placeholder="https://example.com"
+               value="{{ old('url', $monitor->url) }}" @error('url') aria-invalid="true" aria-describedby="url-error" @enderror>
+        <x-field-error field="url" />
+    </div>
+
+    <div class="mb-3" data-for-types="keyword">
+        <x-input-label for="keyword" class="form-label" required>{{ __('monitoring.form.keyword_label') }}</x-input-label>
+        <input type="text" name="keyword" id="keyword" maxlength="255" class="form-control @error('keyword') is-invalid @enderror"
+               value="{{ old('keyword', $monitor->keyword) }}" aria-describedby="keyword-help @error('keyword') keyword-error @enderror" @error('keyword') aria-invalid="true" @enderror>
+        <div id="keyword-help" class="form-text">{{ __('monitoring.form.keyword_help') }}</div>
+        <x-field-error field="keyword" />
+    </div>
+
+    <div class="row g-3 mb-3" data-for-types="tcp_port">
+        <div class="col-12 col-md-8">
+            <x-input-label for="host" class="form-label" required>{{ __('monitoring.form.host_label') }}</x-input-label>
+            <input type="text" name="host" id="host" maxlength="253" class="form-control @error('host') is-invalid @enderror" placeholder="db.example.com"
+                   value="{{ old('host', $monitor->host) }}" @error('host') aria-invalid="true" aria-describedby="host-error" @enderror>
+            <x-field-error field="host" />
+        </div>
+        <div class="col-12 col-md-4">
+            <x-input-label for="port" class="form-label" required>{{ __('monitoring.form.port_label') }}</x-input-label>
+            <input type="number" name="port" id="port" min="1" max="65535" class="form-control @error('port') is-invalid @enderror"
+                   value="{{ old('port', $monitor->port) }}" @error('port') aria-invalid="true" aria-describedby="port-error" @enderror>
+            <x-field-error field="port" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <x-input-label for="check_interval_seconds" class="form-label" required>{{ __('monitoring.form.interval_label') }}</x-input-label>
+        <select name="check_interval_seconds" id="check_interval_seconds" class="form-select @error('check_interval_seconds') is-invalid @enderror" required
+                @error('check_interval_seconds') aria-invalid="true" aria-describedby="check_interval_seconds-error" @enderror>
+            @foreach ($intervals as $seconds)
+                <option value="{{ $seconds }}" @selected((int) old('check_interval_seconds', $monitor->check_interval_seconds) === $seconds)>{{ __('monitoring.form.interval.'.$seconds) }}</option>
+            @endforeach
+        </select>
+        <x-field-error field="check_interval_seconds" />
+    </div>
+
+    <details class="mb-4" @if ($errors->hasAny(['method', 'timeout_seconds', 'expected_status_min', 'expected_status_max'])) open @endif>
+        <summary class="fw-semibold mb-3">{{ __('monitoring.form.advanced') }}</summary>
+
+        <div class="mb-3" data-for-types="http keyword">
+            <x-input-label for="method" class="form-label">{{ __('monitoring.form.method_label') }}</x-input-label>
+            <select name="method" id="method" class="form-select @error('method') is-invalid @enderror" @error('method') aria-invalid="true" aria-describedby="method-error" @enderror>
+                @foreach (['GET', 'HEAD'] as $method)
+                    <option value="{{ $method }}" @selected(old('method', $monitor->method) === $method)>{{ $method }}</option>
+                @endforeach
+            </select>
+            <x-field-error field="method" />
+        </div>
+
+        <div class="mb-3">
+            <x-input-label for="timeout_seconds" class="form-label">{{ __('monitoring.form.timeout_label') }}</x-input-label>
+            <input type="number" name="timeout_seconds" id="timeout_seconds" min="3" max="30" class="form-control @error('timeout_seconds') is-invalid @enderror"
+                   value="{{ old('timeout_seconds', $monitor->timeout_seconds) }}" @error('timeout_seconds') aria-invalid="true" aria-describedby="timeout_seconds-error" @enderror>
+            <x-field-error field="timeout_seconds" />
+        </div>
+
+        <div class="row g-3" data-for-types="http keyword">
+            <div class="col-6">
+                <x-input-label for="expected_status_min" class="form-label">{{ __('monitoring.form.expected_min_label') }}</x-input-label>
+                <input type="number" name="expected_status_min" id="expected_status_min" min="100" max="599" class="form-control @error('expected_status_min') is-invalid @enderror"
+                       value="{{ old('expected_status_min', $monitor->expected_status_min) }}" @error('expected_status_min') aria-invalid="true" aria-describedby="expected_status_min-error" @enderror>
+                <x-field-error field="expected_status_min" />
+            </div>
+            <div class="col-6">
+                <x-input-label for="expected_status_max" class="form-label">{{ __('monitoring.form.expected_max_label') }}</x-input-label>
+                <input type="number" name="expected_status_max" id="expected_status_max" min="100" max="599" class="form-control @error('expected_status_max') is-invalid @enderror"
+                       value="{{ old('expected_status_max', $monitor->expected_status_max) }}" @error('expected_status_max') aria-invalid="true" aria-describedby="expected_status_max-error" @enderror>
+                <x-field-error field="expected_status_max" />
+            </div>
+        </div>
+    </details>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">{{ $monitor->exists ? __('monitoring.form.save_update') : __('monitoring.form.save_create') }}</button>
+        <a href="{{ $monitor->exists ? route('monitors.show', $monitor) : route('monitors.index') }}" class="btn btn-outline-secondary">{{ __('monitoring.form.cancel') }}</a>
+    </div>
+</div>
+
+@push('scripts')
+    @vite(['resources/js/monitoring-form.js'])
+@endpush

@@ -196,4 +196,4 @@ return [
     'verification.verify' => 'beim Bestätigen der E-Mail-Adresse',
     'well-known.apple-app-site-association' => 'beim Abrufen der iOS-App-Zuordnungsdatei',
     'well-known.assetlinks' => 'beim Abrufen der Android-App-Zuordnungsdatei',
-];
+] + require __DIR__.'/monitoring_route_names.php';

@@ -11,4 +11,9 @@ enum AuditIssueCategory: string
     case Seo = 'seo';
     case Accessibility = 'accessibility';
     case Links = 'links';
+
+    public function label(): string
+    {
+        return __('monitoring.audit.categories.'.$this->value);
+    }
 }

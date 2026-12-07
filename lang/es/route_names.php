@@ -196,4 +196,4 @@ return [
     'verification.verify' => 'al verificar la dirección de correo',
     'well-known.apple-app-site-association' => 'al solicitar el archivo de asociación de la app iOS',
     'well-known.assetlinks' => 'al solicitar el archivo de asociación de la app Android',
-];
+] + require __DIR__.'/monitoring_route_names.php';

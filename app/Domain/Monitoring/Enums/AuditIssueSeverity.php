@@ -11,4 +11,9 @@ enum AuditIssueSeverity: string
     case Info = 'info';
     case Warning = 'warning';
     case Critical = 'critical';
+
+    public function label(): string
+    {
+        return __('monitoring.audit.severities.'.$this->value);
+    }
 }

@@ -12,4 +12,9 @@ enum MonitorStatus: string
     case Up = 'up';
     case Degraded = 'degraded';
     case Down = 'down';
+
+    public function label(): string
+    {
+        return __('monitoring.status.'.$this->value);
+    }
 }

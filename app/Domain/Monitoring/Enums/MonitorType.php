@@ -23,4 +23,9 @@ enum MonitorType: string
             self::TcpPort => false,
         };
     }
+
+    public function label(): string
+    {
+        return __('monitoring.type.'.$this->value);
+    }
 }

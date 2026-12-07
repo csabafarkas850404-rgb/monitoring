@@ -196,4 +196,4 @@ return [
     'verification.verify' => 'أثناء التحقق من عنوان البريد الإلكتروني',
     'well-known.apple-app-site-association' => 'أثناء طلب ملف ربط تطبيق iOS',
     'well-known.assetlinks' => 'أثناء طلب ملف ربط تطبيق Android',
-];
+] + require __DIR__.'/monitoring_route_names.php';
