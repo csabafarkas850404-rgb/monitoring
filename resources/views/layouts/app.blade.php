@@ -108,6 +108,12 @@
                                 <span class="app-nav-link-text">{{ __('monitoring.nav.alert_channels') }}</span>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link @if(request()->routeIs('status-pages.*')) active @endif" @if(request()->routeIs('status-pages.*')) aria-current="page" @endif href="{{ route('status-pages.index') }}">
+                                <i class="bi bi-broadcast" aria-hidden="true"></i>
+                                <span class="app-nav-link-text">{{ __('monitoring.nav.status_pages') }}</span>
+                            </a>
+                        </li>
                     @endauth
                 </ul>
 

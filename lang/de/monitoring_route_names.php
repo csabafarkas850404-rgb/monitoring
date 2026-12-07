@@ -21,4 +21,12 @@ return [
     'alert-channels.test' => 'beim Testen eines Benachrichtigungskanals',
     'alert-channels.resend' => 'beim erneuten Senden der Bestätigungs-E-Mail',
     'alert-channels.verify' => 'beim Bestätigen eines Benachrichtigungskanals',
+    'status-pages.index' => 'auf der Liste der Statusseiten',
+    'status-pages.create' => 'auf dem Formular für eine neue Statusseite',
+    'status-pages.store' => 'beim Erstellen einer Statusseite',
+    'status-pages.edit' => 'auf der Seite zum Bearbeiten einer Statusseite',
+    'status-pages.update' => 'beim Speichern einer Statusseite',
+    'status-pages.destroy' => 'beim Löschen einer Statusseite',
+    'status-page.show' => 'auf der öffentlichen Statusseite',
+    'status-page.unlock' => 'beim Entsperren einer Statusseite',
 ];

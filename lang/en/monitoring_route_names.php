@@ -21,4 +21,12 @@ return [
     'alert-channels.test' => 'while testing an alert channel',
     'alert-channels.resend' => 'while resending the confirmation email',
     'alert-channels.verify' => 'while confirming an alert channel',
+    'status-pages.index' => 'on the status pages list',
+    'status-pages.create' => 'on the new status page form',
+    'status-pages.store' => 'while creating a status page',
+    'status-pages.edit' => 'on the edit status page page',
+    'status-pages.update' => 'while saving a status page',
+    'status-pages.destroy' => 'while deleting a status page',
+    'status-page.show' => 'on the public status page',
+    'status-page.unlock' => 'while unlocking a status page',
 ];

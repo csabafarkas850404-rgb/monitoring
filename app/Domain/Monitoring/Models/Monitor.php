@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * Egy figyelt weboldal, API-végpont vagy TCP port.
  *
+ * @property-read StatusPageMonitor $pivot a státuszoldalról (StatusPage::monitors()) betöltve
+ *
  * A rendszer által írt mezők (status, last_checked_at, next_check_at,
  * consecutive_failures, health_score, ssl_expires_at, domain_expires_at,
  * ssl_notified_days, domain_notified_days) és

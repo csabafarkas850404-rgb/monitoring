@@ -51,6 +51,8 @@ class RouteAuthenticationTest extends TestCase
      */
     private const array PUBLIC_ROUTES = [
         'faq.index' => 'GYIK',
+        'status-page.show' => 'a monitoring termék publikus státuszoldala: a végfelhasználók látják (rövid ideig cache-elt, jelszavas oldalnál jelszó-kérés előzi meg)',
+        'status-page.unlock' => 'a jelszavas státuszoldal feloldása: a jelszó a hitelesítés (throttle)',
         'impressum.index' => 'impresszum',
         'support.report.index' => 'hibabejelentő vendégeknek is',
         'support.report.store' => 'hibabejelentő vendégeknek is (throttle)',

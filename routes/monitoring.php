@@ -2,6 +2,8 @@
 
 use App\Domain\Monitoring\Http\Controllers\AlertChannelController;
 use App\Domain\Monitoring\Http\Controllers\MonitorController;
+use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
+use App\Domain\Monitoring\Http\Controllers\StatusPageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,4 +40,22 @@ Route::middleware('auth')->prefix('alert-channels')->name('alert-channels.')->gr
     Route::post('/{channel}/test', [AlertChannelController::class, 'test'])->whereId('channel')->middleware('throttle.light:5,10,alert-channel-mail')->name('test');
     Route::post('/{channel}/resend', [AlertChannelController::class, 'resend'])->whereId('channel')->middleware('throttle.light:5,10,alert-channel-mail')->name('resend');
     Route::get('/{channel}/verify', [AlertChannelController::class, 'verify'])->whereId('channel')->middleware(['signed', 'throttle.light:20,1,alert-channel-verify'])->name('verify');
+});
+
+// Státuszoldalak kezelése (a tulajdonosé).
+Route::middleware('auth')->prefix('status-pages')->name('status-pages.')->group(function () {
+    Route::get('/', [StatusPageController::class, 'index'])->name('index');
+    Route::get('/create', [StatusPageController::class, 'create'])->name('create');
+    Route::post('/', [StatusPageController::class, 'store'])->middleware('throttle.light:30,10,status-page-write')->name('store');
+    Route::get('/{statusPage}/edit', [StatusPageController::class, 'edit'])->whereId('statusPage')->name('edit');
+    Route::patch('/{statusPage}', [StatusPageController::class, 'update'])->whereId('statusPage')->middleware('throttle.light:60,10,status-page-write')->name('update');
+    Route::delete('/{statusPage}', [StatusPageController::class, 'destroy'])->whereId('statusPage')->middleware('throttle.light:30,10,status-page-write')->name('destroy');
+});
+
+// A publikus státuszoldal SZÁNDÉKOSAN nyilvános (lásd RouteAuthenticationTest): a végfelhasználók
+// látják, bejelentkezés nélkül. Az oldal tartalma rövid ideig cache-elt, a jelszavas oldalt a
+// jelszó-kérés előzi meg; a jelszó-próbálkozások throttle-ozottak.
+Route::prefix('status')->name('status-page.')->group(function () {
+    Route::get('/{slug}', [PublicStatusPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle.light:120,1,status-page')->name('show');
+    Route::post('/{slug}/unlock', [PublicStatusPageController::class, 'unlock'])->where('slug', '[a-z0-9-]+')->middleware('throttle.light:10,1,status-page-unlock')->name('unlock');
 });

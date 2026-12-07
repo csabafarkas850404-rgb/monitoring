@@ -21,4 +21,12 @@ return [
     'alert-channels.test' => 'a riasztási csatorna tesztelésekor',
     'alert-channels.resend' => 'a megerősítő levél újraküldésekor',
     'alert-channels.verify' => 'a riasztási csatorna megerősítésekor',
+    'status-pages.index' => 'a státuszoldalak listájában',
+    'status-pages.create' => 'az új státuszoldal űrlapján',
+    'status-pages.store' => 'a státuszoldal létrehozásakor',
+    'status-pages.edit' => 'a státuszoldal szerkesztőoldalán',
+    'status-pages.update' => 'a státuszoldal mentésekor',
+    'status-pages.destroy' => 'a státuszoldal törlésekor',
+    'status-page.show' => 'a publikus státuszoldalon',
+    'status-page.unlock' => 'a státuszoldal feloldásakor',
 ];

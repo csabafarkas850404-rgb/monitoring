@@ -50,11 +50,12 @@ class StatusPage extends Model
     }
 
     /**
-     * @return BelongsToMany<Monitor, $this>
+     * @return BelongsToMany<Monitor, $this, StatusPageMonitor, 'pivot'>
      */
     public function monitors(): BelongsToMany
     {
         return $this->belongsToMany(Monitor::class, 'status_page_monitor')
+            ->using(StatusPageMonitor::class)
             ->withPivot(['sort_order', 'display_name'])
             ->orderByPivot('sort_order');
     }

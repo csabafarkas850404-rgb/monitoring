@@ -242,7 +242,11 @@ Megjelenés: a dashboardon színes pontszám és egészség szerinti számláló
   ez az alapértelmezés. A képlet egy helyen legyen (`HealthScoreCalculator`), unit tesztekkel.
 - Szöveges jelzés: 90+ healthy, 70–89 warning, <70 critical. Ez az ügynökségi nézet számlálója.
 
-### 3.3 Státuszoldal
+### 3.3 Státuszoldal — KÉSZ (2026-12-07)
+**Megvalósítás:** publikus `status-page.show` (`/status/{slug}`, `PublicStatusPageController`, bejelentkezés nélkül, `throttle.light`; ismeretlen vagy nem publikus oldal 404, a tulajdonos előnézetet lát) és `status-page.unlock` (jelszavas oldal: a jelszó session-ben él, a jelszócsere érvényteleníti a feloldást, a tulajdonost nem kéri). A tartalom `Services/StatusPageData`: összesített állapot (a szüneteltetettek kimaradnak),
+monitoronként 90 napos uptime-sáv (napi aggregátum + a mai nyers mérések), a legutóbbi (14 napos vagy nyitott) incidensek; **belső részletet (hibaokot, URL-t) nem tartalmaz**, 45 mp-re cache-elt (szerkesztéskor törlődik). Önálló, minimális elrendezés (`monitoring/public/layout`), "Működteti: ..." lábléccel.
+Kezelés: `status-pages.*` (lista, létrehozás, szerkesztés, törlés; cím, slug, publikus kapcsoló, jelszó, monitorok kiválasztása megjelenő névvel és sorrenddel; `StatusPageMonitor` pivot). A `RouteAuthenticationTest` publikus listájára felkerült a két publikus route.
+**Még nincs (csomagfüggő, 4.1):** logó, márkaszín, "Működteti" elrejtése, custom domain (az oszlopok megvannak a `status_pages` táblában, a felület még nem használja). A custom domain külön döntés (9. pont, 4.).
 - Publikus route: `/status/{slug}` (a `bot-block` middleware NE legyen rajta, hiszen publikus), cache-elve (30–60 mp).
 - Opcionális jelszóvédelem (session-ben tárolt feloldás, throttle a jelszó-próbálkozásokra).
 - Tartalom: összesített állapot, monitoronként 90 napos uptime-sáv, aktuális és múltbeli incidensek.
@@ -371,6 +375,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: 3.3 kész (publikus és jelszavas státuszoldal + kezelőfelület).
 - 2026-12-07: 3.1–3.2 kész (weboldal-audit, health score). Ág: `feature/1-alapok-adatmodell` (az egész 1–3. fázis egy ágon).
 - 2026-12-07: 2.1–2.4 kész (dashboard, monitor CRUD, részletoldal, riasztási csatornák). Az új szövegek mind a hat nyelven megvannak. A 2. fázis lezárult; a Dusk smoke-teszt zöld.
 - 2026-12-07: 1.2–1.6 kész (SafeHttpClient, hat ellenőrzés, ütemezés + incidensek, e-mail/harang riasztás, aggregálás + törlés). A teljes csomag és a `make stan` ellenőrizve. Az 1. fázis lezárult.

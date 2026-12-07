@@ -21,4 +21,12 @@ return [
     'alert-channels.test' => 'lors du test d\'un canal d\'alerte',
     'alert-channels.resend' => 'lors du renvoi de l\'e-mail de confirmation',
     'alert-channels.verify' => 'lors de la confirmation d\'un canal d\'alerte',
+    'status-pages.index' => 'sur la liste des pages de statut',
+    'status-pages.create' => 'sur le formulaire de nouvelle page de statut',
+    'status-pages.store' => 'lors de la création d\'une page de statut',
+    'status-pages.edit' => 'sur la page de modification d\'une page de statut',
+    'status-pages.update' => 'lors de l\'enregistrement d\'une page de statut',
+    'status-pages.destroy' => 'lors de la suppression d\'une page de statut',
+    'status-page.show' => 'sur la page de statut publique',
+    'status-page.unlock' => 'lors du déverrouillage d\'une page de statut',
 ];

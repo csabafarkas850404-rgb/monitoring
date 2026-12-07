@@ -21,4 +21,12 @@ return [
     'alert-channels.test' => 'أثناء اختبار قناة تنبيه',
     'alert-channels.resend' => 'أثناء إعادة إرسال رسالة التأكيد',
     'alert-channels.verify' => 'أثناء تأكيد قناة تنبيه',
+    'status-pages.index' => 'في قائمة صفحات الحالة',
+    'status-pages.create' => 'في نموذج صفحة حالة جديدة',
+    'status-pages.store' => 'أثناء إنشاء صفحة حالة',
+    'status-pages.edit' => 'في صفحة تعديل صفحة الحالة',
+    'status-pages.update' => 'أثناء حفظ صفحة حالة',
+    'status-pages.destroy' => 'أثناء حذف صفحة حالة',
+    'status-page.show' => 'في صفحة الحالة العامة',
+    'status-page.unlock' => 'أثناء فتح صفحة حالة محمية',
 ];

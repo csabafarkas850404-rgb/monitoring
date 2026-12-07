@@ -21,4 +21,12 @@ return [
     'alert-channels.test' => 'al probar un canal de alerta',
     'alert-channels.resend' => 'al reenviar el correo de confirmación',
     'alert-channels.verify' => 'al confirmar un canal de alerta',
+    'status-pages.index' => 'en la lista de páginas de estado',
+    'status-pages.create' => 'en el formulario de nueva página de estado',
+    'status-pages.store' => 'al crear una página de estado',
+    'status-pages.edit' => 'en la página de edición de una página de estado',
+    'status-pages.update' => 'al guardar una página de estado',
+    'status-pages.destroy' => 'al eliminar una página de estado',
+    'status-page.show' => 'en la página de estado pública',
+    'status-page.unlock' => 'al desbloquear una página de estado',
 ];
