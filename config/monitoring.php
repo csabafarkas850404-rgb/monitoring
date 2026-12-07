@@ -54,4 +54,19 @@ return [
      | lejáratáról (mindegyik küszöbnél legfeljebb egyszer).
      */
     'expiry_notify_days_before' => [30, 14, 7, 1],
+
+    /*
+     | A nyers mérések (monitor_check_results) megőrzési ideje napokban,
+     | csomagonként (SubscriptionPlan értéke); a monitors:prune-results ennél
+     | régebbieket törli. Az uptime-történet a napi aggregátumból (monitor_daily_stats)
+     | számolódik, ami ennél jóval tovább megmarad.
+     */
+    'result_retention_days' => [
+        'free' => 7,
+        'standard' => 30,
+        'premium' => 90,
+        'platinum' => 365,
+    ],
+
+    'daily_stats_retention_days' => 400,
 ];

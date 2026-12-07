@@ -18,7 +18,7 @@ class MonitorDailyStat extends Model
     protected function casts(): array
     {
         return [
-            'date' => 'immutable_date',
+            'date' => 'immutable_date:Y-m-d',
             'uptime_percent' => 'decimal:2',
         ];
     }

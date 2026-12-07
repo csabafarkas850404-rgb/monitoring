@@ -72,6 +72,8 @@ return Application::configure(basePath: $basePath)
     // EventServiceProvider ebben a projektben, enélkül ez korábban
     // egyáltalán nem futott volna le (lásd App\Listeners\LogSuccessfulLogin
     // és a többi auth-event audit listener).
+    // A monitoring termék parancsai (app/Domain/Monitoring/Console).
+    ->withCommands([$basePath.'/app/Domain/Monitoring/Console'])
     // A monitoring termék listenerei (app/Domain/Monitoring/Listeners) is bekerülnek az automatikus felderítésbe.
     ->withEvents(discover: [$basePath.'/app/Listeners', $basePath.'/app/Domain/Monitoring/Listeners'])
     ->withMiddleware(function (Middleware $middleware): void {

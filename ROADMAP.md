@@ -96,7 +96,10 @@ Modellek az `App\Domain\Monitoring\Models` alatt, `@return HasMany<...>` docbloc
 Policy: egy felhasználó csak a saját monitorait, csatornáit és státuszoldalait látja (`MonitorPolicy` stb.).
 - **Kész, ha:** `migrate` lefut, a factoryk működnek, és van egy policy-teszt arra, hogy más user monitorja 403-at ad.
 
-### 1.2 Biztonságos HTTP-kliens (SSRF-védelem)
+### 1.2 Biztonságos HTTP-kliens (SSRF-védelem) — KÉSZ (2026-12-07)
+**Megvalósítás:** `app/Domain/Monitoring/Support/` (`SafeHttpClient`, `PublicTargetGuard`, `PublicAddressChecker`, `TargetUrl`, `SafeHttpResponse`),
+`Contracts/HostResolver` (tesztben `Tests\Support\Monitoring\FakeHostResolver`), `Rules/PublicUrl`, `config/monitoring.php`, fordítások a `lang/*/monitoring.php`-ban.
+A számmal/hexával írt IPv4 hostnevek (2130706433, 0x7f.1) és az URL-ben megadott jelszó is tiltott. A CURLOPT_RESOLVE-os IP-rögzítést és a méretkorlát-megszakítást valódi kéréssel is ellenőriztük (a `Http::fake()` ezt nem látja).
 `App\Domain\Monitoring\Support\SafeHttpClient` (vagy hasonló):
 - Csak `http`/`https` séma és csak a megengedett portok (80, 443, 8080, 8443 és a felhasználó által megadott port
   a TCP-ellenőrzésnél, de ott is csak publikus IP-re).
@@ -109,7 +112,11 @@ Policy: egy felhasználó csak a saját monitorait, csatornáit és státuszolda
 - **Kész, ha:** unit tesztek bizonyítják, hogy `http://127.0.0.1`, `http://169.254.169.254`, `http://[::1]`,
   `http://10.0.0.5`, egy privát IP-re feloldódó hostnév és egy privát címre mutató átirányítás mind elutasításra kerül.
 
-### 1.3 Ellenőrzések (Checks)
+### 1.3 Ellenőrzések (Checks) — KÉSZ (2026-12-07)
+**Megvalósítás:** `app/Domain/Monitoring/Checks/` (`Check` interfész + `CheckOutcome`, `HttpCheck`, `TcpPortCheck`, `SslCheck`, `DnsCheck`, `DomainExpiryCheck`, `SecurityHeadersCheck`).
+A hálózat cserélhető interfészek mögött van (`TcpConnector`, `TlsCertificateFetcher`, `DnsRecordLookup`, `HostResolver`), a teszt fake-jei a `tests/Support/Monitoring/`-ban.
+`CheckOutcome::$passed` az "elérhető"/"hibátlan" jelzés, az `error` stabil hibakód (`unexpected_status: 503`, `timeout`, `ssl_expired`...). A DNS-változás ujjlenyomatát a cache őrzi.
+A regisztrálható domaint az utolsó 2, majd 3 címkéből találgatja (nincs public suffix lista); a `.hu` és az RDAP-kiesés "nem elérhető", nem hiba.
 Közös interfész: `Check::run(Monitor): CheckOutcome` (DTO). Implementációk:
 - `HttpCheck`: státuszkód, válaszidő (Guzzle `on_stats`), opcionális kulcsszó-keresés a body-ban.
 - `TcpPortCheck`: `stream_socket_client` timeouttal, csak publikus IP-re. **ICMP pinget nem csinálunk**: az ECS
@@ -124,7 +131,14 @@ Közös interfész: `Check::run(Monitor): CheckOutcome` (DTO). Implementációk:
 - **Kész, ha:** minden check unit tesztje `Http::fake()`-kel vagy kiemelt resolver/socket interfész fake-jével fut,
   hálózat nélkül.
 
-### 1.4 Ütemezés és queue
+### 1.4 Ütemezés és queue — KÉSZ (2026-12-07)
+**Megvalósítás:** `Console/DispatchDueMonitorChecksCommand` (percenként, atomi "claim" a `next_check_at` léptetésével), `Jobs/RunMonitorCheckJob` (`checks` queue, `tries = 1`, monitoronként egyedi),
+`Services/MonitorCheckRunner` (elérhetőségi ellenőrzés + másodlagos SSL óránként / domain naponta), `MonitorStateUpdater` (down 2 egymás utáni hiba után, incidens nyitás/zárás),
+`MonitorExpiryTracker` (30/14/7/1 nap, küszöbönként egyszer; megújításkor újraindul), eventek: `MonitorWentDown`, `MonitorRecovered`, `SslExpiringSoon`, `DomainExpiringSoon`.
+**Séma:** a `monitors` create migrációba bekerült a `ssl_notified_days` és `domain_notified_days` (json). Meglévő adatbázison kézzel kell pótolni:
+`ALTER TABLE monitors ADD COLUMN ssl_notified_days JSON NULL AFTER domain_expires_at, ADD COLUMN domain_notified_days JSON NULL AFTER ssl_notified_days;`
+**Base-fájlok:** `routes/console.php` (ütemezés, a fájl végére), `docker-compose.yml` (a worker a `checks` queue-t is figyeli), `bootstrap/app.php` (`withCommands` + `withEvents(discover: ...)`).
+Élesben külön `checks` SQS queue és worker kell (9. pont, 8. döntés).
 - Új queue: `checks` (a `App\Support\Queues` mintájára, de a domainen belül definiálva; a compose-ban a worker
   `--queue` listájába is fel kell venni, ez base-fájl: jelöld a commitban). Élesben külön SQS queue kell (9. pont).
 - `monitors:dispatch-due` parancs, minden percben (`routes/console.php`: `->everyMinute()->withoutOverlapping()->onOneServer()`):
@@ -137,13 +151,19 @@ Közös interfész: `Check::run(Monitor): CheckOutcome` (DTO). Implementációk:
 - **Kész, ha:** feature teszt: két hibás futás után nyílik incidens és megy ki egy riasztás-esemény, egy sikeres
   futás lezárja. A `dispatch-due` csak az esedékes monitorokat veszi fel.
 
-### 1.5 Riasztás (első kör: e-mail)
+### 1.5 Riasztás (első kör: e-mail) — KÉSZ (2026-12-07)
+**Megvalósítás:** `Listeners/SendMonitorAlerts` (queue-s listener) → `Notifications/Monitor{Down,Recovered}Notification`, `{Ssl,Domain}ExpiringSoonNotification` (közös `MonitorAlertNotification`, base markdown sablon: `resources/views/monitoring/emails/alert.blade.php`, `mail` queue)
++ harang/push értesítés a tulajdonos nyelvén (`UserNotificationService`). Hibakódok fordítása: `Support/MonitorErrorPresenter`. Mind a 6 nyelv kész (`lang/*/monitoring.php`).
+**Később:** az értesítések linkje most a kezdőlap (`Support/MonitorLinks::show()`), a 2.3 lépésben a monitor részletoldalára kell állítani. Csak a tulajdonos kap levelet, a csatornák kezelése a 2.4 / 3.4 lépés.
 - `MonitorDown`, `MonitorRecovered`, `SslExpiringSoon` (30/14/7/1 nap, mindegyik egyszer), `DomainExpiringSoon`
   Laravel Notificationök a `mail` queue-n, a base e-mail sablonjait használva.
 - Az értesítés a harang-értesítések közé is bekerül (a base `UserNotificationService` / DynamoDB értesítések mintájára).
 - **Kész, ha:** tesztek: down/recovered/ssl lejárat e-mail egyszer megy ki, ismétlés nélkül.
 
-### 1.6 Adatmegőrzés és aggregálás
+### 1.6 Adatmegőrzés és aggregálás — KÉSZ (2026-12-07)
+**Megvalósítás:** `Console/AggregateDailyMonitorStatsCommand` (`monitors:aggregate-daily [--date=]`, 00:20, idempotens) + `Services/DailyStatsAggregator` (uptime %, átlag, nearest-rank p95),
+`Console/PruneMonitorResultsCommand` (`monitors:prune-results`, 03:30, 5000-es kötegekben). A megőrzés most a `config/monitoring.php` `result_retention_days` tömbjéből jön a tulajdonos csomagja
+(`SubscriptionPlan::cachedForUser`) szerint: a 4.1 lépésben ezt `SubscriptionPlan::resultRetentionDays()`-ra kell cserélni. A napi aggregátumot 400 napig őrizzük.
 - `monitors:aggregate-daily` (naponta, hajnalban): az előző nap nyers adataiból `monitor_daily_stats`.
 - `monitors:prune-results`: a nyers eredményeket a csomag szerinti napnál régebbről törli (pl. Free 7, Standard 30,
   Premium 90, Platinum 365 nap; lásd 4.1).
@@ -333,4 +353,5 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: 1.2–1.6 kész (SafeHttpClient, hat ellenőrzés, ütemezés + incidensek, e-mail/harang riasztás, aggregálás + törlés). A teljes csomag és a `make stan` ellenőrizve. Az 1. fázis lezárult.
 - 2026-12-07: 1.0 és 1.1 kész (adatmodell, policyk, factoryk, 16 teszt zöld, `make stan` hibátlan, `db:seed` lefutott). Ág: `feature/1-alapok-adatmodell`.

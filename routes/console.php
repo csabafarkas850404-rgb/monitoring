@@ -1,6 +1,5 @@
 <?php
 
-use App\Domain\Monitoring\Console\DispatchDueMonitorChecksCommand;
 use App\Models\AbuseBlocklistEntry;
 use App\Models\LoggedEvent;
 use App\Models\RefreshToken;
@@ -244,9 +243,8 @@ Schedule::command('expirations:check')
     ->onOneServer();
 
 // --- Monitoring termék (App\Domain\Monitoring) ---
-// A termék parancsai az app/Domain/Monitoring alatt élnek (nem az
-// app/Console/Commands-ban), ezért itt kell őket regisztrálni.
-Artisan::registerCommand(app(DispatchDueMonitorChecksCommand::class));
+// A termék parancsai az app/Domain/Monitoring/Console alatt élnek, a
+// bootstrap/app.php withCommands()-a tölti be őket.
 
 // Percenként az esedékes monitorok ellenőrzése a "checks" queue-ra (lásd
 // DispatchDueMonitorChecksCommand). A MySQL-t írja, ezért csak a primary
@@ -256,3 +254,22 @@ Schedule::command('monitors:dispatch-due')
     ->everyMinute()
     ->withoutOverlapping()
     ->onOneServer();
+
+// Az előző nap nyers méréseinek napi aggregátuma (uptime %, átlag és p95
+// válaszidő) - lásd AggregateDailyMonitorStatsCommand. Hajnalban, a törlés
+// (lent) ELŐTT fut, hogy a nyers adat törlése előtt az aggregátum meglegyen.
+Schedule::command('monitors:aggregate-daily')
+    ->when($primaryOnly)
+    ->dailyAt('00:20')
+    ->withoutOverlapping()
+    ->onOneServer()
+    ->runInBackground();
+
+// A csomag szerinti megőrzésnél régebbi nyers mérések és az elavult napi
+// aggregátumok törlése - lásd PruneMonitorResultsCommand.
+Schedule::command('monitors:prune-results')
+    ->when($primaryOnly)
+    ->dailyAt('03:30')
+    ->withoutOverlapping()
+    ->onOneServer()
+    ->runInBackground();
