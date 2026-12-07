@@ -1,15 +1,16 @@
 // resources/js/monitoring-form.js
 //
-// A monitor-űrlap (resources/views/monitoring/monitors/_form.blade.php)
-// típusfüggő mezői: a kiválasztott típushoz nem tartozó mezőcsoportok
+// A monitor- és a riasztási csatorna-űrlap (resources/views/monitoring/monitors/_form.blade.php,
+// alert-channels/index.blade.php) típusfüggő mezői: a kiválasztott típushoz nem tartozó mezőcsoportok
 // elrejtődnek és tiltottá válnak (így nem is kerülnek elküldésre). A szerver
 // a típushoz nem tartozó mezőket amúgy is eldobja (MonitorRequest), ez csak a
 // kezelhetőséget segíti. JS nélkül minden mező látszik.
 
 import { onPageLoad } from './turbo-page-init.js';
 
-onPageLoad('monitor-form', (root) => {
-    const typeSelect = root.querySelector('[data-monitor-type]');
+// A monitor-űrlap (#monitor-form) és a riasztási csatorna űrlap (#channel-form) közös típusváltója.
+const initTypeToggle = (root) => {
+    const typeSelect = root.querySelector('[data-monitor-type], [data-channel-type]');
     const groups = root.querySelectorAll('[data-for-types]');
 
     const apply = () => {
@@ -27,4 +28,7 @@ onPageLoad('monitor-form', (root) => {
 
     typeSelect.addEventListener('change', apply);
     apply();
-});
+};
+
+onPageLoad('monitor-form', initTypeToggle);
+onPageLoad('channel-form', initTypeToggle);

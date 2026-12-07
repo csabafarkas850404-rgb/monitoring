@@ -26,12 +26,13 @@ class SafeHttpClient
     public function __construct(private readonly PublicTargetGuard $guard) {}
 
     /**
-     * @param  array<string, string>  $headers  extra kérés-fejlécek (pl. Accept)
+     * @param  array<string, string>  $headers  extra kérés-fejlécek (pl. Accept, Content-Type)
+     * @param  string|null  $body  a kérés törzse (pl. JSON egy webhook-hívásnál)
      *
      * @throws UnsafeTargetException ha a cél (vagy egy átirányítás célja) nem biztonságos
      * @throws ConnectionException ha a kapcsolat nem jön létre
      */
-    public function send(string $method, string $url, int $timeoutSeconds = 10, array $headers = []): SafeHttpResponse
+    public function send(string $method, string $url, int $timeoutSeconds = 10, array $headers = [], ?string $body = null): SafeHttpResponse
     {
         $started = hrtime(true);
         $method = strtoupper($method);
@@ -42,7 +43,7 @@ class SafeHttpClient
             $target = TargetUrl::parse($current, config('monitoring.http_allowed_ports'));
             $addresses = $this->guard->resolvePublicAddresses($target->host);
 
-            $response = $this->dispatch($method, $target, $addresses, $timeoutSeconds, $headers);
+            $response = $this->dispatch($method, $target, $addresses, $timeoutSeconds, $headers, $body);
             $location = $response->redirect() ? $response->header('Location') : '';
 
             if ($location === '') {
@@ -66,7 +67,7 @@ class SafeHttpClient
      * @param  list<string>  $addresses
      * @param  array<string, string>  $headers
      */
-    private function dispatch(string $method, TargetUrl $target, array $addresses, int $timeoutSeconds, array $headers = []): Response
+    private function dispatch(string $method, TargetUrl $target, array $addresses, int $timeoutSeconds, array $headers = [], ?string $body = null): Response
     {
         $maxBytes = (int) config('monitoring.max_response_bytes');
 
@@ -97,7 +98,13 @@ class SafeHttpClient
         }
 
         try {
-            return Http::withOptions($options)->send($method, $target->url);
+            $request = Http::withOptions($options);
+
+            if ($body !== null) {
+                $request = $request->withBody($body, $headers['Content-Type'] ?? 'application/json');
+            }
+
+            return $request->send($method, $target->url);
         } catch (ConnectionException $exception) {
             // A Guzzle az on_headers/progress callbackben dobott kivételt
             // ConnectionException-be csomagolja: a méretkorlát okát kicsomagoljuk.

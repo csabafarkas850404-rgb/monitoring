@@ -41,6 +41,35 @@ class AlertChannel extends Model
     }
 
     /**
+     * A csatorna célja a listában: az e-mail cím, URL-es csatornánál a host és a vége (a titkos
+     * útvonal nem jelenik meg), Telegramnál az összekötés állapota.
+     */
+    public function targetLabel(): string
+    {
+        $config = $this->config;
+
+        return match ($this->type) {
+            AlertChannelType::Email => (string) ($config['address'] ?? ''),
+            AlertChannelType::Slack, AlertChannelType::Discord, AlertChannelType::Webhook => $this->maskedUrl((string) ($config['webhook_url'] ?? '')),
+            AlertChannelType::Telegram => isset($config['chat_id']) ? (string) ($config['chat_title'] ?? 'Telegram') : '',
+            default => '',
+        };
+    }
+
+    private function maskedUrl(string $url): string
+    {
+        $parts = parse_url($url);
+
+        if (! isset($parts['host'])) {
+            return '';
+        }
+
+        $path = $parts['path'] ?? '';
+
+        return $parts['host'].($path === '' || $path === '/' ? '' : '/…'.mb_substr($path, -4));
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo

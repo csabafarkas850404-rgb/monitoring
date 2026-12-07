@@ -102,4 +102,20 @@ return [
         'warning' => 15,
         'info' => 5,
     ],
+
+    /*
+     | A Telegram riasztási csatorna: a bot tokenje (BotFather) és a bot felhasználóneve (@nélkül).
+     | Ha nincs megadva, a Telegram csatorna nem kínálható fel. A csevegést a felhasználó a
+     | bothoz küldött "/start <kód>" üzenettel köti össze (monitors:telegram-poll).
+     */
+    'telegram' => [
+        'bot_token' => env('MONITORING_TELEGRAM_BOT_TOKEN'),
+        'bot_username' => env('MONITORING_TELEGRAM_BOT_USERNAME'),
+        'link_code_ttl_hours' => 24,
+    ],
+
+    /*
+     | Webhook-, Slack-, Discord- és Telegram-kézbesítés időkorlátja (mp).
+     */
+    'channel_delivery_timeout_seconds' => 8,
 ];

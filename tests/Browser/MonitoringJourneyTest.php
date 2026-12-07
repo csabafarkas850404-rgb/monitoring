@@ -102,4 +102,48 @@ class MonitoringJourneyTest extends DuskTestCase
 
         $this->assertFalse(AlertChannel::sole()->is_verified);
     }
+
+    public function test_the_channel_form_shows_only_the_fields_of_the_selected_type(): void
+    {
+        $user = $this->createCompliantUser();
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $browser->loginAs($user)->visit('/alert-channels');
+            $this->acceptCookies($browser);
+
+            $browser->waitFor('#channel-form')
+                ->assertVisible('#channel-address')
+                ->assertMissing('#channel-url')
+                ->select('type', 'slack')
+                ->waitFor('#channel-url')
+                ->assertMissing('#channel-address')
+                ->select('type', 'email')
+                ->waitFor('#channel-address')
+                ->assertMissing('#channel-url');
+        });
+    }
+
+    public function test_an_owner_publishes_a_status_page_that_a_visitor_can_open(): void
+    {
+        $user = $this->createCompliantUser();
+        Monitor::factory()->for($user)->up()->create(['name' => 'Dusk Webshop', 'url' => 'https://shop.example.com/']);
+
+        $this->browse(function (Browser $owner, Browser $visitor) use ($user) {
+            $owner->loginAs($user)->visit('/status-pages/create');
+            $this->acceptCookies($owner);
+
+            $owner->waitFor('#title')
+                ->type('title', 'Dusk status')
+                ->type('slug', 'dusk-status')
+                ->check('monitors[]')
+                ->press(__('monitoring.status_page.save_create'))
+                ->waitForText(__('monitoring.status_page.flash.created'))
+                ->assertSee('dusk-status');
+
+            $visitor->visit('/status/dusk-status')
+                ->waitForText('Dusk status')
+                ->assertSee('Dusk Webshop')
+                ->assertSee(__('monitoring.status_page.overall.operational'));
+        });
+    }
 }

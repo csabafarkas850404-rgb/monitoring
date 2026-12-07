@@ -254,7 +254,12 @@ Kezelés: `status-pages.*` (lista, létrehozás, szerkesztés, törlés; cím, s
 - **Custom domain** (status.ugyfel.hu) **külön döntés kell (9. pont)**: élesben TLS-tanúsítvány kell idegen
   domainekre (pl. Cloudflare for SaaS vagy Caddy on-demand TLS). Az MVP-ben ne csináld meg, csak a mező legyen előkészítve.
 
-### 3.4 További riasztási csatornák
+### 3.4 További riasztási csatornák — KÉSZ (2026-12-07; az SMS nélkül)
+**Megvalósítás:** `Delivery/ChannelDispatcher` (Slack és Discord bejövő webhook, általános webhook JSON-nal és **HMAC-SHA256** aláírással: `X-Monitoring-Signature: sha256=...`, `X-Monitoring-Event`; Telegram `sendMessage`), minden kimenő kérés a `SafeHttpClienten` (ez kapott opcionális kérés-törzset);
+`Jobs/SendChannelAlertJob` (`external` queue, 3 próba, 30 / 120 mp backoff), `Delivery/AlertMessage`. A `SendMonitorAlerts` a hozzárendelt, megerősített csatornákra küld: e-mail címre levelet, a többire jobot.
+Létrehozás: Slack / Discord / webhook csak akkor jön létre, ha az azonnali **tesztüzenet megérkezik** (különben validációs hiba), a Slack / Discord URL szigorú mintával, a webhook `PublicUrl`-lel validált; a webhook titkos kulcsát csak egyszer mutatjuk. Az URL-ek a listában maszkoltak (host + a vége).
+**Telegram:** a `MONITORING_TELEGRAM_BOT_TOKEN` és `MONITORING_TELEGRAM_BOT_USERNAME` (`.env.example`) megadásakor kínálható fel. A felhasználó a bothoz küldött `/start <kód>` üzenettel köti össze a csevegést; ezt a percenként ütemezett `monitors:telegram-poll` (getUpdates) dolgozza fel, a kód 24 óráig érvényes, újragenerálható. A bot webhook-ja nem lehet beállítva.
+**SMS:** nincs (9. pont, 5. döntés: az indulás után, költség és SNS sender ID miatt). A csomagfüggő csatornatípus-korlát a 4.1-ben jön.
 - Telegram (bot token a `.env`-ben; a felhasználó a bothoz `/start <kód>`-dal köti a csevegőjét), Slack és Discord
   (incoming webhook URL), általános webhook (JSON POST, HMAC-aláírással). **A webhook URL-ek is a SafeHttpClienten
   mennek ki.**
@@ -375,6 +380,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: 3.4 kész (Telegram, Slack, Discord, webhook; SMS nélkül). A 3. fázis lezárult.
 - 2026-12-07: 3.3 kész (publikus és jelszavas státuszoldal + kezelőfelület).
 - 2026-12-07: 3.1–3.2 kész (weboldal-audit, health score). Ág: `feature/1-alapok-adatmodell` (az egész 1–3. fázis egy ágon).
 - 2026-12-07: 2.1–2.4 kész (dashboard, monitor CRUD, részletoldal, riasztási csatornák). Az új szövegek mind a hat nyelven megvannak. A 2. fázis lezárult; a Dusk smoke-teszt zöld.

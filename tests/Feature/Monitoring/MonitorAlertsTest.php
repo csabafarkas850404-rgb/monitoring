@@ -6,6 +6,7 @@ use App\Domain\Monitoring\Contracts\HostResolver;
 use App\Domain\Monitoring\Enums\AlertChannelType;
 use App\Domain\Monitoring\Events\DomainExpiringSoon;
 use App\Domain\Monitoring\Events\SslExpiringSoon;
+use App\Domain\Monitoring\Jobs\SendChannelAlertJob;
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Models\MonitorIncident;
@@ -19,6 +20,7 @@ use App\Models\User;
 use App\Services\UserNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -143,6 +145,7 @@ class MonitorAlertsTest extends TestCase
             AlertChannel::factory()->for($user)->create(['type' => AlertChannelType::Slack, 'config' => ['webhook_url' => 'https://hooks.slack.com/x']])->id,
         ]);
         AlertChannel::factory()->for($user)->create(['config' => ['address' => 'unassigned@example.com']]);
+        Bus::fake([SendChannelAlertJob::class]);
         $this->responseStatus = 503;
 
         $this->runCheck($monitor);
@@ -151,6 +154,7 @@ class MonitorAlertsTest extends TestCase
         Notification::assertSentToTimes($user, MonitorDownNotification::class, 1);
         Notification::assertSentOnDemandTimes(MonitorDownNotification::class, 1);
         Notification::assertSentOnDemand(MonitorDownNotification::class, fn ($n, $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === 'ops@example.com');
+        Bus::assertDispatchedTimes(SendChannelAlertJob::class, 1);
     }
 
     public function test_extra_recipients_get_a_generic_greeting_in_the_owners_language(): void

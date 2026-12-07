@@ -15,4 +15,37 @@ enum AlertChannelType: string
     case Discord = 'discord';
     case Webhook = 'webhook';
     case Sms = 'sms';
+
+    public function label(): string
+    {
+        return __('monitoring.channels.types.'.$this->value);
+    }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Email => 'envelope-at',
+            self::Telegram => 'telegram',
+            self::Slack => 'slack',
+            self::Discord => 'discord',
+            self::Webhook => 'link-45deg',
+            self::Sms => 'chat-dots',
+        };
+    }
+
+    /**
+     * Ezek a típusok kaphatók most új csatornaként (az SMS az indulás utánra marad, lásd ROADMAP 9. pont).
+     *
+     * @return list<self>
+     */
+    public static function selectable(): array
+    {
+        $types = [self::Email, self::Slack, self::Discord, self::Webhook];
+
+        if (filled(config('monitoring.telegram.bot_token'))) {
+            $types[] = self::Telegram;
+        }
+
+        return $types;
+    }
 }

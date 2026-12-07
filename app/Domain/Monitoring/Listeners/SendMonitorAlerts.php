@@ -7,6 +7,7 @@ use App\Domain\Monitoring\Events\DomainExpiringSoon;
 use App\Domain\Monitoring\Events\MonitorRecovered;
 use App\Domain\Monitoring\Events\MonitorWentDown;
 use App\Domain\Monitoring\Events\SslExpiringSoon;
+use App\Domain\Monitoring\Jobs\SendChannelAlertJob;
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Notifications\DomainExpiringSoonNotification;
@@ -69,23 +70,29 @@ class SendMonitorAlerts implements ShouldQueue
     }
 
     /**
-     * A monitorhoz rendelt, megerősített e-mail csatornák címei is megkapják a levelet
-     * (a tulajdonos nyelvén). A tulajdonos saját címe nem kap duplán.
+     * A monitorhoz rendelt, megerősített csatornák is megkapják a riasztást (a tulajdonos
+     * nyelvén): az e-mail címek levelet (a tulajdonos saját címe nem kap duplán), a többi
+     * csatorna (Slack, Discord, Telegram, webhook) külön, újrapróbálkozó jobban kap üzenetet.
      */
     private function notifyAssignedChannels(Monitor $monitor, User $owner, MonitorAlertNotification $notification): void
     {
-        $locale = $owner->preferredLocale();
+        $locale = $owner->preferredLocale() ?? config('app.locale');
+        $channels = $monitor->alertChannels()->where('is_verified', true)->get();
 
-        $addresses = $monitor->alertChannels()
-            ->where('type', AlertChannelType::Email->value)
-            ->where('is_verified', true)
-            ->get()
+        $addresses = $channels
+            ->filter(fn (AlertChannel $channel): bool => $channel->type === AlertChannelType::Email)
             ->map(fn (AlertChannel $channel): string => strtolower((string) ($channel->config['address'] ?? '')))
             ->filter(fn (string $address): bool => $address !== '' && $address !== strtolower($owner->email))
             ->unique();
 
         foreach ($addresses as $address) {
             Notification::route('mail', $address)->notify((clone $notification)->locale($locale));
+        }
+
+        $message = $notification->alertMessage($locale)->toArray();
+
+        foreach ($channels->reject(fn (AlertChannel $channel): bool => $channel->type === AlertChannelType::Email) as $channel) {
+            SendChannelAlertJob::dispatch($channel->id, $message);
         }
     }
 }

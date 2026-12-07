@@ -281,3 +281,11 @@ Schedule::command('monitors:audit-due')
     ->dailyAt('02:15')
     ->withoutOverlapping()
     ->onOneServer();
+
+// A Telegram riasztási csatornák összekötése a bothoz küldött /start <kód> üzenetekkel (csak ha a
+// bot token be van állítva) - lásd TelegramPollCommand.
+Schedule::command('monitors:telegram-poll')
+    ->when(fn (): bool => $primaryOnly() && filled(config('monitoring.telegram.bot_token')))
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->onOneServer();

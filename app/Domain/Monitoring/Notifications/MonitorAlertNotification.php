@@ -2,6 +2,7 @@
 
 namespace App\Domain\Monitoring\Notifications;
 
+use App\Domain\Monitoring\Delivery\AlertMessage;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Support\MonitorLinks;
 use App\Models\User;
@@ -81,6 +82,25 @@ abstract class MonitorAlertNotification extends Notification implements ShouldQu
     public function bellMessage(string $locale): array
     {
         return ['title' => $this->text('subject', $locale), 'body' => $this->text('intro', $locale)];
+    }
+
+    /**
+     * Csatornafüggetlen riasztás (Slack, Discord, Telegram, webhook) a címzett nyelvén.
+     */
+    public function alertMessage(string $locale): AlertMessage
+    {
+        $message = $this->bellMessage($locale);
+
+        return new AlertMessage(
+            $this->key(),
+            $message['title'],
+            $message['body'],
+            MonitorLinks::show($this->monitor),
+            $this->monitor->id,
+            $this->monitor->name,
+            $this->monitor->targetLabel(),
+            $this->monitor->displayStatus(),
+        );
     }
 
     protected function text(string $part, string $locale): string
