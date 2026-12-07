@@ -123,24 +123,28 @@ class MonitoringJourneyTest extends DuskTestCase
         });
     }
 
+    /**
+     * Egyetlen böngésző: a Selenium konténer egyszerre egy munkamenetet enged, egy második
+     * böngésző (browse(fn ($a, $b))) ezért a végtelenségig várna. A vendég-nézethez kilépünk.
+     */
     public function test_an_owner_publishes_a_status_page_that_a_visitor_can_open(): void
     {
         $user = $this->createCompliantUser();
         Monitor::factory()->for($user)->up()->create(['name' => 'Dusk Webshop', 'url' => 'https://shop.example.com/']);
 
-        $this->browse(function (Browser $owner, Browser $visitor) use ($user) {
-            $owner->loginAs($user)->visit('/status-pages/create');
-            $this->acceptCookies($owner);
+        $this->browse(function (Browser $browser) use ($user) {
+            $browser->loginAs($user)->visit('/status-pages/create');
+            $this->acceptCookies($browser);
 
-            $owner->waitFor('#title')
+            $browser->waitFor('#title')
                 ->type('title', 'Dusk status')
                 ->type('slug', 'dusk-status')
                 ->check('monitors[]')
                 ->press(__('monitoring.status_page.save_create'))
                 ->waitForText(__('monitoring.status_page.flash.created'))
-                ->assertSee('dusk-status');
-
-            $visitor->visit('/status/dusk-status')
+                ->assertSee('dusk-status')
+                ->logout()
+                ->visit('/status/dusk-status')
                 ->waitForText('Dusk status')
                 ->assertSee('Dusk Webshop')
                 ->assertSee(__('monitoring.status_page.overall.operational'));

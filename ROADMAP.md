@@ -208,7 +208,7 @@ A cím titkosítva tárolódik, felhasználónként egyszer vehető fel. Telegra
 - Csatorna lista, hozzáadás/törlés, „Teszt üzenet küldése” gomb, csatornák hozzárendelése monitorokhoz.
 - Az első körben csak e-mail (a fiók e-mail címe és további, megerősített címek). A többi csatorna a 3. fázisban jön.
 
-**Dusk smoke-teszt:** `tests/Browser/MonitoringJourneyTest.php` (`make test-dusk FILE=tests/Browser/MonitoringJourneyTest.php`): monitor létrehozása → megjelenik a dashboardon, típusfüggő mezők, belső cím elutasítása, csatorna felvétele. A belépő animáció alatt a Selenium még rejtettnek látja a szöveget, ott `waitForText` kell `assertSee` helyett.
+**Dusk smoke-teszt:** `tests/Browser/MonitoringJourneyTest.php` (`make test-dusk FILE=tests/Browser/MonitoringJourneyTest.php`): monitor létrehozása → megjelenik a dashboardon, típusfüggő mezők, belső cím elutasítása, csatorna felvétele. A belépő animáció alatt a Selenium még rejtettnek látja a szöveget, ott `waitForText` kell `assertSee` helyett. **Egyetlen böngésző:** a Selenium konténer egyszerre egy munkamenetet enged, a többböngészős (`browse(fn ($a, $b))`) teszt ezért végtelenségig vár; vendég-nézethez `->logout()` kell. Ha egy Dusk-futást megszakítasz, az árva munkamenet kb. 10 percig blokkolja a következőt, és a `.env` a `.env.backup`-ban marad: állítsd vissza (`cp .env.backup .env`).
 - **A 2. fázis kész, ha:** belépés után egy felhasználó felvesz egy monitort, látja az állapotát, leállásról
   e-mailt kap, és a 6 nyelvi fájl teljes (lásd `route_names` teszt). Dusk smoke-teszt: monitor létrehozása → megjelenik a listában.
 
@@ -380,6 +380,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: a 2–3. fázis tesztjei együtt: teljes PHPUnit-csomag (3295 teszt, 1 ismert bukás: üres AWS bucket env), `make stan` hibátlan, Dusk `MonitoringJourneyTest` 6/6 zöld.
 - 2026-12-07: 3.4 kész (Telegram, Slack, Discord, webhook; SMS nélkül). A 3. fázis lezárult.
 - 2026-12-07: 3.3 kész (publikus és jelszavas státuszoldal + kezelőfelület).
 - 2026-12-07: 3.1–3.2 kész (weboldal-audit, health score). Ág: `feature/1-alapok-adatmodell` (az egész 1–3. fázis egy ágon).
