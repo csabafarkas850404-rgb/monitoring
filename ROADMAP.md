@@ -176,28 +176,39 @@ Közös interfész: `Check::run(Monitor): CheckOutcome` (DTO). Implementációk:
 A base layoutját és komponenseit használd (Blade + Turbo, Bootstrap/Tailwind). Előbb nézd meg, mi van már a
 `resources/views/components`-ben.
 
-### 2.1 Dashboard (a `/home` helyett vagy mellett)
+### 2.1 Dashboard (a `/home` helyett vagy mellett) — KÉSZ (2026-12-07)
+**Megvalósítás:** `monitors.index` (`MonitorController@index`, `Services/MonitorDashboardQuery`): összesítő (elérhető / instabil / leállt / szüneteltetett / nyitott incidens), szűrés (mind / csak hibásak / elérhetők / szüneteltetettek), keresés, rendezés (állapot / név / SSL-lejárat),
+soronként 24 órás uptime és válaszidő-trendvonal (egy-egy lekérdezéssel az oldal monitoraira, nincs N+1), SSL-lejárat napokban, utolsó ellenőrzés, lapozás (25). A health score oszlop "—" amíg a 3.2 lépés nem tölti ki.
+A `/home` változatlan maradt (a főmenübe került a "Monitorok" és a "Riasztások" link); ha a belépés utáni cél a dashboard legyen, az egy 1 soros átirányítás a `HomeController`-ben (tulajdonosi döntés).
 - Felül összesítő: hány monitor `up` / `degraded` / `down`, nyitott incidensek száma. **Ez az ügynökségi nézet**: sok weboldal egy
   listában, státusz, health score, válaszidő-sparkline, SSL-lejárat napokban, utolsó ellenőrzés; szűrés
   (csak hibásak), keresés, rendezés.
 - Üres állapot: „Add hozzá az első weboldalad” CTA.
 - A főmenübe (base layout) bekerül a „Monitorok”, „Riasztások” és „Státuszoldalak” menüpont. Ez base-fájl-módosítás, legyen minimális.
 
-### 2.2 Monitor CRUD
+### 2.2 Monitor CRUD — KÉSZ (2026-12-07)
+**Megvalósítás:** `Http/Controllers/MonitorController`, `Http/Requests/MonitorRequest` (típusfüggő szabályok, `PublicUrl` / `PublicHost`, felkínált gyakoriság: 1 / 3 / 5 perc), `resources/views/monitoring/monitors/`, `resources/js/monitoring-form.js` (a típushoz nem tartozó mezők elrejtése).
+Létrehozáskor az első ellenőrzés azonnal sorba kerül, a `next_check_at` egy intervallummal későbbre áll; törlés soft delete; szüneteltetés / folytatás. **Még nincs:** az első audit indítása (3.1), csomagfüggő gyakoriság- és darabszám-korlát (4.1).
 - Létrehozás egyszerű űrlappal (URL → a többi mező alapértelmezett), haladó beállítások lenyitható blokkban.
 - Létrehozáskor rögtön lefut egy első ellenőrzés és egy audit, hogy a felhasználó azonnal lássa az eredményt.
 - Szüneteltetés/folytatás, törlés megerősítéssel.
 
-### 2.3 Monitor részletoldal
+### 2.3 Monitor részletoldal — KÉSZ (2026-12-07)
+**Megvalósítás:** `monitors.show`: uptime 24 óra / 7 / 30 / 90 nap (`Services/MonitorUptimeCalculator`: a lezárt napok aggregátuma + a mai nyers mérések, mérésszámmal súlyozva), 24 órás válaszidő-grafikon (`Services/ResponseTimeSeries`, 15 perces kosarak, JS nélküli inline SVG,
+`components/monitoring/response-chart`, a kimaradásokat jelöli, nincs új függőség), SSL- és domain-lejárat, incidensek, hozzárendelt csatornák, legutóbbi audit kategóriánként (a problémakódok `monitoring.audit.issues.*` fordítása a 3.1-gyel jön, addig a kód látszik).
 - Uptime 24 óra / 7 nap / 30 nap / 90 nap (a `monitor_daily_stats`-ból), válaszidő-grafikon, incidenslista,
   SSL- és domainadatok, legutóbbi audit eredménye kategóriánként, problémák listája javítási tippel.
 - A grafikonhoz használd a meglévő frontend eszközöket (nézd meg a `package.json`-t). Ha nincs chart-könyvtár, **kérdezd meg
   a tulajdonost**, vagy egyszerű inline SVG-vel oldd meg.
 
-### 2.4 Riasztási csatornák kezelése
+### 2.4 Riasztási csatornák kezelése — KÉSZ (2026-12-07)
+**Megvalósítás:** `alert-channels.*` (`Http/Controllers/AlertChannelController`): lista, új e-mail csatorna, törlés, "teszt küldése", megerősítő levél (aláírt, 3 napig érvényes, a tulajdonos belépését kéri, újraküldhető). A fiók saját címe azonnal megerősített.
+A csatornák a monitor űrlapján rendelhetők hozzá (csak saját, a nem megerősítettek tiltva); a hozzárendelt, megerősített címek a tulajdonos mellett EXTRA címzettként is megkapják a riasztást (`SendMonitorAlerts`, a tulajdonos nyelvén; a tulajdonos saját címe nem kap duplán).
+A cím titkosítva tárolódik, felhasználónként egyszer vehető fel. Telegram / Slack / Discord / webhook / SMS: 3.4.
 - Csatorna lista, hozzáadás/törlés, „Teszt üzenet küldése” gomb, csatornák hozzárendelése monitorokhoz.
 - Az első körben csak e-mail (a fiók e-mail címe és további, megerősített címek). A többi csatorna a 3. fázisban jön.
 
+**Dusk smoke-teszt:** `tests/Browser/MonitoringJourneyTest.php` (`make test-dusk FILE=tests/Browser/MonitoringJourneyTest.php`): monitor létrehozása → megjelenik a dashboardon, típusfüggő mezők, belső cím elutasítása, csatorna felvétele. A belépő animáció alatt a Selenium még rejtettnek látja a szöveget, ott `waitForText` kell `assertSee` helyett.
 - **A 2. fázis kész, ha:** belépés után egy felhasználó felvesz egy monitort, látja az állapotát, leállásról
   e-mailt kap, és a 6 nyelvi fájl teljes (lásd `route_names` teszt). Dusk smoke-teszt: monitor létrehozása → megjelenik a listában.
 
@@ -353,5 +364,6 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: 2.1–2.4 kész (dashboard, monitor CRUD, részletoldal, riasztási csatornák). Az új szövegek mind a hat nyelven megvannak. A 2. fázis lezárult; a Dusk smoke-teszt zöld.
 - 2026-12-07: 1.2–1.6 kész (SafeHttpClient, hat ellenőrzés, ütemezés + incidensek, e-mail/harang riasztás, aggregálás + törlés). A teljes csomag és a `make stan` ellenőrizve. Az 1. fázis lezárult.
 - 2026-12-07: 1.0 és 1.1 kész (adatmodell, policyk, factoryk, 16 teszt zöld, `make stan` hibátlan, `db:seed` lefutott). Ág: `feature/1-alapok-adatmodell`.

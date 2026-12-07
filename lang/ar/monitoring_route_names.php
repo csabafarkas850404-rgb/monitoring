@@ -15,4 +15,10 @@ return [
     'monitors.destroy' => 'أثناء حذف المراقب',
     'monitors.pause' => 'أثناء إيقاف المراقب مؤقتًا',
     'monitors.resume' => 'أثناء استئناف المراقب',
+    'alert-channels.index' => 'في صفحة قنوات التنبيه',
+    'alert-channels.store' => 'أثناء حفظ قناة تنبيه',
+    'alert-channels.destroy' => 'أثناء حذف قناة تنبيه',
+    'alert-channels.test' => 'أثناء اختبار قناة تنبيه',
+    'alert-channels.resend' => 'أثناء إعادة إرسال رسالة التأكيد',
+    'alert-channels.verify' => 'أثناء تأكيد قناة تنبيه',
 ];

@@ -26,6 +26,14 @@ class AlertChannelFactory extends Factory
         ];
     }
 
+    /**
+     * Nem mentett (make()) csatornához: nem hoz létre tulajdonos usert.
+     */
+    public function unowned(): static
+    {
+        return $this->state(fn (): array => ['user_id' => 0]);
+    }
+
     public function slack(): static
     {
         return $this->state(fn (): array => [

@@ -47,7 +47,19 @@ class MonitorRequest extends FormRequest
             'timeout_seconds' => ['nullable', 'integer', 'between:3,30'],
             'expected_status_min' => ['nullable', 'integer', 'between:100,599'],
             'expected_status_max' => ['nullable', 'integer', 'between:100,599', 'gte:expected_status_min'],
+            'alert_channel_ids' => ['nullable', 'array'],
+            'alert_channel_ids.*' => ['integer', Rule::exists('alert_channels', 'id')->where('user_id', $this->user()?->id)],
         ];
+    }
+
+    /**
+     * A monitorhoz rendelt csatornák azonosítói (csak a user saját csatornái).
+     *
+     * @return list<int>
+     */
+    public function alertChannelIds(): array
+    {
+        return array_values(array_unique(array_map('intval', (array) $this->validated('alert_channel_ids', []))));
     }
 
     /**

@@ -102,6 +102,12 @@
                                 <span class="app-nav-link-text">{{ __('monitoring.nav.monitors') }}</span>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link @if(request()->routeIs('alert-channels.*')) active @endif" @if(request()->routeIs('alert-channels.*')) aria-current="page" @endif href="{{ route('alert-channels.index') }}">
+                                <i class="bi bi-envelope-at" aria-hidden="true"></i>
+                                <span class="app-nav-link-text">{{ __('monitoring.nav.alert_channels') }}</span>
+                            </a>
+                        </li>
                     @endauth
                 </ul>
 

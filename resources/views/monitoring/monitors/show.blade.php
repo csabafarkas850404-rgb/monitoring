@@ -87,6 +87,21 @@
         @endforeach
     </div>
 
+    <section class="card mb-4" aria-labelledby="channels-title">
+        <div class="card-body">
+            <h2 id="channels-title" class="h5 text-primary"><i class="bi bi-envelope-at" aria-hidden="true"></i> {{ __('monitoring.detail.channels_title') }}</h2>
+            <ul class="mb-2">
+                <li>{{ __('monitoring.detail.channels_account') }}</li>
+                @foreach ($channels as $channel)
+                    <li>{{ $channel->name }} <span class="text-body-secondary small">({{ $channel->config['address'] ?? '' }})</span>
+                        @unless ($channel->is_verified) <span class="badge text-bg-warning">{{ __('monitoring.channels.pending') }}</span> @endunless
+                    </li>
+                @endforeach
+            </ul>
+            <a href="{{ route('monitors.edit', $monitor) }}" class="small">{{ __('monitoring.detail.channels_change') }}</a>
+        </div>
+    </section>
+
     <section class="card mb-4" aria-labelledby="incidents-title">
         <div class="card-body pb-0">
             <h2 id="incidents-title" class="h5 text-primary">{{ __('monitoring.detail.incidents_title') }}</h2>

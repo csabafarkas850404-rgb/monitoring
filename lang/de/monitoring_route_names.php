@@ -15,4 +15,10 @@ return [
     'monitors.destroy' => 'beim Löschen eines Monitors',
     'monitors.pause' => 'beim Pausieren eines Monitors',
     'monitors.resume' => 'beim Fortsetzen eines Monitors',
+    'alert-channels.index' => 'auf der Seite „Benachrichtigungskanäle“',
+    'alert-channels.store' => 'beim Speichern eines Benachrichtigungskanals',
+    'alert-channels.destroy' => 'beim Löschen eines Benachrichtigungskanals',
+    'alert-channels.test' => 'beim Testen eines Benachrichtigungskanals',
+    'alert-channels.resend' => 'beim erneuten Senden der Bestätigungs-E-Mail',
+    'alert-channels.verify' => 'beim Bestätigen eines Benachrichtigungskanals',
 ];

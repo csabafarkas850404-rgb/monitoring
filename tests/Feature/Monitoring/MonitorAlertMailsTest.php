@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Monitoring;
 
+use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Models\MonitorIncident;
+use App\Domain\Monitoring\Notifications\AlertChannelTestNotification;
+use App\Domain\Monitoring\Notifications\AlertChannelVerificationNotification;
 use App\Domain\Monitoring\Notifications\DomainExpiringSoonNotification;
 use App\Domain\Monitoring\Notifications\MonitorAlertNotification;
 use App\Domain\Monitoring\Notifications\MonitorDownNotification;
@@ -11,6 +14,7 @@ use App\Domain\Monitoring\Notifications\MonitorRecoveredNotification;
 use App\Domain\Monitoring\Notifications\SslExpiringSoonNotification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Notifications\AnonymousNotifiable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -101,5 +105,21 @@ class MonitorAlertMailsTest extends TestCase
 
         $this->assertSame(['mail' => 'mail'], $down->viaQueues());
         $this->assertSame(['mail'], $down->via(new User));
+    }
+
+    #[DataProvider('locales')]
+    public function test_the_channel_mails_render_fully_translated_in_every_language(string $locale): void
+    {
+        $channel = AlertChannel::factory()->unowned()->make(['name' => 'Ops team']);
+
+        foreach ([new AlertChannelVerificationNotification($channel, 'https://monitoring.test/alert-channels/1/verify?signature=x'), new AlertChannelTestNotification($channel)] as $notification) {
+            app()->setLocale($locale);
+            $mail = $notification->toMail(new AnonymousNotifiable);
+            $html = (string) $mail->render();
+
+            $this->assertNotSame('', $mail->subject);
+            $this->assertStringNotContainsString('monitoring.channels', $html, "{$locale}: untranslated key in ".$notification::class);
+            $this->assertStringNotContainsString('monitoring.alerts', $html);
+        }
     }
 }

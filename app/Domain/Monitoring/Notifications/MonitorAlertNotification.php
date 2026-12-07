@@ -4,6 +4,7 @@ namespace App\Domain\Monitoring\Notifications;
 
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Support\MonitorLinks;
+use App\Models\User;
 use App\Notifications\Concerns\SendsOnMailQueue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -61,7 +62,9 @@ abstract class MonitorAlertNotification extends Notification implements ShouldQu
             ->subject($this->text('subject', $locale))
             ->markdown('monitoring.emails.alert', [
                 'heading' => $this->text('heading', $locale),
-                'greeting' => __('monitoring.alerts.greeting', ['name' => $notifiable->name], $locale),
+                'greeting' => $notifiable instanceof User
+                    ? __('monitoring.alerts.greeting', ['name' => $notifiable->name], $locale)
+                    : __('monitoring.alerts.greeting_generic', [], $locale),
                 'intro' => $this->text('intro', $locale),
                 'lines' => array_map(fn (string $line): string => $this->text($line, $locale), $this->lineKeys()),
                 'outro' => Lang::has("monitoring.alerts.{$this->key()}.outro", $locale) ? $this->text('outro', $locale) : null,

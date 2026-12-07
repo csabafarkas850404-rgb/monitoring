@@ -15,4 +15,10 @@ return [
     'monitors.destroy' => 'a monitor törlésekor',
     'monitors.pause' => 'a monitor szüneteltetésekor',
     'monitors.resume' => 'a monitor folytatásakor',
+    'alert-channels.index' => 'a riasztási csatornák oldalán',
+    'alert-channels.store' => 'a riasztási csatorna mentésekor',
+    'alert-channels.destroy' => 'a riasztási csatorna törlésekor',
+    'alert-channels.test' => 'a riasztási csatorna tesztelésekor',
+    'alert-channels.resend' => 'a megerősítő levél újraküldésekor',
+    'alert-channels.verify' => 'a riasztási csatorna megerősítésekor',
 ];

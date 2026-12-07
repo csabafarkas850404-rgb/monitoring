@@ -64,6 +64,27 @@
         <x-field-error field="check_interval_seconds" />
     </div>
 
+    <fieldset class="mb-4">
+        <legend class="form-label fs-6 fw-normal">{{ __('monitoring.form.channels_label') }}</legend>
+        <p class="form-text mt-0">{{ __('monitoring.form.channels_help') }}</p>
+        @forelse ($channels as $channel)
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="alert_channel_ids[]" id="alert-channel-{{ $channel->id }}" value="{{ $channel->id }}"
+                       @checked(in_array($channel->id, $selectedChannelIds, true)) @disabled(! $channel->is_verified && ! in_array($channel->id, $selectedChannelIds, true))>
+                <label class="form-check-label" for="alert-channel-{{ $channel->id }}">
+                    {{ $channel->name }} <span class="text-body-secondary small">({{ $channel->config['address'] ?? '' }})</span>
+                    @unless ($channel->is_verified)
+                        <span class="badge text-bg-warning">{{ __('monitoring.channels.pending') }}</span>
+                    @endunless
+                </label>
+            </div>
+        @empty
+            <p class="mb-1 text-body-secondary">{{ __('monitoring.form.channels_none') }}</p>
+        @endforelse
+        <a href="{{ route('alert-channels.index') }}" class="small">{{ __('monitoring.form.channels_manage') }}</a>
+        <x-field-error field="alert_channel_ids.*" id="alert_channel_ids-error" />
+    </fieldset>
+
     <details class="mb-4" @if ($errors->hasAny(['method', 'timeout_seconds', 'expected_status_min', 'expected_status_max'])) open @endif>
         <summary class="fw-semibold mb-3">{{ __('monitoring.form.advanced') }}</summary>
 

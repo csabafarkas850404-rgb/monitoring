@@ -2,10 +2,12 @@
 
 namespace App\Domain\Monitoring\Listeners;
 
+use App\Domain\Monitoring\Enums\AlertChannelType;
 use App\Domain\Monitoring\Events\DomainExpiringSoon;
 use App\Domain\Monitoring\Events\MonitorRecovered;
 use App\Domain\Monitoring\Events\MonitorWentDown;
 use App\Domain\Monitoring\Events\SslExpiringSoon;
+use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Notifications\DomainExpiringSoonNotification;
 use App\Domain\Monitoring\Notifications\MonitorAlertNotification;
@@ -13,8 +15,10 @@ use App\Domain\Monitoring\Notifications\MonitorDownNotification;
 use App\Domain\Monitoring\Notifications\MonitorRecoveredNotification;
 use App\Domain\Monitoring\Notifications\SslExpiringSoonNotification;
 use App\Domain\Monitoring\Support\MonitorLinks;
+use App\Models\User;
 use App\Services\UserNotificationService;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * A monitoring események (leállás, helyreállás, lejárat közelsége) riasztássá
@@ -58,8 +62,30 @@ class SendMonitorAlerts implements ShouldQueue
         }
 
         $user->notify($notification);
+        $this->notifyAssignedChannels($monitor, $user, $notification);
 
         $message = $notification->bellMessage($user->preferredLocale() ?? config('app.locale'));
         $this->bell->sendToUser($user, $type, $message['title'], $message['body'], MonitorLinks::show($monitor));
+    }
+
+    /**
+     * A monitorhoz rendelt, megerősített e-mail csatornák címei is megkapják a levelet
+     * (a tulajdonos nyelvén). A tulajdonos saját címe nem kap duplán.
+     */
+    private function notifyAssignedChannels(Monitor $monitor, User $owner, MonitorAlertNotification $notification): void
+    {
+        $locale = $owner->preferredLocale();
+
+        $addresses = $monitor->alertChannels()
+            ->where('type', AlertChannelType::Email->value)
+            ->where('is_verified', true)
+            ->get()
+            ->map(fn (AlertChannel $channel): string => strtolower((string) ($channel->config['address'] ?? '')))
+            ->filter(fn (string $address): bool => $address !== '' && $address !== strtolower($owner->email))
+            ->unique();
+
+        foreach ($addresses as $address) {
+            Notification::route('mail', $address)->notify((clone $notification)->locale($locale));
+        }
     }
 }

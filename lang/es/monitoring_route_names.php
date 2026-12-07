@@ -15,4 +15,10 @@ return [
     'monitors.destroy' => 'al eliminar un monitor',
     'monitors.pause' => 'al pausar un monitor',
     'monitors.resume' => 'al reanudar un monitor',
+    'alert-channels.index' => 'en la página Canales de alerta',
+    'alert-channels.store' => 'al guardar un canal de alerta',
+    'alert-channels.destroy' => 'al eliminar un canal de alerta',
+    'alert-channels.test' => 'al probar un canal de alerta',
+    'alert-channels.resend' => 'al reenviar el correo de confirmación',
+    'alert-channels.verify' => 'al confirmar un canal de alerta',
 ];

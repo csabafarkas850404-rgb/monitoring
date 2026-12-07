@@ -5,6 +5,7 @@ namespace App\Domain\Monitoring\Http\Controllers;
 use App\Domain\Monitoring\Enums\MonitorType;
 use App\Domain\Monitoring\Http\Requests\MonitorRequest;
 use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
+use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Services\MonitorDashboardQuery;
 use App\Domain\Monitoring\Services\MonitorUptimeCalculator;
@@ -68,6 +69,7 @@ class MonitorController extends Controller
         // A következő ciklus egy intervallummal később jön: az első ellenőrzést rögtön, külön indítjuk.
         $monitor->next_check_at = CarbonImmutable::now()->addSeconds($monitor->check_interval_seconds);
         $monitor->save();
+        $monitor->alertChannels()->sync($request->alertChannelIds());
 
         RunMonitorCheckJob::dispatch($monitor->id);
 
@@ -84,6 +86,7 @@ class MonitorController extends Controller
             'series' => $series->last24Hours($monitor),
             'incidents' => $monitor->incidents()->latest('started_at')->limit(20)->get(),
             'audit' => $monitor->latestAudit()->with('issues')->first(),
+            'channels' => $monitor->alertChannels()->orderBy('name')->get(),
         ]);
     }
 
@@ -99,6 +102,7 @@ class MonitorController extends Controller
         Gate::authorize('update', $monitor);
 
         $monitor->fill($request->validatedMonitorData())->save();
+        $monitor->alertChannels()->sync($request->alertChannelIds());
 
         return redirect()->route('monitors.show', $monitor)->with('success', __('monitoring.flash.updated'));
     }
@@ -141,6 +145,8 @@ class MonitorController extends Controller
             'monitor' => $monitor,
             'intervals' => MonitorRequest::INTERVALS,
             'types' => MonitorType::cases(),
+            'channels' => AlertChannel::query()->where('user_id', auth()->id())->orderBy('name')->get(),
+            'selectedChannelIds' => collect(old('alert_channel_ids', $monitor->exists ? $monitor->alertChannels()->pluck('alert_channels.id')->all() : []))->map(fn ($id): int => (int) $id)->all(),
         ];
     }
 }

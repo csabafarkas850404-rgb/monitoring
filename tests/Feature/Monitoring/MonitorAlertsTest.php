@@ -3,9 +3,12 @@
 namespace Tests\Feature\Monitoring;
 
 use App\Domain\Monitoring\Contracts\HostResolver;
+use App\Domain\Monitoring\Enums\AlertChannelType;
 use App\Domain\Monitoring\Events\DomainExpiringSoon;
 use App\Domain\Monitoring\Events\SslExpiringSoon;
+use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
+use App\Domain\Monitoring\Models\MonitorIncident;
 use App\Domain\Monitoring\Notifications\DomainExpiringSoonNotification;
 use App\Domain\Monitoring\Notifications\MonitorDownNotification;
 use App\Domain\Monitoring\Notifications\MonitorRecoveredNotification;
@@ -15,6 +18,7 @@ use App\Models\DynamoUserNotification;
 use App\Models\User;
 use App\Services\UserNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -126,5 +130,38 @@ class MonitorAlertsTest extends TestCase
 
         Notification::assertSentTo($owner, MonitorDownNotification::class);
         Notification::assertNotSentTo($other, MonitorDownNotification::class);
+    }
+
+    public function test_assigned_verified_email_channels_also_receive_the_alert(): void
+    {
+        $user = User::factory()->create(['email' => 'owner@example.com']);
+        $monitor = Monitor::factory()->for($user)->create(['url' => 'http://example.com/']);
+        $monitor->alertChannels()->attach([
+            AlertChannel::factory()->for($user)->create(['config' => ['address' => 'ops@example.com']])->id,
+            AlertChannel::factory()->for($user)->unverified()->create(['config' => ['address' => 'pending@example.com']])->id,
+            AlertChannel::factory()->for($user)->create(['config' => ['address' => 'Owner@Example.com']])->id,
+            AlertChannel::factory()->for($user)->create(['type' => AlertChannelType::Slack, 'config' => ['webhook_url' => 'https://hooks.slack.com/x']])->id,
+        ]);
+        AlertChannel::factory()->for($user)->create(['config' => ['address' => 'unassigned@example.com']]);
+        $this->responseStatus = 503;
+
+        $this->runCheck($monitor);
+        $this->runCheck($monitor);
+
+        Notification::assertSentToTimes($user, MonitorDownNotification::class, 1);
+        Notification::assertSentOnDemandTimes(MonitorDownNotification::class, 1);
+        Notification::assertSentOnDemand(MonitorDownNotification::class, fn ($n, $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === 'ops@example.com');
+    }
+
+    public function test_extra_recipients_get_a_generic_greeting_in_the_owners_language(): void
+    {
+        app()->setLocale('en');
+        $monitor = Monitor::factory()->unowned()->make(['name' => 'Webshop', 'url' => 'https://shop.example.com/']);
+        $incident = MonitorIncident::factory()->make(['monitor_id' => 0, 'last_error' => 'timeout']);
+
+        $html = (string) (new MonitorDownNotification($monitor, $incident))->toMail(new AnonymousNotifiable)->render();
+
+        $this->assertStringContainsString('Hi!', $html);
+        $this->assertStringNotContainsString('monitoring.alerts', $html);
     }
 }
