@@ -4,7 +4,7 @@
 @php
     $errors_presenter = app(\App\Domain\Monitoring\Support\MonitorErrorPresenter::class);
     $expiry = function (?\Carbon\CarbonInterface $at): ?array {
-        return $at === null ? null : ['date' => $at->format('Y-m-d'), 'days' => (int) now()->diffInDays($at, false)];
+        return $at === null ? null : ['date' => $at->format('Y-m-d'), 'days' => (int) now()->diffInDays($at, false), 'past' => $at->isPast()];
     };
     $ssl = $expiry($monitor->ssl_expires_at);
     $domain = $expiry($monitor->domain_expires_at);
@@ -41,6 +41,33 @@
         &middot; {{ __('monitoring.detail.interval') }}: {{ __('monitoring.form.interval.'.$monitor->check_interval_seconds) }}
     </p>
 
+    <section class="card mb-4" aria-labelledby="health-title">
+        <div class="card-body">
+            <h2 id="health-title" class="h5 text-primary">{{ __('monitoring.health.title') }}</h2>
+            <div class="row g-4 align-items-center">
+                <div class="col-12 col-md-3 text-center">
+                    <div class="display-4 fw-semibold text-{{ $health->band()->color() }}-emphasis">{{ $health->total }}</div>
+                    <span class="badge text-bg-{{ $health->band()->color() }}">{{ $health->band()->label() }}</span>
+                </div>
+                <div class="col-12 col-md-9">
+                    @foreach ($health->components as $component => $score)
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <span class="small text-body-secondary" style="width: 9rem">{{ __('monitoring.health.components.'.$component) }}</span>
+                            @if ($score === null)
+                                <span class="small text-body-secondary">{{ __('monitoring.health.not_rated') }}</span>
+                            @else
+                                <div class="progress flex-grow-1" role="progressbar" aria-label="{{ __('monitoring.health.components.'.$component) }}" aria-valuenow="{{ $score }}" aria-valuemin="0" aria-valuemax="100" style="height: .6rem">
+                                    <div class="progress-bar bg-{{ \App\Domain\Monitoring\Enums\HealthBand::fromScore($score)->color() }}" style="width: {{ $score }}%"></div>
+                                </div>
+                                <span class="small fw-semibold" style="width: 2.5rem">{{ $score }}</span>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="card mb-4" aria-labelledby="uptime-title">
         <div class="card-body">
             <h2 id="uptime-title" class="h5 text-primary">{{ __('monitoring.detail.uptime_title') }}</h2>
@@ -73,7 +100,7 @@
                             <h2 id="{{ $key }}-title" class="h5 text-primary"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i> {{ __('monitoring.detail.'.$key.'_title') }}</h2>
                             @if ($info === null)
                                 <p class="mb-0 text-body-secondary">{{ __('monitoring.detail.expiry_unknown') }}</p>
-                            @elseif ($info['days'] < 0)
+                            @elseif ($info['past'])
                                 <p class="mb-0 text-danger fw-semibold">{{ __('monitoring.detail.expired', ['date' => $info['date']]) }}</p>
                             @else
                                 <p class="mb-0 @if ($info['days'] <= 7) text-danger fw-semibold @elseif ($info['days'] <= 30) text-warning-emphasis @endif">
@@ -146,17 +173,32 @@
             @if ($audit === null)
                 <p class="mb-0 text-body-secondary">{{ __('monitoring.detail.audit_none') }}</p>
             @else
-                <p>{{ __('monitoring.detail.audit_score', ['score' => $audit->score, 'date' => $audit->ran_at->format('Y-m-d')]) }}</p>
+                <p class="text-body-secondary small mb-3">
+                    {{ __('monitoring.detail.audit_date', ['date' => $audit->ran_at->format('Y-m-d H:i')]) }}
+                    @if (($audit->summary['links_checked'] ?? 0) > 0)
+                        &middot; {{ __('monitoring.detail.audit_links', ['checked' => $audit->summary['links_checked'], 'broken' => $audit->summary['broken_links'] ?? 0]) }}
+                    @endif
+                </p>
                 @if ($audit->issues->isEmpty())
                     <p class="mb-0 text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ __('monitoring.detail.audit_clean') }}</p>
                 @else
                     @foreach ($audit->issues->groupBy(fn ($issue) => $issue->category->value) as $category => $issues)
                         <h3 class="h6 mt-3">{{ \App\Domain\Monitoring\Enums\AuditIssueCategory::from($category)->label() }}</h3>
                         <ul class="list-unstyled mb-0">
-                            @foreach ($issues as $issue)
-                                <li class="d-flex gap-2 align-items-start mb-1">
-                                    <span class="badge @if ($issue->severity->value === 'critical') text-bg-danger @elseif ($issue->severity->value === 'warning') text-bg-warning @else text-bg-secondary @endif">{{ $issue->severity->label() }}</span>
-                                    <span>{{ \Illuminate\Support\Facades\Lang::has('monitoring.audit.issues.'.$issue->code) ? __('monitoring.audit.issues.'.$issue->code, $issue->message_params ?? []) : $issue->code }}</span>
+                            @foreach ($issues->sortByDesc(fn ($issue) => ['critical' => 2, 'warning' => 1, 'info' => 0][$issue->severity->value]) as $issue)
+                                <li class="mb-2">
+                                    <div class="d-flex gap-2 align-items-start">
+                                        <span class="badge @if ($issue->severity->value === 'critical') text-bg-danger @elseif ($issue->severity->value === 'warning') text-bg-warning @else text-bg-secondary @endif">{{ $issue->severity->label() }}</span>
+                                        <div>
+                                            <div>{{ \Illuminate\Support\Facades\Lang::has('monitoring.audit.issues.'.$issue->code) ? __('monitoring.audit.issues.'.$issue->code, $issue->message_params ?? []) : $issue->code }}</div>
+                                            @if ($issue->url)
+                                                <div class="small text-break"><code>{{ $issue->url }}</code></div>
+                                            @endif
+                                            @if (\Illuminate\Support\Facades\Lang::has('monitoring.audit.tips.'.$issue->code))
+                                                <div class="small text-body-secondary"><i class="bi bi-lightbulb" aria-hidden="true"></i> {{ __('monitoring.detail.audit_tip') }}: {{ __('monitoring.audit.tips.'.$issue->code) }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </li>
                             @endforeach
                         </ul>

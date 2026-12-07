@@ -52,6 +52,15 @@
             </div>
         </section>
 
+        @if ($summary['healthy'] + $summary['warning'] + $summary['critical'] > 0)
+            <p class="d-flex flex-wrap align-items-center gap-3 small mb-4" aria-label="{{ __('monitoring.health.summary_label') }}">
+                <span class="text-body-secondary">{{ __('monitoring.health.summary_label') }}:</span>
+                @foreach (['healthy' => 'success', 'warning' => 'warning', 'critical' => 'danger'] as $band => $color)
+                    <span class="d-inline-flex align-items-center gap-1"><span class="badge text-bg-{{ $color }}">{{ $summary[$band] }}</span> {{ __('monitoring.health.'.$band) }}</span>
+                @endforeach
+            </p>
+        @endif
+
         <form method="GET" action="{{ route('monitors.index') }}" class="row g-2 align-items-end mb-3" role="search">
             <div class="col-12 col-md">
                 <label for="monitor-search" class="visually-hidden">{{ __('monitoring.dashboard.search_label') }}</label>
@@ -110,7 +119,15 @@
                                         <div class="small text-body-secondary text-break">{{ $monitor->targetLabel() }}</div>
                                     </td>
                                     <td><x-monitoring.status-badge :monitor="$monitor" /></td>
-                                    <td class="text-center">{{ $monitor->health_score !== null ? $monitor->health_score : '—' }}</td>
+                                    <td class="text-center">
+                                        @if ($monitor->health_score !== null)
+                                            @php($band = \App\Domain\Monitoring\Enums\HealthBand::fromScore($monitor->health_score))
+                                            <span class="badge text-bg-{{ $band->color() }}" title="{{ $band->label() }}">{{ $monitor->health_score }}</span>
+                                            <span class="visually-hidden">{{ $band->label() }}</span>
+                                        @else
+                                            <span class="text-body-secondary">—</span>
+                                        @endif
+                                    </td>
                                     <td class="d-none d-lg-table-cell">
                                         @if (! empty($sparklines[$monitor->id]))
                                             <x-sparkline :values="$sparklines[$monitor->id]" :status="$sparkStatus" />

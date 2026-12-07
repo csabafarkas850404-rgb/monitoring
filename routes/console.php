@@ -273,3 +273,11 @@ Schedule::command('monitors:prune-results')
     ->withoutOverlapping()
     ->onOneServer()
     ->runInBackground();
+
+// Naponta a lejárt audit-ciklusú monitorok weboldal-auditja a checks queue-ra - lásd
+// DispatchDueMonitorAuditsCommand (a csomag szerinti gyakoriság a config-ban).
+Schedule::command('monitors:audit-due')
+    ->when($primaryOnly)
+    ->dailyAt('02:15')
+    ->withoutOverlapping()
+    ->onOneServer();

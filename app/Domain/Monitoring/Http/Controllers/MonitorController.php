@@ -2,8 +2,10 @@
 
 namespace App\Domain\Monitoring\Http\Controllers;
 
+use App\Domain\Monitoring\Audit\HealthScoreCalculator;
 use App\Domain\Monitoring\Enums\MonitorType;
 use App\Domain\Monitoring\Http\Requests\MonitorRequest;
+use App\Domain\Monitoring\Jobs\RunMonitorAuditJob;
 use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
@@ -73,19 +75,26 @@ class MonitorController extends Controller
 
         RunMonitorCheckJob::dispatch($monitor->id);
 
+        if ($monitor->type->usesUrl()) {
+            RunMonitorAuditJob::dispatch($monitor->id);
+        }
+
         return redirect()->route('monitors.show', $monitor)->with('success', __('monitoring.flash.created'));
     }
 
-    public function show(Monitor $monitor, MonitorUptimeCalculator $uptime, ResponseTimeSeries $series): View
+    public function show(Monitor $monitor, MonitorUptimeCalculator $uptime, ResponseTimeSeries $series, HealthScoreCalculator $health): View
     {
         Gate::authorize('view', $monitor);
+
+        $audit = $monitor->latestAudit()->with('issues')->first();
 
         return view('monitoring.monitors.show', [
             'monitor' => $monitor,
             'uptime' => $uptime->forMonitor($monitor),
             'series' => $series->last24Hours($monitor),
             'incidents' => $monitor->incidents()->latest('started_at')->limit(20)->get(),
-            'audit' => $monitor->latestAudit()->with('issues')->first(),
+            'audit' => $audit,
+            'health' => $health->calculate($monitor, $audit),
             'channels' => $monitor->alertChannels()->orderBy('name')->get(),
         ]);
     }

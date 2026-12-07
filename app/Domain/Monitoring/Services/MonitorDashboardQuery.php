@@ -2,6 +2,7 @@
 
 namespace App\Domain\Monitoring\Services;
 
+use App\Domain\Monitoring\Enums\HealthBand;
 use App\Domain\Monitoring\Enums\MonitorStatus;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Models\MonitorIncident;
@@ -32,7 +33,7 @@ class MonitorDashboardQuery
     public const array SORTS = ['status', 'name', 'ssl'];
 
     /**
-     * @return array{up: int, degraded: int, down: int, pending: int, paused: int, open_incidents: int, total: int}
+     * @return array{up: int, degraded: int, down: int, pending: int, paused: int, open_incidents: int, total: int, healthy: int, warning: int, critical: int}
      */
     public function summary(User $user): array
     {
@@ -49,8 +50,18 @@ class MonitorDashboardQuery
             $counts[$key] += (int) $row->getAttribute('aggregate');
         }
 
+        $health = Monitor::query()
+            ->where('user_id', $user->id)
+            ->where('is_paused', false)
+            ->whereNotNull('health_score')
+            ->selectRaw('sum(case when health_score >= ? then 1 else 0 end) as healthy, sum(case when health_score >= ? and health_score < ? then 1 else 0 end) as warning, sum(case when health_score < ? then 1 else 0 end) as critical', [HealthBand::HEALTHY_FROM, HealthBand::WARNING_FROM, HealthBand::HEALTHY_FROM, HealthBand::WARNING_FROM])
+            ->first();
+
         return [
             ...$counts,
+            'healthy' => (int) $health?->getAttribute('healthy'),
+            'warning' => (int) $health?->getAttribute('warning'),
+            'critical' => (int) $health?->getAttribute('critical'),
             'open_incidents' => MonitorIncident::query()
                 ->whereNull('resolved_at')
                 ->whereIn('monitor_id', Monitor::query()->where('user_id', $user->id)->select('id'))

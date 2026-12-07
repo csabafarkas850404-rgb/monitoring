@@ -216,7 +216,11 @@ A cím titkosítva tárolódik, felhasználónként egyszer vehető fel. Telegra
 
 ## 3. Fázis – Megkülönböztető funkciók
 
-### 3.1 Weboldal-audit (SEO, akadálymentesség, linkek)
+### 3.1 Weboldal-audit (SEO, akadálymentesség, linkek) — KÉSZ (2026-12-07)
+**Megvalósítás:** `app/Domain/Monitoring/Audit/`: tiszta szabályosztályok HTML-re (`\Dom\HTMLDocument`, nincs új függőség): `SeoRules`, `AccessibilityRules`, `MixedContentRules`, `RobotsRules`, `LinkExtractor`; a hálózatos rész a `MonitorAuditRunner` (főoldal, robots.txt, sitemap, http→https átirányítás, belső linkek HEAD-del, 405/501 esetén GET-tel; 401/403/429 nem törött link),
+mind a `SafeHttpClienten`. A biztonsági fejlécek közös szabálya a `Support/SecurityHeaderEvaluator`. Eredmény: `MonitorAudit` + `MonitorAuditIssue` (stabil kód + paraméterek, törött linknél az URL). Nem HTML cél (JSON API) "nem alkalmazható" auditot kap.
+Ütemezés: létrehozáskor (URL-es monitor), és `monitors:audit-due` naponta 02:15 (a gyakoriság most `config('monitoring.audit_interval_days')` csomagonként: Free 7, többi 1 nap; a 4.1-ben a `SubscriptionPlan`-ba költözik). A sitemap első N oldalának auditja (csomagfüggő) még nincs, csak a főoldal és annak belső linkjei.
+A problémák fordítása és javítási tippje: `monitoring.audit.issues.*` / `monitoring.audit.tips.*` (29 kód, 6 nyelv).
 - `RunMonitorAuditJob`, alapból naponta (csomagtól függően ritkábban vagy gyakrabban), a `checks` queue-n.
 - A főoldal HTML-jét `\Dom\HTMLDocument::createFromString()`-gel elemezzük (CSS-szelektorok: `querySelectorAll`).
 - **SEO:** `<title>` megléte és hossza, meta description, canonical, `robots.txt` elérhető-e és nem tilt-e mindent, `sitemap.xml`
@@ -229,7 +233,10 @@ A cím titkosítva tárolódik, felhasználónként egyszer vehető fel. Telegra
 - Problémakódok + `__()` fordítás + rövid javítási tipp minden kódhoz.
 - **Kész, ha:** minden szabálynak van unit tesztje egy kis HTML-fixture-rel.
 
-### 3.2 Health score
+### 3.2 Health score — KÉSZ (2026-12-07)
+**Megvalósítás:** `Audit/HealthScoreCalculator` (+ `HealthScore` DTO, `Enums/HealthBand`): elérhetőség 30% (7 napi uptime, leállt = 0), tanúsítvány 20% (SSL + domain lejárat), technikai 15% (a linkekkel), SEO 20%, akadálymentesség 15%; a súlyok és a levonások (kritikus 40, figyelmeztetés 15, infó 5) a `config/monitoring.php`-ban.
+Ami nem értelmezhető (nincs audit / nem HTML), kimarad, a súlyok újraosztódnak. Sávok: 90+ egészséges, 70-89 figyelmeztetés, 70 alatt kritikus. A `HealthScoreService` az audit után és leálláskor / helyreálláskor is frissíti a `monitors.health_score`-t.
+Megjelenés: a dashboardon színes pontszám és egészség szerinti számlálók (ez az ügynökségi nézet "48 healthy, 2 warning, 0 critical" sora), a részletoldalon pontszám + komponensenkénti sávok.
 - 0–100 pont, súlyozva: elérhetőség (30%), SSL/domain (20%), technikai (15%), SEO (20%), akadálymentesség (15%).
   Critical hiba nagyot von le, warning keveset. **A pontos súlyozást a tulajdonos hagyja jóvá (9. pont)**, addig
   ez az alapértelmezés. A képlet egy helyen legyen (`HealthScoreCalculator`), unit tesztekkel.
@@ -364,6 +371,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: 3.1–3.2 kész (weboldal-audit, health score). Ág: `feature/1-alapok-adatmodell` (az egész 1–3. fázis egy ágon).
 - 2026-12-07: 2.1–2.4 kész (dashboard, monitor CRUD, részletoldal, riasztási csatornák). Az új szövegek mind a hat nyelven megvannak. A 2. fázis lezárult; a Dusk smoke-teszt zöld.
 - 2026-12-07: 1.2–1.6 kész (SafeHttpClient, hat ellenőrzés, ütemezés + incidensek, e-mail/harang riasztás, aggregálás + törlés). A teljes csomag és a `make stan` ellenőrizve. Az 1. fázis lezárult.
 - 2026-12-07: 1.0 és 1.1 kész (adatmodell, policyk, factoryk, 16 teszt zöld, `make stan` hibátlan, `db:seed` lefutott). Ág: `feature/1-alapok-adatmodell`.

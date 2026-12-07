@@ -118,19 +118,42 @@ class MonitorShowTest extends TestCase
             ->assertSee(__('monitoring.detail.no_data'));
     }
 
-    public function test_the_latest_audit_is_shown_by_category_and_falls_back_to_the_issue_code(): void
+    public function test_the_latest_audit_is_shown_by_category_with_tips_and_falls_back_to_the_issue_code(): void
     {
         $user = User::factory()->create();
         $monitor = Monitor::factory()->for($user)->up()->create();
-        MonitorAudit::factory()->for($monitor)->create(['ran_at' => now()->subDays(2), 'score' => 40]);
-        $audit = MonitorAudit::factory()->for($monitor)->create(['ran_at' => now()->subHour(), 'score' => 86]);
-        MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => AuditIssueCategory::Seo, 'severity' => AuditIssueSeverity::Warning, 'code' => 'some_future_code']);
+        MonitorAudit::factory()->for($monitor)->create(['ran_at' => now()->subDays(2), 'summary' => ['applicable' => true]]);
+        $audit = MonitorAudit::factory()->for($monitor)->create(['ran_at' => now()->subHour(), 'summary' => ['applicable' => true, 'links_checked' => 12, 'broken_links' => 1]]);
+        MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => AuditIssueCategory::Accessibility, 'severity' => AuditIssueSeverity::Warning, 'code' => 'images_without_alt', 'message_params' => ['count' => 3]]);
+        MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => AuditIssueCategory::Links, 'severity' => AuditIssueSeverity::Warning, 'code' => 'broken_link', 'message_params' => ['status' => 404], 'url' => 'https://shop.example.com/gone']);
+        MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => AuditIssueCategory::Seo, 'severity' => AuditIssueSeverity::Critical, 'code' => 'some_future_code']);
+
         $this->actingAs($user)->withHeader('Accept-Language', 'en')->get(route('monitors.show', $monitor))
             ->assertOk()
-            ->assertSee('Score: 86 / 100')
-            ->assertDontSee('Score: 40 / 100')
-            ->assertSee('SEO')
-            ->assertSee('some_future_code');
+            ->assertSee('On the page, 3 images have no alt text.')
+            ->assertSee('Fix: Give every content image alt text')
+            ->assertSee('Broken internal link (HTTP 404).')
+            ->assertSee('https://shop.example.com/gone')
+            ->assertSee('Internal links checked: 12, of which broken: 1.')
+            ->assertSee('some_future_code')
+            ->assertSee('Accessibility')
+            ->assertSee('SEO');
+    }
+
+    public function test_the_health_card_shows_the_score_band_and_components(): void
+    {
+        $user = User::factory()->create();
+        $monitor = Monitor::factory()->for($user)->up()->create(['url' => 'https://shop.example.com/']);
+        $audit = MonitorAudit::factory()->for($monitor)->create(['summary' => ['applicable' => true]]);
+        MonitorAuditIssue::factory()->for($audit, 'audit')->count(2)->create(['category' => AuditIssueCategory::Seo, 'severity' => AuditIssueSeverity::Critical]);
+
+        $this->actingAs($user)->withHeader('Accept-Language', 'en')->get(route('monitors.show', $monitor))
+            ->assertOk()
+            ->assertSee('Health score')
+            ->assertSee('Availability')
+            ->assertSee('Accessibility')
+            ->assertSee('aria-valuenow="20"', false)
+            ->assertSee('no data');
     }
 
     public function test_the_pause_and_resume_buttons_follow_the_state(): void

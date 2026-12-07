@@ -5,6 +5,7 @@ namespace App\Domain\Monitoring\Checks;
 use App\Domain\Monitoring\Exceptions\UnsafeTargetException;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Support\SafeHttpClient;
+use App\Domain\Monitoring\Support\SecurityHeaderEvaluator;
 use Illuminate\Http\Client\ConnectionException;
 
 /**
@@ -15,7 +16,10 @@ use Illuminate\Http\Client\ConnectionException;
  */
 class SecurityHeadersCheck implements Check
 {
-    public function __construct(private readonly SafeHttpClient $client) {}
+    public function __construct(
+        private readonly SafeHttpClient $client,
+        private readonly SecurityHeaderEvaluator $evaluator,
+    ) {}
 
     public function appliesTo(Monitor $monitor): bool
     {
@@ -33,28 +37,7 @@ class SecurityHeadersCheck implements Check
         }
 
         $response = $result->response;
-        $csp = strtolower($response->header('Content-Security-Policy'));
-        $missing = [];
-
-        if (str_starts_with($result->finalUrl, 'https://') && $response->header('Strict-Transport-Security') === '') {
-            $missing[] = 'strict_transport_security';
-        }
-
-        if ($csp === '') {
-            $missing[] = 'content_security_policy';
-        }
-
-        if (strtolower($response->header('X-Content-Type-Options')) !== 'nosniff') {
-            $missing[] = 'x_content_type_options';
-        }
-
-        if ($response->header('X-Frame-Options') === '' && ! str_contains($csp, 'frame-ancestors')) {
-            $missing[] = 'clickjacking_protection';
-        }
-
-        if ($response->header('Referrer-Policy') === '') {
-            $missing[] = 'referrer_policy';
-        }
+        $missing = $this->evaluator->missing($response, str_starts_with($result->finalUrl, 'https://'));
 
         $details = ['missing' => $missing];
 

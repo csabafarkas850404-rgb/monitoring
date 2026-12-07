@@ -69,4 +69,37 @@ return [
     ],
 
     'daily_stats_retention_days' => 400,
+
+    /*
+     | Weboldal-audit: a főoldal belső linkjeiből legfeljebb ennyit ellenőrzünk (törött
+     | link keresés), és ennyi másodperces időkorláttal; plusz csomagonként, hány naponta
+     | fusson újra az audit (a ROADMAP 4.1-ben a SubscriptionPlan-ba költözik).
+     */
+    'audit_max_links' => 40,
+    'audit_link_timeout_seconds' => 4,
+    'audit_max_reported_broken_links' => 20,
+    'audit_interval_days' => [
+        'free' => 7,
+        'standard' => 1,
+        'premium' => 1,
+        'platinum' => 1,
+    ],
+
+    /*
+     | Health score (0-100): a komponensek súlya, és hogy egy probléma súlyossága hány
+     | pontot von le a kategória 100 pontjából. Ahol egy komponens nem értelmezhető
+     | (pl. nincs audit), a súlyok a többi komponens között újraosztódnak.
+     */
+    'health_weights' => [
+        'availability' => 30,
+        'certificate' => 20,
+        'technical' => 15,
+        'seo' => 20,
+        'accessibility' => 15,
+    ],
+    'health_penalties' => [
+        'critical' => 40,
+        'warning' => 15,
+        'info' => 5,
+    ],
 ];

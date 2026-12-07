@@ -48,7 +48,7 @@ class MonitorDashboardTest extends TestCase
 
         $summary = app(MonitorDashboardQuery::class)->summary($user);
 
-        $this->assertSame(['up' => 3, 'degraded' => 0, 'down' => 1, 'pending' => 1, 'paused' => 1, 'open_incidents' => 1, 'total' => 6], $summary);
+        $this->assertSame(['up' => 3, 'degraded' => 0, 'down' => 1, 'pending' => 1, 'paused' => 1, 'healthy' => 0, 'warning' => 0, 'critical' => 0, 'open_incidents' => 1, 'total' => 6], $summary);
     }
 
     public function test_the_default_order_puts_problems_first_and_paused_last(): void
@@ -152,5 +152,31 @@ class MonitorDashboardTest extends TestCase
         $this->actingAs($user)->get(route('monitors.index'))->assertOk();
 
         $this->assertLessThan(40, $queries);
+    }
+
+    public function test_the_health_counters_group_active_scored_monitors_by_band(): void
+    {
+        $user = User::factory()->create();
+        foreach ([100, 90, 89, 70, 69, 0] as $score) {
+            Monitor::factory()->for($user)->up()->create()->forceFill(['health_score' => $score])->save();
+        }
+        Monitor::factory()->for($user)->paused()->create()->forceFill(['health_score' => 100])->save();
+        Monitor::factory()->for($user)->up()->create();
+        Monitor::factory()->up()->create()->forceFill(['health_score' => 100])->save();
+
+        $summary = app(MonitorDashboardQuery::class)->summary($user);
+
+        $this->assertSame([2, 2, 2], [$summary['healthy'], $summary['warning'], $summary['critical']]);
+    }
+
+    public function test_the_page_shows_the_health_score_with_its_band_label(): void
+    {
+        $user = User::factory()->create();
+        Monitor::factory()->for($user)->up()->create(['name' => 'Shop'])->forceFill(['health_score' => 62])->save();
+
+        $this->actingAs($user)->withHeader('Accept-Language', 'en')->get(route('monitors.index'))
+            ->assertOk()
+            ->assertSee('Critical')
+            ->assertSee('62');
     }
 }

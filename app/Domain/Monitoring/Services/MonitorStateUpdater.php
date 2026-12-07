@@ -56,6 +56,8 @@ class MonitorStateUpdater
             return;
         }
 
+        app(HealthScoreService::class)->refresh($monitor);
+
         $incident = $this->openIncident($monitor);
 
         if ($incident !== null) {
@@ -70,6 +72,10 @@ class MonitorStateUpdater
 
         $monitor->status = MonitorStatus::Down;
         $monitor->save();
+
+        if (! $alreadyDown) {
+            app(HealthScoreService::class)->refresh($monitor);
+        }
 
         $incident = $this->openIncident($monitor);
 
