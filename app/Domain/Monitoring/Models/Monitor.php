@@ -127,6 +127,28 @@ class Monitor extends Model
             ->withPivot(['sort_order', 'display_name']);
     }
 
+    /**
+     * Az ellenőrzött host: URL-es típusnál az URL hostja, TCP portnál a host mező.
+     */
+    public function targetHost(): ?string
+    {
+        if ($this->type->usesUrl()) {
+            $host = parse_url((string) $this->url, PHP_URL_HOST);
+
+            return is_string($host) ? strtolower(trim($host, '[]')) : null;
+        }
+
+        return $this->host !== null ? strtolower($this->host) : null;
+    }
+
+    /**
+     * Az URL https sémát használ-e (SSL-ellenőrzés csak ilyenkor van értelme).
+     */
+    public function usesHttps(): bool
+    {
+        return $this->type->usesUrl() && strtolower((string) parse_url((string) $this->url, PHP_URL_SCHEME)) === 'https';
+    }
+
     public function isDown(): bool
     {
         return $this->status === MonitorStatus::Down;

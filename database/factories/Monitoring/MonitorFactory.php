@@ -34,6 +34,15 @@ class MonitorFactory extends Factory
         ];
     }
 
+    /**
+     * Nem mentett (make()) monitorhoz: nem hoz létre tulajdonos usert, így
+     * adatbázis nélkül is használható az ellenőrzések tesztjeiben.
+     */
+    public function unowned(): static
+    {
+        return $this->state(fn (): array => ['user_id' => 0]);
+    }
+
     public function up(): static
     {
         return $this->state(fn (): array => [

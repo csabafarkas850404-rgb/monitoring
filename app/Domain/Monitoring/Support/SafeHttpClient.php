@@ -26,10 +26,12 @@ class SafeHttpClient
     public function __construct(private readonly PublicTargetGuard $guard) {}
 
     /**
+     * @param  array<string, string>  $headers  extra kérés-fejlécek (pl. Accept)
+     *
      * @throws UnsafeTargetException ha a cél (vagy egy átirányítás célja) nem biztonságos
      * @throws ConnectionException ha a kapcsolat nem jön létre
      */
-    public function send(string $method, string $url, int $timeoutSeconds = 10): SafeHttpResponse
+    public function send(string $method, string $url, int $timeoutSeconds = 10, array $headers = []): SafeHttpResponse
     {
         $started = hrtime(true);
         $method = strtoupper($method);
@@ -40,7 +42,7 @@ class SafeHttpClient
             $target = TargetUrl::parse($current, config('monitoring.http_allowed_ports'));
             $addresses = $this->guard->resolvePublicAddresses($target->host);
 
-            $response = $this->dispatch($method, $target, $addresses, $timeoutSeconds);
+            $response = $this->dispatch($method, $target, $addresses, $timeoutSeconds, $headers);
             $location = $response->redirect() ? $response->header('Location') : '';
 
             if ($location === '') {
@@ -62,8 +64,9 @@ class SafeHttpClient
 
     /**
      * @param  list<string>  $addresses
+     * @param  array<string, string>  $headers
      */
-    private function dispatch(string $method, TargetUrl $target, array $addresses, int $timeoutSeconds): Response
+    private function dispatch(string $method, TargetUrl $target, array $addresses, int $timeoutSeconds, array $headers = []): Response
     {
         $maxBytes = (int) config('monitoring.max_response_bytes');
 
@@ -74,6 +77,7 @@ class SafeHttpClient
             'headers' => [
                 'User-Agent' => config('monitoring.user_agent'),
                 'Accept' => '*/*',
+                ...$headers,
             ],
             // A válasz méretkorlátja: a fejlécből ismert hossznál azonnal, egyébként a letöltés közben.
             'on_headers' => function (ResponseInterface $response) use ($maxBytes): void {
