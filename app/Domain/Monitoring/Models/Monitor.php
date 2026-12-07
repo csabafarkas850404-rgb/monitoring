@@ -145,6 +145,14 @@ class Monitor extends Model
     }
 
     /**
+     * A figyelt cél emberi olvasatra: az URL, vagy TCP portnál a host:port.
+     */
+    public function targetLabel(): string
+    {
+        return $this->type->usesUrl() ? (string) $this->url : "{$this->host}:{$this->port}";
+    }
+
+    /**
      * Az URL https sémát használ-e (SSL-ellenőrzés csak ilyenkor van értelme).
      */
     public function usesHttps(): bool
