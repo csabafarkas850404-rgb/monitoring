@@ -4,6 +4,8 @@ namespace Tests\Browser;
 
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
+use App\Enums\SubscriptionPlan;
+use Illuminate\Support\Facades\Cache;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -27,7 +29,8 @@ class MonitoringJourneyTest extends DuskTestCase
                 ->waitForText(__('monitoring.form.create_title'))
                 ->type('name', 'Dusk Shop')
                 ->type('url', 'https://example.com/')
-                ->select('check_interval_seconds', '60')
+                ->assertMissing('option[value="60"]')
+                ->select('check_interval_seconds', '300')
                 ->press(__('monitoring.form.save_create'))
                 ->waitForText(__('monitoring.flash.created'))
                 // A cím belépő animációja alatt a Selenium még rejtettnek látja a szöveget.
@@ -40,7 +43,7 @@ class MonitoringJourneyTest extends DuskTestCase
 
         $monitor = Monitor::where('name', 'Dusk Shop')->sole();
         $this->assertSame($user->id, $monitor->user_id);
-        $this->assertSame(60, $monitor->check_interval_seconds);
+        $this->assertSame(300, $monitor->check_interval_seconds);
     }
 
     public function test_the_form_shows_only_the_fields_of_the_selected_type(): void
@@ -106,6 +109,8 @@ class MonitoringJourneyTest extends DuskTestCase
     public function test_the_channel_form_shows_only_the_fields_of_the_selected_type(): void
     {
         $user = $this->createCompliantUser();
+        // A Slack csatorna Standard csomagtól érhető el (a csomag-gyorsítótár a Redisben közös az alkalmazással).
+        Cache::memo()->put(SubscriptionPlan::planCacheKey($user->id), SubscriptionPlan::Standard, 3600);
 
         $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user)->visit('/alert-channels');

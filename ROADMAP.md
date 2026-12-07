@@ -380,6 +380,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: a 4.1 után: teljes PHPUnit 3324 teszt (1 ismert bukás: üres AWS bucket env), `make stan` hibátlan, Dusk 6/6 zöld (a Dusk-tesztek a Free csomaggal számolnak; a Slack-teszt Standardra állítja a felhasználót a Redis-es csomag-gyorsítótáron át).
 - 2026-12-07: 4.1 kész (csomagkorlátok az enumban és kikényszerítve, sitemap-audit, lefokozás-kezelés); a 4.2 (Stripe) a tulajdonos teendője, ellenőrzőlista fent.
 - 2026-12-07: a 2–3. fázis tesztjei együtt: teljes PHPUnit-csomag (3295 teszt, 1 ismert bukás: üres AWS bucket env), `make stan` hibátlan, Dusk `MonitoringJourneyTest` 6/6 zöld.
 - 2026-12-07: 3.4 kész (Telegram, Slack, Discord, webhook; SMS nélkül). A 3. fázis lezárult.
