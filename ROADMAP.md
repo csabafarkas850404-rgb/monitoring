@@ -1,0 +1,323 @@
+# Monitoring – útiterv a kész termékig
+
+Ez a fájl a fejlesztést végző AI-asszisztensnek (Claude Sonnet) és a tulajdonosnak szól. Fázisokra és
+lépésekre bontja, mi kell ahhoz, hogy a `monitoring` projektből (base-saas fork) eladható termék legyen.
+Minden lépésnél le van írva, mikor tekinthető késznek.
+
+Forrásötletek: `../api-status-monitor/PROJECT.md`, `../website-health-monitor/PROJECT.md` (és a TODO.md-jük).
+A termék a kettő egyesítése: **uptime + API monitoring, státuszoldal, weboldal-egészség (SEO, akadálymentesség,
+technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
+
+---
+
+## 0. Munkaszabályok az asszisztensnek (minden lépés előtt olvasd el)
+
+1. **Először az `AGENTS.md`-t és a `.ai/guidelines/` tartalmát olvasd el**, és tartsd be őket. A legfontosabbak:
+   - Minden artisan/composer/phpunit/pint parancs a konténerben fut. **Ebben a projektben a konténer neve
+     `monitoring-php-container`**, nem `base-saas-php-container` (az APP_SLUG=monitoring miatt).
+     Példa: `docker exec monitoring-php-container php artisan test --compact tests/Feature/Monitoring/MonitorCrudTest.php`
+   - Kommentek és docblockok magyarul, tesztmetódus-nevek angolul.
+   - Minden felhasználói szöveg `__()`-n megy át, és mind a hat nyelvi fájlban szerepel (`lang/{hu,en,de,fr,es,ar}`).
+     A termék saját szövegei a `lang/*/monitoring.php` fájlba kerülnek.
+   - Minden új nevesített, nem-admin route kap egy oldalnevet a `lang/*/route_names.php`-ben.
+   - A middleware a route-on van, nem a controllerben.
+   - Táblánként pontosan egy create migráció. Indulás előtt nincs alter migráció: a create-et kell módosítani.
+   - `make stan` (Larastan 5) ne adjon új hibát, a baseline-t nem szabad bővíteni.
+   - PHP-módosítás után: `docker exec monitoring-php-container vendor/bin/pint --dirty --format agent`.
+   - **Új composer- vagy npm-függőséget csak a tulajdonos jóváhagyásával szabad felvenni.** Erre az útitervre
+     nem kell új csomag: Laravel HTTP kliens, PHP `\Dom\HTMLDocument` (CSS-szelektorokkal), `dns_get_record`,
+     `stream_socket_client` + `openssl_x509_parse` mind elérhető.
+2. **A termék kódja külön helyre kerül**, hogy a base-saas frissítései (`git fetch upstream && git merge upstream/<ág>`)
+   konfliktus nélkül behúzhatók maradjanak:
+   - `app/Domain/Monitoring/` (Models, Services, Checks, Jobs, Http/Controllers, Notifications, Enums, Policies)
+   - `routes/monitoring.php`, a `bootstrap/app.php`-ban betöltve (ez az egy base-fájl módosul érdemben)
+   - `database/migrations/` saját migrációk, `monitor_` / `status_page_` stb. táblaelőtaggal
+   - `resources/views/monitoring/`, `lang/*/monitoring.php`, `tests/Feature/Monitoring/`, `tests/Unit/Monitoring/`
+   - A base-fájlokat (layout, menü, `SubscriptionPlan`, `routes/console.php`, `docker-compose.yml`) csak ott
+     módosítsd, ahol elkerülhetetlen, és a commit üzenetben jelöld meg.
+3. **Ha valami általános (nem monitoring-specifikus) javítás**, például egy scheduler-konténer a compose-ban
+   vagy egy base-hiba, azt jelezd a tulajdonosnak: azt a base-saasban kell megcsinálni, és onnan behúzni.
+4. **Egy lépés = egy commit** a `main`-ből nyitott feature ágon (`feature/<fázis>-<rövid-név>`). Commit előtt
+   fussanak le az érintett tesztek, a pint és a stan. Pusholni és merge-ölni csak a tulajdonos kérésére szabad.
+5. **Biztonság:** a felhasználó által megadott URL-ekre mi küldünk kéréseket, ezért **SSRF-védelem kötelező**
+   (1.2 lépés). Minden ellenőrző kód csak ezen a védett HTTP-kliensen keresztül mehet ki a hálózatra.
+6. Ha egy döntés nincs leírva ebben a fájlban (a 9. pont a nyitott kérdések listája), **kérdezd meg a tulajdonost**,
+   ne találd ki.
+7. Egy fázis lezárásakor pipáld ki a lépéseket ebben a fájlban, és írd be a dátumot.
+
+---
+
+## 1. Fázis – Alapok: környezet, adatmodell, biztonságos ellenőrző motor
+
+### 1.0 Helyi környezet befejezése
+- `docker exec monitoring-php-container php artisan dynamodb:create-tables` (a DynamoDB Local táblák még nincsenek létrehozva)
+- `docker exec monitoring-php-container php artisan db:seed` (előtte nézd meg, mit seedel, és kérdezd meg a tulajdonost)
+- Lokálisan nincs scheduler-konténer (élesben ECS scheduler task fut). Az 1 perces ellenőrzésekhez kell egy
+  `schedule:work`-öt futtató service a compose-ban. **Ezt a base-saasba javasold felvenni** (3. szabály), addig
+  kézzel: `docker exec -d monitoring-php-container php artisan schedule:work`.
+- **Kész, ha:** a `/home` belépés után betölt, a DynamoDB-táblák léteznek, a scheduler lokálisan fut.
+
+### 1.1 Adatmodell (migrációk, modellek, factoryk)
+Táblák (mind `user_id`-hoz kötve; csapat-/szervezetmodell nincs, az 5. fázisban jöhet):
+- `monitors`: `id`, `user_id`, `name`, `type` (enum `MonitorType`: `http`, `keyword`, `tcp_port`), `url`
+  (vagy host+port), `method`, `expected_status` (alapértelmezés: 200–399), `keyword` (nullable), `check_interval_seconds`
+  (60 / 300), `timeout_seconds`, `is_paused`, `status` (enum `MonitorStatus`: `pending`, `up`, `down`, `degraded`),
+  `last_checked_at`, `next_check_at` (index), `consecutive_failures`, `health_score` (0–100, nullable),
+  `ssl_expires_at`, `domain_expires_at`, timestamps, softDeletes
+- `monitor_check_results`: nyers mérések (`monitor_id`, `checked_at`, `is_up`, `status_code`, `response_time_ms`,
+  `error` rövid szöveg, `region` nullable). Index: `(monitor_id, checked_at)`. **Nagy forgalmú tábla**,
+  csomagfüggő megőrzéssel törölni kell (1.6).
+- `monitor_daily_stats`: napi aggregátum (`monitor_id`, `date`, `checks`, `failures`, `uptime_percent`,
+  `avg_response_ms`, `p95_response_ms`). Ebből számoljuk az uptime-történetet, nem a nyers táblából.
+- `monitor_incidents`: leállások (`monitor_id`, `started_at`, `resolved_at` nullable, `cause`, `last_error`)
+- `monitor_audits`: időszakos weboldal-audit futásai (`monitor_id`, `ran_at`, `score`, `summary` JSON)
+- `monitor_audit_issues`: talált problémák (`audit_id`, `category` enum: `technical` / `seo` / `accessibility` / `links`,
+  `severity` enum: `info` / `warning` / `critical`, `code` (pl. `missing_meta_description`), `message_params` JSON, `url`)
+- `alert_channels`: értesítési csatornák (`user_id`, `type` enum: `email`, `telegram`, `slack`, `discord`, `webhook`,
+  `sms`; `config` **encrypted:array cast**, `is_verified`)
+- `monitor_alert_channel` pivot
+- `status_pages`: (`user_id`, `slug` unique, `title`, `is_public`, `password_hash` nullable, `custom_domain` nullable,
+  `logo_path` nullable, `brand_color`, `hide_branding` bool)
+- `status_page_monitor` pivot (`sort_order`, `display_name`)
+
+Modellek az `App\Domain\Monitoring\Models` alatt, `@return HasMany<...>` docblockokkal, factorykkal.
+Policy: egy felhasználó csak a saját monitorait, csatornáit és státuszoldalait látja (`MonitorPolicy` stb.).
+- **Kész, ha:** `migrate` lefut, a factoryk működnek, és van egy policy-teszt arra, hogy más user monitorja 403-at ad.
+
+### 1.2 Biztonságos HTTP-kliens (SSRF-védelem)
+`App\Domain\Monitoring\Support\SafeHttpClient` (vagy hasonló):
+- Csak `http`/`https` séma és csak a megengedett portok (80, 443, 8080, 8443 és a felhasználó által megadott port
+  a TCP-ellenőrzésnél, de ott is csak publikus IP-re).
+- A hostnevet **mi oldjuk fel**, és ha bármelyik cím privát, loopback, link-local (169.254.0.0/16, **ide tartozik
+  az AWS metadata 169.254.169.254**), CGNAT, multicast vagy fenntartott (IPv4 és IPv6), akkor elutasítjuk.
+  A kapcsolatot a feloldott IP-re kell kötni (Guzzle `curl` opció: `CURLOPT_RESOLVE`), hogy DNS-rebinding ne kerülhesse meg.
+- Az átirányításokat kézzel követjük (max. 5), és minden ugrásnál újra ellenőrzünk.
+- Timeout, maximális válaszméret (pl. 2 MB, a többit eldobjuk), saját User-Agent (`MonitoringBot/1.0 (+https://<domain>/bot)`).
+- Validáció mentéskor is (`PublicUrl` validation rule), de a tényleges védelem a kérésnél van.
+- **Kész, ha:** unit tesztek bizonyítják, hogy `http://127.0.0.1`, `http://169.254.169.254`, `http://[::1]`,
+  `http://10.0.0.5`, egy privát IP-re feloldódó hostnév és egy privát címre mutató átirányítás mind elutasításra kerül.
+
+### 1.3 Ellenőrzések (Checks)
+Közös interfész: `Check::run(Monitor): CheckOutcome` (DTO). Implementációk:
+- `HttpCheck`: státuszkód, válaszidő (Guzzle `on_stats`), opcionális kulcsszó-keresés a body-ban.
+- `TcpPortCheck`: `stream_socket_client` timeouttal, csak publikus IP-re. **ICMP pinget nem csinálunk**: az ECS
+  Fargate nem engedi a raw socketet. A felületen ez „TCP port ellenőrzés” néven fut.
+- `SslCheck`: `stream_socket_client('ssl://host:443', ... capture_peer_cert)` + `openssl_x509_parse` → lejárat,
+  kibocsátó, hostnév-egyezés, lánchiba.
+- `DnsCheck`: `dns_get_record` (A/AAAA/MX/NS); feloldódik-e, és változott-e az előző futás óta (változás = info).
+- `DomainExpiryCheck`: RDAP (IANA bootstrap: `https://data.iana.org/rdap/dns.json` → TLD-hez tartozó RDAP szerver,
+  az eredményt cache-eld). **A `.hu`-nak nincs nyilvános RDAP-ja**, ott a lejárat „nem elérhető” státuszt kap.
+  Ezt ne hibaként jelezd. Naponta egyszer fut.
+- `SecurityHeadersCheck`: HSTS, CSP, X-Content-Type-Options, X-Frame-Options/frame-ancestors, Referrer-Policy.
+- **Kész, ha:** minden check unit tesztje `Http::fake()`-kel vagy kiemelt resolver/socket interfész fake-jével fut,
+  hálózat nélkül.
+
+### 1.4 Ütemezés és queue
+- Új queue: `checks` (a `App\Support\Queues` mintájára, de a domainen belül definiálva; a compose-ban a worker
+  `--queue` listájába is fel kell venni, ez base-fájl: jelöld a commitban). Élesben külön SQS queue kell (9. pont).
+- `monitors:dispatch-due` parancs, minden percben (`routes/console.php`: `->everyMinute()->withoutOverlapping()->onOneServer()`):
+  kiválasztja a `next_check_at <= now()` és nem szüneteltetett monitorokat, chunkolva `RunMonitorCheckJob`-ot dispatchel,
+  és előre lépteti a `next_check_at`-et (jitterrel, hogy ne egyszerre menjen minden kérés).
+- `RunMonitorCheckJob`: lefuttatja a típusnak megfelelő checket, elmenti a `monitor_check_results` sort, frissíti a
+  monitor állapotát. Az SSL-check óránként, a domain napi egyszer fut, nem minden ciklusban.
+- **Flapping elleni védelem:** a `down` állapot csak **2 egymást követő** hiba után áll be, akkor nyílik incidens.
+  Az első siker zárja az incidenst.
+- **Kész, ha:** feature teszt: két hibás futás után nyílik incidens és megy ki egy riasztás-esemény, egy sikeres
+  futás lezárja. A `dispatch-due` csak az esedékes monitorokat veszi fel.
+
+### 1.5 Riasztás (első kör: e-mail)
+- `MonitorDown`, `MonitorRecovered`, `SslExpiringSoon` (30/14/7/1 nap, mindegyik egyszer), `DomainExpiringSoon`
+  Laravel Notificationök a `mail` queue-n, a base e-mail sablonjait használva.
+- Az értesítés a harang-értesítések közé is bekerül (a base `UserNotificationService` / DynamoDB értesítések mintájára).
+- **Kész, ha:** tesztek: down/recovered/ssl lejárat e-mail egyszer megy ki, ismétlés nélkül.
+
+### 1.6 Adatmegőrzés és aggregálás
+- `monitors:aggregate-daily` (naponta, hajnalban): az előző nap nyers adataiból `monitor_daily_stats`.
+- `monitors:prune-results`: a nyers eredményeket a csomag szerinti napnál régebbről törli (pl. Free 7, Standard 30,
+  Premium 90, Platinum 365 nap; lásd 4.1).
+- **Kész, ha:** tesztek az aggregálás számaira (uptime %, p95) és a törlésre.
+
+---
+
+## 2. Fázis – Felhasználói felület (MVP)
+
+A base layoutját és komponenseit használd (Blade + Turbo, Bootstrap/Tailwind). Előbb nézd meg, mi van már a
+`resources/views/components`-ben.
+
+### 2.1 Dashboard (a `/home` helyett vagy mellett)
+- Felül összesítő: hány monitor `up` / `degraded` / `down`, nyitott incidensek száma. **Ez az ügynökségi nézet**: sok weboldal egy
+  listában, státusz, health score, válaszidő-sparkline, SSL-lejárat napokban, utolsó ellenőrzés; szűrés
+  (csak hibásak), keresés, rendezés.
+- Üres állapot: „Add hozzá az első weboldalad” CTA.
+- A főmenübe (base layout) bekerül a „Monitorok”, „Riasztások” és „Státuszoldalak” menüpont. Ez base-fájl-módosítás, legyen minimális.
+
+### 2.2 Monitor CRUD
+- Létrehozás egyszerű űrlappal (URL → a többi mező alapértelmezett), haladó beállítások lenyitható blokkban.
+- Létrehozáskor rögtön lefut egy első ellenőrzés és egy audit, hogy a felhasználó azonnal lássa az eredményt.
+- Szüneteltetés/folytatás, törlés megerősítéssel.
+
+### 2.3 Monitor részletoldal
+- Uptime 24 óra / 7 nap / 30 nap / 90 nap (a `monitor_daily_stats`-ból), válaszidő-grafikon, incidenslista,
+  SSL- és domainadatok, legutóbbi audit eredménye kategóriánként, problémák listája javítási tippel.
+- A grafikonhoz használd a meglévő frontend eszközöket (nézd meg a `package.json`-t). Ha nincs chart-könyvtár, **kérdezd meg
+  a tulajdonost**, vagy egyszerű inline SVG-vel oldd meg.
+
+### 2.4 Riasztási csatornák kezelése
+- Csatorna lista, hozzáadás/törlés, „Teszt üzenet küldése” gomb, csatornák hozzárendelése monitorokhoz.
+- Az első körben csak e-mail (a fiók e-mail címe és további, megerősített címek). A többi csatorna a 3. fázisban jön.
+
+- **A 2. fázis kész, ha:** belépés után egy felhasználó felvesz egy monitort, látja az állapotát, leállásról
+  e-mailt kap, és a 6 nyelvi fájl teljes (lásd `route_names` teszt). Dusk smoke-teszt: monitor létrehozása → megjelenik a listában.
+
+---
+
+## 3. Fázis – Megkülönböztető funkciók
+
+### 3.1 Weboldal-audit (SEO, akadálymentesség, linkek)
+- `RunMonitorAuditJob`, alapból naponta (csomagtól függően ritkábban vagy gyakrabban), a `checks` queue-n.
+- A főoldal HTML-jét `\Dom\HTMLDocument::createFromString()`-gel elemezzük (CSS-szelektorok: `querySelectorAll`).
+- **SEO:** `<title>` megléte és hossza, meta description, canonical, `robots.txt` elérhető-e és nem tilt-e mindent, `sitemap.xml`
+  (robots.txt-ből vagy alapútvonalról), h1 megléte, `noindex` figyelmeztetés.
+- **Akadálymentesség (alap WCAG):** `<img>` alt nélkül, heading-szintek ugrálása, `<html lang>` hiánya, label nélküli
+  form-mezők, üres linkek/gombok.
+- **Linkek:** a főoldal (és csomagtól függően a sitemap első N oldalának) belső linkjei, HEAD-kérés, 4xx/5xx → törött link.
+  Oldalanként és auditonként legyen felső korlát (pl. 50 / 200 link), és udvarias késleltetés.
+- **Technikai:** security headerek (1.3), HTTPS-átirányítás, vegyes tartalom.
+- Problémakódok + `__()` fordítás + rövid javítási tipp minden kódhoz.
+- **Kész, ha:** minden szabálynak van unit tesztje egy kis HTML-fixture-rel.
+
+### 3.2 Health score
+- 0–100 pont, súlyozva: elérhetőség (30%), SSL/domain (20%), technikai (15%), SEO (20%), akadálymentesség (15%).
+  Critical hiba nagyot von le, warning keveset. **A pontos súlyozást a tulajdonos hagyja jóvá (9. pont)**, addig
+  ez az alapértelmezés. A képlet egy helyen legyen (`HealthScoreCalculator`), unit tesztekkel.
+- Szöveges jelzés: 90+ healthy, 70–89 warning, <70 critical. Ez az ügynökségi nézet számlálója.
+
+### 3.3 Státuszoldal
+- Publikus route: `/status/{slug}` (a `bot-block` middleware NE legyen rajta, hiszen publikus), cache-elve (30–60 mp).
+- Opcionális jelszóvédelem (session-ben tárolt feloldás, throttle a jelszó-próbálkozásokra).
+- Tartalom: összesített állapot, monitoronként 90 napos uptime-sáv, aktuális és múltbeli incidensek.
+- Későbbre (Platinum csomag): logó, márkaszín, „Powered by” elrejtése.
+- **Custom domain** (status.ugyfel.hu) **külön döntés kell (9. pont)**: élesben TLS-tanúsítvány kell idegen
+  domainekre (pl. Cloudflare for SaaS vagy Caddy on-demand TLS). Az MVP-ben ne csináld meg, csak a mező legyen előkészítve.
+
+### 3.4 További riasztási csatornák
+- Telegram (bot token a `.env`-ben; a felhasználó a bothoz `/start <kód>`-dal köti a csevegőjét), Slack és Discord
+  (incoming webhook URL), általános webhook (JSON POST, HMAC-aláírással). **A webhook URL-ek is a SafeHttpClienten
+  mennek ki.**
+- SMS: a base `SmsSender` (SNS) újrahasznosításával, csak magasabb csomagban, havi kerettel (költség!).
+- **Kész, ha:** minden csatornához van „teszt üzenet” és tesztek `Http::fake()`-kel.
+
+---
+
+## 4. Fázis – Csomagok és fizetés
+
+### 4.1 Csomagkorlátok a `SubscriptionPlan` enumban
+A base négy szintje: Free / Standard / Premium / Platinum. Javasolt leképezés (**árak és pontos számok: a tulajdonos dönt, 9. pont**):
+
+| | Free | Standard | Premium | Platinum |
+|---|---|---|---|---|
+| Javasolt ár | 0 Ft | ~3 990 Ft/hó | ~12 900 Ft/hó | ~29 990 Ft/hó |
+| Monitorok | 2 | 10 | 50 | 150 |
+| Ellenőrzési gyakoriság | 5 perc | 3 perc | 1 perc | 1 perc |
+| Audit | hetente | naponta | naponta + sitemap 50 oldal | naponta + sitemap 200 oldal |
+| Csatornák | e-mail | + Telegram/Slack/Discord | + webhook, SMS kerettel | mind |
+| Státuszoldal | 1, branddel | 1 | 5 | korlátlan, white-label, custom domain |
+| Adatmegőrzés | 7 nap | 30 nap | 90 nap | 365 nap |
+
+- Új metódusok az enumban (pl. `monitorLimit()`, `minCheckIntervalSeconds()`, `auditFrequency()`, `statusPageLimit()`,
+  `allowedAlertChannels()`, `resultRetentionDays()`), a hívók a `SubscriptionPlan::cachedForUser($user)`-en keresztül olvassák.
+- A korlátokat mentéskor (validáció + policy) **és** a futtatáskor is érvényesíteni kell (downgrade után a felesleges monitorok
+  szüneteljenek, ne törlődjenek; erről kapjon e-mailt a felhasználó).
+- A csomagválasztó és előfizetési oldal a base-ben megvan (`/payment`, `/subscription`). Ott csak a csomagok
+  leírását/funkciólistáját kell a monitoringra szabni (fordítások).
+- **Kész, ha:** tesztek: a limit fölötti monitor létrehozása elutasítva, downgrade után szüneteltetés, gyakoriság-korlát érvényes.
+
+### 4.2 Stripe beállítás (tulajdonosi feladat + ellenőrzés)
+- A tulajdonos a Stripe-ban (teszt módban) létrehozza a 3 terméket/árat, és kitölti a `.env`-ben a `STRIPE_*` kulcsokat.
+- Utána `docker compose up -d base-saas-stripe-cli`, és végig kell próbálni: előfizetés → csomag aktív → limitek nőnek →
+  lemondás → visszaesés Free-re. Billingo számla (base funkció) teszt módban.
+
+---
+
+## 5. Fázis – Növekedési funkciók (az indulás előtt vagy közvetlenül utána)
+
+### 5.1 Ingyenes audit (lead magnet, regisztráció nélkül)
+- Publikus oldal: domain megadása → egyszeri audit (a 3.1-es szabályokkal) → rövid riport → CTA: „Figyeljük automatikusan?
+  Regisztrálj ingyen.” Regisztrációkor a domain automatikusan monitor lesz.
+- Védelem: Turnstile (a base-ben van: `TurnstileVerifier`), IP-alapú throttle, eredmény-cache domainenként (pl. 1 óra).
+- Külön SEO-landing aloldalak ugyanerre: SSL checker, broken link checker, security headers checker.
+
+### 5.2 Landing oldal és SEO
+- A `welcome.blade.php` lecserélése a termék landingjére (probléma → megoldás → ügynökségi nézet képernyőkép →
+  árak → GYIK → CTA). Magyar és angol tartalom elsőként, a többi nyelv fordítással.
+- `sitemap.xml`, meta tagek, Open Graph.
+
+### 5.3 Ügynökségi extrák (Premium/Platinum)
+- Csapattagok meghívása (több felhasználó egy fiókban). Ehhez szervezet/csapat modell kell, ez nagyobb munka,
+  **előtte terv a tulajdonossal**.
+- Havi PDF/e-mail riport ügyfelenként (uptime, incidensek, health score trend). Ez az „SLA riport”.
+- Monitor-csoportok / címkék ügyfelenként.
+
+### 5.4 Ajánlóprogram
+- Meghívó link, a meghívott regisztrál és fizet, a meghívó 1 hónap jóváírást kap (Stripe coupon / balance). A pontos
+  szabályt a tulajdonos dönti el.
+
+---
+
+## 6. Fázis – Indulásra kész állapot (production)
+
+- **Infrastruktúra:** a base Terraform/ECS (`booker-infra` mintára) új környezete a `monitoring` termékhez: web, queue-worker
+  (külön worker a `checks` queue-ra, skálázható), scheduler task, SQS queue a `checks`-hez, RDS, Redis, DynamoDB táblák.
+  **Ez a tulajdonossal közös munka**, az asszisztens csak a terveket és a konfigurációt készíti elő.
+- **Kimenő IP:** a felhasználók tűzfalai miatt érdemes fix kimenő IP-ket (NAT Gateway, Elastic IP) használni, és ezeket
+  dokumentálni egy publikus oldalon („Ezekről az IP-kről ellenőrzünk”).
+- **Saját magunk monitorozása:** a scheduler és a queue-worker életjel (heartbeat), riasztás, ha a `checks` queue
+  késése 2 percnél nagyobb. Egy külső, független szolgáltatás figyelje magát a monitoringot.
+- **Jogi:** ÁSZF és adatvédelmi tájékoztató a monitoring-termékre szabva (a base jogi modulja kezeli a verziókat és az elfogadást),
+  bot-oldal (`/bot`) a User-Agentben hivatkozott leírással.
+- **Teljesítmény:** terheléses próba 500 monitorral, percenkénti ütemezéssel, a queue-átfutás mérése.
+- **Dokumentáció:** új `/admin/docs` oldal a monitoring modulról (`config/admin-docs.php`, `resources/views/admin/docs/pages/`),
+  a nyitott teendők a `/admin/docs/todo`-ra.
+- **Teljes tesztcsomag** (`make test`, `make test-dusk`, `make stan`) zöld.
+- **Kész, ha:** egy teszt-ügyfél éles környezetben regisztrál, fizet, felvesz 3 monitort, leállást szimulálunk, és riasztást kap.
+
+---
+
+## 7. Fázis – Piacra lépés (tulajdonosi feladatok, a fejlesztés támogatja)
+
+- HUP.hu, Reddit r/devops és r/hungary, magyar Laravel/Node Facebook-csoportok: az ingyenes audit és SSL checker eszközök posztolása.
+- LinkedIn outbound ügynökségi CTO-knak és webügynökségeknek („egy dashboardon az összes ügyfeled weboldala”).
+- Partnerség tárhelycégekkel (reseller/affiliate).
+- Cél: ~40 fizető ügyfél ≈ 300 000 Ft/hó.
+
+---
+
+## 8. Ajánlott sorrend röviden
+
+1.0 → 1.1 → 1.2 → 1.3 → 1.4 → 1.5 → 1.6 → 2.1–2.4 → **(belső demó)** → 3.1 → 3.2 → 3.3 → 3.4 → 4.1 → 4.2 →
+5.1 → 5.2 → 6 → **(indulás)** → 5.3 / 5.4 → 7
+
+Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisztenstől.
+
+---
+
+## 9. Nyitott döntések (a tulajdonos válaszolja meg; amíg nincs válasz, az itt jelzett alapértelmezés él)
+
+1. **Termék neve és domainje** (most: „Monitoring”, `monitoring.test`). Alapértelmezés: marad, a landinghez kell a végleges.
+2. **Csomagárak és -korlátok** (4.1 táblázat). Alapértelmezés: a táblázat javaslata.
+3. **Health score súlyozása** (3.2). Alapértelmezés: 30/20/15/20/15.
+4. **Custom domain a státuszoldalhoz:** mikor és milyen megoldással (Cloudflare for SaaS / Caddy). Alapértelmezés: az indulás után.
+5. **SMS riasztás:** benne legyen-e az indulásnál (költség, SNS sender ID). Alapértelmezés: nem, csak az indulás után.
+6. **Grafikon-könyvtár** a részletoldalhoz, ha a projektben még nincs ilyen. Alapértelmezés: inline SVG, új függőség nélkül.
+7. **Több régióból ellenőrzés** (pl. Frankfurt + egy másik régió, hogy a hamis riasztások kiszűrhetők legyenek). Alapértelmezés: egy
+   régió + a 2 egymás utáni hibás eredmény szabálya.
+8. **Éles queue:** külön SQS queue és worker a `checks`-hez. Alapértelmezés: igen.
+9. **Git remote:** a `monitoring` repónak még nincs `origin`-je (csak `upstream` → base-saas). Hová kerül a saját repó?
+10. **Az APP_SLUG ág** (`project-slug-parametrization`) még nincs beolvasztva a base-saas fő ágába. Ezt a base-saasban le kell zárni,
+    hogy a későbbi upstream merge-ök tiszták maradjanak.
+
+---
+
+## Állapotnapló
+
+- 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
