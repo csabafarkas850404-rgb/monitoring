@@ -49,10 +49,11 @@ technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
 
 ## 1. Fázis – Alapok: környezet, adatmodell, biztonságos ellenőrző motor
 
-### 1.0 Helyi környezet befejezése — RÉSZBEN KÉSZ (2026-12-07)
+### 1.0 Helyi környezet befejezése — KÉSZ (2026-12-07)
 **Állapot:** a DynamoDB-táblák létrehozva (`dynamodb:create-tables`, és a tesztekhez `dynamodb:create-test-tables --env=testing`),
-a scheduler kézzel fut (`schedule:work`, konténer-újraindítás után újra kell indítani). **Nyitva:** a `db:seed` még nem futott le,
-mert a `TestUserSeeder` fix e-mail/jelszóval felhasználót hoz létre, és a `DatabaseSeeder` egy `test@example.com` usert is, ezt a tulajdonos hagyja jóvá.
+a `db:seed` lefutott (jogi dokumentumok, GYIK, a `TestUserSeeder` teszt-felhasználója és a `test@example.com` user),
+a scheduler kézzel fut (`schedule:work`, konténer-újraindítás után újra kell indítani).
+**Ismert, nem monitoring-hiba:** az üres `AWS_BUCKET`/`AWS_AVATARS_BUCKET` miatt a `tests/Feature/Api/ProfileControllerTest.php` bukik.
 A base-saasba javasolt: scheduler service a docker-compose-ba.
 
 - `docker exec monitoring-php-container php artisan dynamodb:create-tables` (a DynamoDB Local táblák még nincsenek létrehozva)
@@ -332,4 +333,4 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
-- 2026-12-07: 1.1 kész (adatmodell, policyk, factoryk, 16 teszt zöld, `make stan` hibátlan), 1.0 részben kész (lásd ott). Ág: `feature/1-alapok-adatmodell`.
+- 2026-12-07: 1.0 és 1.1 kész (adatmodell, policyk, factoryk, 16 teszt zöld, `make stan` hibátlan, `db:seed` lefutott). Ág: `feature/1-alapok-adatmodell`.
