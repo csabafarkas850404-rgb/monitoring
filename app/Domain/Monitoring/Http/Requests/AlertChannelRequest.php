@@ -51,7 +51,7 @@ class AlertChannelRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:100'],
-            'type' => ['required', Rule::in(array_map(fn (AlertChannelType $t): string => $t->value, AlertChannelType::selectable()))],
+            'type' => ['required', Rule::in(array_map(fn (AlertChannelType $t): string => $t->value, AlertChannelType::selectableFor($this->user())))],
             'address' => $type === AlertChannelType::Email ? ['required', 'string', 'email:rfc', 'max:254'] : ['nullable'],
             'webhook_url' => match ($type) {
                 AlertChannelType::Slack => ['required', 'string', 'max:2048', 'regex:'.self::SLACK_PATTERN],

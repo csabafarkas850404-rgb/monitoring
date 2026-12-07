@@ -11,6 +11,7 @@ use App\Domain\Monitoring\Services\HealthScoreService;
 use App\Domain\Monitoring\Support\SafeHttpClient;
 use App\Domain\Monitoring\Support\SafeHttpResponse;
 use App\Domain\Monitoring\Support\SecurityHeaderEvaluator;
+use App\Enums\SubscriptionPlan;
 use Dom\HTMLDocument;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -35,6 +36,7 @@ class MonitorAuditRunner
         private readonly RobotsRules $robots,
         private readonly LinkExtractor $links,
         private readonly SecurityHeaderEvaluator $securityHeaders,
+        private readonly SitemapReader $sitemapReader,
         private readonly HealthScoreService $health,
     ) {}
 
@@ -68,12 +70,14 @@ class MonitorAuditRunner
 
         $document = HTMLDocument::createFromString($response->body(), LIBXML_NOERROR);
 
+        [$robotsFindings, $robotsText] = $this->robotsFindings($page->finalUrl);
+
         $findings = [
             ...$findings,
             ...$this->seo->evaluate($document),
             ...$this->accessibility->evaluate($document),
             ...$this->mixedContent->evaluate($document, $page->finalUrl),
-            ...$this->robotsFindings($page->finalUrl),
+            ...$robotsFindings,
         ];
 
         if (str_starts_with(strtolower($monitor->url), 'https://') && $this->lacksHttpsRedirect($page->finalUrl)) {
@@ -82,7 +86,13 @@ class MonitorAuditRunner
 
         [$brokenFindings, $summary['links_checked'], $summary['broken_links']] = $this->checkLinks($document, $page->finalUrl);
 
-        return $this->store($monitor, [...$findings, ...$brokenFindings], $summary);
+        $sitemapLimit = SubscriptionPlan::cachedForUser($monitor->user)->auditSitemapPages();
+        $pageFindings = [];
+        if ($sitemapLimit > 0) {
+            [$pageFindings, $summary['pages_checked']] = $this->auditSitemapPages($page->finalUrl, $robotsText, $sitemapLimit);
+        }
+
+        return $this->store($monitor, [...$findings, ...$brokenFindings, ...$pageFindings], $summary);
     }
 
     /**
@@ -102,7 +112,7 @@ class MonitorAuditRunner
     }
 
     /**
-     * @return list<AuditFinding>
+     * @return array{0: list<AuditFinding>, 1: string|null} a robots/sitemap problémák és a robots.txt tartalma
      */
     private function robotsFindings(string $pageUrl): array
     {
@@ -113,7 +123,89 @@ class MonitorAuditRunner
 
         $sitemap = $robotsText !== null && preg_match('/^\s*sitemap\s*:/im', $robotsText) === 1 ? null : $this->fetchOptional("{$origin}/sitemap.xml")?->response;
 
-        return $this->robots->evaluate($robotsText, $sitemap?->successful() === true);
+        return [$this->robots->evaluate($robotsText, $sitemap?->successful() === true), $robotsText];
+    }
+
+    /**
+     * A csomag szerinti számú sitemap-oldal SEO- és akadálymentességi auditja. Soronként egy oldal,
+     * időkerettel; a problémák az oldal URL-jével kerülnek az eredménybe.
+     *
+     * @return array{0: list<AuditFinding>, 1: int} a problémák és az ellenőrzött oldalak száma
+     */
+    private function auditSitemapPages(string $homepageUrl, ?string $robotsText, int $limit): array
+    {
+        $started = microtime(true);
+        $findings = [];
+        $checked = 0;
+
+        foreach ($this->sitemapPageUrls($homepageUrl, $robotsText, $limit) as $url) {
+            if (microtime(true) - $started > (int) config('monitoring.audit_page_budget_seconds')) {
+                break;
+            }
+
+            $response = $this->fetchOptional($url)?->response;
+
+            if ($response === null || ! $response->successful() || ! str_contains(strtolower($response->header('Content-Type')), 'html')) {
+                continue;
+            }
+
+            $checked++;
+            $document = HTMLDocument::createFromString($response->body(), LIBXML_NOERROR);
+
+            foreach ([...$this->seo->evaluate($document), ...$this->accessibility->evaluate($document)] as $finding) {
+                $findings[] = new AuditFinding($finding->category, $finding->severity, $finding->code, $finding->params, $url);
+            }
+        }
+
+        return [array_slice($findings, 0, (int) config('monitoring.audit_max_page_issues')), $checked];
+    }
+
+    /**
+     * A sitemap(ek) azonos hostra mutató oldalai, a főoldal nélkül, legfeljebb $limit darab.
+     *
+     * @return list<string>
+     */
+    private function sitemapPageUrls(string $homepageUrl, ?string $robotsText, int $limit): array
+    {
+        $host = strtolower((string) parse_url($homepageUrl, PHP_URL_HOST));
+        $origin = $this->origin($homepageUrl);
+
+        $sitemaps = [];
+        if ($robotsText !== null && preg_match_all('/^\s*sitemap\s*:\s*(\S+)/im', $robotsText, $matches) > 0) {
+            $sitemaps = array_slice($matches[1], 0, 3);
+        }
+        $sitemaps = $sitemaps === [] ? ["{$origin}/sitemap.xml"] : $sitemaps;
+
+        $urls = [];
+        $queue = $sitemaps;
+        $fetched = 0;
+
+        while ($queue !== [] && $fetched < 6 && count($urls) < $limit * 2) {
+            $response = $this->fetchOptional((string) array_shift($queue))?->response;
+            $fetched++;
+
+            if ($response === null || ! $response->successful()) {
+                continue;
+            }
+
+            $read = $this->sitemapReader->read($response->body());
+            array_push($queue, ...array_slice($read['sitemaps'], 0, 3));
+            array_push($urls, ...$read['pages']);
+        }
+
+        $homepage = rtrim($homepageUrl, '/');
+        $unique = [];
+        foreach ($urls as $url) {
+            $parts = parse_url($url);
+
+            if (! in_array($parts['scheme'] ?? '', ['http', 'https'], true) || strtolower($parts['host'] ?? '') !== $host || rtrim($url, '/') === $homepage) {
+                continue;
+            }
+
+            $unique[$url] = true;
+        }
+
+        return array_slice(array_keys($unique), 0, $limit);
     }
 
     private function lacksHttpsRedirect(string $finalUrl): bool

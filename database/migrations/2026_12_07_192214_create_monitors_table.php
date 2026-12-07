@@ -26,6 +26,9 @@ return new class extends Migration
             $table->unsignedSmallInteger('check_interval_seconds')->default(300);
             $table->unsignedTinyInteger('timeout_seconds')->default(10);
             $table->boolean('is_paused')->default(false);
+            // A csomag korlátja miatt (lásd monitors:enforce-plan-limits) szüneteltetett: csomagváltáskor
+            // visszakapcsol, a felhasználó saját szüneteltetésétől eltérően.
+            $table->boolean('paused_by_plan')->default(false);
             // App\Domain\Monitoring\Enums\MonitorStatus
             $table->string('status', 16)->default('pending');
             $table->timestamp('last_checked_at')->nullable();

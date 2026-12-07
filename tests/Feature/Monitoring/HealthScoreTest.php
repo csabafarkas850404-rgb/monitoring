@@ -22,13 +22,13 @@ class HealthScoreTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @param  list<array{AuditIssueCategory, AuditIssueSeverity}>  $issues
+     * @param  list<array{AuditIssueCategory, AuditIssueSeverity, string}>  $issues
      */
     private function audit(Monitor $monitor, array $issues, bool $applicable = true): MonitorAudit
     {
         $audit = MonitorAudit::factory()->for($monitor)->create(['summary' => ['applicable' => $applicable]]);
-        foreach ($issues as [$category, $severity]) {
-            MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => $category, 'severity' => $severity]);
+        foreach ($issues as [$category, $severity, $code]) {
+            MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => $category, 'severity' => $severity, 'code' => $code]);
         }
 
         return $audit->load('issues');
@@ -94,11 +94,11 @@ class HealthScoreTest extends TestCase
     {
         $monitor = Monitor::factory()->up()->create();
         $audit = $this->audit($monitor, [
-            [AuditIssueCategory::Seo, AuditIssueSeverity::Critical],
-            [AuditIssueCategory::Seo, AuditIssueSeverity::Warning],
-            [AuditIssueCategory::Accessibility, AuditIssueSeverity::Info],
-            [AuditIssueCategory::Technical, AuditIssueSeverity::Warning],
-            [AuditIssueCategory::Links, AuditIssueSeverity::Warning],
+            [AuditIssueCategory::Seo, AuditIssueSeverity::Critical, 'missing_title'],
+            [AuditIssueCategory::Seo, AuditIssueSeverity::Warning, 'missing_h1'],
+            [AuditIssueCategory::Accessibility, AuditIssueSeverity::Info, 'heading_order_skipped'],
+            [AuditIssueCategory::Technical, AuditIssueSeverity::Warning, 'mixed_content'],
+            [AuditIssueCategory::Links, AuditIssueSeverity::Warning, 'broken_link'],
         ]);
 
         $components = app(HealthScoreCalculator::class)->calculate($monitor, $audit)->components;
@@ -111,7 +111,7 @@ class HealthScoreTest extends TestCase
     public function test_a_category_never_goes_below_zero_and_the_total_is_the_weighted_average(): void
     {
         $monitor = Monitor::factory()->up()->create();
-        $audit = $this->audit($monitor, array_fill(0, 5, [AuditIssueCategory::Seo, AuditIssueSeverity::Critical]));
+        $audit = $this->audit($monitor, array_map(fn (string $code): array => [AuditIssueCategory::Seo, AuditIssueSeverity::Critical, $code], ['missing_title', 'missing_h1', 'noindex', 'robots_txt_blocks_all', 'missing_canonical']));
 
         $score = app(HealthScoreCalculator::class)->calculate($monitor, $audit);
 
@@ -123,7 +123,7 @@ class HealthScoreTest extends TestCase
     public function test_a_not_applicable_audit_leaves_the_audit_components_out(): void
     {
         $monitor = Monitor::factory()->up()->create();
-        $audit = $this->audit($monitor, [[AuditIssueCategory::Technical, AuditIssueSeverity::Info]], applicable: false);
+        $audit = $this->audit($monitor, [[AuditIssueCategory::Technical, AuditIssueSeverity::Info, 'not_html_page']], applicable: false);
 
         $score = app(HealthScoreCalculator::class)->calculate($monitor, $audit);
 
@@ -144,7 +144,7 @@ class HealthScoreTest extends TestCase
     public function test_the_service_stores_the_score_on_the_monitor_and_the_latest_audit(): void
     {
         $monitor = Monitor::factory()->up()->create();
-        $audit = $this->audit($monitor, [[AuditIssueCategory::Seo, AuditIssueSeverity::Critical]]);
+        $audit = $this->audit($monitor, [[AuditIssueCategory::Seo, AuditIssueSeverity::Critical, 'missing_title']]);
 
         $score = app(HealthScoreService::class)->refresh($monitor);
 
@@ -163,5 +163,20 @@ class HealthScoreTest extends TestCase
 
         $updater->apply($monitor->fresh(), CheckOutcome::passed());
         $this->assertSame(100, $monitor->fresh()->health_score);
+    }
+
+    public function test_the_same_issue_on_many_pages_counts_once_but_every_broken_link_counts(): void
+    {
+        $monitor = Monitor::factory()->up()->create();
+        $audit = MonitorAudit::factory()->for($monitor)->create(['summary' => ['applicable' => true]]);
+        foreach (['/a', '/b', '/c', '/d'] as $path) {
+            MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => AuditIssueCategory::Seo, 'severity' => AuditIssueSeverity::Critical, 'code' => 'missing_title', 'url' => 'https://example.com'.$path]);
+            MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => AuditIssueCategory::Links, 'severity' => AuditIssueSeverity::Warning, 'code' => 'broken_link', 'url' => 'https://example.com/gone'.$path]);
+        }
+
+        $components = app(HealthScoreCalculator::class)->calculate($monitor, $audit->load('issues'))->components;
+
+        $this->assertSame(60, $components['seo']);
+        $this->assertSame(40, $components['technical']);
     }
 }

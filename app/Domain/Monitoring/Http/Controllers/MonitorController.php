@@ -10,6 +10,7 @@ use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Services\MonitorDashboardQuery;
+use App\Domain\Monitoring\Services\MonitorPlanLimits;
 use App\Domain\Monitoring\Services\MonitorUptimeCalculator;
 use App\Domain\Monitoring\Services\ResponseTimeSeries;
 use App\Http\Controllers\Controller;
@@ -26,7 +27,7 @@ use Illuminate\View\View;
  */
 class MonitorController extends Controller
 {
-    public function index(Request $request, MonitorDashboardQuery $dashboard): View
+    public function index(Request $request, MonitorDashboardQuery $dashboard, MonitorPlanLimits $limits): View
     {
         $user = $request->user();
 
@@ -45,12 +46,19 @@ class MonitorController extends Controller
             'filter' => $filter,
             'sort' => $sort,
             'search' => $search,
+            'plan' => $limits->plan($user),
+            'monitorCount' => $limits->monitorCount($user),
+            'canCreate' => $limits->canCreateMonitor($user),
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request, MonitorPlanLimits $limits): View|RedirectResponse
     {
         Gate::authorize('create', Monitor::class);
+
+        if (! $limits->canCreateMonitor($request->user())) {
+            return $this->limitReached($request, $limits);
+        }
 
         return view('monitoring.monitors.create', $this->formData(new Monitor([
             'type' => MonitorType::Http,
@@ -62,9 +70,13 @@ class MonitorController extends Controller
         ])));
     }
 
-    public function store(MonitorRequest $request): RedirectResponse
+    public function store(MonitorRequest $request, MonitorPlanLimits $limits): RedirectResponse
     {
         Gate::authorize('create', Monitor::class);
+
+        if (! $limits->canCreateMonitor($request->user())) {
+            return $this->limitReached($request, $limits);
+        }
 
         $monitor = new Monitor($request->validatedMonitorData());
         $monitor->user()->associate($request->user());
@@ -134,11 +146,17 @@ class MonitorController extends Controller
         return back()->with('success', __('monitoring.flash.paused'));
     }
 
-    public function resume(Monitor $monitor): RedirectResponse
+    public function resume(Monitor $monitor, MonitorPlanLimits $limits): RedirectResponse
     {
         Gate::authorize('update', $monitor);
 
+        // A csomag korlátján kívüli (lefokozás miatt szüneteltetett) monitor csak csomagváltással folytatható.
+        if ($monitor->paused_by_plan && ! $limits->isWithinMonitorLimit($monitor)) {
+            return back()->with('error', __('monitoring.plan.resume_blocked', ['limit' => $limits->plan($monitor->user)->monitorLimit()]));
+        }
+
         $monitor->update(['is_paused' => false]);
+        $monitor->forceFill(['paused_by_plan' => false])->save();
         // Folytatáskor a következő percben ellenőrizzük.
         $monitor->forceFill(['next_check_at' => now()])->save();
 
@@ -152,10 +170,17 @@ class MonitorController extends Controller
     {
         return [
             'monitor' => $monitor,
-            'intervals' => MonitorRequest::INTERVALS,
+            'intervals' => app(MonitorPlanLimits::class)->allowedIntervals(auth()->user()),
             'types' => MonitorType::cases(),
             'channels' => AlertChannel::query()->where('user_id', auth()->id())->orderBy('name')->get(),
             'selectedChannelIds' => collect(old('alert_channel_ids', $monitor->exists ? $monitor->alertChannels()->pluck('alert_channels.id')->all() : []))->map(fn ($id): int => (int) $id)->all(),
         ];
+    }
+
+    private function limitReached(Request $request, MonitorPlanLimits $limits): RedirectResponse
+    {
+        $plan = $limits->plan($request->user());
+
+        return redirect()->route('monitors.index')->with('error', __('monitoring.plan.monitor_limit_reached', ['limit' => $plan->monitorLimit(), 'plan' => $plan->label()]));
     }
 }

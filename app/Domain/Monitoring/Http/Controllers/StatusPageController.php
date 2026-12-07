@@ -5,6 +5,7 @@ namespace App\Domain\Monitoring\Http\Controllers;
 use App\Domain\Monitoring\Http\Requests\StatusPageRequest;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Models\StatusPage;
+use App\Domain\Monitoring\Services\MonitorPlanLimits;
 use App\Domain\Monitoring\Services\StatusPageData;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -18,25 +19,35 @@ use Illuminate\View\View;
  */
 class StatusPageController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, MonitorPlanLimits $limits): View
     {
         Gate::authorize('viewAny', StatusPage::class);
 
         return view('monitoring.status-pages.index', [
+            'plan' => $limits->plan($request->user()),
+            'canCreate' => $limits->canCreateStatusPage($request->user()),
             'pages' => StatusPage::query()->where('user_id', $request->user()->id)->withCount('monitors')->orderBy('title')->get(),
         ]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request, MonitorPlanLimits $limits): View|RedirectResponse
     {
         Gate::authorize('create', StatusPage::class);
+
+        if (! $limits->canCreateStatusPage($request->user())) {
+            return $this->limitReached($request, $limits);
+        }
 
         return view('monitoring.status-pages.create', $this->formData($request, new StatusPage(['is_public' => true])));
     }
 
-    public function store(StatusPageRequest $request): RedirectResponse
+    public function store(StatusPageRequest $request, MonitorPlanLimits $limits): RedirectResponse
     {
         Gate::authorize('create', StatusPage::class);
+
+        if (! $limits->canCreateStatusPage($request->user())) {
+            return $this->limitReached($request, $limits);
+        }
 
         $page = new StatusPage($this->attributes($request));
         $page->user()->associate($request->user());
@@ -109,5 +120,12 @@ class StatusPageController extends Controller
             'monitors' => Monitor::query()->where('user_id', $request->user()->id)->orderBy('name')->get(),
             'selected' => $selected,
         ];
+    }
+
+    private function limitReached(Request $request, MonitorPlanLimits $limits): RedirectResponse
+    {
+        $plan = $limits->plan($request->user());
+
+        return redirect()->route('status-pages.index')->with('error', __('monitoring.plan.status_page_limit_reached', ['limit' => $plan->statusPageLimit(), 'plan' => $plan->label()]));
     }
 }

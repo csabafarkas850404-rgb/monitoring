@@ -56,34 +56,22 @@ return [
     'expiry_notify_days_before' => [30, 14, 7, 1],
 
     /*
-     | A nyers mérések (monitor_check_results) megőrzési ideje napokban,
-     | csomagonként (SubscriptionPlan értéke); a monitors:prune-results ennél
-     | régebbieket törli. Az uptime-történet a napi aggregátumból (monitor_daily_stats)
-     | számolódik, ami ennél jóval tovább megmarad.
+     | A csomagfüggő korlátok (monitorok száma, gyakoriság, megőrzés, audit-gyakoriság, csatornatípusok,
+     | státuszoldalak) a App\Enums\SubscriptionPlan metódusaiban vannak. A napi aggregátumokat
+     | (az uptime-történetet) minden csomagnál ennyi napig őrizzük.
      */
-    'result_retention_days' => [
-        'free' => 7,
-        'standard' => 30,
-        'premium' => 90,
-        'platinum' => 365,
-    ],
-
     'daily_stats_retention_days' => 400,
 
     /*
      | Weboldal-audit: a főoldal belső linkjeiből legfeljebb ennyit ellenőrzünk (törött
-     | link keresés), és ennyi másodperces időkorláttal; plusz csomagonként, hány naponta
-     | fusson újra az audit (a ROADMAP 4.1-ben a SubscriptionPlan-ba költözik).
+     | link keresés), és ennyi másodperces időkorláttal. A sitemap-oldalak száma és az audit
+     | gyakorisága csomagfüggő (SubscriptionPlan).
      */
     'audit_max_links' => 40,
     'audit_link_timeout_seconds' => 4,
     'audit_max_reported_broken_links' => 20,
-    'audit_interval_days' => [
-        'free' => 7,
-        'standard' => 1,
-        'premium' => 1,
-        'platinum' => 1,
-    ],
+    'audit_page_budget_seconds' => 600,
+    'audit_max_page_issues' => 300,
 
     /*
      | Health score (0-100): a komponensek súlya, és hogy egy probléma súlyossága hány

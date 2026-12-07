@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read StatusPageMonitor $pivot a státuszoldalról (StatusPage::monitors()) betöltve
  *
  * A rendszer által írt mezők (status, last_checked_at, next_check_at,
- * consecutive_failures, health_score, ssl_expires_at, domain_expires_at,
+ * consecutive_failures, health_score, paused_by_plan, ssl_expires_at, domain_expires_at,
  * ssl_notified_days, domain_notified_days) és
  * a user_id szándékosan nem tömegesen kitölthetők: ezeket a felhasználói
  * űrlap nem állíthatja, csak az ellenőrző motor és a kapcsolat
@@ -48,6 +48,7 @@ class Monitor extends Model
             'type' => MonitorType::class,
             'status' => MonitorStatus::class,
             'is_paused' => 'boolean',
+            'paused_by_plan' => 'boolean',
             'last_checked_at' => 'immutable_datetime',
             'next_check_at' => 'immutable_datetime',
             'ssl_expires_at' => 'immutable_datetime',

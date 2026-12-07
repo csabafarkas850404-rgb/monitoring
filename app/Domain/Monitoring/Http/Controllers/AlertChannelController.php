@@ -10,6 +10,7 @@ use App\Domain\Monitoring\Http\Requests\AlertChannelRequest;
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Notifications\AlertChannelTestNotification;
 use App\Domain\Monitoring\Notifications\AlertChannelVerificationNotification;
+use App\Domain\Monitoring\Services\MonitorPlanLimits;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +40,8 @@ class AlertChannelController extends Controller
         return view('monitoring.alert-channels.index', [
             'channels' => AlertChannel::query()->where('user_id', $request->user()->id)->withCount('monitors')->orderBy('name')->get(),
             'accountEmail' => $request->user()->email,
-            'types' => AlertChannelType::selectable(),
+            'types' => AlertChannelType::selectableFor($request->user()),
+            'allowedTypes' => app(MonitorPlanLimits::class)->allowedChannelTypes($request->user()),
         ]);
     }
 

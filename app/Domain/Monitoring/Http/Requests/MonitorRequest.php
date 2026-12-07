@@ -5,6 +5,7 @@ namespace App\Domain\Monitoring\Http\Requests;
 use App\Domain\Monitoring\Enums\MonitorType;
 use App\Domain\Monitoring\Rules\PublicHost;
 use App\Domain\Monitoring\Rules\PublicUrl;
+use App\Domain\Monitoring\Services\MonitorPlanLimits;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,8 @@ use Illuminate\Validation\Rule;
 class MonitorRequest extends FormRequest
 {
     /**
-     * A felkínált ellenőrzési gyakoriságok (mp). A csomag szerinti korlát a ROADMAP 4.1 lépésében jön.
+     * Az összes létező ellenőrzési gyakoriság (mp); a felhasználónak a csomagja szerint ebből
+     * csak a MonitorPlanLimits::allowedIntervals() választható.
      *
      * @var list<int>
      */
@@ -43,7 +45,7 @@ class MonitorRequest extends FormRequest
             'host' => [Rule::requiredIf($isTcp), 'nullable', 'string', 'max:253', new PublicHost],
             'port' => [Rule::requiredIf($isTcp), 'nullable', 'integer', 'between:1,65535'],
             'method' => ['nullable', Rule::in(['GET', 'HEAD'])],
-            'check_interval_seconds' => ['required', 'integer', Rule::in(self::INTERVALS)],
+            'check_interval_seconds' => ['required', 'integer', Rule::in(app(MonitorPlanLimits::class)->allowedIntervals($this->user()))],
             'timeout_seconds' => ['nullable', 'integer', 'between:3,30'],
             'expected_status_min' => ['nullable', 'integer', 'between:100,599'],
             'expected_status_max' => ['nullable', 'integer', 'between:100,599', 'gte:expected_status_min'],

@@ -5,13 +5,15 @@ namespace Tests\Feature\Monitoring;
 use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Services\MonitorCheckRunner;
+use App\Enums\SubscriptionPlan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Tests\Concerns\Monitoring\GivesPlans;
 use Tests\TestCase;
 
 class DispatchDueMonitorChecksCommandTest extends TestCase
 {
-    use RefreshDatabase;
+    use GivesPlans, RefreshDatabase;
 
     public function test_it_dispatches_only_due_active_monitors_to_the_checks_queue(): void
     {
@@ -32,7 +34,7 @@ class DispatchDueMonitorChecksCommandTest extends TestCase
     public function test_it_advances_the_next_check_so_a_second_run_dispatches_nothing(): void
     {
         Queue::fake();
-        $monitor = Monitor::factory()->dueForCheck()->create(['check_interval_seconds' => 60]);
+        $monitor = Monitor::factory()->for($this->userOn(SubscriptionPlan::Premium))->dueForCheck()->create(['check_interval_seconds' => 60]);
 
         $this->artisan('monitors:dispatch-due')->assertSuccessful();
         $this->artisan('monitors:dispatch-due')->assertSuccessful();

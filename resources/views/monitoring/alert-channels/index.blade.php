@@ -36,6 +36,9 @@
                                         <td>
                                             <div class="fw-semibold"><i class="bi bi-{{ $channel->type->icon() }}" aria-hidden="true"></i> {{ $channel->name }}</div>
                                             <div class="small text-body-secondary text-break">{{ $channel->type->label() }}@if ($channel->targetLabel() !== '') &middot; {{ $channel->targetLabel() }}@endif</div>
+                                            @unless (in_array($channel->type, $allowedTypes, true))
+                                                <div class="small mt-1"><span class="badge text-bg-secondary"><i class="bi bi-lock-fill" aria-hidden="true"></i> {{ __('monitoring.plan.channel_locked') }}</span> <a href="{{ route('payment.choose') }}">{{ __('monitoring.plan.upgrade') }}</a></div>
+                                            @endunless
                                             @if ($channel->type === \App\Domain\Monitoring\Enums\AlertChannelType::Telegram && ! $channel->is_verified)
                                                 @php($code = $channel->config['link_code'] ?? null)
                                                 @if ($code && (int) ($channel->config['link_code_expires_at'] ?? 0) >= now()->timestamp)

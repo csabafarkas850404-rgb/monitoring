@@ -15,6 +15,7 @@ use App\Domain\Monitoring\Notifications\MonitorAlertNotification;
 use App\Domain\Monitoring\Notifications\MonitorDownNotification;
 use App\Domain\Monitoring\Notifications\MonitorRecoveredNotification;
 use App\Domain\Monitoring\Notifications\SslExpiringSoonNotification;
+use App\Domain\Monitoring\Services\MonitorPlanLimits;
 use App\Domain\Monitoring\Support\MonitorLinks;
 use App\Models\User;
 use App\Services\UserNotificationService;
@@ -77,7 +78,9 @@ class SendMonitorAlerts implements ShouldQueue
     private function notifyAssignedChannels(Monitor $monitor, User $owner, MonitorAlertNotification $notification): void
     {
         $locale = $owner->preferredLocale() ?? config('app.locale');
-        $channels = $monitor->alertChannels()->where('is_verified', true)->get();
+        $limits = app(MonitorPlanLimits::class);
+        $channels = $monitor->alertChannels()->where('is_verified', true)->get()
+            ->filter(fn (AlertChannel $channel): bool => $limits->allowsChannel($owner, $channel));
 
         $addresses = $channels
             ->filter(fn (AlertChannel $channel): bool => $channel->type === AlertChannelType::Email)

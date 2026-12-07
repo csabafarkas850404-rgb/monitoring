@@ -4,9 +4,16 @@
 <div class="container">
     <x-page-header :title="__('monitoring.status_page.title')" :description="__('monitoring.status_page.description')">
         <x-slot:actions>
-            <a href="{{ route('status-pages.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('monitoring.status_page.add_button') }}
-            </a>
+            <span class="small text-body-secondary align-self-center">{{ __('monitoring.plan.status_page_usage', ['count' => $pages->count(), 'limit' => $plan->statusPageLimit() ?? '∞', 'plan' => $plan->label()]) }}</span>
+            @if ($canCreate)
+                <a href="{{ route('status-pages.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('monitoring.status_page.add_button') }}
+                </a>
+            @else
+                <a href="{{ route('payment.choose') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-up-circle" aria-hidden="true"></i> {{ __('monitoring.plan.upgrade') }}
+                </a>
+            @endif
         </x-slot:actions>
     </x-page-header>
 

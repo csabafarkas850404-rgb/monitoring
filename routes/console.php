@@ -289,3 +289,11 @@ Schedule::command('monitors:telegram-poll')
     ->everyMinute()
     ->withoutOverlapping()
     ->onOneServer();
+
+// Óránként a csomag monitor-korlátján túli monitorok szüneteltetése (és csomagváltás után az
+// újraindítás) - lásd EnforceMonitorPlanLimitsCommand.
+Schedule::command('monitors:enforce-plan-limits')
+    ->when($primaryOnly)
+    ->hourly()
+    ->withoutOverlapping()
+    ->onOneServer();

@@ -14,8 +14,8 @@ use Illuminate\Console\Command;
 /**
  * Naponta fut: azoknak a nem szüneteltetett, URL-es monitoroknak küld
  * weboldal-audit jobot, amelyeknek az utolsó audit a tulajdonos csomagja
- * szerinti napnál régebbi (vagy még nem volt). A csomag szerinti gyakoriság
- * most a config('monitoring.audit_interval_days')-ból jön.
+ * szerinti napnál régebbi (vagy még nem volt). A csomag szerinti gyakoriság a
+ * SubscriptionPlan::auditIntervalDays().
  */
 class DispatchDueMonitorAuditsCommand extends Command
 {
@@ -55,6 +55,6 @@ class DispatchDueMonitorAuditsCommand extends Command
         $user = User::find($userId);
         $plan = $user === null ? SubscriptionPlan::Free : SubscriptionPlan::cachedForUser($user);
 
-        return max(1, (int) config('monitoring.audit_interval_days.'.$plan->value, 7));
+        return $plan->auditIntervalDays();
     }
 }

@@ -7,16 +7,18 @@ use App\Domain\Monitoring\Enums\MonitorStatus;
 use App\Domain\Monitoring\Enums\MonitorType;
 use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
 use App\Domain\Monitoring\Models\Monitor;
+use App\Enums\SubscriptionPlan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\Monitoring\GivesPlans;
 use Tests\Support\Monitoring\FakeHostResolver;
 use Tests\TestCase;
 
 class MonitorCrudTest extends TestCase
 {
-    use RefreshDatabase;
+    use GivesPlans, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -87,7 +89,7 @@ class MonitorCrudTest extends TestCase
 
     public function test_it_creates_keyword_and_tcp_monitors_and_drops_fields_of_other_types(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Premium);
 
         $this->actingAs($user)->post(route('monitors.store'), $this->payload(['type' => 'keyword', 'keyword' => 'Welcome', 'host' => 'ignored.example.com', 'port' => 25]))->assertSessionHasNoErrors();
         $this->actingAs($user)->post(route('monitors.store'), [
@@ -150,7 +152,7 @@ class MonitorCrudTest extends TestCase
 
     public function test_the_owner_can_edit_and_update_a_monitor(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Premium);
         $monitor = Monitor::factory()->for($user)->create(['name' => 'Old', 'url' => 'https://example.com/']);
 
         $this->actingAs($user)->get(route('monitors.edit', $monitor))->assertOk()->assertSee('value="Old"', false);

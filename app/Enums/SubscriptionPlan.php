@@ -43,6 +43,95 @@ enum SubscriptionPlan: string implements PurchasablePlan
         };
     }
 
+    /**
+     * Monitoring: hány monitort hozhat létre a felhasználó (a szüneteltetettek is beleszámítanak).
+     */
+    public function monitorLimit(): int
+    {
+        return match ($this) {
+            self::Free => 2,
+            self::Standard => 10,
+            self::Premium => 50,
+            self::Platinum => 150,
+        };
+    }
+
+    /**
+     * Monitoring: a legsűrűbb ellenőrzési gyakoriság másodpercben (a felkínált 60/180/300-ból ennél
+     * ritkább vagy egyenlő választható).
+     */
+    public function minCheckIntervalSeconds(): int
+    {
+        return match ($this) {
+            self::Free => 300,
+            self::Standard => 180,
+            self::Premium, self::Platinum => 60,
+        };
+    }
+
+    /**
+     * Monitoring: hány naponta fusson újra a weboldal-audit.
+     */
+    public function auditIntervalDays(): int
+    {
+        return match ($this) {
+            self::Free => 7,
+            self::Standard, self::Premium, self::Platinum => 1,
+        };
+    }
+
+    /**
+     * Monitoring: a sitemapből a főoldalon felül legfeljebb hány oldalt auditál (0: csak a főoldal).
+     */
+    public function auditSitemapPages(): int
+    {
+        return match ($this) {
+            self::Free, self::Standard => 0,
+            self::Premium => 50,
+            self::Platinum => 200,
+        };
+    }
+
+    /**
+     * Monitoring: hány státuszoldalt hozhat létre (null: korlátlan).
+     */
+    public function statusPageLimit(): ?int
+    {
+        return match ($this) {
+            self::Free, self::Standard => 1,
+            self::Premium => 5,
+            self::Platinum => null,
+        };
+    }
+
+    /**
+     * Monitoring: a nyers mérések megőrzési ideje napokban.
+     */
+    public function resultRetentionDays(): int
+    {
+        return match ($this) {
+            self::Free => 7,
+            self::Standard => 30,
+            self::Premium => 90,
+            self::Platinum => 365,
+        };
+    }
+
+    /**
+     * Monitoring: a használható riasztási csatornák típusai (App\Domain\Monitoring\Enums\AlertChannelType értékei).
+     *
+     * @return list<string>
+     */
+    public function allowedAlertChannelTypes(): array
+    {
+        return match ($this) {
+            self::Free => ['email'],
+            self::Standard => ['email', 'telegram', 'slack', 'discord'],
+            self::Premium => ['email', 'telegram', 'slack', 'discord', 'webhook'],
+            self::Platinum => ['email', 'telegram', 'slack', 'discord', 'webhook', 'sms'],
+        };
+    }
+
     public function legacyStripePriceIds(): array
     {
         return match ($this) {

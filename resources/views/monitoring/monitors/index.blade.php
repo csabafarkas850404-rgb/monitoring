@@ -4,9 +4,16 @@
 <div class="container">
     <x-page-header :title="__('monitoring.dashboard.title')" :description="__('monitoring.dashboard.description')">
         <x-slot:actions>
-            <a href="{{ route('monitors.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('monitoring.dashboard.add_button') }}
-            </a>
+            <span class="small text-body-secondary align-self-center">{{ __('monitoring.plan.usage', ['count' => $monitorCount, 'limit' => $plan->monitorLimit(), 'plan' => $plan->label()]) }}</span>
+            @if ($canCreate)
+                <a href="{{ route('monitors.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('monitoring.dashboard.add_button') }}
+                </a>
+            @else
+                <a href="{{ route('payment.choose') }}" class="btn btn-outline-primary" title="{{ __('monitoring.plan.limit_hint') }}">
+                    <i class="bi bi-arrow-up-circle" aria-hidden="true"></i> {{ __('monitoring.plan.upgrade') }}
+                </a>
+            @endif
         </x-slot:actions>
     </x-page-header>
 
@@ -14,7 +21,9 @@
         <div class="card">
             <div class="card-body">
                 <x-empty-state icon="activity" :title="__('monitoring.dashboard.empty_title')" :text="__('monitoring.dashboard.empty_text')">
-                    <a href="{{ route('monitors.create') }}" class="btn btn-primary">{{ __('monitoring.dashboard.add_button') }}</a>
+                    @if ($canCreate)
+                        <a href="{{ route('monitors.create') }}" class="btn btn-primary">{{ __('monitoring.dashboard.add_button') }}</a>
+                    @endif
                 </x-empty-state>
             </div>
         </div>

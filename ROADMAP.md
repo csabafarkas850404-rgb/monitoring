@@ -270,33 +270,33 @@ Létrehozás: Slack / Discord / webhook csak akkor jön létre, ha az azonnali *
 
 ## 4. Fázis – Csomagok és fizetés
 
-### 4.1 Csomagkorlátok a `SubscriptionPlan` enumban
-A base négy szintje: Free / Standard / Premium / Platinum. Javasolt leképezés (**árak és pontos számok: a tulajdonos dönt, 9. pont**):
+### 4.1 Csomagkorlátok a `SubscriptionPlan` enumban — KÉSZ (2026-12-07)
+A számok a `App\Enums\SubscriptionPlan` metódusaiban vannak (ez az egyetlen forrás; a `config/monitoring.php`-ból kikerültek a csomagtömbök). **Az árak és számok a ROADMAP javaslata, a tulajdonos hagyja jóvá (9. pont, 2. döntés).**
 
 | | Free | Standard | Premium | Platinum |
 |---|---|---|---|---|
-| Javasolt ár | 0 Ft | ~3 990 Ft/hó | ~12 900 Ft/hó | ~29 990 Ft/hó |
-| Monitorok | 2 | 10 | 50 | 150 |
-| Ellenőrzési gyakoriság | 5 perc | 3 perc | 1 perc | 1 perc |
-| Audit | hetente | naponta | naponta + sitemap 50 oldal | naponta + sitemap 200 oldal |
-| Csatornák | e-mail | + Telegram/Slack/Discord | + webhook, SMS kerettel | mind |
-| Státuszoldal | 1, branddel | 1 | 5 | korlátlan, white-label, custom domain |
-| Adatmegőrzés | 7 nap | 30 nap | 90 nap | 365 nap |
+| Javasolt ár (a `config/stripe-products.php` alapértéke) | 0 Ft | 3 990 Ft/hó | 12 900 Ft/hó | 29 990 Ft/hó |
+| `monitorLimit()` | 2 | 10 | 50 | 150 |
+| `minCheckIntervalSeconds()` | 300 | 180 | 60 | 60 |
+| `auditIntervalDays()` | 7 | 1 | 1 | 1 |
+| `auditSitemapPages()` | 0 | 0 | 50 | 200 |
+| `statusPageLimit()` | 1 | 1 | 5 | korlátlan |
+| `resultRetentionDays()` | 7 | 30 | 90 | 365 |
+| `allowedAlertChannelTypes()` | e-mail | + Telegram, Slack, Discord | + webhook | + SMS (még nincs megvalósítva) |
 
-- Új metódusok az enumban (pl. `monitorLimit()`, `minCheckIntervalSeconds()`, `auditFrequency()`, `statusPageLimit()`,
-  `allowedAlertChannels()`, `resultRetentionDays()`), a hívók a `SubscriptionPlan::cachedForUser($user)`-en keresztül olvassák.
-- A korlátokat mentéskor (validáció + policy) **és** a futtatáskor is érvényesíteni kell (downgrade után a felesleges monitorok
-  szüneteljenek, ne törlődjenek; erről kapjon e-mailt a felhasználó).
-- A csomagválasztó és előfizetési oldal a base-ben megvan (`/payment`, `/subscription`). Ott csak a csomagok
-  leírását/funkciólistáját kell a monitoringra szabni (fordítások).
-- **Kész, ha:** tesztek: a limit fölötti monitor létrehozása elutasítva, downgrade után szüneteltetés, gyakoriság-korlát érvényes.
+**Kikényszerítés:** `Services/MonitorPlanLimits`: monitor létrehozása (a szüneteltetettek is beleszámítanak, a törölt nem; a dashboardon "2 / 10 monitor (Standard csomag)" és "Csomagváltás" gomb), státuszoldal-limit, a felkínált és validált gyakoriság (a futtatás is `max(beállított, csomag-minimum)`-ot használ, így a lefokozás azonnal érvényesül), csatornatípusok (új csatorna validációja, a már meglévő, de nem engedélyezett csatorna "Magasabb csomag kell" jelölést kap és nem kap riasztást), megőrzés és audit-gyakoriság.
+**Sitemap-audit** (Premium 50, Platinum 200 oldal): `Audit/SitemapReader` + a `MonitorAuditRunner` a sitemap (robots.txt `Sitemap:` sorai vagy `/sitemap.xml`, sitemap-index egy szinten) azonos hostú oldalainak SEO- és akadálymentességi auditját futtatja soronként, 600 mp-es időkerettel; a problémák az oldal URL-jével kerülnek az eredménybe, a health score-ban ugyanaz a kód csak egyszer von le pontot (a törött linkek egyenként).
+**Lefokozás:** `monitors:enforce-plan-limits` (óránként): az első N monitor (létrehozás szerint) marad, a többi szünetel (`monitors.paused_by_plan`; az adat megmarad), a tulajdonos egy e-mailt kap; csomagváltás után a korláton belülre kerülők automatikusan újraindulnak, a felhasználó saját szüneteltetését a parancs nem írja felül; a csomag miatt szüneteltetett monitor a korláton kívül nem folytatható kézzel.
+**Séma:** a `monitors` create migrációba bekerült a `paused_by_plan`. Meglévő adatbázison: `ALTER TABLE monitors ADD COLUMN paused_by_plan TINYINT(1) NOT NULL DEFAULT 0 AFTER is_paused;`
+**Csomagválasztó:** a `/payment` kártyáin a `components/monitoring/plan-features` listázza a korlátokat (base-fájl: `resources/views/payment/choose.blade.php`, egy sor).
 
-### 4.2 Stripe beállítás (tulajdonosi feladat + ellenőrzés)
-- A tulajdonos a Stripe-ban (teszt módban) létrehozza a 3 terméket/árat, és kitölti a `.env`-ben a `STRIPE_*` kulcsokat.
-- Utána `docker compose up -d base-saas-stripe-cli`, és végig kell próbálni: előfizetés → csomag aktív → limitek nőnek →
-  lemondás → visszaesés Free-re. Billingo számla (base funkció) teszt módban.
-
----
+### 4.2 Stripe beállítás (tulajdonosi feladat + ellenőrzés) — A TULAJDONOS TEENDŐJE VAN HÁTRA
+**Állapot:** a kód kész, a Stripe-kulcsok üresek (`.env`: `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STANDARD/PREMIUM/PLATINUM`), ezért nem tudtam végigpróbálni. Ellenőrzőlista:
+1. Stripe **teszt módú** kulcsok a `.env`-be (`STRIPE_KEY`, `STRIPE_SECRET`).
+2. Az árak jóváhagyása a `config/stripe-products.php`-ban (alapérték: 3 990 / 12 900 / 29 990 Ft), majd `docker exec monitoring-php-container php artisan stripe:sync-plan-prices --dry-run`, és ha rendben: `--force` (létrehozza a hiányzó Product + Price-okat, és kitölti a pénznem-opciókat); a kapott price ID-k a `STRIPE_PRICE_*` env-ekbe.
+3. `docker compose up -d base-saas-stripe-cli` (a webhook-fogadáshoz; a `STRIPE_WEBHOOK_SECRET` a CLI-tól jön).
+4. Végigpróba teszt kártyával (`4242 4242 4242 4242`): Free -> Standard (a limit 2 -> 10, a gyakoriság-választó kibővül) -> Premium -> lemondás -> visszaesés Free-re (`monitors:enforce-plan-limits` szünetelteti a 2 fölötti monitorokat, e-mail megy). Csomagváltás után az újraindulás a következő óránál (vagy kézzel: `php artisan monitors:enforce-plan-limits`).
+5. A Billingo számla (base funkció) teszt módban.
 
 ## 5. Fázis – Növekedési funkciók (az indulás előtt vagy közvetlenül utána)
 
@@ -380,6 +380,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: 4.1 kész (csomagkorlátok az enumban és kikényszerítve, sitemap-audit, lefokozás-kezelés); a 4.2 (Stripe) a tulajdonos teendője, ellenőrzőlista fent.
 - 2026-12-07: a 2–3. fázis tesztjei együtt: teljes PHPUnit-csomag (3295 teszt, 1 ismert bukás: üres AWS bucket env), `make stan` hibátlan, Dusk `MonitoringJourneyTest` 6/6 zöld.
 - 2026-12-07: 3.4 kész (Telegram, Slack, Discord, webhook; SMS nélkül). A 3. fázis lezárult.
 - 2026-12-07: 3.3 kész (publikus és jelszavas státuszoldal + kezelőfelület).

@@ -101,10 +101,21 @@ class HealthScoreCalculator
         $penalties = (array) config('monitoring.health_penalties');
         $penalty = 0;
 
+        // Ugyanaz a probléma több oldalon (sitemap-audit) csak egyszer von le pontot; a törött linkek egyenként számítanak.
+        $counted = [];
         foreach ($audit->issues as $issue) {
-            if (in_array($issue->category, $categories, true)) {
-                $penalty += (int) ($penalties[$issue->severity->value] ?? 0);
+            if (! in_array($issue->category, $categories, true)) {
+                continue;
             }
+
+            $key = $issue->category === AuditIssueCategory::Links ? 'link:'.$issue->id : $issue->category->value.':'.$issue->code;
+
+            if (isset($counted[$key])) {
+                continue;
+            }
+
+            $counted[$key] = true;
+            $penalty += (int) ($penalties[$issue->severity->value] ?? 0);
         }
 
         return max(0, 100 - $penalty);

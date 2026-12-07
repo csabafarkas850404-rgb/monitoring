@@ -8,16 +8,18 @@ use App\Domain\Monitoring\Enums\AuditIssueCategory;
 use App\Domain\Monitoring\Enums\AuditIssueSeverity;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Models\MonitorAudit;
+use App\Enums\SubscriptionPlan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Tests\Concerns\Monitoring\GivesPlans;
 use Tests\Support\Monitoring\FakeHostResolver;
 use Tests\TestCase;
 
 class MonitorAuditRunnerTest extends TestCase
 {
-    use RefreshDatabase;
+    use GivesPlans, RefreshDatabase;
 
     private const string GOOD_PAGE = '<!doctype html><html lang="en"><head><title>A perfectly good page title</title>'
         .'<meta name="description" content="A helpful description of the page that is long enough to be useful to readers.">'
@@ -236,5 +238,88 @@ class MonitorAuditRunnerTest extends TestCase
 
         $this->assertSame(['technical' => ['homepage_unreachable']], $this->issuesOf($audit));
         $this->assertSame([], $this->requested);
+    }
+
+    private function premiumMonitor(): Monitor
+    {
+        return Monitor::factory()->for($this->userOn(SubscriptionPlan::Premium))->up()->create(['url' => 'https://example.com/']);
+    }
+
+    /**
+     * @param  list<string>  $paths
+     */
+    private function sitemapWith(array $paths): void
+    {
+        $urls = implode('', array_map(fn (string $path): string => '<url><loc>'.$path.'</loc></url>', $paths));
+        $this->routes['GET https://example.com/sitemap.xml'] = [200, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>', ['Content-Type' => 'application/xml']];
+    }
+
+    private function htmlPage(string $title = 'A perfectly good page title'): array
+    {
+        return [200, '<!doctype html><html lang="en"><head><title>'.$title.'</title><meta name="description" content="A helpful description of the page that is long enough to be useful to readers."><link rel="canonical" href="https://example.com/x"></head><body><h1>Hi</h1></body></html>', ['Content-Type' => 'text/html']];
+    }
+
+    public function test_a_premium_audit_also_checks_the_sitemap_pages_and_reports_their_issues_with_the_url(): void
+    {
+        $this->sitemapWith(['https://example.com/', 'https://example.com/page-a', 'https://example.com/page-b', 'https://other.com/x', 'https://example.com/page-c']);
+        $this->routes['GET https://example.com/page-a'] = $this->htmlPage('');
+        $this->routes['GET https://example.com/page-b'] = $this->htmlPage();
+
+        $audit = app(MonitorAuditRunner::class)->run($this->premiumMonitor())->load('issues');
+
+        $this->assertSame(2, $audit->summary['pages_checked']);
+        $missing = $audit->issues->firstWhere('code', 'missing_title');
+        $this->assertSame('https://example.com/page-a', $missing->url);
+        $this->assertNull($audit->issues->where('url', 'https://example.com/page-b')->first());
+        $this->assertNotContains('GET https://other.com/x', $this->requested);
+    }
+
+    public function test_a_free_audit_does_not_visit_sitemap_pages(): void
+    {
+        $this->sitemapWith(['https://example.com/page-a']);
+        $this->routes['GET https://example.com/page-a'] = $this->htmlPage('');
+
+        $audit = app(MonitorAuditRunner::class)->run($this->monitor());
+
+        $this->assertNotContains('GET https://example.com/page-a', $this->requested);
+        $this->assertArrayNotHasKey('pages_checked', $audit->summary);
+    }
+
+    public function test_the_number_of_sitemap_pages_is_capped_by_the_plan(): void
+    {
+        $paths = array_map(fn (int $i): string => 'https://example.com/p'.$i, range(1, 70));
+        $this->sitemapWith($paths);
+        foreach ($paths as $path) {
+            $this->routes['GET '.$path] = $this->htmlPage();
+        }
+
+        $audit = app(MonitorAuditRunner::class)->run($this->premiumMonitor());
+
+        $this->assertSame(50, $audit->summary['pages_checked']);
+        $this->assertCount(50, array_filter($this->requested, fn (string $key): bool => str_starts_with($key, 'GET https://example.com/p')));
+    }
+
+    public function test_a_sitemap_index_is_followed_to_its_child_sitemaps(): void
+    {
+        $this->routes['GET https://example.com/sitemap.xml'] = [200, '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://example.com/s1.xml</loc></sitemap></sitemapindex>', []];
+        $this->routes['GET https://example.com/s1.xml'] = [200, '<urlset><url><loc>https://example.com/child-page</loc></url></urlset>', []];
+        $this->routes['GET https://example.com/robots.txt'] = [404, '', []];
+        $this->routes['GET https://example.com/child-page'] = $this->htmlPage();
+
+        $audit = app(MonitorAuditRunner::class)->run($this->premiumMonitor());
+
+        $this->assertSame(1, $audit->summary['pages_checked']);
+    }
+
+    public function test_the_page_audit_stops_when_the_time_budget_is_used_up(): void
+    {
+        config()->set('monitoring.audit_page_budget_seconds', -1);
+        $this->sitemapWith(['https://example.com/page-a']);
+        $this->routes['GET https://example.com/page-a'] = $this->htmlPage('');
+
+        $audit = app(MonitorAuditRunner::class)->run($this->premiumMonitor());
+
+        $this->assertSame(0, $audit->summary['pages_checked']);
+        $this->assertNotContains('GET https://example.com/page-a', $this->requested);
     }
 }

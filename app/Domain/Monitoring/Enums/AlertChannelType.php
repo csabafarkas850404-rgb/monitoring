@@ -2,6 +2,9 @@
 
 namespace App\Domain\Monitoring\Enums;
 
+use App\Domain\Monitoring\Services\MonitorPlanLimits;
+use App\Models\User;
+
 /**
  * Riasztási csatorna típusa. A csatorna-specifikus beállítások (webhook
  * URL, bot token, e-mail cím) az AlertChannel::$config titkosított
@@ -31,6 +34,18 @@ enum AlertChannelType: string
             self::Webhook => 'link-45deg',
             self::Sms => 'chat-dots',
         };
+    }
+
+    /**
+     * A felhasználó csomagja szerint új csatornaként felvehető típusok.
+     *
+     * @return list<self>
+     */
+    public static function selectableFor(User $user): array
+    {
+        $allowed = app(MonitorPlanLimits::class)->allowedChannelTypes($user);
+
+        return array_values(array_filter(self::selectable(), fn (self $type): bool => in_array($type, $allowed, true)));
     }
 
     /**

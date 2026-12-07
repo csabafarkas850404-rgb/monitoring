@@ -145,7 +145,9 @@ class MonitorShowTest extends TestCase
         $user = User::factory()->create();
         $monitor = Monitor::factory()->for($user)->up()->create(['url' => 'https://shop.example.com/']);
         $audit = MonitorAudit::factory()->for($monitor)->create(['summary' => ['applicable' => true]]);
-        MonitorAuditIssue::factory()->for($audit, 'audit')->count(2)->create(['category' => AuditIssueCategory::Seo, 'severity' => AuditIssueSeverity::Critical]);
+        foreach (['missing_title', 'missing_h1'] as $code) {
+            MonitorAuditIssue::factory()->for($audit, 'audit')->create(['category' => AuditIssueCategory::Seo, 'severity' => AuditIssueSeverity::Critical, 'code' => $code]);
+        }
 
         $this->actingAs($user)->withHeader('Accept-Language', 'en')->get(route('monitors.show', $monitor))
             ->assertOk()

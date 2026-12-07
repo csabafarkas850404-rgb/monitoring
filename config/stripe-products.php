@@ -42,9 +42,9 @@ return [
             'tiers' => [
                 // Példa fix (nem árfolyamból számolt) EUR/USD árra:
                 // 'standard' => ['amount_huf' => 9990, 'amounts' => ['EUR' => 27.99, 'USD' => 29.99]],
-                'standard' => ['amount_huf' => 9990, 'amounts' => []],
-                'premium' => ['amount_huf' => 19990, 'amounts' => []],
-                'platinum' => ['amount_huf' => 49990, 'amounts' => []],
+                'standard' => ['amount_huf' => 3990, 'amounts' => []],
+                'premium' => ['amount_huf' => 12900, 'amounts' => []],
+                'platinum' => ['amount_huf' => 29990, 'amounts' => []],
             ],
         ],
     ],

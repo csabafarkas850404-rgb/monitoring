@@ -79,7 +79,8 @@
                                         @elseif($plan === \App\Enums\SubscriptionPlan::Free)
                                             <p class="fs-4 fw-bold mb-1">{{ __('payment.free_label') }}</p>
                                         @endif
-                                        <p class="flex-grow-1 text-muted">{{ __('payment.plans.description_'.$plan->value) }}</p>
+                                        {{-- Monitoring termék: a csomag funkció-listája a korlátokból (lásd components/monitoring/plan-features). --}}
+                                        <x-monitoring.plan-features :plan="$plan" class="flex-grow-1 mb-3" />
                                         @if ($isCurrent)
                                             <span class="badge bg-primary mb-2">{{ __('payment.current_plan_badge') }}</span>
                                         @endif

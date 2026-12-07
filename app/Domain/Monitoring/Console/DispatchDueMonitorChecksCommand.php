@@ -4,6 +4,8 @@ namespace App\Domain\Monitoring\Console;
 
 use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
 use App\Domain\Monitoring\Models\Monitor;
+use App\Domain\Monitoring\Services\MonitorPlanLimits;
+use App\Enums\SubscriptionPlan;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -20,20 +22,24 @@ class DispatchDueMonitorChecksCommand extends Command
 
     protected $description = 'Az esedékes monitorokhoz ellenőrző jobot küld a checks queue-ra.';
 
-    public function handle(): int
+    public function handle(MonitorPlanLimits $limits): int
     {
         $dispatched = 0;
+        $plans = [];
 
         Monitor::query()
+            ->with('user.subscriptions')
             ->where('is_paused', false)
             ->where(fn (Builder $query) => $this->due($query))
-            ->chunkById(500, function ($monitors) use (&$dispatched): void {
+            ->chunkById(500, function ($monitors) use (&$dispatched, &$plans, $limits): void {
                 foreach ($monitors as $monitor) {
+                    $plans[$monitor->user_id] ??= SubscriptionPlan::cachedForUser($monitor->user);
+                    $interval = $limits->effectiveInterval($monitor->check_interval_seconds, $plans[$monitor->user_id]);
                     $claimed = Monitor::query()
                         ->whereKey($monitor->id)
                         ->where('is_paused', false)
                         ->where(fn (Builder $query) => $this->due($query))
-                        ->update(['next_check_at' => now()->addSeconds($monitor->check_interval_seconds + $this->jitterSeconds($monitor->check_interval_seconds))]);
+                        ->update(['next_check_at' => now()->addSeconds($interval + $this->jitterSeconds($interval))]);
 
                     if ($claimed === 1) {
                         RunMonitorCheckJob::dispatch($monitor->id);

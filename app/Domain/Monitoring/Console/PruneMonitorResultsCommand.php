@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 
 /**
  * Naponta fut: a nyers méréseket a tulajdonos csomagja szerinti napnál
- * (config('monitoring.result_retention_days')) régebbről törli, a napi
+ * (csomagonként a SubscriptionPlan::resultRetentionDays())) régebbről törli, a napi
  * aggregátumokat pedig a config('monitoring.daily_stats_retention_days')
  * után. A törlés kötegekben megy, hogy ne zárolja hosszan a táblát. A
  * monitors:aggregate-daily után kell futnia.
@@ -30,6 +30,7 @@ class PruneMonitorResultsCommand extends Command
         $results = 0;
 
         User::query()
+            ->with('subscriptions')
             ->whereIn('id', Monitor::withTrashed()->select('user_id')->distinct())
             ->chunkById(200, function ($users) use (&$results): void {
                 foreach ($users as $user) {
@@ -48,7 +49,7 @@ class PruneMonitorResultsCommand extends Command
 
     private function pruneResultsOf(User $user): int
     {
-        $days = (int) config('monitoring.result_retention_days.'.SubscriptionPlan::cachedForUser($user)->value, 7);
+        $days = SubscriptionPlan::cachedForUser($user)->resultRetentionDays();
         $cutoff = CarbonImmutable::now()->subDays($days);
         $deletedTotal = 0;
 

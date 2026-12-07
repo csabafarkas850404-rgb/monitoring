@@ -7,17 +7,18 @@ use App\Domain\Monitoring\Enums\AlertChannelType;
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Services\MonitorCheckRunner;
-use App\Models\User;
+use App\Enums\SubscriptionPlan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\Monitoring\GivesPlans;
 use Tests\Support\Monitoring\FakeHostResolver;
 use Tests\TestCase;
 
 class AlertChannelTypesTest extends TestCase
 {
-    use RefreshDatabase;
+    use GivesPlans, RefreshDatabase;
 
     private const string SLACK = 'https://hooks.slack.com/services/T0/B0/secretpart1234';
 
@@ -39,7 +40,7 @@ class AlertChannelTypesTest extends TestCase
 
     public function test_telegram_is_offered_only_when_a_bot_is_configured(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
 
         $this->actingAs($user)->get(route('alert-channels.index'))->assertOk()->assertDontSee('value="telegram"', false)->assertSee('value="slack"', false)->assertSee('value="webhook"', false);
 
@@ -50,7 +51,7 @@ class AlertChannelTypesTest extends TestCase
     public function test_a_slack_channel_is_created_verified_after_a_successful_test_message(): void
     {
         Http::fake(['hooks.slack.com/*' => Http::response('ok')]);
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
 
         $this->actingAs($user)->post(route('alert-channels.store'), ['type' => 'slack', 'name' => 'Ops Slack', 'webhook_url' => self::SLACK])
             ->assertRedirect(route('alert-channels.index'))
@@ -68,7 +69,7 @@ class AlertChannelTypesTest extends TestCase
     {
         Http::fake(['discord.com/*' => Http::response('nope', 404)]);
 
-        $this->actingAs(User::factory()->create())->post(route('alert-channels.store'), ['type' => 'discord', 'name' => 'Dead hook', 'webhook_url' => self::DISCORD])
+        $this->actingAs($this->userOn(SubscriptionPlan::Platinum))->post(route('alert-channels.store'), ['type' => 'discord', 'name' => 'Dead hook', 'webhook_url' => self::DISCORD])
             ->assertSessionHasErrors('webhook_url');
 
         $this->assertDatabaseCount('alert_channels', 0);
@@ -96,7 +97,7 @@ class AlertChannelTypesTest extends TestCase
     #[DataProvider('invalidUrls')]
     public function test_it_rejects_unsafe_or_malformed_urls_without_sending_anything(string $type, string $url): void
     {
-        $this->actingAs(User::factory()->create())->post(route('alert-channels.store'), ['type' => $type, 'name' => 'X', 'webhook_url' => $url])
+        $this->actingAs($this->userOn(SubscriptionPlan::Platinum))->post(route('alert-channels.store'), ['type' => $type, 'name' => 'X', 'webhook_url' => $url])
             ->assertSessionHasErrors('webhook_url');
 
         $this->assertDatabaseCount('alert_channels', 0);
@@ -106,7 +107,7 @@ class AlertChannelTypesTest extends TestCase
     public function test_a_webhook_gets_a_one_time_secret_and_the_url_stays_masked(): void
     {
         Http::fake(['hooks.example.com/*' => Http::response('', 200)]);
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
 
         $response = $this->actingAs($user)->post(route('alert-channels.store'), ['type' => 'webhook', 'name' => 'My hook', 'webhook_url' => 'https://hooks.example.com/incoming/abc123456789']);
 
@@ -124,7 +125,7 @@ class AlertChannelTypesTest extends TestCase
 
     public function test_the_secret_part_of_slack_and_discord_urls_is_never_shown(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
         AlertChannel::factory()->for($user)->create(['type' => AlertChannelType::Slack, 'config' => ['webhook_url' => self::SLACK]]);
         AlertChannel::factory()->for($user)->create(['name' => 'Discord one', 'type' => AlertChannelType::Discord, 'config' => ['webhook_url' => self::DISCORD]]);
 
@@ -136,7 +137,7 @@ class AlertChannelTypesTest extends TestCase
     public function test_the_same_webhook_url_cannot_be_added_twice(): void
     {
         Http::fake(['hooks.slack.com/*' => Http::response('ok')]);
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
         $payload = ['type' => 'slack', 'name' => 'A', 'webhook_url' => self::SLACK];
 
         $this->actingAs($user)->post(route('alert-channels.store'), $payload)->assertSessionHasNoErrors();
@@ -146,7 +147,7 @@ class AlertChannelTypesTest extends TestCase
 
     public function test_telegram_needs_a_configured_bot_and_creates_a_pending_channel_with_a_link_code(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
 
         $this->actingAs($user)->post(route('alert-channels.store'), ['type' => 'telegram', 'name' => 'TG'])->assertSessionHasErrors('type');
 
@@ -164,7 +165,7 @@ class AlertChannelTypesTest extends TestCase
 
     public function test_a_pending_telegram_channel_can_get_a_new_code(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
         $channel = AlertChannel::factory()->for($user)->unverified()->create(['type' => AlertChannelType::Telegram, 'config' => ['link_code' => 'AAAAAAAA', 'link_code_expires_at' => now()->subHour()->timestamp]]);
 
         $this->actingAs($user)->post(route('alert-channels.resend', $channel))->assertSessionHas('success');
@@ -176,7 +177,7 @@ class AlertChannelTypesTest extends TestCase
 
     public function test_the_test_button_sends_through_the_channel_and_reports_failures(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
         $channel = AlertChannel::factory()->for($user)->create(['type' => AlertChannelType::Slack, 'config' => ['webhook_url' => self::SLACK]]);
 
         $status = 200;
@@ -192,7 +193,7 @@ class AlertChannelTypesTest extends TestCase
 
     public function test_a_monitor_going_down_posts_to_its_assigned_slack_channel(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userOn(SubscriptionPlan::Platinum);
         $channel = AlertChannel::factory()->for($user)->create(['type' => AlertChannelType::Slack, 'config' => ['webhook_url' => self::SLACK]]);
         $monitor = Monitor::factory()->for($user)->up()->create(['url' => 'http://hooks.example.com/']);
         $monitor->alertChannels()->attach($channel);

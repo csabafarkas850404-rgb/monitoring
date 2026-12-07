@@ -15,6 +15,7 @@ use App\Domain\Monitoring\Notifications\MonitorDownNotification;
 use App\Domain\Monitoring\Notifications\MonitorRecoveredNotification;
 use App\Domain\Monitoring\Notifications\SslExpiringSoonNotification;
 use App\Domain\Monitoring\Services\MonitorCheckRunner;
+use App\Enums\SubscriptionPlan;
 use App\Models\DynamoUserNotification;
 use App\Models\User;
 use App\Services\UserNotificationService;
@@ -25,12 +26,13 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Mockery\MockInterface;
+use Tests\Concerns\Monitoring\GivesPlans;
 use Tests\Support\Monitoring\FakeHostResolver;
 use Tests\TestCase;
 
 class MonitorAlertsTest extends TestCase
 {
-    use RefreshDatabase;
+    use GivesPlans, RefreshDatabase;
 
     private int $responseStatus = 200;
 
@@ -136,7 +138,7 @@ class MonitorAlertsTest extends TestCase
 
     public function test_assigned_verified_email_channels_also_receive_the_alert(): void
     {
-        $user = User::factory()->create(['email' => 'owner@example.com']);
+        $user = $this->userOn(SubscriptionPlan::Premium, ['email' => 'owner@example.com']);
         $monitor = Monitor::factory()->for($user)->create(['url' => 'http://example.com/']);
         $monitor->alertChannels()->attach([
             AlertChannel::factory()->for($user)->create(['config' => ['address' => 'ops@example.com']])->id,
