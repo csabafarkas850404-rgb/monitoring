@@ -49,7 +49,12 @@ technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
 
 ## 1. Fázis – Alapok: környezet, adatmodell, biztonságos ellenőrző motor
 
-### 1.0 Helyi környezet befejezése
+### 1.0 Helyi környezet befejezése — RÉSZBEN KÉSZ (2026-12-07)
+**Állapot:** a DynamoDB-táblák létrehozva (`dynamodb:create-tables`, és a tesztekhez `dynamodb:create-test-tables --env=testing`),
+a scheduler kézzel fut (`schedule:work`, konténer-újraindítás után újra kell indítani). **Nyitva:** a `db:seed` még nem futott le,
+mert a `TestUserSeeder` fix e-mail/jelszóval felhasználót hoz létre, és a `DatabaseSeeder` egy `test@example.com` usert is, ezt a tulajdonos hagyja jóvá.
+A base-saasba javasolt: scheduler service a docker-compose-ba.
+
 - `docker exec monitoring-php-container php artisan dynamodb:create-tables` (a DynamoDB Local táblák még nincsenek létrehozva)
 - `docker exec monitoring-php-container php artisan db:seed` (előtte nézd meg, mit seedel, és kérdezd meg a tulajdonost)
 - Lokálisan nincs scheduler-konténer (élesben ECS scheduler task fut). Az 1 perces ellenőrzésekhez kell egy
@@ -57,7 +62,13 @@ technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
   kézzel: `docker exec -d monitoring-php-container php artisan schedule:work`.
 - **Kész, ha:** a `/home` belépés után betölt, a DynamoDB-táblák léteznek, a scheduler lokálisan fut.
 
-### 1.1 Adatmodell (migrációk, modellek, factoryk)
+### 1.1 Adatmodell (migrációk, modellek, factoryk) — KÉSZ (2026-12-07)
+**Megvalósítás:** 10 create migráció (`database/migrations/2026_12_07_1922*`), enumok az `app/Domain/Monitoring/Enums/`-ban, modellek az
+`app/Domain/Monitoring/Models/`-ban (`#[UseFactory]` és `#[UsePolicy]` attribútummal, így a base-fájlokhoz nem kellett nyúlni),
+policyk az `app/Domain/Monitoring/Policies/`-ban, factoryk a `database/factories/Monitoring/`-ban, tesztek a `tests/Feature/Monitoring/`-ban.
+Eltérések a leírástól: a `monitors.expected_status` helyett `expected_status_min`/`expected_status_max` van (alapból 200/399);
+az `audit_id` neve `monitor_audit_id`; az `alert_channels` kapott egy `name` mezőt; a `User` modellen nincs `monitors()` kapcsolat (a base-modellt nem módosítottuk).
+
 Táblák (mind `user_id`-hoz kötve; csapat-/szervezetmodell nincs, az 5. fázisban jöhet):
 - `monitors`: `id`, `user_id`, `name`, `type` (enum `MonitorType`: `http`, `keyword`, `tcp_port`), `url`
   (vagy host+port), `method`, `expected_status` (alapértelmezés: 200–399), `keyword` (nullable), `check_interval_seconds`
@@ -321,3 +332,4 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 ## Állapotnapló
 
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
+- 2026-12-07: 1.1 kész (adatmodell, policyk, factoryk, 16 teszt zöld, `make stan` hibátlan), 1.0 részben kész (lásd ott). Ág: `feature/1-alapok-adatmodell`.
