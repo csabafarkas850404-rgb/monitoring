@@ -72,7 +72,7 @@ services:
         container_name: '${APP_SLUG:-base-saas}-queue-worker-container'
         build:
             dockerfile: ./docker/php/Dockerfile
-        command: php artisan queue:work --queue=mail,default,audit-logs,external --sleep=3 --tries=3 --timeout=120
+        command: php artisan queue:work --queue=mail,default,audit-logs,external,checks --sleep=3 --tries=3 --timeout=120
         volumes:
             - '.:/var/www/html'
             - './docker/php/opcache.ini:/usr/local/etc/php/conf.d/opcache.ini:ro'

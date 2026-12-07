@@ -35,4 +35,23 @@ return [
      | Ennél nagyobb választ nem olvasunk be (bájt), a kapcsolatot megszakítjuk.
      */
     'max_response_bytes' => 2 * 1024 * 1024,
+
+    /*
+     | Hány egymást követő hibás ellenőrzés után számít a monitor leállottnak
+     | (flapping elleni védelem). Az első hiba után "degraded" az állapot.
+     */
+    'failures_before_down' => 2,
+
+    /*
+     | A másodlagos ellenőrzések gyakorisága: az SSL óránként, a domain-lejárat
+     | naponta egyszer fut, nem minden ellenőrzési ciklusban.
+     */
+    'ssl_check_interval_minutes' => 60,
+    'domain_check_interval_hours' => 24,
+
+    /*
+     | Hány nappal a lejárat előtt szóljunk az SSL-tanúsítvány és a domain
+     | lejáratáról (mindegyik küszöbnél legfeljebb egyszer).
+     */
+    'expiry_notify_days_before' => [30, 14, 7, 1],
 ];

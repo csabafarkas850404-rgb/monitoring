@@ -34,6 +34,11 @@ return new class extends Migration
             $table->unsignedTinyInteger('health_score')->nullable();
             $table->timestamp('ssl_expires_at')->nullable();
             $table->timestamp('domain_expires_at')->nullable();
+            // Mely "lejárat előtt N nappal" értesítések mentek már ki (lásd
+            // config('monitoring.expiry_notify_days_before')); a lejárati dátum
+            // változásakor (megújítás) újraindulnak.
+            $table->json('ssl_notified_days')->nullable();
+            $table->json('domain_notified_days')->nullable();
             $table->timestamps();
             $table->softDeletes();
 

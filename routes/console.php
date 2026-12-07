@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Monitoring\Console\DispatchDueMonitorChecksCommand;
 use App\Models\AbuseBlocklistEntry;
 use App\Models\LoggedEvent;
 use App\Models\RefreshToken;
@@ -239,5 +240,19 @@ Schedule::command('invoices:monthly-summary')
 Schedule::command('expirations:check')
     ->when($primaryOnly)
     ->dailyAt('07:00')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// --- Monitoring termék (App\Domain\Monitoring) ---
+// A termék parancsai az app/Domain/Monitoring alatt élnek (nem az
+// app/Console/Commands-ban), ezért itt kell őket regisztrálni.
+Artisan::registerCommand(app(DispatchDueMonitorChecksCommand::class));
+
+// Percenként az esedékes monitorok ellenőrzése a "checks" queue-ra (lásd
+// DispatchDueMonitorChecksCommand). A MySQL-t írja, ezért csak a primary
+// régióban; az onOneServer() a több scheduler-példány dupla futását zárja ki.
+Schedule::command('monitors:dispatch-due')
+    ->when($primaryOnly)
+    ->everyMinute()
     ->withoutOverlapping()
     ->onOneServer();

@@ -10,10 +10,14 @@ use App\Domain\Monitoring\Support\TlsHandshakeResult;
  */
 class FakeTlsCertificateFetcher implements TlsCertificateFetcher
 {
+    public int $calls = 0;
+
     public function __construct(private readonly TlsHandshakeResult $result) {}
 
     public function fetch(string $address, int $port, string $host, int $timeoutSeconds): TlsHandshakeResult
     {
+        $this->calls++;
+
         return $this->result;
     }
 

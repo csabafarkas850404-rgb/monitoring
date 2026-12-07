@@ -22,7 +22,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Egy figyelt weboldal, API-végpont vagy TCP port.
  *
  * A rendszer által írt mezők (status, last_checked_at, next_check_at,
- * consecutive_failures, health_score, ssl_expires_at, domain_expires_at) és
+ * consecutive_failures, health_score, ssl_expires_at, domain_expires_at,
+ * ssl_notified_days, domain_notified_days) és
  * a user_id szándékosan nem tömegesen kitölthetők: ezeket a felhasználói
  * űrlap nem állíthatja, csak az ellenőrző motor és a kapcsolat
  * (user->monitors()->create()) írja.
@@ -49,6 +50,8 @@ class Monitor extends Model
             'next_check_at' => 'immutable_datetime',
             'ssl_expires_at' => 'immutable_datetime',
             'domain_expires_at' => 'immutable_datetime',
+            'ssl_notified_days' => 'array',
+            'domain_notified_days' => 'array',
         ];
     }
 
