@@ -1,5 +1,21 @@
 @extends('layouts.app')
 
+@php
+    // SEO: a nyitóoldal a fő belépő, saját cím, leírás, canonical, Open Graph és strukturált adat (lásd monitoring.landing.*).
+    $title = __('monitoring.landing.meta_title');
+    $landingDescription = __('pages.welcome.lead');
+    $faqItems = collect(range(1, 5))->map(fn ($n) => ['question' => __('monitoring.landing.faq.q'.$n), 'answer' => __('monitoring.landing.faq.a'.$n)])->all();
+@endphp
+
+@push('styles')
+    <meta name="description" content="{{ $landingDescription }}">
+    <link rel="canonical" href="{{ url('/') }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ $landingDescription }}">
+    <meta property="og:url" content="{{ url('/') }}">
+    <script type="application/ld+json">{!! \App\Domain\Monitoring\Support\StructuredData::landing(config('app.name'), $landingDescription, url('/'), $faqItems) !!}</script>
+@endpush
+
 @section('content')
 <div class="container welcome">
     {{-- Hős-szekció: a címet és a bevezetőt (lang/*/pages.php, 'welcome.title'/'welcome.lead')
@@ -17,6 +33,7 @@
                     @if (Route::has('login'))
                         <a href="{{ route('login') }}" class="btn btn-outline-primary btn-lg px-4">{{ __('auth.Login') }}</a>
                     @endif
+                    <a href="{{ route('tools.show', 'website-audit') }}" class="btn btn-link btn-lg">{{ __('monitoring.tools.items.website-audit.name') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 @else
                     <a href="{{ route('home') }}" class="btn btn-primary btn-lg px-4">{{ __('pages.welcome.cta_home') }}</a>
                 @endguest
@@ -56,6 +73,8 @@
             </div>
         @endforeach
     </section>
+
+    @include('monitoring.landing._sections')
 
     @guest
         @if (Route::has('register'))

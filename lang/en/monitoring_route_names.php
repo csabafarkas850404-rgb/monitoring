@@ -31,4 +31,6 @@ return [
     'status-page.unlock' => 'while unlocking a status page',
     'tools.show' => 'on a free audit tool page',
     'tools.run' => 'while running a free audit tool',
+    'seo.sitemap' => 'while fetching the sitemap',
+    'seo.robots' => 'while fetching robots.txt',
 ];

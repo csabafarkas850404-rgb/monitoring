@@ -31,4 +31,6 @@ return [
     'status-page.unlock' => 'lors du déverrouillage d\'une page de statut',
     'tools.show' => 'sur la page d\'un outil d\'audit gratuit',
     'tools.run' => 'lors de l\'exécution d\'un outil d\'audit gratuit',
+    'seo.sitemap' => 'lors de la récupération du sitemap',
+    'seo.robots' => 'lors de la récupération du robots.txt',
 ];

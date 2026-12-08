@@ -4,6 +4,7 @@ use App\Domain\Monitoring\Http\Controllers\AlertChannelController;
 use App\Domain\Monitoring\Http\Controllers\MonitorController;
 use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
 use App\Domain\Monitoring\Http\Controllers\PublicToolController;
+use App\Domain\Monitoring\Http\Controllers\SeoController;
 use App\Domain\Monitoring\Http\Controllers\StatusPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -68,3 +69,7 @@ Route::prefix('tools')->name('tools.')->group(function () {
     Route::get('/{tool}', [PublicToolController::class, 'show'])->where('tool', '[a-z-]+')->middleware('throttle.light:60,1,free-tool-page')->name('show');
     Route::post('/{tool}', [PublicToolController::class, 'run'])->where('tool', '[a-z-]+')->middleware('throttle.light:6,60,free-tool-run')->name('run');
 });
+
+// A keresőknek: sitemap.xml és robots.txt (SZÁNDÉKOSAN nyilvános, lásd RouteAuthenticationTest).
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->middleware('throttle.light:60,1,seo-files')->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->middleware('throttle.light:60,1,seo-files')->name('seo.robots');

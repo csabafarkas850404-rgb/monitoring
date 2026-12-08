@@ -31,4 +31,6 @@ return [
     'status-page.unlock' => 'beim Entsperren einer Statusseite',
     'tools.show' => 'auf einer Seite der kostenlosen Audit-Tools',
     'tools.run' => 'beim Ausführen eines kostenlosen Audit-Tools',
+    'seo.sitemap' => 'beim Abrufen der Sitemap',
+    'seo.robots' => 'beim Abrufen der robots.txt',
 ];
