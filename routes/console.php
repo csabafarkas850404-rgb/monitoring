@@ -297,3 +297,11 @@ Schedule::command('monitors:enforce-plan-limits')
     ->hourly()
     ->withoutOverlapping()
     ->onOneServer();
+
+// Minden hónap elsején az előző havi riport összefoglalója az ügynökségi csomagok tulajdonosainak - lásd
+// SendMonthlyReportsCommand.
+Schedule::command('monitors:send-monthly-reports')
+    ->when($primaryOnly)
+    ->monthlyOn(1, '06:00')
+    ->withoutOverlapping()
+    ->onOneServer();

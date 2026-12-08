@@ -73,9 +73,15 @@ class MonitorDashboardQuery
     /**
      * @return LengthAwarePaginator<int, Monitor>
      */
-    public function paginate(User $user, string $filter, string $sort, ?string $search): LengthAwarePaginator
+    public function paginate(User $user, string $filter, string $sort, ?string $search, string $group = ''): LengthAwarePaginator
     {
-        $query = Monitor::query()->where('user_id', $user->id);
+        $query = Monitor::query()->with('group')->where('user_id', $user->id);
+
+        if ($group === 'none') {
+            $query->whereNull('monitor_group_id');
+        } elseif (ctype_digit($group)) {
+            $query->where('monitor_group_id', (int) $group);
+        }
 
         match ($filter) {
             'problems' => $query->where('is_paused', false)->whereIn('status', [MonitorStatus::Down->value, MonitorStatus::Degraded->value]),

@@ -31,6 +31,9 @@ return [
     'status-page.unlock' => 'al desbloquear una página de estado',
     'tools.show' => 'en la página de una herramienta de auditoría gratuita',
     'tools.run' => 'al ejecutar una herramienta de auditoría gratuita',
+    'groups.index' => 'en la lista de grupos de clientes',
+    'groups.destroy' => 'al eliminar un grupo de clientes',
+    'reports.show' => 'en la página del informe mensual',
     'seo.sitemap' => 'al obtener el sitemap',
     'seo.robots' => 'al obtener el robots.txt',
 ];

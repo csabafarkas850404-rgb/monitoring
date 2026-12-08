@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read StatusPageMonitor $pivot a státuszoldalról (StatusPage::monitors()) betöltve
  *
  * A rendszer által írt mezők (status, last_checked_at, next_check_at,
- * consecutive_failures, health_score, paused_by_plan, ssl_expires_at, domain_expires_at,
+ * consecutive_failures, health_score, paused_by_plan, monitor_group_id, ssl_expires_at, domain_expires_at,
  * ssl_notified_days, domain_notified_days) és
  * a user_id szándékosan nem tömegesen kitölthetők: ezeket a felhasználói
  * űrlap nem állíthatja, csak az ellenőrző motor és a kapcsolat
@@ -64,6 +64,14 @@ class Monitor extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<MonitorGroup, $this>
+     */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(MonitorGroup::class, 'monitor_group_id');
     }
 
     /**

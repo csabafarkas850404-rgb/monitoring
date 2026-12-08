@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('monitors', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            // Ügyfél/csoport (lásd monitor_groups), a csoport törlésekor a monitor megmarad.
+            $table->foreignId('monitor_group_id')->nullable()->constrained('monitor_groups')->nullOnDelete();
             $table->string('name');
             // App\Domain\Monitoring\Enums\MonitorType
             $table->string('type', 16);

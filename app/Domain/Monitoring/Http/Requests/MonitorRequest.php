@@ -8,6 +8,7 @@ use App\Domain\Monitoring\Rules\PublicUrl;
 use App\Domain\Monitoring\Services\MonitorPlanLimits;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Monitor létrehozása és szerkesztése. A típushoz nem tartozó mezők (pl. a host
@@ -49,9 +50,34 @@ class MonitorRequest extends FormRequest
             'timeout_seconds' => ['nullable', 'integer', 'between:3,30'],
             'expected_status_min' => ['nullable', 'integer', 'between:100,599'],
             'expected_status_max' => ['nullable', 'integer', 'between:100,599', 'gte:expected_status_min'],
+            'group_name' => ['nullable', 'string', 'max:100'],
             'alert_channel_ids' => ['nullable', 'array'],
             'alert_channel_ids.*' => ['integer', Rule::exists('alert_channels', 'id')->where('user_id', $this->user()?->id)],
         ];
+    }
+
+    /**
+     * Csoport csak ügynökségi csomaggal (Premium/Platinum) rendelhető a monitorhoz.
+     *
+     * @return list<callable>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($this->groupName() !== null && ! app(MonitorPlanLimits::class)->plan($this->user())->hasAgencyFeatures()) {
+                $validator->errors()->add('group_name', __('monitoring.groups.upgrade_required'));
+            }
+        }];
+    }
+
+    /**
+     * Az ügyfélcsoport neve (üres: nincs csoport).
+     */
+    public function groupName(): ?string
+    {
+        $name = trim((string) $this->input('group_name', ''));
+
+        return $name === '' ? null : $name;
     }
 
     /**

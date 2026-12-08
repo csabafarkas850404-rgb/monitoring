@@ -132,6 +132,17 @@ enum SubscriptionPlan: string implements PurchasablePlan
         };
     }
 
+    /**
+     * Monitoring: ügynökségi funkciók (ügyfélcsoportok, havi riport).
+     */
+    public function hasAgencyFeatures(): bool
+    {
+        return match ($this) {
+            self::Free, self::Standard => false,
+            self::Premium, self::Platinum => true,
+        };
+    }
+
     public function legacyStripePriceIds(): array
     {
         return match ($this) {

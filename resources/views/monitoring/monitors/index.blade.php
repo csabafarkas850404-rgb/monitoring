@@ -5,6 +5,9 @@
     <x-page-header :title="__('monitoring.dashboard.title')" :description="__('monitoring.dashboard.description')">
         <x-slot:actions>
             <span class="small text-body-secondary align-self-center">{{ __('monitoring.plan.usage', ['count' => $monitorCount, 'limit' => $plan->monitorLimit(), 'plan' => $plan->label()]) }}</span>
+            @if ($plan->hasAgencyFeatures())
+                <a href="{{ route('groups.index') }}" class="btn btn-outline-secondary"><i class="bi bi-collection" aria-hidden="true"></i> {{ __('monitoring.groups.title') }}</a>
+            @endif
             @if ($canCreate)
                 <a href="{{ route('monitors.create') }}" class="btn btn-primary">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('monitoring.dashboard.add_button') }}
@@ -83,6 +86,18 @@
                     @endforeach
                 </select>
             </div>
+            @if ($groups->isNotEmpty())
+                <div class="col-6 col-md-auto">
+                    <label for="monitor-group" class="form-label small mb-1">{{ __('monitoring.groups.filter_label') }}</label>
+                    <select id="monitor-group" name="group" class="form-select" onchange="this.form.requestSubmit()">
+                        <option value="">{{ __('monitoring.dashboard.filters.all') }}</option>
+                        @foreach ($groups as $group)
+                            <option value="{{ $group->id }}" @selected($groupFilter === (string) $group->id)>{{ $group->name }}</option>
+                        @endforeach
+                        <option value="none" @selected($groupFilter === 'none')>{{ __('monitoring.groups.none') }}</option>
+                    </select>
+                </div>
+            @endif
             <div class="col-6 col-md-auto">
                 <label for="monitor-sort" class="form-label small mb-1">{{ __('monitoring.dashboard.sort_label') }}</label>
                 <select id="monitor-sort" name="sort" class="form-select" onchange="this.form.requestSubmit()">
@@ -125,7 +140,7 @@
                                 <tr>
                                     <td>
                                         <a href="{{ route('monitors.show', $monitor) }}" class="fw-semibold text-decoration-none">{{ $monitor->name }}</a>
-                                        <div class="small text-body-secondary text-break">{{ $monitor->targetLabel() }}</div>
+                                        <div class="small text-body-secondary text-break">{{ $monitor->targetLabel() }}@if ($monitor->group) &middot; <span class="badge text-bg-light border">{{ $monitor->group->name }}</span>@endif</div>
                                     </td>
                                     <td><x-monitoring.status-badge :monitor="$monitor" /></td>
                                     <td class="text-center">

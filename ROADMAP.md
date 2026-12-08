@@ -300,18 +300,24 @@ A számok a `App\Enums\SubscriptionPlan` metódusaiban vannak (ez az egyetlen fo
 
 ## 5. Fázis – Növekedési funkciók (az indulás előtt vagy közvetlenül utána)
 
-### 5.1 Ingyenes audit (lead magnet, regisztráció nélkül)
+### 5.1 Ingyenes audit (lead magnet, regisztráció nélkül) — KÉSZ (2026-12-08)
+Megvalósítás: `Services/FreeAuditService` (négy eszköz: `website-audit`, `ssl-checker`, `broken-link-checker`, `security-headers-checker`), `PublicToolController` (`tools.show` / `tools.run`; Turnstile, `throttle.light:6,60`, domainenkénti 1 órás cache, a cél a session-ben: `free_audit_url`), regisztrációkor a `Listeners/CreateMonitorFromFreeAudit` monitort hoz létre; a `MonitorAuditRunner::analyze()` perzisztencia nélküli, a `HealthScoreCalculator::scoreFindings()` csak a találatokból pontoz.
 - Publikus oldal: domain megadása → egyszeri audit (a 3.1-es szabályokkal) → rövid riport → CTA: „Figyeljük automatikusan?
   Regisztrálj ingyen.” Regisztrációkor a domain automatikusan monitor lesz.
 - Védelem: Turnstile (a base-ben van: `TurnstileVerifier`), IP-alapú throttle, eredmény-cache domainenként (pl. 1 óra).
 - Külön SEO-landing aloldalak ugyanerre: SSL checker, broken link checker, security headers checker.
 
-### 5.2 Landing oldal és SEO
+### 5.2 Landing oldal és SEO — KÉSZ (2026-12-08)
+Megvalósítás: `resources/views/monitoring/landing/_sections.blade.php` (a `welcome.blade.php` beemeli), `SeoController` (`seo.sitemap`, `seo.robots`; a statikus `public/robots.txt` megszűnt), JSON-LD a `Support/StructuredData`-ban, Open Graph és meta tagek; szövegek mind a hat nyelven.
 - A `welcome.blade.php` lecserélése a termék landingjére (probléma → megoldás → ügynökségi nézet képernyőkép →
   árak → GYIK → CTA). Magyar és angol tartalom elsőként, a többi nyelv fordítással.
 - `sitemap.xml`, meta tagek, Open Graph.
 
-### 5.3 Ügynökségi extrák (Premium/Platinum)
+### 5.3 Ügynökségi extrák (Premium/Platinum) — KÉSZ, a csapatmodell nélkül (2026-12-08)
+- **Csoportok:** `monitor_groups` tábla (user_id, név, egyedi felhasználónként), `monitors.monitor_group_id` (nullOnDelete). A monitor űrlapján egy szabad szövegmező (datalist a meglévő csoportokkal) hoz létre vagy talál csoportot; csak `SubscriptionPlan::hasAgencyFeatures()` (Premium, Platinum) mellett, alacsonyabb csomagnál a mező tiltott, és a validáció elutasítja. A dashboardon csoportszűrő (`?group=ID|none`) és jelvény, a `/groups` oldalon lista, törlés (a monitorok megmaradnak).
+- **Havi riport:** `Services/ReportData::forMonth()` (napi aggregátumokból súlyozott uptime, átlagos válaszidő, a hónapra vágott kiesések, health score, SSL napok, az előző hónaphoz mért változás), nyomtatható weboldal `/reports/{ÉÉÉÉ-HH}[?group=]` (böngészős „Nyomtatás / PDF”, **nincs új függőség**), `monitors:send-monthly-reports [--month=]` (minden hónap 1-jén 06:00, csoportonként egy e-mail + egy a csoport nélküliekről, üres csoportról nincs levél).
+- **Séma:** új create migráció a `monitor_groups`-ra, a `monitors` create migrációba bekerült a `monitor_group_id`. Meglévő adatbázison: `CREATE TABLE monitor_groups (...)` a migráció szerint, és `ALTER TABLE monitors ADD COLUMN monitor_group_id BIGINT UNSIGNED NULL`, FK-val.
+- **NYITOTT, a tulajdonos dönt:** (a) *Csapattagok meghívása* nincs megvalósítva. Terv: `teams` + `team_user` (szerep: owner/admin/viewer) tábla, a monitorok, csoportok, csatornák és státuszoldalak `user_id` helyett `team_id`-hoz tartoznak, a csomag a csapat tulajdonosáé; a policyk és minden `where('user_id')` lekérdezés átíródik, a számlázás marad az owner-nél. Ez a base-tól eltérő, nagy átalakítás, ezért a döntés előtt nem kezdjük el. Kérdés: kell-e az indulásra, vagy elég a „meghívás nézőként” (csak olvasható megosztás a riporthoz)? (b) *PDF*: jelenleg böngészős nyomtatás; szerveroldali PDF-hez új függőség kell (pl. `dompdf/dompdf`), ennek jóváhagyása a tulajdonosé.
 - Csapattagok meghívása (több felhasználó egy fiókban). Ehhez szervezet/csapat modell kell, ez nagyobb munka,
   **előtte terv a tulajdonossal**.
 - Havi PDF/e-mail riport ügyfelenként (uptime, incidensek, health score trend). Ez az „SLA riport”.
@@ -379,6 +385,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 
 ## Állapotnapló
 
+- 2026-12-08: 5.1–5.3 kész (ingyenes audit, landing + SEO, csoportok + havi riport). Az 5.3 csapatmodellje és a PDF-függőség a tulajdonos döntésére vár (lásd 5.3).
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
 - 2026-12-07: a 4.1 után: teljes PHPUnit 3324 teszt (1 ismert bukás: üres AWS bucket env), `make stan` hibátlan, Dusk 6/6 zöld (a Dusk-tesztek a Free csomaggal számolnak; a Slack-teszt Standardra állítja a felhasználót a Redis-es csomag-gyorsítótáron át).
 - 2026-12-07: 4.1 kész (csomagkorlátok az enumban és kikényszerítve, sitemap-audit, lefokozás-kezelés); a 4.2 (Stripe) a tulajdonos teendője, ellenőrzőlista fent.

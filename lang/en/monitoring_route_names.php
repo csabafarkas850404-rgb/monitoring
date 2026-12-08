@@ -31,6 +31,9 @@ return [
     'status-page.unlock' => 'while unlocking a status page',
     'tools.show' => 'on a free audit tool page',
     'tools.run' => 'while running a free audit tool',
+    'groups.index' => 'on the client groups list',
+    'groups.destroy' => 'when deleting a client group',
+    'reports.show' => 'on the monthly report page',
     'seo.sitemap' => 'while fetching the sitemap',
     'seo.robots' => 'while fetching robots.txt',
 ];

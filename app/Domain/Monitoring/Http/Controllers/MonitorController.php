@@ -9,6 +9,7 @@ use App\Domain\Monitoring\Jobs\RunMonitorAuditJob;
 use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
 use App\Domain\Monitoring\Models\AlertChannel;
 use App\Domain\Monitoring\Models\Monitor;
+use App\Domain\Monitoring\Models\MonitorGroup;
 use App\Domain\Monitoring\Services\MonitorDashboardQuery;
 use App\Domain\Monitoring\Services\MonitorPlanLimits;
 use App\Domain\Monitoring\Services\MonitorUptimeCalculator;
@@ -35,7 +36,8 @@ class MonitorController extends Controller
         $sort = in_array($request->query('sort'), MonitorDashboardQuery::SORTS, true) ? (string) $request->query('sort') : 'status';
         $search = trim((string) $request->query('q', ''));
 
-        $monitors = $dashboard->paginate($user, $filter, $sort, $search);
+        $groupFilter = (string) $request->query('group', '');
+        $monitors = $dashboard->paginate($user, $filter, $sort, $search, $groupFilter);
         $ids = $monitors->getCollection()->pluck('id');
 
         return view('monitoring.monitors.index', [
@@ -47,6 +49,8 @@ class MonitorController extends Controller
             'sort' => $sort,
             'search' => $search,
             'plan' => $limits->plan($user),
+            'groups' => $limits->plan($user)->hasAgencyFeatures() ? MonitorGroup::query()->where('user_id', $user->id)->orderBy('name')->get() : collect(),
+            'groupFilter' => $groupFilter,
             'monitorCount' => $limits->monitorCount($user),
             'canCreate' => $limits->canCreateMonitor($user),
         ]);
@@ -85,6 +89,7 @@ class MonitorController extends Controller
 
         $monitor = new Monitor($request->validatedMonitorData());
         $monitor->user()->associate($request->user());
+        $monitor->monitor_group_id = $this->resolveGroup($request)?->id;
         // A következő ciklus egy intervallummal később jön: az első ellenőrzést rögtön, külön indítjuk.
         $monitor->next_check_at = CarbonImmutable::now()->addSeconds($monitor->check_interval_seconds);
         $monitor->save();
@@ -127,7 +132,9 @@ class MonitorController extends Controller
     {
         Gate::authorize('update', $monitor);
 
-        $monitor->fill($request->validatedMonitorData())->save();
+        $monitor->fill($request->validatedMonitorData());
+        $monitor->monitor_group_id = $this->resolveGroup($request)?->id;
+        $monitor->save();
         $monitor->alertChannels()->sync($request->alertChannelIds());
 
         return redirect()->route('monitors.show', $monitor)->with('success', __('monitoring.flash.updated'));
@@ -178,8 +185,32 @@ class MonitorController extends Controller
             'intervals' => app(MonitorPlanLimits::class)->allowedIntervals(auth()->user()),
             'types' => MonitorType::cases(),
             'channels' => AlertChannel::query()->where('user_id', auth()->id())->orderBy('name')->get(),
+            'agency' => app(MonitorPlanLimits::class)->plan(auth()->user())->hasAgencyFeatures(),
+            'groupNames' => MonitorGroup::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name')->all(),
             'selectedChannelIds' => collect(old('alert_channel_ids', $monitor->exists ? $monitor->alertChannels()->pluck('alert_channels.id')->all() : []))->map(fn ($id): int => (int) $id)->all(),
         ];
+    }
+
+    /**
+     * A megadott nevű ügyfélcsoport (a felhasználó sajátja): létezik, vagy létrejön.
+     */
+    private function resolveGroup(MonitorRequest $request): ?MonitorGroup
+    {
+        $name = $request->groupName();
+
+        if ($name === null) {
+            return null;
+        }
+
+        $group = MonitorGroup::query()->where('user_id', $request->user()->id)->where('name', $name)->first();
+
+        if ($group === null) {
+            $group = new MonitorGroup(['name' => $name]);
+            $group->user()->associate($request->user());
+            $group->save();
+        }
+
+        return $group;
     }
 
     private function limitReached(Request $request, MonitorPlanLimits $limits): RedirectResponse

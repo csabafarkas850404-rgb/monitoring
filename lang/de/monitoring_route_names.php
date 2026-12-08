@@ -31,6 +31,9 @@ return [
     'status-page.unlock' => 'beim Entsperren einer Statusseite',
     'tools.show' => 'auf einer Seite der kostenlosen Audit-Tools',
     'tools.run' => 'beim Ausführen eines kostenlosen Audit-Tools',
+    'groups.index' => 'in der Liste der Kundengruppen',
+    'groups.destroy' => 'beim Löschen einer Kundengruppe',
+    'reports.show' => 'auf der Seite des Monatsberichts',
     'seo.sitemap' => 'beim Abrufen der Sitemap',
     'seo.robots' => 'beim Abrufen der robots.txt',
 ];

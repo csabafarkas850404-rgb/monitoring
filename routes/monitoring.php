@@ -2,8 +2,10 @@
 
 use App\Domain\Monitoring\Http\Controllers\AlertChannelController;
 use App\Domain\Monitoring\Http\Controllers\MonitorController;
+use App\Domain\Monitoring\Http\Controllers\MonitorGroupController;
 use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
 use App\Domain\Monitoring\Http\Controllers\PublicToolController;
+use App\Domain\Monitoring\Http\Controllers\ReportController;
 use App\Domain\Monitoring\Http\Controllers\SeoController;
 use App\Domain\Monitoring\Http\Controllers\StatusPageController;
 use Illuminate\Support\Facades\Route;
@@ -73,3 +75,10 @@ Route::prefix('tools')->name('tools.')->group(function () {
 // A keresőknek: sitemap.xml és robots.txt (SZÁNDÉKOSAN nyilvános, lásd RouteAuthenticationTest).
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->middleware('throttle.light:60,1,seo-files')->name('seo.sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->middleware('throttle.light:60,1,seo-files')->name('seo.robots');
+
+// Ügynökségi funkciók (Premium/Platinum): ügyfélcsoportok és havi riport.
+Route::middleware('auth')->group(function () {
+    Route::get('/groups', [MonitorGroupController::class, 'index'])->name('groups.index');
+    Route::delete('/groups/{group}', [MonitorGroupController::class, 'destroy'])->whereId('group')->middleware('throttle.light:30,10,group-write')->name('groups.destroy');
+    Route::get('/reports/{month}', [ReportController::class, 'show'])->where('month', '\d{4}-\d{2}')->name('reports.show');
+});

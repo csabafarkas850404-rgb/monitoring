@@ -65,6 +65,24 @@
         <x-field-error field="check_interval_seconds" />
     </div>
 
+    <div class="mb-3">
+        <x-input-label for="group_name" class="form-label">{{ __('monitoring.groups.field_label') }}</x-input-label>
+        @if ($agency)
+            <input type="text" name="group_name" id="group_name" maxlength="100" list="group-names" class="form-control @error('group_name') is-invalid @enderror"
+                   value="{{ old('group_name', $monitor->group?->name) }}" aria-describedby="group-help @error('group_name') group_name-error @enderror" @error('group_name') aria-invalid="true" @enderror>
+            <datalist id="group-names">
+                @foreach ($groupNames as $groupName)
+                    <option value="{{ $groupName }}"></option>
+                @endforeach
+            </datalist>
+            <div id="group-help" class="form-text">{{ __('monitoring.groups.field_help') }}</div>
+            <x-field-error field="group_name" id="group_name-error" />
+        @else
+            <input type="text" id="group_name" class="form-control" disabled placeholder="{{ __('monitoring.groups.upgrade_required') }}" aria-describedby="group-help">
+            <div id="group-help" class="form-text"><a href="{{ route('payment.choose') }}">{{ __('monitoring.plan.upgrade') }}</a></div>
+        @endif
+    </div>
+
     <fieldset class="mb-4">
         <legend class="form-label fs-6 fw-normal">{{ __('monitoring.form.channels_label') }}</legend>
         <p class="form-text mt-0">{{ __('monitoring.form.channels_help') }}</p>

@@ -31,6 +31,9 @@ return [
     'status-page.unlock' => 'a státuszoldal feloldásakor',
     'tools.show' => 'az ingyenes audit-eszközök oldalán',
     'tools.run' => 'az ingyenes audit-eszköz futtatásakor',
+    'groups.index' => 'az ügyfélcsoportok listájában',
+    'groups.destroy' => 'az ügyfélcsoport törlésekor',
+    'reports.show' => 'a havi riport oldalán',
     'seo.sitemap' => 'a sitemap lekérésekor',
     'seo.robots' => 'a robots.txt lekérésekor',
 ];
