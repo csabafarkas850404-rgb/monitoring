@@ -73,6 +73,8 @@ class SendMonthlyReportsCommand extends Command
                             $scope['name'],
                             $lines,
                             route('reports.show', ['month' => $month->format('Y-m'), 'group' => $scope['filter']]),
+                            $month->format('Y-m'),
+                            $scope['filter'],
                         ));
                         $sent++;
                     }

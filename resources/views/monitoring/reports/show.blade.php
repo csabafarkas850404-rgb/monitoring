@@ -3,31 +3,36 @@
 @php
     $monthLabel = $report['month']->locale(app()->getLocale())->isoFormat('MMMM YYYY');
     $summary = $report['summary'];
-    $format = fn (?float $value): string => $value === null ? '–' : number_format($value, 2, '.', '').'%';
-    $minutes = function (int $total): string {
-        $hours = intdiv($total, 60);
-
-        return $hours > 0 ? $hours.' '.__('monitoring.reports.hours_short').' '.($total % 60).' '.__('monitoring.reports.minutes_short') : $total.' '.__('monitoring.reports.minutes_short');
-    };
+    $format = fn (?float $value): string => \App\Domain\Monitoring\Support\ReportFormat::percent($value);
+    $minutes = fn (int $total): string => \App\Domain\Monitoring\Support\ReportFormat::minutes($total);
     $delta = ($summary['uptime'] !== null && $summary['previous_uptime'] !== null) ? round($summary['uptime'] - $summary['previous_uptime'], 2) : null;
 @endphp
+
+@if ($shared)
+    @push('styles')
+        {{-- A megosztott riport nem kerülhet a keresőkbe, és a link nem szivároghat a hivatkozó fejlécén át. --}}
+        <meta name="robots" content="noindex, nofollow">
+        <meta name="referrer" content="no-referrer">
+    @endpush
+@endif
 
 @section('content')
 <div class="container report">
     <x-page-header :title="__('monitoring.reports.heading', ['month' => $monthLabel])" :description="$group ? __('monitoring.reports.for_group', ['group' => $group->name]) : __('monitoring.reports.description')">
         <x-slot:actions>
-            <button type="button" class="btn btn-primary d-print-none" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> {{ __('monitoring.reports.print') }}</button>
+            <a href="{{ $pdfUrl }}" class="btn btn-primary d-print-none"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> {{ __('monitoring.reports.pdf') }}</a>
+            <button type="button" class="btn btn-outline-secondary d-print-none" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> {{ __('monitoring.reports.print') }}</button>
         </x-slot:actions>
     </x-page-header>
 
-    <form method="GET" class="row g-2 align-items-end mb-4 d-print-none" action="{{ route('reports.show', $report['month']->format('Y-m')) }}">
+    <form method="GET" class="row g-2 align-items-end mb-4 d-print-none" action="{{ $monthUrl($report['month']->format('Y-m'), null) }}">
         <div class="col-auto">
-            <a href="{{ route('reports.show', ['month' => $previousMonth, 'group' => $groupFilter ?: null]) }}" class="btn btn-outline-secondary"><i class="bi bi-chevron-left" aria-hidden="true"></i> {{ __('monitoring.reports.previous') }}</a>
+            <a href="{{ $monthUrl($previousMonth, $groupFilter ?: null) }}" class="btn btn-outline-secondary"><i class="bi bi-chevron-left" aria-hidden="true"></i> {{ __('monitoring.reports.previous') }}</a>
             @if ($nextMonth)
-                <a href="{{ route('reports.show', ['month' => $nextMonth, 'group' => $groupFilter ?: null]) }}" class="btn btn-outline-secondary">{{ __('monitoring.reports.next') }} <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                <a href="{{ $monthUrl($nextMonth, $groupFilter ?: null) }}" class="btn btn-outline-secondary">{{ __('monitoring.reports.next') }} <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
             @endif
         </div>
-        @if ($groups->isNotEmpty())
+        @if (! $shared && $groups->isNotEmpty())
             <div class="col-auto">
                 <label for="report-group" class="form-label small mb-1">{{ __('monitoring.groups.filter_label') }}</label>
                 <select id="report-group" name="group" class="form-select" onchange="this.form.requestSubmit()">
@@ -87,5 +92,45 @@
     </div>
 
     <p class="small text-body-secondary mt-3">{{ __('monitoring.reports.note') }}</p>
+
+    @unless ($shared)
+        <div class="card mt-4 d-print-none">
+            <div class="card-body">
+                <h2 class="h5">{{ __('monitoring.reports.share_title') }}</h2>
+                <p class="text-body-secondary">{{ __('monitoring.reports.share_text') }}</p>
+
+                @if (session('report_share_url'))
+                    <div class="alert alert-warning" role="alert">
+                        <strong>{{ __('monitoring.reports.share_created') }}</strong>
+                        <div><code class="user-select-all text-break">{{ session('report_share_url') }}</code></div>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('report-shares.store') }}" class="row g-2 align-items-end mb-3">
+                    @csrf
+                    <input type="hidden" name="group" value="{{ $groupFilter !== 'none' ? $groupFilter : '' }}">
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-link-45deg" aria-hidden="true"></i> {{ $group ? __('monitoring.reports.share_create_group', ['group' => $group->name]) : __('monitoring.reports.share_create_all') }}</button>
+                    </div>
+                </form>
+
+                @forelse ($shares as $share)
+                    <div class="d-flex justify-content-between align-items-center border-top py-2">
+                        <div>
+                            <span class="fw-semibold">{{ $share->group?->name ?? __('monitoring.reports.share_scope_all') }}</span>
+                            <span class="small text-body-secondary">&middot; {{ __('monitoring.reports.share_created_at', ['date' => $share->created_at->isoFormat('L')]) }}@if ($share->last_used_at) &middot; {{ __('monitoring.reports.share_last_used', ['date' => $share->last_used_at->isoFormat('L')]) }}@endif</span>
+                        </div>
+                        <form method="POST" action="{{ route('report-shares.destroy', $share) }}" data-confirm="{{ __('monitoring.reports.share_revoke_confirm') }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('monitoring.reports.share_revoke') }}</button>
+                        </form>
+                    </div>
+                @empty
+                    <p class="small text-body-secondary mb-0">{{ __('monitoring.reports.share_empty') }}</p>
+                @endforelse
+            </div>
+        </div>
+    @endunless
 </div>
 @endsection

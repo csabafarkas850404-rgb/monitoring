@@ -39,6 +39,11 @@ return [
     'bot.show' => 'on the bot page',
     'bot.ips' => 'when fetching the outbound IP list',
     'health.monitoring' => 'on the monitoring health endpoint',
+    'reports.pdf' => 'when downloading the report PDF',
+    'report-shares.store' => 'when creating a report share',
+    'report-shares.destroy' => 'when revoking a report share',
+    'shared-reports.show' => 'when opening a shared report',
+    'shared-reports.pdf' => 'when downloading the shared report PDF',
     'seo.sitemap' => 'while fetching the sitemap',
     'seo.robots' => 'while fetching robots.txt',
 ];

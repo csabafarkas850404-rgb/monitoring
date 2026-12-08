@@ -57,6 +57,8 @@ class RouteAuthenticationTest extends TestCase
         'bot.show' => 'a User-Agentben hivatkozott bot-oldal: bárki megnyithatja, csak általános leírást és a publikus kimenő IP-ket mutatja',
         'bot.ips' => 'a fix kimenő IP-k listája szövegként a tűzfalak beállításához: publikus adat (throttle)',
         'health.monitoring' => 'a külső figyelő szolgáltatás életjel-végpontja: csak aggregált számokat ad (throttle)',
+        'shared-reports.show' => 'az ügyfélnek küldött csak olvasható riport: a 40 karakteres véletlen token a hitelesítés (hash-elve tárolt, visszavonható, throttle)',
+        'shared-reports.pdf' => 'a megosztott riport PDF-je: ugyanaz a token-védelem (throttle)',
         'seo.sitemap' => 'a keresőknek szánt sitemap.xml: csak nyilvános oldalak címei',
         'seo.robots' => 'a keresőknek szánt robots.txt: csak nyilvános szabályok',
         'status-page.show' => 'a monitoring termék publikus státuszoldala: a végfelhasználók látják (rövid ideig cache-elt, jelszavas oldalnál jelszó-kérés előzi meg)',

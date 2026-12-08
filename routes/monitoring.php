@@ -9,7 +9,9 @@ use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
 use App\Domain\Monitoring\Http\Controllers\PublicToolController;
 use App\Domain\Monitoring\Http\Controllers\ReferralController;
 use App\Domain\Monitoring\Http\Controllers\ReportController;
+use App\Domain\Monitoring\Http\Controllers\ReportShareController;
 use App\Domain\Monitoring\Http\Controllers\SeoController;
+use App\Domain\Monitoring\Http\Controllers\SharedReportController;
 use App\Domain\Monitoring\Http\Controllers\StatusPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -84,6 +86,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/groups', [MonitorGroupController::class, 'index'])->name('groups.index');
     Route::delete('/groups/{group}', [MonitorGroupController::class, 'destroy'])->whereId('group')->middleware('throttle.light:30,10,group-write')->name('groups.destroy');
     Route::get('/reports/{month}', [ReportController::class, 'show'])->where('month', '\d{4}-\d{2}')->name('reports.show');
+    Route::get('/reports/{month}/pdf', [ReportController::class, 'pdf'])->where('month', '\d{4}-\d{2}')->middleware('throttle.light:20,1,report-pdf')->name('reports.pdf');
+    Route::post('/report-shares', [ReportShareController::class, 'store'])->middleware('throttle.light:20,10,report-share')->name('report-shares.store');
+    Route::delete('/report-shares/{share}', [ReportShareController::class, 'destroy'])->whereId('share')->middleware('throttle.light:30,10,report-share')->name('report-shares.destroy');
 });
 
 // Ajánlóprogram: a meghívó link publikus (a kódot a sessionbe teszi és a regisztrációra visz), a statisztika belépést kér.
@@ -96,3 +101,7 @@ Route::get('/bot/ips.txt', [BotController::class, 'ips'])->middleware('throttle.
 
 // A külső figyelő szolgáltatás végpontja: a monitoring saját életjele (scheduler, worker, queue-késés).
 Route::get('/health/monitoring', HealthController::class)->middleware('throttle.light:120,1,health-monitoring')->name('health.monitoring');
+
+// Az ügyfélnek küldött, csak olvasható riport-link (a token a hitelesítés; throttle, ismeretlen tokenre 404).
+Route::get('/shared/reports/{token}', [SharedReportController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle.light:60,1,shared-report')->name('shared-reports.show');
+Route::get('/shared/reports/{token}/pdf', [SharedReportController::class, 'pdf'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle.light:20,1,shared-report')->name('shared-reports.pdf');

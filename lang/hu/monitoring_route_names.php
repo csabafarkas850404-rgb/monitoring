@@ -39,6 +39,11 @@ return [
     'bot.show' => 'a bot-oldalon',
     'bot.ips' => 'a kimenő IP-k listájának lekérésekor',
     'health.monitoring' => 'a monitoring életjel-végpontján',
+    'reports.pdf' => 'a riport PDF-jének letöltésekor',
+    'report-shares.store' => 'a riport-megosztás létrehozásakor',
+    'report-shares.destroy' => 'a riport-megosztás visszavonásakor',
+    'shared-reports.show' => 'a megosztott riport megnyitásakor',
+    'shared-reports.pdf' => 'a megosztott riport PDF-jének letöltésekor',
     'seo.sitemap' => 'a sitemap lekérésekor',
     'seo.robots' => 'a robots.txt lekérésekor',
 ];

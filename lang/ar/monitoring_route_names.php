@@ -39,6 +39,11 @@ return [
     'bot.show' => 'في صفحة البوت',
     'bot.ips' => 'عند جلب قائمة عناوين IP الصادرة',
     'health.monitoring' => 'في نقطة فحص صحة المراقبة',
+    'reports.pdf' => 'عند تنزيل ملف PDF للتقرير',
+    'report-shares.store' => 'عند إنشاء رابط مشاركة للتقرير',
+    'report-shares.destroy' => 'عند إلغاء رابط مشاركة التقرير',
+    'shared-reports.show' => 'عند فتح تقرير مشارَك',
+    'shared-reports.pdf' => 'عند تنزيل ملف PDF للتقرير المشارَك',
     'seo.sitemap' => 'أثناء جلب خريطة الموقع',
     'seo.robots' => 'أثناء جلب ملف robots.txt',
 ];

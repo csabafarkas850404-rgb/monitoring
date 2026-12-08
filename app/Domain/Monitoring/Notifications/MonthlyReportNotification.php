@@ -2,6 +2,10 @@
 
 namespace App\Domain\Monitoring\Notifications;
 
+use App\Domain\Monitoring\Models\MonitorGroup;
+use App\Domain\Monitoring\Services\ReportData;
+use App\Domain\Monitoring\Services\ReportPdf;
+use App\Domain\Monitoring\Support\ReportMonth;
 use App\Models\User;
 use App\Notifications\Concerns\SendsOnMailQueue;
 use Illuminate\Bus\Queueable;
@@ -19,12 +23,16 @@ class MonthlyReportNotification extends Notification implements ShouldQueue
 
     /**
      * @param  list<string>  $lines  monitoronkénti összefoglaló sorok
+     * @param  string|null  $pdfMonth  ha meg van adva (ÉÉÉÉ-HH), a levélhez a riport PDF-je is csatolódik
+     * @param  string|null  $groupFilter  a riport csoportszűrője (a ReportData szerint: azonosító vagy "none")
      */
     public function __construct(
         public readonly string $monthLabel,
         public readonly ?string $groupName,
         public readonly array $lines,
         public readonly string $url,
+        public readonly ?string $pdfMonth = null,
+        public readonly ?string $groupFilter = null,
     ) {}
 
     /**
@@ -39,7 +47,7 @@ class MonthlyReportNotification extends Notification implements ShouldQueue
     {
         $scope = $this->groupName ?? __('monitoring.reports.ungrouped');
 
-        return (new MailMessage)
+        $message = (new MailMessage)
             ->subject(__('monitoring.reports.mail_subject', ['month' => $this->monthLabel, 'group' => $scope]))
             ->markdown('monitoring.emails.alert', [
                 'heading' => __('monitoring.reports.heading', ['month' => $this->monthLabel]),
@@ -50,5 +58,18 @@ class MonthlyReportNotification extends Notification implements ShouldQueue
                 'action' => __('monitoring.reports.mail_action'),
                 'url' => $this->url,
             ]);
+
+        if ($this->pdfMonth !== null && $notifiable instanceof User) {
+            $month = ReportMonth::parse($this->pdfMonth);
+
+            if ($month !== null) {
+                $group = ctype_digit((string) $this->groupFilter) ? MonitorGroup::query()->where('user_id', $notifiable->id)->find((int) $this->groupFilter) : null;
+                $pdf = app(ReportPdf::class);
+                $data = app(ReportData::class)->forMonth($notifiable, $month, $this->groupFilter);
+                $message->attachData($pdf->render($data, $group), $pdf->filename($month, $group), ['mime' => 'application/pdf']);
+            }
+        }
+
+        return $message;
     }
 }

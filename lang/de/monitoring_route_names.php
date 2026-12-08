@@ -39,6 +39,11 @@ return [
     'bot.show' => 'auf der Bot-Seite',
     'bot.ips' => 'beim Abruf der Liste der ausgehenden IPs',
     'health.monitoring' => 'am Health-Endpunkt des Monitorings',
+    'reports.pdf' => 'beim Herunterladen des Bericht-PDFs',
+    'report-shares.store' => 'beim Erstellen einer Berichtsfreigabe',
+    'report-shares.destroy' => 'beim Widerrufen einer Berichtsfreigabe',
+    'shared-reports.show' => 'beim Öffnen eines geteilten Berichts',
+    'shared-reports.pdf' => 'beim Herunterladen des geteilten Bericht-PDFs',
     'seo.sitemap' => 'beim Abrufen der Sitemap',
     'seo.robots' => 'beim Abrufen der robots.txt',
 ];

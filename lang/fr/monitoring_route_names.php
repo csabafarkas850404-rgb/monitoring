@@ -39,6 +39,11 @@ return [
     'bot.show' => 'sur la page du bot',
     'bot.ips' => 'lors de la récupération de la liste des IP sortantes',
     'health.monitoring' => 'sur le point de contrôle de santé de la surveillance',
+    'reports.pdf' => 'lors du téléchargement du PDF du rapport',
+    'report-shares.store' => 'lors de la création d\'un partage de rapport',
+    'report-shares.destroy' => 'lors de la révocation d\'un partage de rapport',
+    'shared-reports.show' => 'à l\'ouverture d\'un rapport partagé',
+    'shared-reports.pdf' => 'lors du téléchargement du PDF du rapport partagé',
     'seo.sitemap' => 'lors de la récupération du sitemap',
     'seo.robots' => 'lors de la récupération du robots.txt',
 ];

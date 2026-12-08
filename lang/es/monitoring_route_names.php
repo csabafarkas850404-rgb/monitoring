@@ -39,6 +39,11 @@ return [
     'bot.show' => 'en la página del bot',
     'bot.ips' => 'al obtener la lista de IP de salida',
     'health.monitoring' => 'en el endpoint de salud del monitoreo',
+    'reports.pdf' => 'al descargar el PDF del informe',
+    'report-shares.store' => 'al crear un enlace de informe compartido',
+    'report-shares.destroy' => 'al revocar un enlace de informe compartido',
+    'shared-reports.show' => 'al abrir un informe compartido',
+    'shared-reports.pdf' => 'al descargar el PDF del informe compartido',
     'seo.sitemap' => 'al obtener el sitemap',
     'seo.robots' => 'al obtener el robots.txt',
 ];

@@ -13,6 +13,7 @@
         "aws/aws-sdk-php": "^3.395",
         "baopham/dynamodb": "^7.1",
         "deviddev/billingo-api-v3-php-sdk": "^0.3.0",
+        "dompdf/dompdf": "^3.1",
         "ezyang/htmlpurifier": "^4.19",
         "firebase/php-jwt": "^7.1",
         "giggsey/libphonenumber-for-php": "^9.0",
