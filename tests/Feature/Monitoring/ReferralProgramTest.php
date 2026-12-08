@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Monitoring;
 
+use App\Domain\Monitoring\Listeners\ReverseReferralReward;
 use App\Domain\Monitoring\Listeners\RewardReferral;
 use App\Domain\Monitoring\Models\Referral;
 use App\Domain\Monitoring\Models\ReferralCode;
@@ -283,5 +284,99 @@ class ReferralProgramTest extends TestCase
         event(new Registered($referred));
 
         $this->assertSame('same_ip', Referral::query()->firstOrFail()->flagged_reason);
+    }
+
+    private function paidReferral(string $stripeId = 'cus_refund'): array
+    {
+        $referrer = User::factory()->create();
+        $referred = User::factory()->create(['stripe_id' => $stripeId]);
+        $this->service()->attribute($referred, $this->service()->codeFor($referrer), '192.0.2.1', 'dev');
+        $this->service()->reward($referred, 4000, 'huf');
+
+        return [$referrer, $referred, Referral::query()->where('referred_user_id', $referred->id)->firstOrFail()];
+    }
+
+    private function refundEvent(string $customer, array $charge = []): WebhookReceived
+    {
+        return new WebhookReceived(['type' => 'charge.refunded', 'data' => ['object' => ['customer' => $customer, 'amount' => 4000, 'amount_refunded' => 4000, 'refunded' => true, ...$charge]]]);
+    }
+
+    public function test_a_full_refund_after_the_reward_reverses_it_and_removes_it_from_the_stats(): void
+    {
+        [$referrer, , $referral] = $this->paidReferral();
+        $this->assertSame(1, $this->service()->statsFor($referrer)['paying']);
+
+        app(ReverseReferralReward::class)->handle($this->refundEvent('cus_refund'));
+
+        $this->assertNotNull($referral->fresh()->reversed_at);
+        $this->assertSame(0, $this->service()->statsFor($referrer)['paying']);
+        $this->assertSame([], $this->service()->statsFor($referrer)['credit']);
+        // Ismételt webhook nem hat újra.
+        $reversedAt = $referral->fresh()->reversed_at;
+        $this->travel(1)->minutes();
+        app(ReverseReferralReward::class)->handle($this->refundEvent('cus_refund'));
+        $this->assertEquals($reversedAt, $referral->fresh()->reversed_at);
+    }
+
+    public function test_partial_refunds_unknown_customers_and_other_events_do_not_reverse(): void
+    {
+        [, , $referral] = $this->paidReferral();
+        $listener = app(ReverseReferralReward::class);
+
+        $listener->handle($this->refundEvent('cus_refund', ['amount_refunded' => 1000, 'refunded' => false]));
+        $listener->handle($this->refundEvent('cus_nobody'));
+        $listener->handle(new WebhookReceived(['type' => 'invoice.payment_succeeded', 'data' => ['object' => ['customer' => 'cus_refund']]]));
+
+        $this->assertNull($referral->fresh()->reversed_at);
+    }
+
+    public function test_a_refund_after_the_window_keeps_the_reward(): void
+    {
+        [, , $referral] = $this->paidReferral();
+        $this->travel(31)->days();
+
+        app(ReverseReferralReward::class)->handle($this->refundEvent('cus_refund'));
+
+        $this->assertNull($referral->fresh()->reversed_at);
+    }
+
+    public function test_a_refund_of_a_held_referral_closes_it_so_it_can_never_be_approved(): void
+    {
+        $referrer = User::factory()->create();
+        $referred = User::factory()->create(['stripe_id' => 'cus_held']);
+        $this->service()->rememberOwner($referrer, '203.0.113.7', 'd');
+        $this->service()->attribute($referred, $this->service()->codeFor($referrer), '203.0.113.7', 'x');
+        $this->service()->reward($referred, 4000, 'huf');
+
+        app(ReverseReferralReward::class)->handle($this->refundEvent('cus_held'));
+
+        $referral = Referral::query()->firstOrFail();
+        $this->assertSame('refunded', $referral->flagged_reason);
+        $this->assertNotNull($referral->reviewed_at);
+        $this->artisan('referrals:review', ['id' => $referral->id, '--approve' => true])->assertFailed();
+        $this->assertSame(0, $this->service()->statsFor($referrer)['held']);
+        $this->assertNull($referral->fresh()->rewarded_at);
+    }
+
+    public function test_a_failing_stripe_debit_still_reverses_the_reward_and_leaves_the_credit_marker_empty(): void
+    {
+        [, , $referral] = $this->paidReferral();
+        $referral->forceFill(['credit_applied_at' => now()])->save();
+
+        $result = $this->service()->reverse(User::query()->where('stripe_id', 'cus_refund')->firstOrFail());
+
+        $this->assertNotNull($result?->reversed_at);
+        $this->assertNull($referral->fresh()->credit_reversed_at, 'A sikertelen Stripe-levonás nyoma: üres credit_reversed_at, a tulajdonos kézzel rendezi.');
+    }
+
+    public function test_reversed_rewards_do_not_count_towards_the_monthly_cap(): void
+    {
+        config(['monitoring.referral.max_rewards_per_month' => 1]);
+        [$referrer, $referred] = $this->paidReferral();
+        $this->service()->reverse($referred);
+        $second = User::factory()->create();
+        $this->service()->attribute($second, $this->service()->codeFor($referrer), '192.0.2.9', 'dev2');
+
+        $this->assertNotNull($this->service()->reward($second, 4000, 'huf'));
     }
 }

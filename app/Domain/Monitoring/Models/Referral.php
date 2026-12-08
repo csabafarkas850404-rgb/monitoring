@@ -19,6 +19,9 @@ class Referral extends Model
         return [
             'rewarded_at' => 'immutable_datetime',
             'credit_applied_at' => 'immutable_datetime',
+            'reviewed_at' => 'immutable_datetime',
+            'reversed_at' => 'immutable_datetime',
+            'credit_reversed_at' => 'immutable_datetime',
             'reward_amount' => 'integer',
         ];
     }

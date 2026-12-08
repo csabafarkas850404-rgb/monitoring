@@ -20,6 +20,10 @@ use Throwable;
  * és összevetjük a kód tulajdonosáéval (same_ip, same_device) és a tulajdonos korábbi meghívásaival
  * (ip_cluster, device_cluster). Gyanús meghívás jutalma visszatartva marad, amíg a tulajdonos át nem nézi
  * (referrals:review); ugyanígy a havi jutalom-plafon (monitoring.referral.max_rewards_per_month) feletti.
+ *
+ * Visszatérítés: ha a meghívott a jutalom után (monitoring.referral.refund_window_days napon belül)
+ * teljes visszatérítést kap, a jutalom érvényét veszti, és a már jóváírt Stripe-egyenleg visszakerül
+ * (reverse()). Részleges visszatérítés nem érinti a jutalmat.
  */
 class ReferralService
 {
@@ -131,6 +135,35 @@ class ReferralService
     }
 
     /**
+     * A meghívott teljes visszatérítésekor (charge.refunded): a jutalom érvényét veszti. A még
+     * visszatartott meghívás sosem kap jutalmat; a kifizetett és jóváírt jutalom levonódik a meghívó
+     * Stripe-egyenlegéről (az egyenleg negatívba, vagyis a következő számlára terhelve mehet). Csak a
+     * jutalom utáni ablakon belüli visszatérítés számít; ismételt hívás nem hat újra.
+     */
+    public function reverse(User $referred): ?Referral
+    {
+        $referral = Referral::query()->where('referred_user_id', $referred->id)->whereNotNull('reward_amount')->whereNull('reversed_at')->with('referrer')->first();
+
+        if ($referral === null) {
+            return null;
+        }
+
+        $rewarded = $referral->rewarded_at !== null;
+
+        if ($rewarded && $referral->rewarded_at->lessThan(now()->subDays((int) config('monitoring.referral.refund_window_days')))) {
+            return null;
+        }
+
+        $referral->forceFill(['reversed_at' => now()] + ($rewarded ? [] : ['flagged_reason' => 'refunded', 'reviewed_at' => now()]))->save();
+
+        if ($referral->credit_applied_at !== null && $referral->referrer !== null) {
+            $this->reverseCredit($referral, $referral->referrer);
+        }
+
+        return $referral;
+    }
+
+    /**
      * A tulajdonos döntése egy visszatartott meghívásról: jóváhagyva, ha az összeg már megvan, a jutalom
      * azonnal létrejön; elutasítva sosem jár érte jutalom.
      */
@@ -159,16 +192,17 @@ class ReferralService
     public function statsFor(User $user): array
     {
         $referrals = Referral::query()->where('referrer_id', $user->id)->get();
+        $valid = $referrals->whereNotNull('rewarded_at')->whereNull('reversed_at');
         $credit = [];
 
-        foreach ($referrals->whereNotNull('rewarded_at') as $referral) {
+        foreach ($valid as $referral) {
             $currency = (string) $referral->reward_currency;
             $credit[$currency] = ($credit[$currency] ?? 0) + (int) $referral->reward_amount;
         }
 
         return [
             'invited' => $referrals->count(),
-            'paying' => $referrals->whereNotNull('rewarded_at')->count(),
+            'paying' => $valid->count(),
             'held' => $referrals->whereNotNull('flagged_reason')->whereNull('reviewed_at')->count(),
             'credit' => $credit,
         ];
@@ -213,6 +247,7 @@ class ReferralService
         return Referral::query()
             ->where('referrer_id', $referrerId)
             ->where('rewarded_at', '>=', now()->subDays(30))
+            ->whereNull('reversed_at')
             ->count() >= (int) config('monitoring.referral.max_rewards_per_month');
     }
 
@@ -222,6 +257,16 @@ class ReferralService
     private function hash(?string $value): ?string
     {
         return $value === null || $value === '' ? null : hash_hmac('sha256', $value, (string) config('app.key'));
+    }
+
+    private function reverseCredit(Referral $referral, User $referrer): void
+    {
+        try {
+            $referrer->debitBalance((int) $referral->reward_amount, 'Referral reward reversed (refund)', ['currency' => Str::lower((string) $referral->reward_currency)]);
+            $referral->forceFill(['credit_reversed_at' => now()])->save();
+        } catch (Throwable $e) {
+            Log::warning('Ajánlói jóváírás visszavonása sikertelen', ['referral_id' => $referral->id, 'error' => $e->getMessage()]);
+        }
     }
 
     private function applyCredit(Referral $referral, User $referrer): void

@@ -11,7 +11,7 @@
     <li><input disabled type="checkbox"> <strong>Terheléses próba valódi környezetben:</strong> <code>monitors:load-test</code> 500 monitorral staging környezetben, a worker-folyamatok számának kimérése. <a href="{{ route('admin.docs.monitoring') }}#terheles">Részletek</a></li>
     <li><input disabled type="checkbox"> <strong>Jogi szövegek:</strong> az ÁSZF és az adatkezelési tájékoztató tervezete (<code>docs/legal-drafts/</code>) ügyvédi átnézése, majd feltöltés a <code>/admin/compliance</code> felületen.</li>
     <li><input disabled type="checkbox"> <strong>Termék neve és domainje:</strong> a landing, a levelek és a jogi szövegek a végleges névvel (ROADMAP 9/1. döntés).</li>
-    <li><input disabled type="checkbox"> <strong>Ajánlóprogram élesítése:</strong> a visszatartott meghívások rendszeres átnézése (<code>php artisan referrals:review</code>), a <code>MONITORING_REFERRAL_APPLY_CREDIT</code> bekapcsolása, és a jutalom visszavonása, ha a meghívott első befizetését visszatérítik (<code>charge.refunded</code>, még nincs megvalósítva).</li>
+    <li><input disabled type="checkbox"> <strong>Ajánlóprogram élesítése:</strong> a visszatartott meghívások rendszeres átnézése (<code>php artisan referrals:review</code>), és a <code>MONITORING_REFERRAL_APPLY_CREDIT</code> bekapcsolása; a Stripe-egyenleg levonásának hibáját (üres <code>credit_reversed_at</code> visszatérített jutalomnál) kézzel rendezni.</li>
     <li><input disabled type="checkbox"> <strong>Nyitott döntések:</strong> custom domain a státuszoldalhoz, SMS riasztás, több régióból ellenőrzés, Git remote (<code>origin</code>), az APP_SLUG ág beolvasztása a base-saasban (ROADMAP 9. fejezet).</li>
 </ul>
 

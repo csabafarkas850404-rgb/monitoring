@@ -122,6 +122,8 @@ return [
         'apply_credit' => (bool) env('MONITORING_REFERRAL_APPLY_CREDIT', false),
         // Egy meghívó legfeljebb ennyi jutalmat kap 30 naponként; a további a felülvizsgálatig visszatartva marad.
         'max_rewards_per_month' => 10,
+        // A jutalom után ennyi napig vonja vissza a meghívott teljes visszatérítése a jutalmat.
+        'refund_window_days' => 30,
     ],
 
     /*

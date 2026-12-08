@@ -27,6 +27,10 @@ return new class extends Migration
             $table->char('referred_device_hash', 64)->nullable()->index();
             $table->string('flagged_reason', 32)->nullable();
             $table->timestamp('reviewed_at')->nullable();
+            // Visszatérítés: ha a meghívott teljes visszatérítést kap a jutalom után (lásd ReferralService::reverse()),
+            // a jutalom érvényét veszti (reversed_at); a már jóváírt Stripe-egyenleg levonása a credit_reversed_at-ban.
+            $table->timestamp('reversed_at')->nullable();
+            $table->timestamp('credit_reversed_at')->nullable();
             $table->timestamps();
 
             $table->index(['referrer_id', 'rewarded_at']);
