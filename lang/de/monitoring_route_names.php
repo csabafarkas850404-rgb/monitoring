@@ -29,4 +29,6 @@ return [
     'status-pages.destroy' => 'beim Löschen einer Statusseite',
     'status-page.show' => 'auf der öffentlichen Statusseite',
     'status-page.unlock' => 'beim Entsperren einer Statusseite',
+    'tools.show' => 'auf einer Seite der kostenlosen Audit-Tools',
+    'tools.run' => 'beim Ausführen eines kostenlosen Audit-Tools',
 ];

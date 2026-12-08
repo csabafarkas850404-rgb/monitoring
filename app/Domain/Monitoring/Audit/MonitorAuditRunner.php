@@ -46,17 +46,35 @@ class MonitorAuditRunner
             return null;
         }
 
+        $analysis = $this->analyze(
+            $monitor->url,
+            max(5, $monitor->timeout_seconds),
+            (int) config('monitoring.audit_max_links'),
+            SubscriptionPlan::cachedForUser($monitor->user)->auditSitemapPages(),
+        );
+
+        return $this->store($monitor, $analysis->findings, $analysis->summary);
+    }
+
+    /**
+     * Egy URL elemzése mentés nélkül (a monitorok auditja és az ingyenes audit közös alapja).
+     * A $maxLinks a főoldal belső linkjeiből ellenőrzöttek száma, a $sitemapPages a sitemap-oldalaké
+     * (0: csak a főoldal), a $budgetSeconds pedig a linkek és oldalak ellenőrzésének teljes időkerete.
+     */
+    public function analyze(string $url, int $timeoutSeconds, int $maxLinks, int $sitemapPages, ?int $budgetSeconds = null): AuditAnalysis
+    {
+        $deadline = $budgetSeconds === null ? null : microtime(true) + $budgetSeconds;
         $summary = ['applicable' => true, 'links_checked' => 0, 'broken_links' => 0];
 
         try {
-            $page = $this->client->send('GET', $monitor->url, max(5, $monitor->timeout_seconds));
+            $page = $this->client->send('GET', $url, $timeoutSeconds);
         } catch (UnsafeTargetException|ConnectionException) {
-            return $this->store($monitor, [$this->technical(AuditIssueSeverity::Critical, 'homepage_unreachable')], ['applicable' => false] + $summary);
+            return new AuditAnalysis([$this->technical(AuditIssueSeverity::Critical, 'homepage_unreachable')], ['applicable' => false] + $summary);
         }
 
         $response = $page->response;
         if ($response->status() >= 400) {
-            return $this->store($monitor, [$this->technical(AuditIssueSeverity::Critical, 'homepage_unreachable', ['status' => $response->status()])], ['applicable' => false] + $summary);
+            return new AuditAnalysis([$this->technical(AuditIssueSeverity::Critical, 'homepage_unreachable', ['status' => $response->status()])], ['applicable' => false] + $summary);
         }
 
         $isHttps = str_starts_with($page->finalUrl, 'https://');
@@ -65,7 +83,7 @@ class MonitorAuditRunner
         if (! str_contains(strtolower($response->header('Content-Type')), 'html')) {
             $findings[] = new AuditFinding(AuditIssueCategory::Technical, AuditIssueSeverity::Info, 'not_html_page');
 
-            return $this->store($monitor, $findings, ['applicable' => false] + $summary);
+            return new AuditAnalysis($findings, ['applicable' => false] + $summary);
         }
 
         $document = HTMLDocument::createFromString($response->body(), LIBXML_NOERROR);
@@ -80,19 +98,18 @@ class MonitorAuditRunner
             ...$robotsFindings,
         ];
 
-        if (str_starts_with(strtolower($monitor->url), 'https://') && $this->lacksHttpsRedirect($page->finalUrl)) {
+        if (str_starts_with(strtolower($url), 'https://') && $this->lacksHttpsRedirect($page->finalUrl)) {
             $findings[] = $this->technical(AuditIssueSeverity::Warning, 'no_https_redirect');
         }
 
-        [$brokenFindings, $summary['links_checked'], $summary['broken_links']] = $this->checkLinks($document, $page->finalUrl);
+        [$brokenFindings, $summary['links_checked'], $summary['broken_links']] = $this->checkLinks($document, $page->finalUrl, $maxLinks, $deadline);
 
-        $sitemapLimit = SubscriptionPlan::cachedForUser($monitor->user)->auditSitemapPages();
         $pageFindings = [];
-        if ($sitemapLimit > 0) {
-            [$pageFindings, $summary['pages_checked']] = $this->auditSitemapPages($page->finalUrl, $robotsText, $sitemapLimit);
+        if ($sitemapPages > 0) {
+            [$pageFindings, $summary['pages_checked']] = $this->auditSitemapPages($page->finalUrl, $robotsText, $sitemapPages);
         }
 
-        return $this->store($monitor, [...$findings, ...$brokenFindings, ...$pageFindings], $summary);
+        return new AuditAnalysis([...$findings, ...$brokenFindings, ...$pageFindings], $summary);
     }
 
     /**
@@ -224,18 +241,25 @@ class MonitorAuditRunner
     /**
      * @return array{0: list<AuditFinding>, 1: int, 2: int} törött link-problémák, ellenőrzött és törött linkek száma
      */
-    private function checkLinks(HTMLDocument $document, string $pageUrl): array
+    private function checkLinks(HTMLDocument $document, string $pageUrl, int $maxLinks, ?float $deadline = null): array
     {
         $candidates = array_values(array_filter(
-            $this->links->internalLinks($document, $pageUrl, (int) config('monitoring.audit_max_links') + 1),
+            $this->links->internalLinks($document, $pageUrl, $maxLinks + 1),
             fn (string $link): bool => rtrim($link, '/') !== rtrim($pageUrl, '/'),
         ));
-        $candidates = array_slice($candidates, 0, (int) config('monitoring.audit_max_links'));
+        $candidates = array_slice($candidates, 0, $maxLinks);
 
         $broken = [];
         $timeout = (int) config('monitoring.audit_link_timeout_seconds');
 
+        $checked = 0;
+
         foreach ($candidates as $link) {
+            if ($deadline !== null && microtime(true) > $deadline) {
+                break;
+            }
+
+            $checked++;
             $status = $this->linkStatus($link, $timeout);
 
             if ($status === null || ($status >= 400 && ! in_array($status, [401, 403, 429], true))) {
@@ -243,7 +267,7 @@ class MonitorAuditRunner
             }
         }
 
-        return [array_slice($broken, 0, (int) config('monitoring.audit_max_reported_broken_links')), count($candidates), count($broken)];
+        return [array_slice($broken, 0, (int) config('monitoring.audit_max_reported_broken_links')), $checked, count($broken)];
     }
 
     /**

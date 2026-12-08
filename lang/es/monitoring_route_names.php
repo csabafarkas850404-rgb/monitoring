@@ -29,4 +29,6 @@ return [
     'status-pages.destroy' => 'al eliminar una página de estado',
     'status-page.show' => 'en la página de estado pública',
     'status-page.unlock' => 'al desbloquear una página de estado',
+    'tools.show' => 'en la página de una herramienta de auditoría gratuita',
+    'tools.run' => 'al ejecutar una herramienta de auditoría gratuita',
 ];

@@ -29,4 +29,6 @@ return [
     'status-pages.destroy' => 'while deleting a status page',
     'status-page.show' => 'on the public status page',
     'status-page.unlock' => 'while unlocking a status page',
+    'tools.show' => 'on a free audit tool page',
+    'tools.run' => 'while running a free audit tool',
 ];

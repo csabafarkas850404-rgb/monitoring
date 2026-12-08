@@ -29,4 +29,6 @@ return [
     'status-pages.destroy' => 'lors de la suppression d\'une page de statut',
     'status-page.show' => 'sur la page de statut publique',
     'status-page.unlock' => 'lors du déverrouillage d\'une page de statut',
+    'tools.show' => 'sur la page d\'un outil d\'audit gratuit',
+    'tools.run' => 'lors de l\'exécution d\'un outil d\'audit gratuit',
 ];

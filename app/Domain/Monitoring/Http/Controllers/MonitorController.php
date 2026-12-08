@@ -60,7 +60,12 @@ class MonitorController extends Controller
             return $this->limitReached($request, $limits);
         }
 
+        // Az ingyenes audit-eszközből érkező "Monitor hozzáadása" gomb előtölti a címet.
+        $prefill = trim((string) $request->query('url', ''));
+
         return view('monitoring.monitors.create', $this->formData(new Monitor([
+            'name' => $prefill === '' ? null : (string) parse_url($prefill, PHP_URL_HOST),
+            'url' => $prefill === '' ? null : mb_substr($prefill, 0, 2048),
             'type' => MonitorType::Http,
             'method' => 'GET',
             'check_interval_seconds' => 300,

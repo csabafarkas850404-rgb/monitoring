@@ -6,6 +6,7 @@ use App\Domain\Monitoring\Enums\AuditIssueCategory;
 use App\Domain\Monitoring\Enums\MonitorStatus;
 use App\Domain\Monitoring\Models\Monitor;
 use App\Domain\Monitoring\Models\MonitorAudit;
+use App\Domain\Monitoring\Models\MonitorAuditIssue;
 use App\Domain\Monitoring\Services\MonitorUptimeCalculator;
 use Carbon\CarbonImmutable;
 
@@ -31,6 +32,16 @@ class HealthScoreCalculator
             'accessibility' => $this->categoryScore($audit, [AuditIssueCategory::Accessibility]),
         ];
 
+        return new HealthScore($this->weightedTotal($components), $components);
+    }
+
+    /**
+     * A komponensek súlyozott átlaga; ami null (nem értelmezhető), kimarad, a súlyok újraosztódnak.
+     *
+     * @param  array<string, int|null>  $components
+     */
+    private function weightedTotal(array $components): int
+    {
         $weights = (array) config('monitoring.health_weights');
         $weighted = 0.0;
         $weightSum = 0;
@@ -44,7 +55,7 @@ class HealthScoreCalculator
             $weightSum += $weights[$name] ?? 0;
         }
 
-        return new HealthScore($weightSum === 0 ? 100 : (int) round($weighted / $weightSum), $components);
+        return $weightSum === 0 ? 100 : (int) round($weighted / $weightSum);
     }
 
     private function availability(Monitor $monitor): int
@@ -90,6 +101,25 @@ class HealthScoreCalculator
     }
 
     /**
+     * Csak a talált problémákból (audit-mentés nélkül, pl. az ingyenes auditnál): az audit-kategóriák
+     * pontszámai és ezek súlyozott átlaga (az elérhetőség és a tanúsítvány nélkül).
+     *
+     * @param  list<AuditFinding>  $findings
+     */
+    public function scoreFindings(array $findings): HealthScore
+    {
+        $components = [
+            'availability' => null,
+            'certificate' => null,
+            'technical' => $this->penaltyScore($findings, [AuditIssueCategory::Technical, AuditIssueCategory::Links]),
+            'seo' => $this->penaltyScore($findings, [AuditIssueCategory::Seo]),
+            'accessibility' => $this->penaltyScore($findings, [AuditIssueCategory::Accessibility]),
+        ];
+
+        return new HealthScore($this->weightedTotal($components), $components);
+    }
+
+    /**
      * @param  list<AuditIssueCategory>  $categories
      */
     private function categoryScore(?MonitorAudit $audit, array $categories): ?int
@@ -98,24 +128,37 @@ class HealthScoreCalculator
             return null;
         }
 
+        $findings = $audit->issues->map(fn (MonitorAuditIssue $issue): AuditFinding => new AuditFinding($issue->category, $issue->severity, $issue->code, [], $issue->url))->all();
+
+        return $this->penaltyScore($findings, $categories);
+    }
+
+    /**
+     * 100 pontból a talált problémák súlyosság szerinti levonása. Ugyanaz a probléma több oldalon (sitemap-audit)
+     * csak egyszer von le pontot; a törött linkek egyenként számítanak.
+     *
+     * @param  list<AuditFinding>  $findings
+     * @param  list<AuditIssueCategory>  $categories
+     */
+    private function penaltyScore(array $findings, array $categories): int
+    {
         $penalties = (array) config('monitoring.health_penalties');
         $penalty = 0;
-
-        // Ugyanaz a probléma több oldalon (sitemap-audit) csak egyszer von le pontot; a törött linkek egyenként számítanak.
         $counted = [];
-        foreach ($audit->issues as $issue) {
-            if (! in_array($issue->category, $categories, true)) {
+
+        foreach ($findings as $index => $finding) {
+            if (! in_array($finding->category, $categories, true)) {
                 continue;
             }
 
-            $key = $issue->category === AuditIssueCategory::Links ? 'link:'.$issue->id : $issue->category->value.':'.$issue->code;
+            $key = $finding->category === AuditIssueCategory::Links ? 'link:'.$index : $finding->category->value.':'.$finding->code;
 
             if (isset($counted[$key])) {
                 continue;
             }
 
             $counted[$key] = true;
-            $penalty += (int) ($penalties[$issue->severity->value] ?? 0);
+            $penalty += (int) ($penalties[$finding->severity->value] ?? 0);
         }
 
         return max(0, 100 - $penalty);

@@ -29,4 +29,6 @@ return [
     'status-pages.destroy' => 'a státuszoldal törlésekor',
     'status-page.show' => 'a publikus státuszoldalon',
     'status-page.unlock' => 'a státuszoldal feloldásakor',
+    'tools.show' => 'az ingyenes audit-eszközök oldalán',
+    'tools.run' => 'az ingyenes audit-eszköz futtatásakor',
 ];

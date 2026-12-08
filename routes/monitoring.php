@@ -3,6 +3,7 @@
 use App\Domain\Monitoring\Http\Controllers\AlertChannelController;
 use App\Domain\Monitoring\Http\Controllers\MonitorController;
 use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
+use App\Domain\Monitoring\Http\Controllers\PublicToolController;
 use App\Domain\Monitoring\Http\Controllers\StatusPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,4 +59,12 @@ Route::middleware('auth')->prefix('status-pages')->name('status-pages.')->group(
 Route::prefix('status')->name('status-page.')->group(function () {
     Route::get('/{slug}', [PublicStatusPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle.light:120,1,status-page')->name('show');
     Route::post('/{slug}/unlock', [PublicStatusPageController::class, 'unlock'])->where('slug', '[a-z0-9-]+')->middleware('throttle.light:10,1,status-page-unlock')->name('unlock');
+});
+
+// Ingyenes, regisztráció nélküli eszközök (lead magnet): SZÁNDÉKOSAN nyilvánosak (lásd
+// RouteAuthenticationTest). A futtatás Turnstile-lal és szigorú, IP-alapú throttle-lal védett, az
+// eredmény domainenként cache-elt; a cím SSRF-ellenőrzött.
+Route::prefix('tools')->name('tools.')->group(function () {
+    Route::get('/{tool}', [PublicToolController::class, 'show'])->where('tool', '[a-z-]+')->middleware('throttle.light:60,1,free-tool-page')->name('show');
+    Route::post('/{tool}', [PublicToolController::class, 'run'])->where('tool', '[a-z-]+')->middleware('throttle.light:6,60,free-tool-run')->name('run');
 });

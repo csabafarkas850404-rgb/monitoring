@@ -51,6 +51,8 @@ class RouteAuthenticationTest extends TestCase
      */
     private const array PUBLIC_ROUTES = [
         'faq.index' => 'GYIK',
+        'tools.show' => 'az ingyenes audit-eszközök belépő oldala (lead magnet): bárki megnyithatja',
+        'tools.run' => 'az ingyenes audit-eszközök futtatása vendégként is: Turnstile, IP-alapú throttle, SSRF-ellenőrzött cím és domainenkénti cache védi',
         'status-page.show' => 'a monitoring termék publikus státuszoldala: a végfelhasználók látják (rövid ideig cache-elt, jelszavas oldalnál jelszó-kérés előzi meg)',
         'status-page.unlock' => 'a jelszavas státuszoldal feloldása: a jelszó a hitelesítés (throttle)',
         'impressum.index' => 'impresszum',
