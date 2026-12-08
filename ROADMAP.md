@@ -395,6 +395,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 
 ## Állapotnapló
 
+- 2026-12-08: az 5–6. fázis kész és a tesztek zöldek (PHPUnit 3432 teszt, 1 ismert bukás: üres AWS bucket env; `make stan` hibátlan; Dusk `MonitoringJourneyTest` 6/6). A `laravel/framework` 13.46-ra frissült (biztonsági javítások). **Figyelem:** a `composer.json` `conflict` szabálya a `symfony/console` 8.2-t tiltja, mert a Symfony 8.2 parancs-fája miatt a `php artisan dusk <fájl>` (és `--filter`) nem működik (Laravel Dusk 8.7). Ha egy újabb Dusk ezt javítja, a szabály törölhető (`composer.json` `conflict`, majd `composer update symfony/*`).
 - 2026-12-08: a 6. fázis kódolható része kész (bot-oldal, önfelügyelet, terheléses próba, jogi tervezetek, admin docs). Teljes tesztfuttatás a fázis végén.
 - 2026-12-08: 5.4 kész (ajánlóprogram). Az 5. fázis lezárult.
 - 2026-12-08: 5.1–5.3 kész (ingyenes audit, landing + SEO, csoportok + havi riport). Az 5.3 csapatmodellje és a PDF-függőség a tulajdonos döntésére vár (lásd 5.3).
