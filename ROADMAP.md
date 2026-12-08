@@ -323,7 +323,10 @@ Megvalósítás: `resources/views/monitoring/landing/_sections.blade.php` (a `we
 - Havi PDF/e-mail riport ügyfelenként (uptime, incidensek, health score trend). Ez az „SLA riport”.
 - Monitor-csoportok / címkék ügyfelenként.
 
-### 5.4 Ajánlóprogram
+### 5.4 Ajánlóprogram — KÉSZ, a jóváírás kapcsolóval (2026-12-08)
+Megvalósítás: `referral_codes` (felhasználónként egy 8 karakteres kód) és `referrals` (meghívó, meghívott egyedi, jutalom) tábla; a `/r/{kód}` publikus link a kódot a sessionbe teszi és a regisztrációra visz (`Listeners/AttributeReferral` a `Registered` eseményen rögzíti, saját magát nem hívhatja meg, egy meghívott csak egy meghívóhoz tartozhat); `Listeners/RewardReferral` a Cashier `WebhookReceived` eseményén az első pozitív összegű `invoice.payment_succeeded`-re rögzíti a jutalmat (a base webhook-kontrollert nem módosítja); a `/referrals` oldalon link, meghívottak, fizetők és megszerzett jóváírás.
+**Alapértelmezett szabály:** a jutalom a meghívott első kifizetett számlájának összege (egy havi díj). A Stripe-egyenlegre jóváírás csak a `MONITORING_REFERRAL_APPLY_CREDIT=true` env-vel történik meg (alapból KI: amíg a tulajdonos a szabályt nem hagyja jóvá, csak nyilvántartjuk); sikertelen jóváíráskor a `credit_applied_at` üres marad.
+**Séma:** két új create migráció. A visszaélés-védelem (pl. azonos IP/eszköz) még nincs: a tulajdonos döntésére vár, ha a jóváírást élesítik.
 - Meghívó link, a meghívott regisztrál és fizet, a meghívó 1 hónap jóváírást kap (Stripe coupon / balance). A pontos
   szabályt a tulajdonos dönti el.
 
@@ -385,6 +388,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 
 ## Állapotnapló
 
+- 2026-12-08: 5.4 kész (ajánlóprogram). Az 5. fázis lezárult.
 - 2026-12-08: 5.1–5.3 kész (ingyenes audit, landing + SEO, csoportok + havi riport). Az 5.3 csapatmodellje és a PDF-függőség a tulajdonos döntésére vár (lásd 5.3).
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.
 - 2026-12-07: a 4.1 után: teljes PHPUnit 3324 teszt (1 ismert bukás: üres AWS bucket env), `make stan` hibátlan, Dusk 6/6 zöld (a Dusk-tesztek a Free csomaggal számolnak; a Slack-teszt Standardra állítja a felhasználót a Redis-es csomag-gyorsítótáron át).

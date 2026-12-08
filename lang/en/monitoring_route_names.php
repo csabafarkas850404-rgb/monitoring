@@ -34,6 +34,8 @@ return [
     'groups.index' => 'on the client groups list',
     'groups.destroy' => 'when deleting a client group',
     'reports.show' => 'on the monthly report page',
+    'referrals.capture' => 'when opening an invite link',
+    'referrals.index' => 'on the referrals page',
     'seo.sitemap' => 'while fetching the sitemap',
     'seo.robots' => 'while fetching robots.txt',
 ];

@@ -5,6 +5,7 @@ use App\Domain\Monitoring\Http\Controllers\MonitorController;
 use App\Domain\Monitoring\Http\Controllers\MonitorGroupController;
 use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
 use App\Domain\Monitoring\Http\Controllers\PublicToolController;
+use App\Domain\Monitoring\Http\Controllers\ReferralController;
 use App\Domain\Monitoring\Http\Controllers\ReportController;
 use App\Domain\Monitoring\Http\Controllers\SeoController;
 use App\Domain\Monitoring\Http\Controllers\StatusPageController;
@@ -82,3 +83,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/groups/{group}', [MonitorGroupController::class, 'destroy'])->whereId('group')->middleware('throttle.light:30,10,group-write')->name('groups.destroy');
     Route::get('/reports/{month}', [ReportController::class, 'show'])->where('month', '\d{4}-\d{2}')->name('reports.show');
 });
+
+// Ajánlóprogram: a meghívó link publikus (a kódot a sessionbe teszi és a regisztrációra visz), a statisztika belépést kér.
+Route::get('/r/{code}', [ReferralController::class, 'capture'])->where('code', '[A-Za-z0-9]{6,12}')->middleware('throttle.light:60,1,referral-link')->name('referrals.capture');
+Route::get('/referrals', [ReferralController::class, 'index'])->middleware('auth')->name('referrals.index');

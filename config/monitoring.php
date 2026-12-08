@@ -103,6 +103,14 @@ return [
     ],
 
     /*
+     | Ajánlóprogram: ha igaz, a meghívott első kifizetésekor a meghívó Stripe-egyenlege is jóváíródik
+     | (egy havi díj). Alapértelmezés: kikapcsolva, amíg a tulajdonos nem hagyja jóvá a szabályt.
+     */
+    'referral' => [
+        'apply_credit' => (bool) env('MONITORING_REFERRAL_APPLY_CREDIT', false),
+    ],
+
+    /*
      | Webhook-, Slack-, Discord- és Telegram-kézbesítés időkorlátja (mp).
      */
     'channel_delivery_timeout_seconds' => 8,

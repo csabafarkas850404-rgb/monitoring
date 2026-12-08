@@ -470,6 +470,16 @@ return [
         'upgrade_title' => 'Función para agencias',
         'upgrade_text' => 'El informe mensual está disponible en los planes Premium y Platinum.',
     ],
+    'referrals' => [
+        'title' => 'Invitaciones',
+        'description' => 'Invita a conocidos o clientes; cuando tu invitado se suscriba, recibirás un crédito.',
+        'link_label' => 'Tu enlace de invitación',
+        'copy' => 'Copiar',
+        'rule' => 'Cuando alguien se registre con este enlace y pague su primera factura, recibirás un crédito equivalente a un mes de cuota.',
+        'invited' => 'Registros invitados',
+        'paying' => 'De ellos de pago',
+        'credit' => 'Crédito obtenido',
+    ],
     'plan' => [
         'usage' => ':count / :limit monitores (plan :plan)',
         'limit_hint' => 'Has alcanzado el límite de monitores de tu plan.',

@@ -470,6 +470,16 @@ return [
         'upgrade_title' => 'Agentur-Funktion',
         'upgrade_text' => 'Der Monatsbericht ist in den Tarifen Premium und Platinum verfügbar.',
     ],
+    'referrals' => [
+        'title' => 'Einladungen',
+        'description' => 'Lade Bekannte oder Kunden ein; wenn dein Eingeladener abonniert, erhältst du eine Gutschrift.',
+        'link_label' => 'Dein Einladungslink',
+        'copy' => 'Kopieren',
+        'rule' => 'Wenn sich jemand über diesen Link registriert und die erste Rechnung bezahlt, erhältst du eine Gutschrift in Höhe einer Monatsgebühr.',
+        'invited' => 'Eingeladene Registrierungen',
+        'paying' => 'Davon zahlend',
+        'credit' => 'Verdiente Gutschrift',
+    ],
     'plan' => [
         'usage' => ':count / :limit Monitore (Tarif :plan)',
         'limit_hint' => 'Du hast das Monitor-Limit deines Tarifs erreicht.',

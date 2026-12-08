@@ -470,6 +470,16 @@ return [
         'upgrade_title' => 'Agency feature',
         'upgrade_text' => 'The monthly report is available on the Premium and Platinum plans.',
     ],
+    'referrals' => [
+        'title' => 'Referrals',
+        'description' => 'Invite friends or clients; when your invitee subscribes, you earn a credit.',
+        'link_label' => 'Your invite link',
+        'copy' => 'Copy',
+        'rule' => 'When someone signs up with this link and pays their first invoice, you receive a credit equal to one month\'s fee.',
+        'invited' => 'Invited sign-ups',
+        'paying' => 'Of which paying',
+        'credit' => 'Credit earned',
+    ],
     'plan' => [
         'usage' => ':count / :limit monitors (:plan plan)',
         'limit_hint' => 'You have reached the monitor limit of your plan.',

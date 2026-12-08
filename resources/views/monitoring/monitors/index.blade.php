@@ -5,6 +5,7 @@
     <x-page-header :title="__('monitoring.dashboard.title')" :description="__('monitoring.dashboard.description')">
         <x-slot:actions>
             <span class="small text-body-secondary align-self-center">{{ __('monitoring.plan.usage', ['count' => $monitorCount, 'limit' => $plan->monitorLimit(), 'plan' => $plan->label()]) }}</span>
+            <a href="{{ route('referrals.index') }}" class="btn btn-outline-secondary"><i class="bi bi-gift" aria-hidden="true"></i> {{ __('monitoring.referrals.title') }}</a>
             @if ($plan->hasAgencyFeatures())
                 <a href="{{ route('groups.index') }}" class="btn btn-outline-secondary"><i class="bi bi-collection" aria-hidden="true"></i> {{ __('monitoring.groups.title') }}</a>
             @endif

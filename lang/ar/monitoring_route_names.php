@@ -34,6 +34,8 @@ return [
     'groups.index' => 'في قائمة مجموعات العملاء',
     'groups.destroy' => 'عند حذف مجموعة عملاء',
     'reports.show' => 'في صفحة التقرير الشهري',
+    'referrals.capture' => 'عند فتح رابط دعوة',
+    'referrals.index' => 'في صفحة الدعوات',
     'seo.sitemap' => 'أثناء جلب خريطة الموقع',
     'seo.robots' => 'أثناء جلب ملف robots.txt',
 ];

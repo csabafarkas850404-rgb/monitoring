@@ -34,6 +34,8 @@ return [
     'groups.index' => 'az ügyfélcsoportok listájában',
     'groups.destroy' => 'az ügyfélcsoport törlésekor',
     'reports.show' => 'a havi riport oldalán',
+    'referrals.capture' => 'a meghívó link megnyitásakor',
+    'referrals.index' => 'a meghívók oldalán',
     'seo.sitemap' => 'a sitemap lekérésekor',
     'seo.robots' => 'a robots.txt lekérésekor',
 ];

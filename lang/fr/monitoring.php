@@ -470,6 +470,16 @@ return [
         'upgrade_title' => 'Fonction agence',
         'upgrade_text' => 'Le rapport mensuel est disponible avec les offres Premium et Platinum.',
     ],
+    'referrals' => [
+        'title' => 'Parrainage',
+        'description' => 'Invitez des proches ou des clients ; quand votre filleul s\'abonne, vous obtenez un crédit.',
+        'link_label' => 'Votre lien d\'invitation',
+        'copy' => 'Copier',
+        'rule' => 'Lorsqu\'une personne s\'inscrit via ce lien et règle sa première facture, vous recevez un crédit équivalent à un mois d\'abonnement.',
+        'invited' => 'Inscriptions parrainées',
+        'paying' => 'Dont payantes',
+        'credit' => 'Crédit obtenu',
+    ],
     'plan' => [
         'usage' => ':count / :limit moniteurs (offre :plan)',
         'limit_hint' => 'Tu as atteint la limite de moniteurs de ton offre.',

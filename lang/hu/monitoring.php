@@ -470,6 +470,16 @@ return [
         'upgrade_title' => 'Ügynökségi funkció',
         'upgrade_text' => 'A havi riport a Premium és Platinum csomaggal érhető el.',
     ],
+    'referrals' => [
+        'title' => 'Meghívók',
+        'description' => 'Hívd meg ismerőseidet vagy ügyfeleidet; ha a meghívottad előfizet, jóváírást kapsz.',
+        'link_label' => 'A te meghívó linked',
+        'copy' => 'Másolás',
+        'rule' => 'Ha a meghívott regisztrál az ezzel a linkkel, és befizeti az első díját, egy havi díjnak megfelelő jóváírást kapsz.',
+        'invited' => 'Meghívott regisztráló',
+        'paying' => 'Ebből fizető',
+        'credit' => 'Megszerzett jóváírás',
+    ],
     'plan' => [
         'usage' => ':count / :limit monitor (:plan csomag)',
         'limit_hint' => 'Elérted a csomagod monitor-korlátját.',

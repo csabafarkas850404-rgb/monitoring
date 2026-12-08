@@ -34,6 +34,8 @@ return [
     'groups.index' => 'in der Liste der Kundengruppen',
     'groups.destroy' => 'beim Löschen einer Kundengruppe',
     'reports.show' => 'auf der Seite des Monatsberichts',
+    'referrals.capture' => 'beim Öffnen eines Einladungslinks',
+    'referrals.index' => 'auf der Einladungsseite',
     'seo.sitemap' => 'beim Abrufen der Sitemap',
     'seo.robots' => 'beim Abrufen der robots.txt',
 ];
