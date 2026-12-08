@@ -1,0 +1,28 @@
+<p><strong>[DRAFT – legal review required]</strong></p>
+<h2>1. Controller</h2>
+<p>[company name], [registered address], tax number: [tax number], contact: [e-mail]. [Data protection officer, if appointed.]</p>
+<h2>2. What we process and why</h2>
+<table>
+<thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th></tr></thead>
+<tbody>
+<tr><td>Account data: name, e-mail, sign-in data, language, country</td><td>Operating the account and the service</td><td>Performance of a contract (GDPR Art. 6(1)(b))</td></tr>
+<tr><td>Monitors: checked addresses (URL, host, port), settings, client group names</td><td>Performing the checks</td><td>Performance of a contract</td></tr>
+<tr><td>Measurement results: status, response time, error message, incidents, audit findings, daily summaries</td><td>Uptime statistics, alerts, reports</td><td>Performance of a contract</td></tr>
+<tr><td>Alert channel settings (e-mail, Telegram chat id, Slack/Discord/webhook address and secret; stored encrypted)</td><td>Delivering alerts</td><td>Performance of a contract</td></tr>
+<tr><td>Status page content and settings (password stored hashed only)</td><td>Operating the public status page</td><td>Performance of a contract</td></tr>
+<tr><td>Billing and payment data (card data is handled by Stripe; at most the card type and last four digits are stored by us)</td><td>Charging, invoicing, accounting</td><td>Contract; legal obligation (accounting records)</td></tr>
+<tr><td>The address entered in the free audit tools (kept in your browser session and the result cache for up to 1 hour)</td><td>Operating the tool and, on sign-up, turning the address into a monitor</td><td>Legitimate interest / your request</td></tr>
+<tr><td>Technical data: IP address, logs, security events</td><td>Abuse protection, troubleshooting</td><td>Legitimate interest (GDPR Art. 6(1)(f))</td></tr>
+</tbody>
+</table>
+<p>About monitored targets we only store the technical data needed to run the service (status code, response time, publicly available headers and content for the audit); the downloaded page content is not kept after the audit, only the findings.</p>
+<h2>3. Retention</h2>
+<p>Raw measurement results are kept for 7 (Free), 30 (Standard), 90 (Premium) or 365 (Platinum) days depending on the plan, and the daily summaries (uptime history) for 400 days on every plan; they are then deleted automatically. When an account is deleted its monitors and their data are deleted; accounting records are kept for the period required by law. [Log retention: to be finalised.]</p>
+<h2>4. Processors and recipients</h2>
+<p>[To be finalised for the production infrastructure:] hosting and infrastructure (Amazon Web Services), payments (Stripe), invoicing (Billingo), e-mail delivery ([provider]), CDN and bot protection (Cloudflare), and the alert channels you configure (Telegram, Slack, Discord, your own webhook), which receive the alert text (monitor name, address, status). [Hosting location (EU region): to be finalised.] [Transfers to third countries: to be finalised.]</p>
+<h2>5. Your rights</h2>
+<p>Access, rectification, erasure, restriction, portability, objection; export of account data and account deletion are available in the account settings. You may complain to the Hungarian National Authority for Data Protection and Freedom of Information (NAIH) or to your local supervisory authority. Contact: [e-mail].</p>
+<h2>6. Cookies</h2>
+<p>We only use cookies needed to operate the service (session, language, security) and, with your consent, statistics cookies; details are in the cookie consent dialog.</p>
+<h2>7. MonitoringBot and operators of checked sites</h2>
+<p>If you see MonitoringBot in your website logs, the requests are sent at the request of one of our users; details and how to have them stopped are at [website]/bot.</p>

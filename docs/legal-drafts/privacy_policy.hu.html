@@ -1,0 +1,28 @@
+<p><strong>[TERVEZET – jogi átnézés szükséges]</strong></p>
+<h2>1. Az adatkezelő</h2>
+<p>[cégnév], [székhely], adószám: [adószám], kapcsolat: [e-mail-cím]. [Adatvédelmi tisztviselő, ha kijelölésre kerül.]</p>
+<h2>2. Milyen adatokat kezelünk és miért</h2>
+<table>
+<thead><tr><th>Adat</th><th>Cél</th><th>Jogalap</th></tr></thead>
+<tbody>
+<tr><td>Fiókadatok: név, e-mail-cím, belépési adatok, nyelv, ország</td><td>A fiók és a szolgáltatás működtetése</td><td>Szerződés teljesítése (GDPR 6. cikk (1) b)</td></tr>
+<tr><td>Monitorok: ellenőrzött címek (URL, host, port), beállítások, ügyfélcsoport-nevek</td><td>Az ellenőrzések elvégzése</td><td>Szerződés teljesítése</td></tr>
+<tr><td>Mérési eredmények: állapot, válaszidő, hibaüzenet, kiesések, audit-találatok, napi összesítések</td><td>Uptime-statisztika, riasztás, riport</td><td>Szerződés teljesítése</td></tr>
+<tr><td>Riasztási csatornák beállításai (e-mail, Telegram-csevegés azonosító, Slack/Discord/webhook cím és titok; titkosítva tárolva)</td><td>Riasztások kézbesítése</td><td>Szerződés teljesítése</td></tr>
+<tr><td>Státuszoldal tartalma és beállításai (a jelszó csak hash-elve)</td><td>A nyilvános státuszoldal működtetése</td><td>Szerződés teljesítése</td></tr>
+<tr><td>Számlázási és fizetési adatok (a kártyaadatokat a Stripe kezeli; nálunk legfeljebb a kártya típusa és utolsó négy számjegye tárolódik)</td><td>Díjszedés, számlázás, könyvelés</td><td>Szerződés; jogi kötelezettség (számviteli megőrzés)</td></tr>
+<tr><td>Az ingyenes audit-eszközökben megadott cím (a böngésző munkamenetében, ill. a találatok gyorsítótárában legfeljebb 1 órán át)</td><td>Az eszköz működése, regisztrációkor a cím monitorrá alakítása</td><td>Jogos érdek / a felhasználó kérése</td></tr>
+<tr><td>Technikai adatok: IP-cím, naplók, biztonsági események</td><td>Védelem a visszaélések ellen, hibaelhárítás</td><td>Jogos érdek (GDPR 6. cikk (1) f)</td></tr>
+</tbody>
+</table>
+<p>A monitorozott célpontokról csak a szolgáltatás működéséhez szükséges technikai adatot (állapotkód, válaszidő, nyilvánosan elérhető fejlécek és tartalom az audithoz) tároljuk; a letöltött oldaltartalmat az audit után nem őrizzük meg, csak a találatokat.</p>
+<h2>3. Megőrzési idő</h2>
+<p>A nyers mérési eredményeket a csomag szerint 7 (Free), 30 (Standard), 90 (Premium) vagy 365 (Platinum) napig őrizzük, a napi összesítéseket (uptime-történet) minden csomagnál 400 napig; utána automatikusan törlődnek. A fiók törlésekor a monitorok és a hozzájuk tartozó adatok törlődnek; a számviteli bizonylatokat a jogszabály szerinti ideig megőrizzük. [Naplók megőrzése: véglegesíteni.]</p>
+<h2>4. Adatfeldolgozók és címzettek</h2>
+<p>[Véglegesíteni az éles infrastruktúra szerint:] tárhely és infrastruktúra (Amazon Web Services), fizetés (Stripe), számlázás (Billingo), e-mail-küldés ([szolgáltató]), CDN és botvédelem (Cloudflare), a Felhasználó által beállított riasztási csatornák (Telegram, Slack, Discord, saját webhook) – ezekre a riasztás szövege (monitor neve, címe, állapota) kerül. [A tárhely helye (EU-régió): véglegesíteni.] [Harmadik országba történő továbbítás: véglegesíteni.]</p>
+<h2>5. Az érintett jogai</h2>
+<p>Hozzáférés, helyesbítés, törlés, korlátozás, adathordozhatóság, tiltakozás; a fiókadatok exportja és a fiók törlése a fiókbeállításokban elérhető. Panasz a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH) tehető. Kapcsolat: [e-mail-cím].</p>
+<h2>6. Sütik</h2>
+<p>Csak a működéshez szükséges (munkamenet, nyelv, biztonság) sütiket használjuk, illetve a hozzájárulás alapján a statisztikai sütiket; a részleteket a süti-hozzájárulási ablak tartalmazza.</p>
+<h2>7. A MonitoringBot és a célpontok üzemeltetői</h2>
+<p>Ha a weboldalad naplóiban a MonitoringBot azonosítóval találkozol, a kéréseket valamelyik felhasználónk kérésére küldjük; a részleteket és a leállítás módját a [weboldal]/bot oldal tartalmazza.</p>
