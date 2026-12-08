@@ -19,6 +19,14 @@ return new class extends Migration
             $table->unsignedInteger('reward_amount')->nullable();
             $table->string('reward_currency', 3)->nullable();
             $table->timestamp('credit_applied_at')->nullable();
+            // Visszaélés-védelem: a meghívott regisztrációjának IP-je és böngészője (HMAC-hash), és ha gyanús
+            // (same_ip, same_device, ip_cluster, device_cluster, cap), a jutalom visszatartva a felülvizsgálatig
+            // (referrals:review). A visszatartott meghívás fizetéskor is rögzíti az összeget (reward_amount),
+            // de rewarded_at csak jóváhagyáskor kerül be.
+            $table->char('referred_ip_hash', 64)->nullable()->index();
+            $table->char('referred_device_hash', 64)->nullable()->index();
+            $table->string('flagged_reason', 32)->nullable();
+            $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();
 
             $table->index(['referrer_id', 'rewarded_at']);

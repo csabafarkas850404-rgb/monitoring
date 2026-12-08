@@ -484,6 +484,7 @@ return [
         'upgrade_text' => 'A havi riport a Premium és Platinum csomaggal érhető el.',
     ],
     'referrals' => [
+        'held' => '{1} :count meghívás ellenőrzés alatt áll; a jutalom az ellenőrzés után kerül jóváírásra.|[2,*] :count meghívás ellenőrzés alatt áll; a jutalom az ellenőrzés után kerül jóváírásra.',
         'title' => 'Meghívók',
         'description' => 'Hívd meg ismerőseidet vagy ügyfeleidet; ha a meghívottad előfizet, jóváírást kapsz.',
         'link_label' => 'A te meghívó linked',

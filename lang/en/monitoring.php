@@ -484,6 +484,7 @@ return [
         'upgrade_text' => 'The monthly report is available on the Premium and Platinum plans.',
     ],
     'referrals' => [
+        'held' => '{1} :count invitation is under review; its reward is credited after the review.|[2,*] :count invitations are under review; their rewards are credited after the review.',
         'title' => 'Referrals',
         'description' => 'Invite friends or clients; when your invitee subscribes, you earn a credit.',
         'link_label' => 'Your invite link',

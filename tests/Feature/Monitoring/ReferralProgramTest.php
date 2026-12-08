@@ -9,6 +9,7 @@ use App\Domain\Monitoring\Services\ReferralService;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Laravel\Cashier\Events\WebhookReceived;
 use Tests\TestCase;
 
@@ -95,7 +96,7 @@ class ReferralProgramTest extends TestCase
         $this->assertSame(399000, $referral->reward_amount);
         $this->assertSame('HUF', $referral->reward_currency);
         $this->assertNull($referral->credit_applied_at, 'A jóváírás alapból ki van kapcsolva.');
-        $this->assertEquals(['paying' => 1, 'invited' => 1, 'credit' => ['HUF' => 399000]], $this->service()->statsFor($referrer));
+        $this->assertEquals(['paying' => 1, 'invited' => 1, 'held' => 0, 'credit' => ['HUF' => 399000]], $this->service()->statsFor($referrer));
     }
 
     public function test_unpaid_or_unrelated_webhooks_do_not_reward(): void
@@ -131,5 +132,156 @@ class ReferralProgramTest extends TestCase
         $code = $this->service()->codeFor($referrer);
         $this->actingAs($referrer)->withHeader('Accept-Language', 'en')->get(route('referrals.index'))
             ->assertOk()->assertSee(route('referrals.capture', $code), false)->assertSee('Invited sign-ups');
+    }
+
+    public function test_registering_from_the_same_ip_as_the_referrer_holds_the_reward(): void
+    {
+        $referrer = User::factory()->create();
+        $referred = User::factory()->create(['stripe_id' => 'cus_same_ip']);
+        $code = $this->service()->codeFor($referrer);
+        $this->service()->rememberOwner($referrer, '203.0.113.7', 'owner-device');
+
+        $referral = $this->service()->attribute($referred, $code, '203.0.113.7', 'other-device');
+
+        $this->assertSame('same_ip', $referral->flagged_reason);
+        $this->assertNull($this->service()->reward($referred, 5000, 'huf'));
+        $held = Referral::query()->firstOrFail();
+        $this->assertNull($held->rewarded_at);
+        $this->assertSame(5000, $held->reward_amount, 'Az összeg rögzül, a jutalom csak jóváhagyáskor jön létre.');
+        $this->assertSame(1, $this->service()->statsFor($referrer)['held']);
+        $this->assertSame([], $this->service()->statsFor($referrer)['credit']);
+    }
+
+    public function test_the_same_browser_cookie_marks_a_self_referral_even_from_another_ip(): void
+    {
+        $referrer = User::factory()->create();
+        $code = $this->service()->codeFor($referrer);
+        $this->service()->rememberOwner($referrer, '203.0.113.7', 'shared-device');
+
+        $referral = $this->service()->attribute(User::factory()->create(), $code, '198.51.100.2', 'shared-device');
+
+        $this->assertSame('same_device', $referral->flagged_reason);
+    }
+
+    public function test_several_signups_from_one_ip_for_the_same_referrer_are_clustered(): void
+    {
+        $referrer = User::factory()->create();
+        $code = $this->service()->codeFor($referrer);
+        $this->service()->rememberOwner($referrer, '203.0.113.7', 'owner-device');
+
+        $first = $this->service()->attribute(User::factory()->create(), $code, '198.51.100.2', 'device-a');
+        $second = $this->service()->attribute(User::factory()->create(), $code, '198.51.100.2', 'device-b');
+        $third = $this->service()->attribute(User::factory()->create(), $code, '192.0.2.50', 'device-b');
+        $other = $this->service()->attribute(User::factory()->create(), $code, '192.0.2.99', 'device-c');
+
+        $this->assertNull($first->flagged_reason);
+        $this->assertSame('ip_cluster', $second->flagged_reason);
+        $this->assertSame('device_cluster', $third->flagged_reason);
+        $this->assertNull($other->flagged_reason);
+    }
+
+    public function test_raw_ips_and_cookie_values_are_never_stored(): void
+    {
+        $referrer = User::factory()->create();
+        $code = $this->service()->codeFor($referrer);
+        $this->service()->rememberOwner($referrer, '203.0.113.7', 'owner-device');
+        $this->service()->attribute(User::factory()->create(), $code, '198.51.100.2', 'device-a');
+
+        $dump = json_encode([ReferralCode::query()->get()->toArray(), Referral::query()->get()->toArray()]);
+
+        $this->assertStringNotContainsString('203.0.113.7', $dump);
+        $this->assertStringNotContainsString('198.51.100.2', $dump);
+        $this->assertStringNotContainsString('device-a', $dump);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) Referral::query()->firstOrFail()->referred_ip_hash);
+    }
+
+    public function test_the_monthly_cap_holds_further_rewards(): void
+    {
+        config(['monitoring.referral.max_rewards_per_month' => 2]);
+        $referrer = User::factory()->create();
+        $code = $this->service()->codeFor($referrer);
+        $rewards = [];
+
+        foreach (range(1, 3) as $i) {
+            $referred = User::factory()->create();
+            $this->service()->attribute($referred, $code, '192.0.2.'.$i, 'device-'.$i);
+            $rewards[] = $this->service()->reward($referred, 1000, 'huf');
+        }
+
+        $this->assertNotNull($rewards[0]);
+        $this->assertNotNull($rewards[1]);
+        $this->assertNull($rewards[2]);
+        $this->assertSame('cap', Referral::query()->orderByDesc('id')->firstOrFail()->flagged_reason);
+    }
+
+    public function test_approving_a_held_referral_creates_the_reward_and_rejecting_never_does(): void
+    {
+        $referrer = User::factory()->create();
+        $code = $this->service()->codeFor($referrer);
+        $this->service()->rememberOwner($referrer, '203.0.113.7', 'd');
+        $paid = User::factory()->create();
+        $unpaid = User::factory()->create();
+        $rejected = User::factory()->create();
+        foreach ([$paid, $unpaid, $rejected] as $user) {
+            $this->service()->attribute($user, $code, '203.0.113.7', 'x');
+        }
+        $this->service()->reward($paid, 4000, 'huf');
+        $this->service()->reward($rejected, 4000, 'huf');
+
+        $this->artisan('referrals:review')->expectsOutputToContain('same_ip')->assertSuccessful();
+
+        $paidReferral = Referral::query()->where('referred_user_id', $paid->id)->firstOrFail();
+        $this->artisan('referrals:review', ['id' => $paidReferral->id, '--approve' => true])->expectsOutputToContain('a jutalom létrejött')->assertSuccessful();
+        $this->artisan('referrals:review', ['id' => Referral::query()->where('referred_user_id', $unpaid->id)->value('id'), '--approve' => true])->expectsOutputToContain('még nem fizetett')->assertSuccessful();
+        $this->artisan('referrals:review', ['id' => Referral::query()->where('referred_user_id', $rejected->id)->value('id'), '--reject' => true])->expectsOutputToContain('Elutasítva')->assertSuccessful();
+
+        $this->assertNotNull($paidReferral->fresh()->rewarded_at);
+        $this->assertNull(Referral::query()->where('referred_user_id', $rejected->id)->firstOrFail()->rewarded_at);
+
+        // Az elbírált meghívás már nem szerepel a listán, és újra nem bírálható.
+        $this->artisan('referrals:review', ['id' => $paidReferral->id, '--approve' => true])->assertFailed();
+        $this->artisan('referrals:review')->expectsOutputToContain('Nincs felülvizsgálatra váró')->assertSuccessful();
+        // Az elutasított meghívott később fizetve sem hoz jutalmat.
+        $this->assertNull($this->service()->reward($rejected, 9000, 'huf'));
+    }
+
+    public function test_the_review_command_needs_exactly_one_decision(): void
+    {
+        $this->artisan('referrals:review', ['id' => 1])->assertFailed();
+        $this->artisan('referrals:review', ['id' => 1, '--approve' => true, '--reject' => true])->assertFailed();
+    }
+
+    public function test_the_page_sets_the_device_cookie_and_tells_the_owner_about_held_referrals_without_the_reason(): void
+    {
+        $referrer = User::factory()->create();
+        $code = $this->service()->codeFor($referrer);
+        $this->service()->rememberOwner($referrer, '127.0.0.1', 'd');
+        $this->service()->attribute(User::factory()->create(), $code, '127.0.0.1', 'x');
+
+        $response = $this->actingAs($referrer)->withHeader('Accept-Language', 'en')->get(route('referrals.index'));
+
+        $response->assertOk()->assertSee('1 invitation is under review')->assertDontSee('same_ip');
+        $response->assertCookie(ReferralService::DEVICE_COOKIE);
+    }
+
+    public function test_opening_the_invite_link_sets_the_device_cookie_for_guests(): void
+    {
+        $code = $this->service()->codeFor(User::factory()->create());
+
+        $this->get(route('referrals.capture', $code))->assertCookie(ReferralService::DEVICE_COOKIE);
+    }
+
+    public function test_registration_uses_the_request_ip_and_cookie_for_the_check(): void
+    {
+        $referrer = User::factory()->create();
+        $referred = User::factory()->create();
+        $code = $this->service()->codeFor($referrer);
+        $this->service()->rememberOwner($referrer, '10.9.8.7', 'owner-device');
+
+        $this->withSession([ReferralService::SESSION_KEY => $code]);
+        $this->app->instance('request', Request::create('/register', 'POST', [], [ReferralService::DEVICE_COOKIE => 'someone-else'], [], ['REMOTE_ADDR' => '10.9.8.7']));
+        event(new Registered($referred));
+
+        $this->assertSame('same_ip', Referral::query()->firstOrFail()->flagged_reason);
     }
 }

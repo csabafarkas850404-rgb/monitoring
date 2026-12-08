@@ -484,6 +484,7 @@ return [
         'upgrade_text' => 'El informe mensual está disponible en los planes Premium y Platinum.',
     ],
     'referrals' => [
+        'held' => '{1} :count invitación está en revisión; la recompensa se acreditará tras la revisión.|[2,*] :count invitaciones están en revisión; las recompensas se acreditarán tras la revisión.',
         'title' => 'Invitaciones',
         'description' => 'Invita a conocidos o clientes; cuando tu invitado se suscriba, recibirás un crédito.',
         'link_label' => 'Tu enlace de invitación',

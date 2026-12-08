@@ -484,6 +484,7 @@ return [
         'upgrade_text' => 'Le rapport mensuel est disponible avec les offres Premium et Platinum.',
     ],
     'referrals' => [
+        'held' => '{1} :count invitation est en cours d\'examen ; la récompense sera créditée après l\'examen.|[2,*] :count invitations sont en cours d\'examen ; les récompenses seront créditées après l\'examen.',
         'title' => 'Parrainage',
         'description' => 'Invitez des proches ou des clients ; quand votre filleul s\'abonne, vous obtenez un crédit.',
         'link_label' => 'Votre lien d\'invitation',

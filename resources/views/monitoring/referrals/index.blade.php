@@ -29,5 +29,9 @@
             </div></div>
         </div>
     </div>
+
+    @if ($stats['held'] > 0)
+        <div class="alert alert-info mt-3 mb-0" role="status">{{ trans_choice('monitoring.referrals.held', $stats['held'], ['count' => $stats['held']]) }}</div>
+    @endif
 </div>
 @endsection

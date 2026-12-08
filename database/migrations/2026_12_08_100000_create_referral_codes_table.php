@@ -13,6 +13,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
             $table->string('code', 12)->unique();
+            // A kód tulajdonosának utoljára látott IP-je és böngészője (HMAC-hash, nyers érték nem tárolódik):
+            // ezzel egyezik-e a meghívott regisztrációja, lásd ReferralService::attribute().
+            $table->char('owner_ip_hash', 64)->nullable();
+            $table->char('owner_device_hash', 64)->nullable();
             $table->timestamps();
         });
     }

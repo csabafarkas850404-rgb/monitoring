@@ -19,7 +19,7 @@ class AttributeReferral
         $code = session()->pull(ReferralService::SESSION_KEY);
 
         if (is_string($code) && $event->user instanceof User) {
-            $this->referrals->attribute($event->user, $code);
+            $this->referrals->attribute($event->user, $code, request()->ip(), request()->cookie(ReferralService::DEVICE_COOKIE));
         }
     }
 }

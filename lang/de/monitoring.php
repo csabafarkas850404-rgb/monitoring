@@ -484,6 +484,7 @@ return [
         'upgrade_text' => 'Der Monatsbericht ist in den Tarifen Premium und Platinum verfügbar.',
     ],
     'referrals' => [
+        'held' => '{1} :count Einladung wird geprüft; die Belohnung wird nach der Prüfung gutgeschrieben.|[2,*] :count Einladungen werden geprüft; die Belohnungen werden nach der Prüfung gutgeschrieben.',
         'title' => 'Einladungen',
         'description' => 'Lade Bekannte oder Kunden ein; wenn dein Eingeladener abonniert, erhältst du eine Gutschrift.',
         'link_label' => 'Dein Einladungslink',
