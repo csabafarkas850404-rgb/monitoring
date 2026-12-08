@@ -159,6 +159,10 @@ return [
             'title' => 'Events and their listeners',
             'summary' => 'Which events have listeners and which ones could still be subscribed to.',
         ],
+        'monitoring' => [
+            'title' => 'Monitoring product',
+            'summary' => 'How the monitoring product is built: checks, queue and worker, infrastructure plan, fixed outbound IPs, self-monitoring, load test, environment variables.',
+        ],
         'fcm-social-login' => [
             'title' => 'FCM and social login',
             'summary' => 'Obtaining the Firebase (web push), Google and Facebook login credentials, the local development domain.',

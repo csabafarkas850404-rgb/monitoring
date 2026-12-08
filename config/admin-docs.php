@@ -61,6 +61,7 @@ return [
         'aws-sms-setup' => ['section' => 'infrastructure', 'parent' => 'aws', 'icon' => 'bi-chat-dots', 'color' => 6],
         'aws-costs' => ['section' => 'infrastructure', 'parent' => 'aws', 'icon' => 'bi-currency-dollar', 'color' => 16],
         'aws-cost-explorer-setup' => ['section' => 'infrastructure', 'parent' => 'aws', 'icon' => 'bi-cash-stack', 'color' => 16],
+        'monitoring' => ['section' => 'modules', 'icon' => 'bi-activity', 'color' => 14],
         'auth' => ['section' => 'modules', 'icon' => 'bi-person-lock', 'color' => 7],
         'api' => ['section' => 'modules', 'icon' => 'bi-phone', 'color' => 7],
         'notifications' => ['section' => 'modules', 'icon' => 'bi-bell', 'color' => 5],

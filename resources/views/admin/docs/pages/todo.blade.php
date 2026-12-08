@@ -1,6 +1,21 @@
 @include('admin.docs.partials.aws-ref', ['services' => ['cost']])
 <p>Azok a feladatok, amelyek <strong>emberi vagy üzleti döntést</strong> igényelnek, vagy még nincsenek megírva. Ha egy tétel lezárult, innen ki kell venni (és a kapcsolódó dokumentumban rögzíteni az eredményt).</p>
 
+<h2>Monitoring termék: indulás előtt (2026-12-08)</h2>
+<p>A termék leírása: <a href="{{ route('admin.docs.monitoring') }}">{{ __('admin-docs.pages.monitoring.title', [], 'hu') }}</a>; a teljes terv és az állapotnapló a <code>ROADMAP.md</code>-ben.</p>
+<ul class="list-unstyled">
+    <li><input disabled type="checkbox"> <strong>Stripe:</strong> kulcsok, árak jóváhagyása (3 990 / 12 900 / 29 990 Ft), <code>stripe:sync-plan-prices</code>, webhook, végigpróba teszt kártyával (ROADMAP 4.2).</li>
+    <li><input disabled type="checkbox"> <strong>Fix kimenő IP-k:</strong> NAT Gateway Elastic IP-k felvétele a Terraformban, a címek a <code>MONITORING_OUTBOUND_IPS</code> env-be (a <code>/bot</code> oldalon jelennek meg). <a href="{{ route('admin.docs.monitoring') }}#kimeno-ip">Részletek</a></li>
+    <li><input disabled type="checkbox"> <strong>Külső figyelő a <code>/health/monitoring</code>-ra:</strong> egy független szolgáltatás (másik felhő) figyelje; 503 esetén riasszon. <a href="{{ route('admin.docs.monitoring') }}#onfelugyelet">Részletek</a></li>
+    <li><input disabled type="checkbox"> <strong>Éles infrastruktúra:</strong> külön SQS queue és worker a <code>checks</code>-hez, egyetlen scheduler task (közös munka, ROADMAP 6. fázis, 9/8. döntés). <a href="{{ route('admin.docs.monitoring') }}#infra-terv">Részletek</a></li>
+    <li><input disabled type="checkbox"> <strong>Terheléses próba valódi környezetben:</strong> <code>monitors:load-test</code> 500 monitorral staging környezetben, a worker-folyamatok számának kimérése. <a href="{{ route('admin.docs.monitoring') }}#terheles">Részletek</a></li>
+    <li><input disabled type="checkbox"> <strong>Jogi szövegek:</strong> az ÁSZF és az adatkezelési tájékoztató tervezete (<code>docs/legal-drafts/</code>) ügyvédi átnézése, majd feltöltés a <code>/admin/compliance</code> felületen.</li>
+    <li><input disabled type="checkbox"> <strong>Termék neve és domainje:</strong> a landing, a levelek és a jogi szövegek a végleges névvel (ROADMAP 9/1. döntés).</li>
+    <li><input disabled type="checkbox"> <strong>Ajánlóprogram szabálya:</strong> a jutalom (jelenleg: a meghívott első kifizetett számlájának összege) jóváhagyása, majd a <code>MONITORING_REFERRAL_APPLY_CREDIT</code> bekapcsolása; visszaélés-védelem (azonos IP/eszköz) döntése.</li>
+    <li><input disabled type="checkbox"> <strong>Csapattagok (több felhasználó egy fiókban):</strong> nincs megvalósítva; a terv és a kérdés a ROADMAP 5.3 pontjában. A havi riport PDF-jéhez (szerveroldali) új függőség jóváhagyása kell (pl. dompdf), jelenleg böngészős nyomtatás.</li>
+    <li><input disabled type="checkbox"> <strong>Nyitott döntések:</strong> custom domain a státuszoldalhoz, SMS riasztás, több régióból ellenőrzés, Git remote (<code>origin</code>), az APP_SLUG ág beolvasztása a base-saasban (ROADMAP 9. fejezet).</li>
+</ul>
+
 <h2>Nyitott teendők röviden (2026-10-11)</h2>
 <ul class="list-unstyled">
     <li><input disabled type="checkbox"> <strong>Turnstile-kulcs élesben:</strong> a <code>TURNSTILE_SECRET_KEY</code> (és az oldalkulcs) nélkül a captcha csendben kikapcsol a belépésen, regisztráción, jelszó-emlékeztetőn, link- és SMS-küldésen. Élesítés előtt állítsd be mindkét kulcsot, és próbáld ki a belépést. A jelszavas belépésen a route-szintű IP-korlát (30 / perc) a kulcs nélkül is véd, de nem helyettesíti a captchát.</li>

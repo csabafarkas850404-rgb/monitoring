@@ -334,6 +334,10 @@ Megvalósítás: `referral_codes` (felhasználónként egy 8 karakteres kód) é
 
 ## 6. Fázis – Indulásra kész állapot (production)
 
+**Állapot (2026-12-08): a kódolható rész KÉSZ, az infrastruktúra és a jogi átnézés a tulajdonosé.**
+- Kész: `/bot` oldal + `/bot/ips.txt` (a fix IP-k a `MONITORING_OUTBOUND_IPS` env-ből), önfelügyelet (`monitors:self-check` percenként, `/health/monitoring` külső figyelőnek, riasztás a superadminoknak), `monitors:load-test` + `MonitoringScaleTest` (500 monitor: 504 lekérdezés a kiküldésre, 3 lekérdezés/ellenőrzés), jogi tervezetek a `docs/legal-drafts/` alatt, `/admin/docs/monitoring` oldal és a monitoring-teendők az `/admin/docs/todo`-n.
+- A tulajdonosra vár: éles infrastruktúra (Terraform, NAT-EIP-k, SQS + worker a `checks`-hez, egyetlen scheduler), külső figyelő a `/health/monitoring`-ra, valódi terheléses próba stagingen, ügyvédi átnézés és feltöltés, Stripe (4.2), a termék végleges neve. Részletek: `/admin/docs/monitoring` és `/admin/docs/todo`.
+
 - **Infrastruktúra:** a base Terraform/ECS (`booker-infra` mintára) új környezete a `monitoring` termékhez: web, queue-worker
   (külön worker a `checks` queue-ra, skálázható), scheduler task, SQS queue a `checks`-hez, RDS, Redis, DynamoDB táblák.
   **Ez a tulajdonossal közös munka**, az asszisztens csak a terveket és a konfigurációt készíti elő.
@@ -388,6 +392,7 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 
 ## Állapotnapló
 
+- 2026-12-08: a 6. fázis kódolható része kész (bot-oldal, önfelügyelet, terheléses próba, jogi tervezetek, admin docs). Teljes tesztfuttatás a fázis végén.
 - 2026-12-08: 5.4 kész (ajánlóprogram). Az 5. fázis lezárult.
 - 2026-12-08: 5.1–5.3 kész (ingyenes audit, landing + SEO, csoportok + havi riport). Az 5.3 csapatmodellje és a PDF-függőség a tulajdonos döntésére vár (lásd 5.3).
 - 2026-12-07: helyi környezet kész (`.env`, tanúsítványok, függőségek, stack fut, migrációk lefutottak). Ez az útiterv elkészült.

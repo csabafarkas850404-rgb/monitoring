@@ -159,6 +159,10 @@ return [
             'title' => 'Események és feldolgozóik',
             'summary' => 'Mely eseményeknek van listenerük, és melyekre lehetne még feliratkozni.',
         ],
+        'monitoring' => [
+            'title' => 'Monitoring termék',
+            'summary' => 'A monitoring termék felépítése: ellenőrzések, queue és worker, infrastruktúra-terv, fix kimenő IP-k, önfelügyelet, terheléses próba, környezeti változók.',
+        ],
         'fcm-social-login' => [
             'title' => 'FCM és social login',
             'summary' => 'Firebase (web push), Google és Facebook belépés kulcsainak beszerzése, helyi fejlesztői domain.',
