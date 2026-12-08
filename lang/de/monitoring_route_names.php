@@ -36,6 +36,9 @@ return [
     'reports.show' => 'auf der Seite des Monatsberichts',
     'referrals.capture' => 'beim Öffnen eines Einladungslinks',
     'referrals.index' => 'auf der Einladungsseite',
+    'bot.show' => 'auf der Bot-Seite',
+    'bot.ips' => 'beim Abruf der Liste der ausgehenden IPs',
+    'health.monitoring' => 'am Health-Endpunkt des Monitorings',
     'seo.sitemap' => 'beim Abrufen der Sitemap',
     'seo.robots' => 'beim Abrufen der robots.txt',
 ];

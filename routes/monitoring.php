@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Monitoring\Http\Controllers\AlertChannelController;
+use App\Domain\Monitoring\Http\Controllers\BotController;
+use App\Domain\Monitoring\Http\Controllers\HealthController;
 use App\Domain\Monitoring\Http\Controllers\MonitorController;
 use App\Domain\Monitoring\Http\Controllers\MonitorGroupController;
 use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
@@ -87,3 +89,10 @@ Route::middleware('auth')->group(function () {
 // Ajánlóprogram: a meghívó link publikus (a kódot a sessionbe teszi és a regisztrációra visz), a statisztika belépést kér.
 Route::get('/r/{code}', [ReferralController::class, 'capture'])->where('code', '[A-Za-z0-9]{6,12}')->middleware('throttle.light:60,1,referral-link')->name('referrals.capture');
 Route::get('/referrals', [ReferralController::class, 'index'])->middleware('auth')->name('referrals.index');
+
+// A User-Agentben hivatkozott bot-oldal és a fix kimenő IP-k listája (publikus, minden vendég számára).
+Route::get('/bot', [BotController::class, 'show'])->name('bot.show');
+Route::get('/bot/ips.txt', [BotController::class, 'ips'])->middleware('throttle.light:60,1,bot-ips')->name('bot.ips');
+
+// A külső figyelő szolgáltatás végpontja: a monitoring saját életjele (scheduler, worker, queue-késés).
+Route::get('/health/monitoring', HealthController::class)->middleware('throttle.light:120,1,health-monitoring')->name('health.monitoring');

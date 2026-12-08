@@ -36,6 +36,9 @@ return [
     'reports.show' => 'on the monthly report page',
     'referrals.capture' => 'when opening an invite link',
     'referrals.index' => 'on the referrals page',
+    'bot.show' => 'on the bot page',
+    'bot.ips' => 'when fetching the outbound IP list',
+    'health.monitoring' => 'on the monitoring health endpoint',
     'seo.sitemap' => 'while fetching the sitemap',
     'seo.robots' => 'while fetching robots.txt',
 ];

@@ -20,6 +20,18 @@ return [
     'user_agent' => 'MonitoringBot/1.0 (+'.rtrim((string) env('APP_URL', 'https://monitoring.test'), '/').'/bot)',
 
     /*
+     | A kimenő ellenőrzések fix forrás-IP-címei (NAT Gateway Elastic IP-k), vesszővel elválasztva. A
+     | felhasználók tűzfalai ezeket engedélyezik; a nyilvános /bot oldalon és a /bot/ips.txt-ben
+     | jelennek meg. Üresen az oldal jelzi, hogy a lista még nem publikus (lásd ROADMAP 6. fázis).
+     */
+    'outbound_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('MONITORING_OUTBOUND_IPS', ''))))),
+
+    /*
+     | A bot-oldalon és a jogi szövegekben megadott kapcsolati e-mail-cím (alapértelmezés: a levelek feladója).
+     */
+    'contact_email' => env('MONITORING_CONTACT_EMAIL'),
+
+    /*
      | HTTP(S) ellenőrzésnél engedélyezett célportok. TCP port típusnál a
      | felhasználó bármilyen portot megadhat, de csak publikus IP-re.
      */

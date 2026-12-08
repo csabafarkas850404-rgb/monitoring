@@ -36,6 +36,9 @@ return [
     'reports.show' => 'في صفحة التقرير الشهري',
     'referrals.capture' => 'عند فتح رابط دعوة',
     'referrals.index' => 'في صفحة الدعوات',
+    'bot.show' => 'في صفحة البوت',
+    'bot.ips' => 'عند جلب قائمة عناوين IP الصادرة',
+    'health.monitoring' => 'في نقطة فحص صحة المراقبة',
     'seo.sitemap' => 'أثناء جلب خريطة الموقع',
     'seo.robots' => 'أثناء جلب ملف robots.txt',
 ];

@@ -36,6 +36,9 @@ return [
     'reports.show' => 'a havi riport oldalán',
     'referrals.capture' => 'a meghívó link megnyitásakor',
     'referrals.index' => 'a meghívók oldalán',
+    'bot.show' => 'a bot-oldalon',
+    'bot.ips' => 'a kimenő IP-k listájának lekérésekor',
+    'health.monitoring' => 'a monitoring életjel-végpontján',
     'seo.sitemap' => 'a sitemap lekérésekor',
     'seo.robots' => 'a robots.txt lekérésekor',
 ];

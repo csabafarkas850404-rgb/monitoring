@@ -305,3 +305,11 @@ Schedule::command('monitors:send-monthly-reports')
     ->monthlyOn(1, '06:00')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Percenként a monitoring saját életjele (scheduler-jelzés, worker életjel-job, queue-késés, riasztás) -
+// lásd SelfCheckCommand. A külső figyelő szolgáltatás a /health/monitoring végpontot nézi.
+Schedule::command('monitors:self-check')
+    ->when($primaryOnly)
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->onOneServer();
