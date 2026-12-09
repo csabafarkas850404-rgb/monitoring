@@ -16,7 +16,7 @@ class SeoController extends Controller
 {
     public function sitemap(): Response
     {
-        $urls = [url('/'), route('register')];
+        $urls = [url('/'), route('register'), route('partners.show')];
 
         foreach (FreeAuditService::TOOLS as $tool) {
             $urls[] = route('tools.show', $tool);

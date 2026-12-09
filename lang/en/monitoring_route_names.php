@@ -37,6 +37,7 @@ return [
     'referrals.capture' => 'when opening an invite link',
     'referrals.index' => 'on the referrals page',
     'bot.show' => 'on the bot page',
+    'partners.show' => 'on the partners page',
     'bot.ips' => 'when fetching the outbound IP list',
     'health.monitoring' => 'on the monitoring health endpoint',
     'reports.pdf' => 'when downloading the report PDF',

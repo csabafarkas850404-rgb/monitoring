@@ -75,6 +75,7 @@ return [
             ['route' => 'admin.support-tickets.index', 'route_pattern' => 'admin.support-tickets.*', 'label' => 'admin.nav.support_tickets', 'desc' => 'admin.dashboard.support_tickets_desc', 'icon' => 'bi-life-preserver', 'color' => 18, 'gate' => 'superadmin'],
             // Korábban önálló "Kommunikáció" csoport volt - ide lett
             // átsorolva, a csoport pedig megszűnt (üres lett volna nélküle).
+            ['route' => 'admin.marketing.index', 'route_pattern' => 'admin.marketing.*', 'label' => 'admin.nav.marketing', 'desc' => 'admin.dashboard.marketing_desc', 'icon' => 'bi-megaphone', 'color' => 13, 'gate' => 'superadmin'],
             ['route' => 'admin.notifications.create', 'route_pattern' => 'admin.notifications.*', 'label' => 'admin.nav.notifications', 'desc' => 'admin.dashboard.notifications_desc', 'icon' => 'bi-bell', 'color' => 5, 'gate' => 'superadmin'],
         ],
     ],

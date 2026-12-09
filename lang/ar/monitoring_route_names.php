@@ -37,6 +37,7 @@ return [
     'referrals.capture' => 'عند فتح رابط دعوة',
     'referrals.index' => 'في صفحة الدعوات',
     'bot.show' => 'في صفحة البوت',
+    'partners.show' => 'في صفحة الشركاء',
     'bot.ips' => 'عند جلب قائمة عناوين IP الصادرة',
     'health.monitoring' => 'في نقطة فحص صحة المراقبة',
     'reports.pdf' => 'عند تنزيل ملف PDF للتقرير',

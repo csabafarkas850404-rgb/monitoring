@@ -5,6 +5,7 @@ use App\Domain\Monitoring\Http\Controllers\BotController;
 use App\Domain\Monitoring\Http\Controllers\HealthController;
 use App\Domain\Monitoring\Http\Controllers\MonitorController;
 use App\Domain\Monitoring\Http\Controllers\MonitorGroupController;
+use App\Domain\Monitoring\Http\Controllers\PartnerController;
 use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
 use App\Domain\Monitoring\Http\Controllers\PublicToolController;
 use App\Domain\Monitoring\Http\Controllers\ReferralController;
@@ -73,7 +74,7 @@ Route::prefix('status')->name('status-page.')->group(function () {
 // RouteAuthenticationTest). A futtatás Turnstile-lal és szigorú, IP-alapú throttle-lal védett, az
 // eredmény domainenként cache-elt; a cím SSRF-ellenőrzött.
 Route::prefix('tools')->name('tools.')->group(function () {
-    Route::get('/{tool}', [PublicToolController::class, 'show'])->where('tool', '[a-z-]+')->middleware('throttle.light:60,1,free-tool-page')->name('show');
+    Route::get('/{tool}', [PublicToolController::class, 'show'])->where('tool', '[a-z-]+')->middleware(['capture-attribution', 'throttle.light:60,1,free-tool-page'])->name('show');
     Route::post('/{tool}', [PublicToolController::class, 'run'])->where('tool', '[a-z-]+')->middleware('throttle.light:6,60,free-tool-run')->name('run');
 });
 
@@ -92,8 +93,11 @@ Route::middleware('auth')->group(function () {
 });
 
 // Ajánlóprogram: a meghívó link publikus (a kódot a sessionbe teszi és a regisztrációra visz), a statisztika belépést kér.
-Route::get('/r/{code}', [ReferralController::class, 'capture'])->where('code', '[A-Za-z0-9]{6,12}')->middleware('throttle.light:60,1,referral-link')->name('referrals.capture');
+Route::get('/r/{code}', [ReferralController::class, 'capture'])->where('code', '[A-Za-z0-9]{6,12}')->middleware(['capture-attribution', 'throttle.light:60,1,referral-link'])->name('referrals.capture');
 Route::get('/referrals', [ReferralController::class, 'index'])->middleware('auth')->name('referrals.index');
+
+// Partneroldal tárhelycégeknek és ügynökségeknek (reseller/affiliate); publikus, a belépő utm-paramétereit rögzíti.
+Route::get('/partners', [PartnerController::class, 'show'])->middleware(['capture-attribution', 'throttle.light:60,1,partners-page'])->name('partners.show');
 
 // A User-Agentben hivatkozott bot-oldal és a fix kimenő IP-k listája (publikus, minden vendég számára).
 Route::get('/bot', [BotController::class, 'show'])->name('bot.show');

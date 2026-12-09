@@ -9,6 +9,7 @@ return [
         'cache_logs' => 'Cache logs',
         'audit_logs' => 'Audit logs',
         'daily_stats' => 'Daily stats',
+        'marketing' => 'Marketing (signup sources)',
         'compliance' => 'Legal compliance',
         'error_reporter' => 'Error reporter',
         'logged_events' => 'Exceptions',
@@ -85,6 +86,12 @@ return [
             'what' => 'Search the audit history of any record (e.g. user, invoice, report) - who changed what and when.',
             'how' => 'Pick the "By type and ID" or "Search by user" tab, enter the search criteria; the result can also be exported as CSV.',
             'when' => 'During a support request, a dispute, or when investigating a suspicious change, whenever you need to know exactly what changed and when.',
+        ],
+
+        'marketing' => [
+            'what' => 'The first touch of each signup by source, medium and campaign (from the utm_source, utm_medium and utm_campaign parameters; without them, from the external referrer host; invite links get the referral-program source and direct visits get direct). Next to it, how many of them are paying now (active or trialing subscription).',
+            'how' => 'Pick the period. Use addresses with utm parameters in posts, LinkedIn messages and partner links, for example https://your-domain.com/tools/website-audit?utm_source=hup&utm_medium=forum&utm_campaign=audit-launch. Values are lowercased, at most 64 characters, and only letters, digits, dots, hyphens and underscores are kept. The first touch counts: a later visit does not overwrite it.',
+            'when' => 'A few days after each post or outreach round, to see whether it paid off; and when setting partner commissions (a partner\'s source is their own utm_source).',
         ],
 
         'daily_stats' => [
@@ -247,6 +254,7 @@ return [
     'dashboard' => [
         'audit_logs_desc' => 'Search an entity\'s audit history by type and ID.',
         'daily_stats_desc' => 'A summary for one day or a freely chosen period (registrations, logins, payments), plus the list of daily-saved snapshots for trends.',
+        'marketing_desc' => 'Which channel (post, outreach, partner) brought signups and paying customers, by utm source, medium and campaign.',
         'compliance_desc' => 'Manage legal regions, countries, and documents (terms, privacy policy).',
         'support_tickets_desc' => 'Reply to support tickets submitted by users (logged in or as a guest).',
         'faq_desc' => 'Edit the public FAQ page and the support form\'s "try this first" list.',
@@ -611,6 +619,21 @@ return [
         'refund_volume_title' => 'Refunded amount by currency',
         'refunds_by_rule_code_title' => 'Refunds by rule',
         'no_refunds' => 'There were no refunds that day.',
+    ],
+
+    'marketing' => [
+        'period' => 'Period',
+        'all_time' => 'All time',
+        'last_days' => 'Last :days days',
+        'show' => 'Show',
+        'signups' => 'Signups',
+        'paying' => 'Paying now',
+        'conversion' => 'Conversion',
+        'source' => 'Source',
+        'medium' => 'Medium',
+        'campaign' => 'Campaign',
+        'empty' => 'No signups in this period yet.',
+        'truncated' => 'The list is cut to the top :max channels.',
     ],
 
     'daily_stats' => [

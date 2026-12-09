@@ -37,6 +37,7 @@ return [
     'referrals.capture' => 'a meghívó link megnyitásakor',
     'referrals.index' => 'a meghívók oldalán',
     'bot.show' => 'a bot-oldalon',
+    'partners.show' => 'a partneroldalon',
     'bot.ips' => 'a kimenő IP-k listájának lekérésekor',
     'health.monitoring' => 'a monitoring életjel-végpontján',
     'reports.pdf' => 'a riport PDF-jének letöltésekor',

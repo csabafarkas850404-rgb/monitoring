@@ -98,6 +98,7 @@ return [
         'admin-audit-logs' => ['section' => 'admin-logs', 'nav_group' => 'features', 'icon' => 'bi-clipboard-data', 'color' => 6, 'admin_route' => 'admin.audit-logs.index', 'routes' => ['admin.audit-logs.*']],
         'admin-logged-events' => ['section' => 'admin-logs', 'nav_group' => 'features', 'icon' => 'bi-terminal', 'color' => 12, 'admin_route' => 'admin.logged-events.index', 'routes' => ['admin.logged-events.*']],
         'admin-daily-stats' => ['section' => 'admin-monitoring', 'nav_group' => 'features', 'icon' => 'bi-graph-up-arrow', 'color' => 24, 'admin_route' => 'admin.daily-stats.index', 'routes' => ['admin.daily-stats.*']],
+        'admin-marketing' => ['section' => 'admin-accounts', 'nav_group' => 'features', 'icon' => 'bi-megaphone', 'color' => 13, 'admin_route' => 'admin.marketing.index', 'routes' => ['admin.marketing.*']],
         'admin-ai-usage' => ['section' => 'admin-monitoring', 'nav_group' => 'features', 'icon' => 'bi-cpu', 'color' => 19, 'admin_route' => 'admin.ai-usage.index', 'routes' => ['admin.ai-usage.*']],
         'admin-expirations' => ['section' => 'admin-monitoring', 'nav_group' => 'features', 'icon' => 'bi-calendar-x', 'color' => 9, 'admin_route' => 'admin.expirations.index', 'routes' => ['admin.expirations.*']],
         'admin-aws-monitoring' => ['section' => 'admin-monitoring', 'nav_group' => 'features', 'icon' => 'bi-cloud-check', 'color' => 14, 'admin_route' => 'admin.aws-monitoring.index', 'routes' => ['admin.aws-monitoring.*']],

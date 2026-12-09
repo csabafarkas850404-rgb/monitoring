@@ -20,7 +20,7 @@
 
     <div class="card mb-4">
         <div class="card-body p-4">
-            <form method="POST" action="{{ route('tools.run', $tool) }}" class="row g-3 align-items-end">
+            <form method="POST" action="{{ route('tools.run', $tool) }}#result-title" class="row g-3 align-items-end" data-turbo="false">
                 @csrf
                 <div class="col-12 col-md">
                     <label for="tool-url" class="form-label">{{ __('monitoring.tools.form_label') }}</label>
@@ -57,6 +57,8 @@
                 @endauth
             </div>
         </section>
+
+        @include('monitoring.tools._share', ['tool' => $tool])
     @endif
 
     <section aria-labelledby="other-tools" class="mb-5">

@@ -259,6 +259,10 @@ return [
             'title' => 'Daily statistics',
             'summary' => 'Daily/period totals and trend of registrations, logins, matches and payments.',
         ],
+        'admin-marketing' => [
+            'title' => 'Marketing (signup sources)',
+            'summary' => 'Signup sources per channel (utm) and how many are paying now.',
+        ],
         'admin-ai-usage' => [
             'title' => 'AI token usage',
             'summary' => 'Monthly AI (Claude) token usage against the budget, per feature.',

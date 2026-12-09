@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\AdminGroupController;
 use App\Http\Controllers\Admin\AdminGuideController;
 use App\Http\Controllers\Admin\AdminLocalResetController;
 use App\Http\Controllers\Admin\AdminLoggedEventsController;
+use App\Http\Controllers\Admin\AdminMarketingController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminPayoutReconciliationController;
 use App\Http\Controllers\Admin\AdminReconciliationController;
@@ -81,7 +82,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->middleware('capture-attribution');
 
 // A middleware-eket a route-ok kapják (auth, guest, bot-block, admin...),
 // nem a controllerek konstruktora - lásd Tests\Feature\RouteAuthenticationTest,
@@ -337,6 +338,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin/audit-logs')->name('admin.au
 
 Route::middleware(['auth', 'admin'])->prefix('admin/daily-stats')->name('admin.daily-stats.')->group(function () {
     Route::get('/', [AdminDailyStatsController::class, 'index'])->name('index');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin/marketing')->name('admin.marketing.')->group(function () {
+    Route::get('/', [AdminMarketingController::class, 'index'])->name('index');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin/reports')->name('admin.reports.')->group(function () {

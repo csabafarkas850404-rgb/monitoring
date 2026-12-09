@@ -30,6 +30,8 @@
         </div>
     </div>
 
+    <p class="mt-3 mb-0"><a href="{{ route('partners.show') }}">{{ __('monitoring.partners.referrals_hint') }}</a></p>
+
     @if ($stats['held'] > 0)
         <div class="alert alert-info mt-3 mb-0" role="status">{{ trans_choice('monitoring.referrals.held', $stats['held'], ['count' => $stats['held']]) }}</div>
     @endif

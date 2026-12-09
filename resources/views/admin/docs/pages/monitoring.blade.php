@@ -61,6 +61,14 @@ az <code>app/Domain/Monitoring/Listeners</code>-ből (eseményfelfedezés). A te
 <li><strong>Valódi átfutás (kézzel, staging):</strong> <code>php artisan monitors:load-test --user=ID --url=https://a-te-teszt-cimed --monitors=500</code>: létrehozza a monitorokat, kiküldi őket, és méri a teljes átfutást és a teljesítményt (ellenőrzés/mp). A célpont nyilvános, általad üzemeltetett cím legyen. A kiküldés minden esedékes monitort érint, ezért éles adaton ne futtasd (élesben csak <code>--force</code>-szal fut). Takarítás: <code>--cleanup</code>. Ha a teljes átfutás 60 mp fölött van, percenkénti ütemezésnél a queue lemarad: több worker-folyamat kell.</li>
 </ul>
 
+<h2 id="piacra-lepes">Piacra lépés: forrás-mérés, megosztás, partnerek</h2>
+<ul>
+<li><strong>Forrás-mérés:</strong> a nyitóoldal, az ingyenes eszközök, a meghívó link és a partneroldal a látogató első érintését (az <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code> paraméterekből; ezek nélkül a külső hivatkozó oldal gazdagépéből, a meghívó linkeknél <code>referral-program</code>, egyébként <code>direct</code>) a sessionbe teszik (<code>capture-attribution</code> middleware, csak vendég GET-kérésre). Regisztrációkor a <code>RecordSignupAttribution</code> listener a <code>signup_attributions</code> táblába menti (felhasználónként egy sor; IP-t és teljes Referert nem tárol, csak a gazdagépet). Az első érintés marad, kivéve ha az első csak <code>direct</code> vagy külső hivatkozó volt, a későbbi pedig kifejezett <code>utm_source</code>-t hoz. Az értékek kisbetűsek, legfeljebb 64 karakteresek, csak <code>[a-z0-9._-]</code> marad.</li>
+<li><strong>Admin &rarr; Marketing</strong> (<code>/admin/marketing</code>, superadmin): csatornánként (forrás, médium, kampány) a regisztrálók száma, a most fizetők (aktív vagy próbaidős Stripe-előfizetés) és a konverzió, időszak szerint (7/30/90/365 nap, minden idők). A posztok és üzenetek kész szövegei, a linkek elnevezési szabályával: <code>docs/outreach/</code>.</li>
+<li><strong>Megosztás:</strong> az ingyenes eszközök eredményoldalán „Küldd el az ügyfeleidnek” blokk: másolható link (<code>utm_source=share&amp;utm_medium=tool-result</code>) és e-mail-sablon, így a továbbadott linkből jött regisztráció is mérhető.</li>
+<li><strong>Partnerek:</strong> publikus <code>/partners</code> oldal tárhelycégeknek és ügynökségeknek (a sitemapben is). A partner saját linkje <code>?utm_source=partner-&lt;cégnév&gt;&amp;utm_medium=partner</code>, a számok a Marketing oldalon partnerenként látszanak; a jutalék vagy kedvezmény feltétele nincs eldöntve (ROADMAP 9/11.), a kifizetés kézi. A kapcsolati cím a <code>MONITORING_CONTACT_EMAIL</code>.</li>
+</ul>
+
 <h2 id="env">Környezeti változók</h2>
 <ul>
 <li><code>MONITORING_OUTBOUND_IPS</code> - a fix kimenő IP-k (vesszővel elválasztva).</li>

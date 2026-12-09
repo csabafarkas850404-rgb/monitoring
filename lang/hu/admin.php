@@ -9,6 +9,7 @@ return [
         'cache_logs' => 'Cache napló',
         'audit_logs' => 'Audit napló',
         'daily_stats' => 'Napi statisztika',
+        'marketing' => 'Marketing (regisztrációs források)',
         'compliance' => 'Jogi megfelelőség',
         'error_reporter' => 'Hibabejelentések',
         'logged_events' => 'Exceptions',
@@ -85,6 +86,12 @@ return [
             'what' => 'Bármely rekord (pl. felhasználó, számla, jelentés) audit-előzményeinek keresése - ki, mikor, mit módosított.',
             'how' => 'Válaszd ki a "Típus és azonosító szerint" vagy a "Felhasználóra keresés" fület, add meg a keresési feltételt, az eredmény pedig CSV-be is exportálható.',
             'when' => 'Support-megkeresésnél, jogvitánál vagy gyanús módosítás kivizsgálásakor, amikor pontosan tudni kell, mi és mikor változott.',
+        ],
+
+        'marketing' => [
+            'what' => 'A regisztrálók első érintése forrás, médium és kampány szerint (az utm_source, utm_medium, utm_campaign paraméterekből; ezek hiányában a külső hivatkozó oldal gazdagépéből; a meghívó linkek a referral-program forrást kapják, a közvetlen belépés a direct-et). Mellette látszik, hányan fizetnek közülük most (aktív vagy próbaidős előfizetés).',
+            'how' => 'Válaszd ki az időszakot. A posztokban, LinkedIn-üzenetekben és partnerlinkeken használj utm-paraméteres címet, például https://a-domain.hu/tools/website-audit?utm_source=hup&utm_medium=forum&utm_campaign=audit-indulas. Az érték kisbetűs, legfeljebb 64 karakter, csak betű, szám, pont, kötőjel és alsóvonás marad meg. Az első érintés számít: a későbbi látogatás nem írja felül.',
+            'when' => 'Minden posztolás vagy outreach-kör után, néhány nappal később, hogy lásd, megérte-e; és a partnerek jutalékának megállapításakor (a partner forrása a saját utm_source-a).',
         ],
 
         'daily_stats' => [
@@ -247,6 +254,7 @@ return [
     'dashboard' => [
         'audit_logs_desc' => 'Egy adott entitás audit előzményeinek keresése típus és azonosító alapján.',
         'daily_stats_desc' => 'Egy nap, vagy egy szabadon választott időszak összesítője (regisztráció, bejelentkezés, fizetés), plusz a naponta elmentett pillanatképek listája trendekhez.',
+        'marketing_desc' => 'Melyik csatorna (poszt, outreach, partner) hozott regisztrálót és fizető ügyfelet: utm-forrás, médium és kampány szerint.',
         'compliance_desc' => 'Jogi régiók, országok és dokumentumok (ÁSZF, adatkezelési nyilatkozat) kezelése.',
         'support_tickets_desc' => 'Felhasználók (bejelentkezve vagy vendégként) beküldött hibajegyeinek megválaszolása.',
         'faq_desc' => 'A publikus GYIK oldal és a hibabejelentő "próbáld ezt előbb" listájának szerkesztése.',
@@ -611,6 +619,21 @@ return [
         'refund_volume_title' => 'Visszatérített összeg pénznemenként',
         'refunds_by_rule_code_title' => 'Visszatérítések szabály szerint',
         'no_refunds' => 'Ezen a napon nem volt visszatérítés.',
+    ],
+
+    'marketing' => [
+        'period' => 'Időszak',
+        'all_time' => 'Minden idők',
+        'last_days' => 'Utolsó :days nap',
+        'show' => 'Mutasd',
+        'signups' => 'Regisztráló',
+        'paying' => 'Most fizető',
+        'conversion' => 'Konverzió',
+        'source' => 'Forrás',
+        'medium' => 'Médium',
+        'campaign' => 'Kampány',
+        'empty' => 'Ebben az időszakban még nincs regisztráció.',
+        'truncated' => 'A lista a legnagyobb :max csatornára van vágva.',
     ],
 
     'daily_stats' => [

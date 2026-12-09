@@ -37,6 +37,7 @@ return [
     'referrals.capture' => 'beim Öffnen eines Einladungslinks',
     'referrals.index' => 'auf der Einladungsseite',
     'bot.show' => 'auf der Bot-Seite',
+    'partners.show' => 'auf der Partnerseite',
     'bot.ips' => 'beim Abruf der Liste der ausgehenden IPs',
     'health.monitoring' => 'am Health-Endpunkt des Monitorings',
     'reports.pdf' => 'beim Herunterladen des Bericht-PDFs',

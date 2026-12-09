@@ -54,6 +54,7 @@ class RouteAuthenticationTest extends TestCase
         'tools.show' => 'az ingyenes audit-eszközök belépő oldala (lead magnet): bárki megnyithatja',
         'tools.run' => 'az ingyenes audit-eszközök futtatása vendégként is: Turnstile, IP-alapú throttle, SSRF-ellenőrzött cím és domainenkénti cache védi',
         'referrals.capture' => 'a meghívó link: vendégként nyitják meg, csak egy kódot tesz a sessionbe és a regisztrációra irányít (throttle)',
+        'partners.show' => 'a partneroldal tárhelycégeknek és ügynökségeknek: bárki megnyithatja, csak általános leírást és a kapcsolati címet mutatja (throttle)',
         'bot.show' => 'a User-Agentben hivatkozott bot-oldal: bárki megnyithatja, csak általános leírást és a publikus kimenő IP-ket mutatja',
         'bot.ips' => 'a fix kimenő IP-k listája szövegként a tűzfalak beállításához: publikus adat (throttle)',
         'health.monitoring' => 'a külső figyelő szolgáltatás életjel-végpontja: csak aggregált számokat ad (throttle)',

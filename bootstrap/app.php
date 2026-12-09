@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Monitoring\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\AcceptJson;
 use App\Http\Middleware\ApplyWebLocale;
 use App\Http\Middleware\BlockKnownBots;
@@ -167,6 +168,7 @@ return Application::configure(basePath: $basePath)
             'admin' => EnsureUserIsAdmin::class,
             'admin.permission' => EnsureUserHasAdminPermission::class,
             'bot-block' => BlockKnownBots::class,
+            'capture-attribution' => CaptureAttribution::class,
             'not-impersonating' => PreventDuringImpersonation::class,
             'non-production' => EnsureNotProduction::class,
             'local-only' => EnsureLocalEnvironment::class,

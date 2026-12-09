@@ -360,6 +360,10 @@ Megvalósítás: `referral_codes` (felhasználónként egy 8 karakteres kód) é
 
 ## 7. Fázis – Piacra lépés (tulajdonosi feladatok, a fejlesztés támogatja)
 
+**Állapot (2026-12-09): a fejlesztői támogatás KÉSZ, a közzététel és a tárgyalás a tulajdonosé.**
+- Kész: kész szövegtervezetek a `docs/outreach/` alatt (HUP.hu, Reddit, Facebook, LinkedIn-üzenetsorozat, tárhelypartner-megkeresés, utm-elnevezési szabályok); forrás-mérés (`capture-attribution` middleware, `signup_attributions` tábla, `RecordSignupAttribution` listener, **Admin → Marketing** oldal csatornánként a regisztrálókkal és a most fizetőkkel); „Küldd el az ügyfeleidnek” megosztás-blokk az ingyenes eszközök eredményoldalán; publikus `/partners` oldal (a sitemapben).
+- A tulajdonosra vár: a posztok és üzenetek közzététele a saját fiókokból (a végleges domainnel), a partnerfeltételek eldöntése (9/11.), a `MONITORING_CONTACT_EMAIL` beállítása, a partnerekkel való egyeztetés.
+
 - HUP.hu, Reddit r/devops és r/hungary, magyar Laravel/Node Facebook-csoportok: az ingyenes audit és SSL checker eszközök posztolása.
 - LinkedIn outbound ügynökségi CTO-knak és webügynökségeknek („egy dashboardon az összes ügyfeled weboldala”).
 - Partnerség tárhelycégekkel (reseller/affiliate).
@@ -390,11 +394,13 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 9. **Git remote:** a `monitoring` repónak még nincs `origin`-je (csak `upstream` → base-saas). Hová kerül a saját repó?
 10. **Az APP_SLUG ág** (`project-slug-parametrization`) még nincs beolvasztva a base-saas fő ágába. Ezt a base-saasban le kell zárni,
     hogy a későbbi upstream merge-ök tiszták maradjanak.
+11. **Partnerfeltételek** (tárhelycégek, ügynökségek): jutalék (mekkora, meddig) vagy kedvezmény. Alapértelmezés: nincs eldöntve, a partneroldal nem ígér összeget, a partnerlink csak mér (`utm_source=partner-<cégnév>`), a kifizetés kézi.
 
 ---
 
 ## Állapotnapló
 
+- 2026-12-09: a 7. fázis fejlesztői része kész (kiadási anyagok a `docs/outreach/` alatt, forrás-mérés + Admin → Marketing oldal, megosztás-blokk az eszközökön, `/partners` oldal). Új tábla: `signup_attributions` (a dev adatbázison `php artisan migrate`).
 - 2026-12-08: az 5–6. fázis kész és a tesztek zöldek (PHPUnit 3432 teszt, 1 ismert bukás: üres AWS bucket env; `make stan` hibátlan; Dusk `MonitoringJourneyTest` 6/6). A `laravel/framework` 13.46-ra frissült (biztonsági javítások). **Figyelem:** a `composer.json` `conflict` szabálya a `symfony/console` 8.2-t tiltja, mert a Symfony 8.2 parancs-fája miatt a `php artisan dusk <fájl>` (és `--filter`) nem működik (Laravel Dusk 8.7). Ha egy újabb Dusk ezt javítja, a szabály törölhető (`composer.json` `conflict`, majd `composer update symfony/*`).
 - 2026-12-08: a 6. fázis kódolható része kész (bot-oldal, önfelügyelet, terheléses próba, jogi tervezetek, admin docs). Teljes tesztfuttatás a fázis végén.
 - 2026-12-08: 5.4 kész (ajánlóprogram). Az 5. fázis lezárult.

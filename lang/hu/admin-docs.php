@@ -259,6 +259,10 @@ return [
             'title' => 'Napi statisztika',
             'summary' => 'Regisztráció, bejelentkezés, match és fizetés napi/időszaki összesítése és trendje.',
         ],
+        'admin-marketing' => [
+            'title' => 'Marketing (regisztrációs források)',
+            'summary' => 'A regisztrálók csatornánkénti forrása (utm) és a most fizetők száma.',
+        ],
         'admin-ai-usage' => [
             'title' => 'AI token használat',
             'summary' => 'Havi AI (Claude) token-felhasználás a kerethez képest, funkciónként.',
