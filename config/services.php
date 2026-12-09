@@ -373,6 +373,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | VIES (EU-s közösségi adószám ellenőrzése)
+    |--------------------------------------------------------------------------
+    |
+    | Céges (B2B) vevő számlázási adatainak mentésekor az EU-s (nem magyar) közösségi adószámot
+    | élőben ellenőrizzük (App\Services\ViesVatNumberVerifier); csak a megerősített adószám ad fordított
+    | adózást. Kulcs nem kell. Nem elérhető szolgáltatásnál az adószám megerősítetlenül mentődik.
+    */
+    'vies' => [
+        'url' => env('VIES_URL', 'https://ec.europa.eu/taxation_customs/vies/rest-api'),
+        'timeout' => (float) env('VIES_TIMEOUT', 8),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Google Analytics (GA4) / Google Tag Manager
     |--------------------------------------------------------------------------
     |

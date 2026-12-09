@@ -136,6 +136,14 @@ return [
     'outside_eu_vat_code' => env('INVOICE_OUTSIDE_EU_VAT_CODE', 'ÁTHK'),
 
     /*
+    | Fordított adózás (EU-s adóalany cég, VIES-sel megerősített közösségi adószámmal): a számlán
+    | az ÁFA helyett ez a Billingo áfakód szerepel (Vat enum: 'EU' = EU-n belüli, nem belföldi teljesítési
+    | helyű szolgáltatás). KÖNYVELŐI MEGERŐSÍTÉST IGÉNYEL, hogy ez a helyes kód a NAV-adatszolgáltatáshoz
+    | (lásd /admin/docs/todo); eltérő kódot az INVOICE_REVERSE_CHARGE_VAT_CODE env állít.
+    */
+    'reverse_charge_vat_code' => env('INVOICE_REVERSE_CHARGE_VAT_CODE', 'EU'),
+
+    /*
     |--------------------------------------------------------------------------
     | Egyeztetés (App\Console\Commands\ReconcileInvoicesCommand)
     |--------------------------------------------------------------------------

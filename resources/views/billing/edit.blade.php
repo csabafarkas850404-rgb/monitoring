@@ -28,8 +28,25 @@
 
                         <x-required-note />
 
+                        @php
+                            $selectedType = old('customer_type', $billingAccount?->customer_type?->value ?? 'individual');
+                        @endphp
+                        <fieldset class="row mb-3">
+                            <legend class="col-md-4 col-form-label text-md-end fs-6 fw-normal">{{ __('billing.customer_type_label') }}</legend>
+                            <div class="col-md-6 pt-2">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="customer_type" id="customer_type_individual" value="individual" @checked($selectedType !== 'company')>
+                                    <label class="form-check-label" for="customer_type_individual">{{ __('billing.customer_type_individual') }}</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="customer_type" id="customer_type_company" value="company" @checked($selectedType === 'company')>
+                                    <label class="form-check-label" for="customer_type_company">{{ __('billing.customer_type_company') }}</label>
+                                </div>
+                            </div>
+                        </fieldset>
+
                         <div class="row mb-3">
-                            <x-input-label for="name" class="col-md-4 col-form-label text-md-end" required>{{ __('billing.name_label') }}</x-input-label>
+                            <x-input-label for="name" class="col-md-4 col-form-label text-md-end" required><span id="name-label" data-individual="{{ __('billing.name_label_individual') }}" data-company="{{ __('billing.name_label_company') }}">{{ $selectedType === 'company' ? __('billing.name_label_company') : __('billing.name_label_individual') }}</span></x-input-label>
                             <div class="col-md-6">
                                 <input id="name" type="text" class="form-control @error('name') is-invalid @enderror"
                                        name="name" value="{{ old('name', $billingAccount?->name ?? '') }}" required autofocus @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
@@ -63,6 +80,20 @@
                                     @endforeach
                                 </select>
                                 <x-field-error field="country_code" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3" id="tax-number-row" @if ($selectedType !== 'company') hidden @endif>
+                            <x-input-label for="tax_number" class="col-md-4 col-form-label text-md-end"><span id="tax-number-label">{{ __('billing.tax_number_label') }}</span></x-input-label>
+                            <div class="col-md-6">
+                                <input id="tax_number" type="text" class="form-control @error('tax_number') is-invalid @enderror" name="tax_number" maxlength="32" autocomplete="off"
+                                       value="{{ old('tax_number', $billingAccount?->tax_number ?? '') }}" aria-describedby="tax-number-help @error('tax_number') tax_number-error @enderror" @error('tax_number') aria-invalid="true" @enderror
+                                       data-help-hu="{{ __('billing.tax_number_help_hu') }}" data-help-eu="{{ __('billing.tax_number_help_eu') }}" data-help-us="{{ __('billing.tax_number_help_us') }}" data-help-au="{{ __('billing.tax_number_help_au') }}" data-help-other="{{ __('billing.tax_number_help_other') }}">
+                                <x-field-error field="tax_number" />
+                                <div id="tax-number-help" class="form-text"></div>
+                                @if ($billingAccount?->isReverseCharge())
+                                    <div class="form-text text-success"><i class="bi bi-patch-check" aria-hidden="true"></i> {{ __('billing.tax_number.verified_hint') }}</div>
+                                @endif
                             </div>
                         </div>
 
@@ -140,6 +171,29 @@
 
         countrySelect.addEventListener('change', toggleStateField);
         toggleStateField();
+
+        // Magánszemély / cég: a cégnév és az adóazonosító mező, és az ország szerinti súgó.
+        var euCountries = {!! json_encode(config('invoicing.eu_member_states')) !!};
+        var typeRadios = document.querySelectorAll('input[name="customer_type"]');
+        var taxRow = document.getElementById('tax-number-row');
+        var taxInput = document.getElementById('tax_number');
+        var taxHelp = document.getElementById('tax-number-help');
+        var nameLabel = document.getElementById('name-label');
+
+        function updateCompanyFields() {
+            var isCompany = document.getElementById('customer_type_company').checked;
+            var country = countrySelect.value;
+            var kind = country === 'HU' ? 'hu' : (country === 'US' ? 'us' : (country === 'AU' ? 'au' : (euCountries.indexOf(country) !== -1 ? 'eu' : 'other')));
+
+            taxRow.hidden = ! isCompany;
+            taxInput.required = isCompany && country === 'HU';
+            taxHelp.textContent = taxInput.getAttribute('data-help-' + kind);
+            nameLabel.textContent = nameLabel.getAttribute(isCompany ? 'data-company' : 'data-individual');
+        }
+
+        typeRadios.forEach(function (radio) { radio.addEventListener('change', updateCompanyFields); });
+        countrySelect.addEventListener('change', updateCompanyFields);
+        updateCompanyFields();
     })();
 </script>
 @endpush

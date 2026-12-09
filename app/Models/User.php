@@ -29,10 +29,13 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Laravel\Cashier\Billable;
 use Laravel\Cashier\Subscription;
 use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\InvalidRequestException;
+use Stripe\TaxId;
 
 // role SZÁNDÉKOSAN nincs a lenti listában - lásd App\Http\Middleware\
 // EnsureUserIsAdmin / EnsureUserHasAdminPermission. Csak közvetlen
@@ -264,6 +267,46 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         }
 
         $this->updateStripeCustomer(['address' => $address]);
+    }
+
+    /**
+     * A céges vevő adóazonosítójának átvitele a Stripe Customerre (tax ID): a Stripe Tax ez alapján alkalmaz
+     * fordított adózást az EU-s adóalany vevőre. A régi, eltérő tax ID-kat törli, magánszemélynél mindet.
+     * Ügyfél nélkül nincs teendő. Az adóazonosítót a Stripe elutasíthatja (érvénytelen érték): ilyenkor
+     * naplózzuk, és a Stripe a megszokott módon adóz tovább (a számla a ténylegesen beszedett kulcsot követi,
+     * lásd VatRateResolver::resolve()).
+     *
+     * @throws ApiErrorException
+     */
+    public function syncStripeTaxId(): void
+    {
+        if (! $this->hasStripeId()) {
+            return;
+        }
+
+        $desired = $this->billingAccount?->stripeTaxIdPayload();
+        $present = false;
+
+        foreach ($this->taxIds() as $taxId) {
+            /** @var TaxId $taxId */
+            if ($desired !== null && $taxId->type === $desired['type'] && $taxId->value === $desired['value']) {
+                $present = true;
+
+                continue;
+            }
+
+            $this->deleteTaxId($taxId->id);
+        }
+
+        if ($desired === null || $present) {
+            return;
+        }
+
+        try {
+            $this->createTaxId($desired['type'], $desired['value']);
+        } catch (InvalidRequestException $e) {
+            Log::warning('A Stripe elutasította a céges adóazonosítót.', ['user_id' => $this->id, 'type' => $desired['type'], 'error' => $e->getMessage()]);
+        }
     }
 
     /**

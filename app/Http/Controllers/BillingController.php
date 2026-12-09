@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Models\LegalCountry;
 use App\Services\LocalizedPriceService;
 use App\Services\PaymentRecordService;
+use App\Services\TaxNumberValidator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -41,6 +42,7 @@ class BillingController extends Controller
             [
                 'name' => $validated['name'],
                 'email' => ($validated['email'] ?? '') ?: null,
+                ...$request->taxData(),
                 'billing_address' => new BillingAddressData(
                     countryCode: $validated['country_code'],
                     postCode: $validated['post_code'],
@@ -66,9 +68,14 @@ class BillingController extends Controller
         // A Stripe Tax a meglévő előfizetés megújításait a Stripe Customer
         // címe alapján adózza - az új címet oda is átvisszük. Folytatott
         // checkoutnál ezt a PaymentController::taxCheckoutOptions() teszi meg.
-        if (! is_array($checkoutIntent) && config('services.stripe.automatic_tax_enabled') && $billingAccount->wasChanged('billing_address')) {
+        if (! is_array($checkoutIntent) && config('services.stripe.automatic_tax_enabled') && $billingAccount->wasChanged(['billing_address', 'customer_type', 'tax_number'])) {
             try {
                 $user->syncStripeAddress();
+
+                // Az adóazonosítót csak cégnél vagy a cégből magánszemélyre váltáskor (a régi törlése) kell átvinni.
+                if ($billingAccount->isCompany() || ($billingAccount->wasChanged('customer_type') && ! $billingAccount->wasRecentlyCreated)) {
+                    $user->syncStripeTaxId();
+                }
             } catch (ApiErrorException $e) {
                 report($e);
             }
@@ -87,7 +94,17 @@ class BillingController extends Controller
             }
         }
 
-        return redirect()->route('billing.edit')->with('success', __('billing.saved'));
+        // EU-s (nem magyar) céges adószámnál tájékoztatunk a fordított adózásról, vagy arról, hogy a VIES most
+        // nem tudta megerősíteni (újra mentve ismét ellenőrizzük); addig a számla ÁFÁ-val készül.
+        $redirect = redirect()->route('billing.edit')->with('success', __('billing.saved'));
+
+        if ($billingAccount->isReverseCharge()) {
+            $redirect->with('warning', __('billing.tax_number.reverse_charge_notice'));
+        } elseif ($billingAccount->isCompany() && filled($billingAccount->tax_number) && $billingAccount->billing_address?->countryCode !== 'HU' && app(TaxNumberValidator::class)->isEu((string) $billingAccount->billing_address?->countryCode)) {
+            $redirect->with('warning', __('billing.tax_number.vies_unavailable_notice'));
+        }
+
+        return $redirect;
     }
 
     public function invoices(Request $request): Response

@@ -154,6 +154,13 @@ class PaymentController extends Controller
 
         $user->syncStripeAddress();
 
+        // Céges vevő adóazonosítója a Stripe-nál is kell (fordított adózás): az első checkout előtt az ügyfelet
+        // is létrehozzuk, hogy a tax ID már a számítás előtt rajta legyen.
+        if ($user->billingAccount?->stripeTaxIdPayload() !== null) {
+            $user->createOrGetStripeCustomer();
+            $user->syncStripeTaxId();
+        }
+
         return ['automatic_tax' => ['enabled' => true]];
     }
 

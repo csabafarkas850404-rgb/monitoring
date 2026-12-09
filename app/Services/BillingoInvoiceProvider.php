@@ -280,9 +280,11 @@ class BillingoInvoiceProvider implements InvoiceCancellationProvider, InvoicePar
             return $customer->knownProviderCustomerRef;
         }
 
+        // HAS_TAX_NUMBER a MAGYAR adószámot jelenti (a Billingo a magyar formátumot ellenőrzi); a külföldi
+        // vevő (EU-s közösségi adószám, EIN, ABN) FOREIGN, az azonosítóval a taxcode mezőben.
         $taxType = match (true) {
-            $customer->taxNumber !== null => PartnerTaxType::HAS_TAX_NUMBER,
             $customer->address->countryCode !== 'HU' => PartnerTaxType::FOREIGN,
+            $customer->taxNumber !== null => PartnerTaxType::HAS_TAX_NUMBER,
             default => PartnerTaxType::NO_TAX_NUMBER,
         };
 

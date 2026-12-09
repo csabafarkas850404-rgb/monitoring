@@ -28,13 +28,31 @@ class VatRateResolver
      *                                       null, ha nincs
      *                                       (automatic_tax kikapcsolva, vagy a
      *                                       Billingo Vat enumja nem ismeri).
+     * @param  bool  $reverseCharge  A vevő EU-s adóalany cég megerősített közösségi adószámmal
+     *                               (BillingAccount::isReverseCharge()).
      * @param  ?string  $countryCode  A vevő számlázási címének ISO
      *                                országkódja (BillingAccount::
      *                                billing_address->countryCode) - null,
      *                                ha még nincs kitöltött számlázási cím.
      */
-    public function resolve(?string $stripeComputedRate, ?string $countryCode): string
+    public function resolve(?string $stripeComputedRate, ?string $countryCode, bool $reverseCharge = false): string
     {
+        // EU-s adóalany (VIES-sel megerősített közösségi adószámú) cég: fordított adózás, a teljesítési hely a vevő
+        // országa, magyar ÁFA nem kerül a számlára. Csak akkor, ha a Stripe sem szedett be adót (a Stripe Tax a
+        // Customer tax ID-ja alapján maga is fordított adózást alkalmaz): ha mégis beszedett (pl. a Stripe
+        // elutasította az adóazonosítót), a számla az ténylegesen beszedett kulcsot követi, különben a számla és a
+        // kifizetett összeg eltérne.
+        if ($reverseCharge) {
+            if ($stripeComputedRate === null || $stripeComputedRate === self::ZERO_RATE) {
+                return (string) config('invoicing.reverse_charge_vat_code');
+            }
+
+            Log::warning('Fordított adózású vevőnél a Stripe mégis adót szedett be - a számla a beszedett kulcsot követi.', [
+                'country_code' => $countryCode,
+                'stripe_rate' => $stripeComputedRate,
+            ]);
+        }
+
         // EU-n kívüli vevőnél a Stripe által számolt kulcs helyi adó (US
         // sales tax, AU GST, CA GST/HST), nem magyar áfa - korábban ez, vagy
         // annak hiányában a 27%-os alapérték került a magyar számlára.

@@ -318,7 +318,9 @@ class BillingoInvoiceProviderTest extends TestCase
             'hungarian private person' => [null, 'HU', 'NO_TAX_NUMBER'],
             'hungarian company' => ['12345678-1-42', 'HU', 'HAS_TAX_NUMBER'],
             'foreign private person' => [null, 'DE', 'FOREIGN'],
-            'foreign company' => ['DE123456789', 'DE', 'HAS_TAX_NUMBER'],
+            // A HAS_TAX_NUMBER a magyar adószámot jelenti; a külföldi azonosító FOREIGN, a taxcode mezőben.
+            'foreign company' => ['DE123456789', 'DE', 'FOREIGN'],
+            'us company' => ['12-3456789', 'US', 'FOREIGN'],
         ];
     }
 

@@ -104,7 +104,7 @@ class CreatePendingInvoiceJob implements ShouldQueue
             );
 
             $taxCountry = $billingAccount->billing_address?->countryCode;
-            $vatRate = $vatRateResolver->resolve($this->vatRate, $taxCountry);
+            $vatRate = $vatRateResolver->resolve($this->vatRate, $taxCountry, $billingAccount->isReverseCharge());
 
             $invoice = $invoiceService->createPendingInvoice(
                 billingAccount: $billingAccount,

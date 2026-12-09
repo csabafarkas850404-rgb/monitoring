@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Casts\BillingAddressCast;
+use App\Enums\BillingCustomerType;
+use App\Services\TaxNumberValidator;
 use App\Traits\HasQueuedAudits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,7 +24,9 @@ class BillingAccount extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'customer_type',
         'tax_number',
+        'vat_verified_at',
         'email',
         'billing_address',
         'provider_customer_refs',
@@ -33,6 +37,8 @@ class BillingAccount extends Model
         return [
             'billing_address' => BillingAddressCast::class,
             'provider_customer_refs' => 'array',
+            'customer_type' => BillingCustomerType::class,
+            'vat_verified_at' => 'immutable_datetime',
         ];
     }
 
@@ -72,7 +78,52 @@ class BillingAccount extends Model
 
     public function hasCompleteBillingDetails(): bool
     {
-        return filled($this->name) && $this->billing_address !== null;
+        if (blank($this->name) || $this->billing_address === null) {
+            return false;
+        }
+
+        // Magyar cégnek a belföldi számlához kötelező az adószám.
+        return ! ($this->isCompany() && $this->billing_address->countryCode === 'HU' && blank($this->tax_number));
+    }
+
+    /**
+     * A Stripe Customerre felviendő tax ID (típus + érték); null, ha nincs (magánszemély, üres azonosító vagy
+     * olyan ország, amelyhez a Stripe-nak nincs tax ID típusa). Lásd User::syncStripeTaxId().
+     *
+     * @return array{type: string, value: string}|null
+     */
+    public function stripeTaxIdPayload(): ?array
+    {
+        $country = $this->billing_address?->countryCode;
+
+        if (! $this->isCompany() || $country === null || blank($this->tax_number)) {
+            return null;
+        }
+
+        $type = app(TaxNumberValidator::class)->stripeType($country);
+
+        return $type === null ? null : ['type' => $type, 'value' => (string) $this->tax_number];
+    }
+
+    public function isCompany(): bool
+    {
+        return $this->customer_type === BillingCustomerType::Company;
+    }
+
+    /**
+     * Fordított adózás: EU-s (nem magyar) adóalany cég, akinek a közösségi adószámát a VIES megerősítette.
+     * Ilyenkor a szolgáltatás teljesítési helye a vevő országa, magyar ÁFA nem kerül a számlára.
+     */
+    public function isReverseCharge(): bool
+    {
+        $country = $this->billing_address?->countryCode;
+
+        return $this->isCompany()
+            && $country !== null
+            && $country !== 'HU'
+            && filled($this->tax_number)
+            && $this->vat_verified_at !== null
+            && app(TaxNumberValidator::class)->isEu($country);
     }
 
     /**
@@ -101,7 +152,7 @@ class BillingAccount extends Model
      */
     private function customerDetailsChanged(): bool
     {
-        if ($this->isDirty(['name', 'tax_number', 'email'])) {
+        if ($this->isDirty(['name', 'tax_number', 'email', 'customer_type'])) {
             return true;
         }
 

@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Contracts\InvoiceProvider;
+use App\Contracts\VatNumberVerifier;
 use App\Services\BillingoInvoiceProvider;
 use App\Services\FakeInvoiceProvider;
+use App\Services\ViesVatNumberVerifier;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 
@@ -22,6 +24,8 @@ class BillingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(VatNumberVerifier::class, ViesVatNumberVerifier::class);
+
         $this->app->singleton(InvoiceProvider::class, function () {
             return match ($provider = config('invoicing.provider')) {
                 'billingo' => new BillingoInvoiceProvider(config('invoicing.billingo')),
