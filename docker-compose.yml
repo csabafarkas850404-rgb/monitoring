@@ -4,9 +4,10 @@
 # "base-saas-mysql" stb.) SZÁNDÉKOSAN fixek: a compose nem interpolálja őket,
 # és belső DNS-névként (DB_HOST, nginx fastcgi_pass) is ezeken érhetők el -
 # új terméknél is maradhatnak. Lásd README "Új termék indítása".
+# A hálózatot a compose maga hozza létre (nem external), így friss gépen
+# sem kell előtte kézzel `docker network create`-et futtatni.
 networks:
     base-saas:
-        external: true
         name: '${APP_SLUG:-base-saas}'
 services:
     base-saas-nginx:
@@ -237,7 +238,7 @@ services:
         container_name: '${APP_SLUG:-base-saas}-stripe-cli-container'
         entrypoint: ['/bin/sh', '/scripts/stripe-entrypoint.sh']
         environment:
-            STRIPE_SECRET: '${STRIPE_SECRET}'
+            STRIPE_SECRET: '${STRIPE_SECRET:-}'
         volumes:
             - './docker/stripe-cli/entrypoint.sh:/scripts/stripe-entrypoint.sh:ro'
             # A teljes projektgyökér mountolva (NEM csak a .env fájl

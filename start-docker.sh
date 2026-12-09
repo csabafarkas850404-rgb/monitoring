@@ -92,12 +92,6 @@ require_running() {
     fi
 }
 
-log "Docker háttértárolók/network ellenőrzése..."
-docker network inspect "$APP_SLUG" >/dev/null 2>&1 || {
-    warn "A '${APP_SLUG}' external network nem létezik, létrehozom..."
-    docker network create "$APP_SLUG"
-}
-
 log "[1/6] MySQL primary + replica, valamint Redis/DynamoDB indítása..."
 "${COMPOSE[@]}" up -d base-saas-mysql base-saas-mysql-replica base-saas-redis base-saas-dynamodb
 
