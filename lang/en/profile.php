@@ -24,4 +24,6 @@ return [
 
     'save_button' => 'Save',
     'profile_updated' => 'Your profile was updated.',
+    'monthly_report_label' => 'Send me the monthly report by e-mail',
+    'monthly_report_hint' => 'The monthly report summary for the agency plans (Premium, Platinum), sent on the 1st of each month. When off, the report stays available on the site.',
 ];

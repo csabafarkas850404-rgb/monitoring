@@ -23,7 +23,7 @@ class SslExpiringSoonNotification extends MonitorAlertNotification
     {
         return [
             'days' => max(0, $this->daysLeft),
-            'date' => $this->monitor->ssl_expires_at?->setTimezone(config('app.timezone'))->format('Y-m-d') ?? '',
+            'date' => $this->monitor->ssl_expires_at?->setTimezone(config('monitoring.timezone'))->format('Y-m-d') ?? '',
         ];
     }
 }

@@ -52,6 +52,23 @@ class ProfileControllerTest extends TestCase
         $this->assertSame('2000-01-15', $user->fresh()->profile->birthdate->toDateString());
     }
 
+    public function test_update_toggles_the_monthly_report_email(): void
+    {
+        $user = User::factory()->create(['name' => 'Anna']);
+        $this->assertTrue($user->fresh()->monthly_report_enabled);
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'monthly_report_enabled' => '0'])->assertRedirect(route('profile.edit'));
+        $this->assertFalse($user->fresh()->monthly_report_enabled);
+
+        $this->actingAs($user)->get('/profile')->assertOk()->assertSee('monthly_report_enabled');
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'monthly_report_enabled' => '1']);
+        $this->assertTrue($user->fresh()->monthly_report_enabled);
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Anna']);
+        $this->assertTrue($user->fresh()->monthly_report_enabled);
+    }
+
     public function test_edit_shows_the_birthdate_still_pending_in_the_session(): void
     {
         $user = User::factory()->withoutProfile()->create();

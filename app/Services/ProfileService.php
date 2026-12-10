@@ -18,7 +18,7 @@ class ProfileService
      * A /profile mentése: becenév, és - ha még nincs - a születési dátum. A születési dátum hiányában a $pendingBirthdate (a régi, webes
      * folyamatban a session-ből) kerül a profilba.
      *
-     * @param  array{name?: string, birthdate?: string}  $validated
+     * @param  array{name?: string, birthdate?: string, monthly_report_enabled?: bool|string}  $validated
      */
     public function update(User $user, Profile $profile, array $validated, ?string $pendingBirthdate = null): Profile
     {
@@ -26,6 +26,10 @@ class ProfileService
         DB::transaction(function () use ($user, $profile, $validated, $pendingBirthdate): void {
             if (isset($validated['name'])) {
                 $user->update(['name' => $validated['name']]);
+            }
+
+            if (isset($validated['monthly_report_enabled'])) {
+                $user->update(['monthly_report_enabled' => (bool) $validated['monthly_report_enabled']]);
             }
 
             if ($profile->birthdate === null) {

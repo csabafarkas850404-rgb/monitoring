@@ -24,4 +24,6 @@ return [
 
     'save_button' => 'Enregistrer',
     'profile_updated' => 'Votre profil a été mis à jour.',
+    'monthly_report_label' => 'Recevoir le rapport mensuel par e-mail',
+    'monthly_report_hint' => 'Le résumé du rapport mensuel des forfaits agence (Premium, Platinum), le 1er de chaque mois. Désactivé, le rapport reste disponible sur le site.',
 ];

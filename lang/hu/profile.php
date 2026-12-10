@@ -24,4 +24,6 @@ return [
 
     'save_button' => 'Mentés',
     'profile_updated' => 'A profilod frissült.',
+    'monthly_report_label' => 'Havi riport e-mail kérése',
+    'monthly_report_hint' => 'Az ügynökségi csomagokhoz (Premium, Platinum) tartozó havi riport összefoglalója e-mailben, minden hónap elsején. Kikapcsolva a riport az oldalon továbbra is elérhető.',
 ];

@@ -129,6 +129,21 @@ class MonthlyReportTest extends TestCase
         Notification::assertNotSentTo($standard, MonthlyReportNotification::class);
     }
 
+    public function test_a_user_who_turned_the_monthly_report_off_gets_no_email(): void
+    {
+        Notification::fake();
+        $optedOut = $this->userOn(SubscriptionPlan::Premium);
+        $optedOut->forceFill(['monthly_report_enabled' => false])->save();
+        Monitor::factory()->for($optedOut)->create();
+        $subscribed = $this->userOn(SubscriptionPlan::Premium);
+        Monitor::factory()->for($subscribed)->create();
+
+        $this->artisan('monitors:send-monthly-reports')->assertSuccessful();
+
+        Notification::assertNotSentTo($optedOut, MonthlyReportNotification::class);
+        Notification::assertSentTo($subscribed, MonthlyReportNotification::class);
+    }
+
     public function test_the_command_defaults_to_the_previous_month_and_rejects_a_bad_month(): void
     {
         Notification::fake();

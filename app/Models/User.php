@@ -43,7 +43,7 @@ use Stripe\TaxId;
 // php artisan admin:set-role) állítható, sosem tömeges kitöltéssel
 // (request adatból), hogy egy privilege-escalation ne csússzon be egy
 // ProfileController::update()-szerű mass-assignment hívásba.
-#[Fillable(['name', 'email', 'pending_email', 'email_verified_at', 'password', 'locale', 'default_region_code', 'default_country_code', 'temp_region_code', 'accepted_compliance'])]
+#[Fillable(['name', 'email', 'pending_email', 'email_verified_at', 'password', 'locale', 'default_region_code', 'default_country_code', 'temp_region_code', 'accepted_compliance', 'monthly_report_enabled'])]
 #[Hidden(['password', 'remember_token', 'mfa_totp_secret', 'phone', 'phone_hash'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
@@ -86,6 +86,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'accepted_compliance' => 'array',
+            'monthly_report_enabled' => 'boolean',
             'role' => Role::class,
             'mfa_totp_secret' => 'encrypted',
             'mfa_totp_confirmed_at' => 'datetime',

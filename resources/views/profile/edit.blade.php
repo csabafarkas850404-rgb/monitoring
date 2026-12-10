@@ -32,6 +32,13 @@
                             @endif
                         </div>
 
+                        <div class="form-check mb-3">
+                            <input type="hidden" name="monthly_report_enabled" value="0">
+                            <input type="checkbox" class="form-check-input" name="monthly_report_enabled" id="monthly_report_enabled" value="1" @checked(old('monthly_report_enabled', auth()->user()->monthly_report_enabled))>
+                            <label class="form-check-label" for="monthly_report_enabled">{{ __('profile.monthly_report_label') }}</label>
+                            <div class="form-text">{{ __('profile.monthly_report_hint') }}</div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary">{{ __('profile.save_button') }}</button>
                     </form>
                 </div>

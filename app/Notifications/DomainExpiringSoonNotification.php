@@ -23,7 +23,7 @@ class DomainExpiringSoonNotification extends MonitorAlertNotification
     {
         return [
             'days' => max(0, $this->daysLeft),
-            'date' => $this->monitor->domain_expires_at?->setTimezone(config('app.timezone'))->format('Y-m-d') ?? '',
+            'date' => $this->monitor->domain_expires_at?->setTimezone(config('monitoring.timezone'))->format('Y-m-d') ?? '',
         ];
     }
 }

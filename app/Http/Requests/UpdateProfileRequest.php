@@ -6,7 +6,7 @@ use App\Models\Profile;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * A profil mentése (ProfileController::update()): csak a név. A webes felület nem kér
+ * A profil mentése (ProfileController::update()): a név és a havi riport e-mail kapcsolója. A webes felület nem kér
  * születési dátumot (a jogi elfogadás elég); ha a regisztrációkor a session-be került (lásd
  * Profile::SESSION_BIRTHDATE_KEY), a mentés azt is beírja.
  */
@@ -26,6 +26,7 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'monthly_report_enabled' => ['sometimes', 'boolean'],
         ];
     }
 

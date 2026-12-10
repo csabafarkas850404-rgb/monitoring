@@ -302,6 +302,7 @@ Schedule::command('monitors:enforce-plan-limits')
 Schedule::command('monitors:send-monthly-reports')
     ->when($primaryOnly)
     ->monthlyOn(1, '06:00')
+    ->timezone((string) config('monitoring.timezone'))
     ->withoutOverlapping()
     ->onOneServer();
 

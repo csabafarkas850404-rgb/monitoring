@@ -24,4 +24,6 @@ return [
 
     'save_button' => 'Speichern',
     'profile_updated' => 'Ihr Profil wurde aktualisiert.',
+    'monthly_report_label' => 'Monatsbericht per E-Mail erhalten',
+    'monthly_report_hint' => 'Die Zusammenfassung des Monatsberichts für die Agentur-Pakete (Premium, Platinum), am 1. jedes Monats. Ausgeschaltet bleibt der Bericht auf der Website verfügbar.',
 ];

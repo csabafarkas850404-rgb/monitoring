@@ -25,7 +25,7 @@
 <tr><td><code>monitors:aggregate-daily</code></td><td>00:20</td><td>napi aggregátumok (uptime, válaszidő) a nyers mérésekből</td></tr>
 <tr><td><code>monitors:audit-due</code></td><td>02:15</td><td>az esedékes weboldal-auditok a <code>checks</code> queue-ra</td></tr>
 <tr><td><code>monitors:prune-results</code></td><td>03:30</td><td>a csomag megőrzésénél régebbi nyers mérések és a 400 napnál régebbi aggregátumok törlése</td></tr>
-<tr><td><code>monitors:send-monthly-reports</code></td><td>minden hónap 1-jén 06:00</td><td>az előző havi riport e-mail összefoglalója az ügynökségi csomagoknak</td></tr>
+<tr><td><code>monitors:send-monthly-reports</code></td><td>minden hónap 1-jén 06:00</td><td>az előző havi riport e-mail összefoglalója az ügynökségi csomagoknak (a <code>MONITORING_TIMEZONE</code> időzónájában, alapból Europe/Budapest; akinél a profilon kikapcsolták a <code>users.monthly_report_enabled</code>-et, az nem kap levelet)</td></tr>
 </tbody>
 </table>
 

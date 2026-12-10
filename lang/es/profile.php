@@ -24,4 +24,6 @@ return [
 
     'save_button' => 'Guardar',
     'profile_updated' => 'Su perfil se ha actualizado.',
+    'monthly_report_label' => 'Recibir el informe mensual por correo',
+    'monthly_report_hint' => 'El resumen del informe mensual de los planes de agencia (Premium, Platinum), el día 1 de cada mes. Si lo desactivas, el informe sigue disponible en el sitio.',
 ];

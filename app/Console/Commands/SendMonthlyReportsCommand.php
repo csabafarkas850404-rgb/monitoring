@@ -15,7 +15,8 @@ use Illuminate\Console\Command;
 /**
  * Minden hónap elsején elküldi az előző havi riport összefoglalóját az ügynökségi csomagok (Premium,
  * Platinum) tulajdonosainak: egy levél csoportonként, plusz egy a csoport nélküli monitorokról.
- * A részletes, nyomtatható riportra a levélben link mutat. Üres csoportról nem küld levelet.
+ * A részletes, nyomtatható riportra a levélben link mutat. Üres csoportról nem küld levelet. Akinél a
+ * profilon kikapcsolták (users.monthly_report_enabled), nem kap levelet.
  */
 class SendMonthlyReportsCommand extends Command
 {
@@ -44,6 +45,7 @@ class SendMonthlyReportsCommand extends Command
 
         User::query()
             ->with('subscriptions')
+            ->where('monthly_report_enabled', true)
             ->whereIn('id', Monitor::query()->select('user_id')->distinct())
             ->chunkById(200, function ($users) use ($limits, $report, $month, $label, &$sent): void {
                 foreach ($users as $user) {

@@ -44,6 +44,8 @@ return new class extends Migration
             // Struktúra: {"privacy_policy": 1, "marketing_consent": 2, "terms": 1}
             $table->json('accepted_compliance')->nullable();
             $table->string('locale', 2)->default(config('app.locale'));
+            // Kérhet-e havi riport e-mailt (lásd SendMonthlyReportsCommand); a profil oldalon kapcsolható.
+            $table->boolean('monthly_report_enabled')->default(true);
             $table->timestamps();
             // Laravel Cashier (Billable) ügyfél-oszlopok.
             $table->string('stripe_id')->nullable()->index();

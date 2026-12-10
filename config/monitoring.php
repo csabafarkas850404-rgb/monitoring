@@ -14,6 +14,12 @@
 
 return [
     /*
+     | A felhasználónak mutatott időpontok (kiesések, auditok, riasztó levelek) és a havi riport
+     | ütemezése ebben az időzónában (lásd App\Support\LocalTime). Az adatbázis és az app UTC marad.
+     */
+    'timezone' => env('MONITORING_TIMEZONE', 'Europe/Budapest'),
+
+    /*
      | A kimenő ellenőrző kérések User-Agentje. A hivatkozott /bot oldal
      | leírja, ki és miért küld kéréseket (lásd ROADMAP 6. fázis).
      */
