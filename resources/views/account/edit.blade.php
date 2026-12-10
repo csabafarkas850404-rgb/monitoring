@@ -225,18 +225,6 @@
             </div>
         @endif
 
-        <div class="col-12 col-md-6">
-            <div class="card h-100 admin-dash-card">
-                <i class="bi bi-slash-circle admin-dash-card-icon"></i>
-                <div class="card-body">
-                    <h5 class="card-title text-primary">{{ __('account.blocked_users_title') }}</h5>
-                    <p>{{ trans_choice('account.blocked_users_count', $blockedUsersCount, ['count' => $blockedUsersCount]) }}</p>
-                    <a href="{{ route('account.blocked-users') }}" class="btn btn-outline-secondary">
-                        {{ __('account.blocked_users_manage_button') }}
-                    </a>
-                </div>
-            </div>
-        </div>
 
         {{-- Csak akkor, ha az országára publikált marketing hozzájárulás van -
              különben nincs mihez hozzájárulni. A visszavonás a jogi elfogadási

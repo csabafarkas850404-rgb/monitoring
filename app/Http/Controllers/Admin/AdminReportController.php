@@ -27,8 +27,8 @@ use Illuminate\Validation\Rule;
 /**
  * Admin review-felület a UserReport-okhoz (jelentések) és a
  * UserReportAppeal-ekhez (fellebbezések) - eddig egyik sem volt bárhonnan
- * kezelhető, a jelentések örökre "pending" státuszban maradtak (lásd
- * UserSafetyService::report()).
+ * kezelhető, a jelentések örökre "pending" státuszban maradtak. Felhasználói
+ * bejelentés már nincs: a jelentés az adatbázisban a felfüggesztés (és a fellebbezés) alapja.
  *
  * Admin-jogosultsághoz kötve (lásd App\Http\Middleware\EnsureUserIsAdmin).
  */

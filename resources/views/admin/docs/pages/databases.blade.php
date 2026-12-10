@@ -57,7 +57,7 @@ Eloquent modell ezt használja, aminek nincs saját <code>$connection</code>-je:
 (API refresh tokenek, közösnek kell lennie, mert a refresh bármelyik
 régióba érkezhet), <code>UserRegion</code>
 (a régióváltás "impossible travel" védelméhez - azért kell közösnek
-lennie, hogy mindkét régió lássa, hol járt utoljára a user), <code>UserBlock</code></li>
+lennie, hogy mindkét régió lássa, hol járt utoljára a user)</li>
 <li><strong>Adatexport:</strong> <code>AccountExport</code> (<code>account_exports</code>: userenként egy sor, <code>user_id</code> az elsődleges kulcs és
 cascade-es idegen kulcs; <code>status</code> (<code>pending</code>, <code>processing</code>, <code>ready</code>, <code>failed</code>), <code>region_code</code>
 (az <code>APP_REGION</code>, amelyik a fájlt írta), <code>path</code>, <code>size_bytes</code>, <code>requested_at</code>, <code>completed_at</code>, <code>expires_at</code>).
@@ -217,13 +217,6 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <td>cache</td>
 <td>24 óra / 1 óra</td>
 <td>kb. 30-60 B</td>
-</tr>
-<tr>
-<td><code>user_blocks:{id}</code></td>
-<td>UserSafetyService</td>
-<td>cache</td>
-<td>10 perc</td>
-<td>kb. 0,1-10 KB (azonosítólista)</td>
 </tr>
 <tr>
 <td><code>subscription_plan:{típus}:{id}</code></td>
@@ -620,11 +613,6 @@ hibabejelentő táblái: <code>reported_errors(status)</code> (nyitott hibák sz
 <code>reported_errors</code> tábla hibatípusonként egy sort tart (signature szerint egyedi), a
 <code>occurrences</code> és <code>last_seen_at</code> ismétlődésnél egyetlen atomi UPDATE-tel nő, aláírásonként
 fékezve (<code>SignatureWriteThrottle</code>, ugyanaz az ablak, mint a <code>logged_events</code>-nél). A <code>reported_errors.message</code>, a <code>logged_events.message</code> és a <code>logged_events.context</code> írás előtt maszkolt (SQL-literál, e-mail, telefonszám, token nélkül; <code>SensitiveDataMasker</code>), a nyers szöveg csak a stderr/CloudWatch naplósorban él.</li>
-<li><strong>Letiltás-ellenőrzés:</strong> a <code>UserSafetyService::blockedUserIds()</code> cache-elt
-(a <code>block()</code>/<code>unblock()</code> mindkét fél kulcsát eldobja), és az
-<code>isBlocked()</code> ebből dönt - a letiltás-ellenőrzés így egy cache-olvasás. A 10 perces TTL a régiónkénti cache
-miatt kell (multi-regionnél a másik régió cache-ét a letiltás nem dobja
-el).</li>
 <li><strong>Negatív cache:</strong> a <code>UserRegion::cached()</code> és a
 <code>Profile::cachedByUserId()</code> a "nincs sor" eredményt is megjegyzi (a sor
 létrejöttekor a <code>saved()</code> hook dobja el) - régió/profil nélküli usernél
@@ -744,10 +732,7 @@ kisbetűsre alakítja (modell-mutator), az adatexport és a fióktörlés ezért
 <code>LOWER(email) = ?</code> helyett, amely nem tudott indexet használni. A <code>user_id = ? OR email = ?</code> terv
 MySQL-en <code>index_merge</code> (<code>sort_union</code>), külön lekérdezésre bontani nem kellett.</li>
 <li><strong>1:1 táblák kulcsa:</strong> a <code>profiles</code> és a <code>user_regions</code> elsődleges kulcsa a
-<code>user_id</code> (nincs külön <code>id</code> és <code>unique</code> index), a <code>user_blocks</code>-é az összetett
-<code>(blocker_id, blocked_id)</code>. A <code>Profile</code>/<code>UserRegion</code> audit-azonosítója így a <code>user_id</code>,
-a <code>UserBlock</code>-é a <code>blocker_id:blocked_id</code> szöveg. A letiltottak listája (<code>blockedUsersQuery()</code>)
-<code>created_at</code>, <code>blocked_id</code> szerint rendez (korábban <code>id</code>). A <code>billing_accounts</code>
+<code>user_id</code> (nincs külön <code>id</code> és <code>unique</code> index). A <code>Profile</code>/<code>UserRegion</code> audit-azonosítója így a <code>user_id</code>. A <code>billing_accounts</code>
 az egyetlen tábla, amely még <code>user_id</code> unique + saját <code>id</code> (a számlák az <code>id</code>-re mutatnak).</li>
 <li><strong>Nem használt indexek</strong> (nem töröltük őket, csak jelezzük): <code>refunds (stripe_subscription_id)</code> és
 <code>ai_token_usage_logs (feature, created_at)</code> mögött nincs lekérdezés; az <code>expirations (expires_on)</code>-t a
@@ -843,28 +828,6 @@ csak egyediség-védelem.</li>
 <td><code>PRIMARY</code></td>
 <td><code>user_id</code></td>
 <td>1:1 a userrel (2026-11-29 óta ez a kulcs): <code>UserRegion::cachedMany()</code>, <code>recordRegion()</code>, <code>RegionGuardController</code>.</td>
-</tr>
-</tbody>
-</table></div>
-<h4><code>user_blocks</code></h4>
-<div class="table-responsive"><table class="table table-sm align-middle doc-table">
-<thead>
-<tr>
-<th>Index</th>
-<th>Oszlopok</th>
-<th>Melyik lekérdezés használja</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>PRIMARY</code></td>
-<td><code>blocker_id, blocked_id</code></td>
-<td>Összetett kulcs (2026-11-29 óta, nincs <code>id</code>): <code>UserSafetyService::block()</code>/<code>unblock()</code>, <code>blockedUsersQuery()</code>, <code>blockedUserIds()</code> (a <code>blocker_id</code> előtag), <code>AccountController</code> darabszám.</td>
-</tr>
-<tr>
-<td><code>user_blocks_blocked_id_index</code></td>
-<td><code>blocked_id</code></td>
-<td>Az "engem ki tiltott le" irány: <code>UserSafetyService::blockedUserIds()</code>, <code>removeBlocksOf()</code>, <code>UserAuditTrailService</code>.</td>
 </tr>
 </tbody>
 </table></div>

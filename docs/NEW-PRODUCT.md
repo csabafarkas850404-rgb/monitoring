@@ -85,3 +85,14 @@ Ezek a base-fájlok tartalmaznak termékhez kötött részt; új terméknél ké
 - A `monitoring` név több helyen a termékhez kötött (queue-név `checks`, tábla- és config-nevek): a kivételkor keress rá a `monitor` szóra (`grep -ril monitor app resources routes config lang tests`).
 - Nincs profilkitöltési kapu (sem a weben, sem az API-n: `AccessGate::ProfileIncomplete`, `/api/v1/onboarding*`, `OnboardingStep` megszűnt). Ha egy új termék kötelező profilt kér, új kaput kell felvenni az `AccessGate` enumba és az `AccessGateService`-be.
 - A Facebook- és az Apple-belépés alapból ki van kapcsolva (`LOGIN_FACEBOOK_ENABLED`, `LOGIN_APPLE_ENABLED`), a kód megmaradt; a `phpunit.xml` bekapcsolva futtatja a tesztjeiket.
+- **Moderáció:** a user-user letiltás és bejelentés megszűnt (2026-12-10): nincs `UserBlock`, `/users/{user}/block|report`, `/account/blocked-users`, `/api/v1/users/*`. Megmaradt a felfüggesztés + fellebbezés váza (`UserReport`/`UserReportAppeal`, `UserSafetyService` suspend/restrict, `AdminReportController`, `AbuseSignalService`, `AppealController`): ezt az admin és a jel-egyezés használja; egy olyan új terméknél, ahol nincs felfüggesztés, egyben kivehető.
+- **Havi riport kapcsoló és időzóna:** `users.monthly_report_enabled` (profil oldal) és `config('monitoring.timezone')` / `App\Support\LocalTime` (a megjelenített időpontok időzónája; az adatbázis és az app UTC marad). Új terméknél a `MONITORING_TIMEZONE` env átnevezendő vagy a kapcsoló kivehető.
+
+## 7. A mobil API és az FCM sorsa (döntés: egyelőre marad)
+
+A monitoring-termék webes, a mobil API-t (JWT + refresh token, App Check, push-token, `/api/v1/*`) egyelőre **nem használja**, de nem vettük ki: egy későbbi termék (vagy mobilapp) alapja lehet, és a tesztek lefedik. Amit érdemes tudni:
+
+- **Mit érint, ha kiveszed:** `routes/api.php`, `app/Http/Controllers/Api/*`, `app/Http/Resources/*`, `Services/JwtService`, `Models/RefreshToken`, `Services/AppCheck/*`, `Contracts/AppCheckVerifier`, `Services/PushNotificationService`, `Http/Controllers/Api/DevicePushTokenController`, a `config/mobile.php`, a JWT-beállítások (`config/auth.php`) és a Firebase-beállítások (`config/services.php`), az `.well-known/apple-app-site-association` és `assetlinks.json` végpontok, valamint a hozzájuk tartozó `tests/Feature/Api`, `Adversarial` tesztek és az admin docs `api` oldala.
+- **Mi marad akkor is:** a webes belépés, a fióktörlés (a `RefreshToken` törlése az `AccountDeletionService`-ben), az `AccessGateService` (a webes middleware-ek is használják).
+- **Mikor érdemes kivenni:** ha a termék végleg csak webes, és az API-felület fenntartási költsége (tesztek, docs, App Check/Firebase titkok) zavar. Addig az `MOBILE_APP_CHECK_MODE=off` és a `FIREBASE_CREDENTIALS` üresen hagyva nem okoz működési terhet.
+

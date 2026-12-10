@@ -67,7 +67,6 @@ return [
         'invoice_items' => 'Postes de facture',
         'legal_acceptances' => 'Acceptations légales',
         'social_accounts' => 'Comptes sociaux',
-        'blocks' => 'Blocages',
         'reports' => 'Signalements',
         'payment_events' => 'Événements de paiement',
         'appeals' => 'Recours',

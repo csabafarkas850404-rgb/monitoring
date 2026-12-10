@@ -67,7 +67,6 @@ return [
         'invoice_items' => 'Conceptos de factura',
         'legal_acceptances' => 'Aceptaciones legales',
         'social_accounts' => 'Cuentas sociales',
-        'blocks' => 'Bloqueos',
         'reports' => 'Denuncias',
         'payment_events' => 'Eventos de pago',
         'appeals' => 'Apelaciones',

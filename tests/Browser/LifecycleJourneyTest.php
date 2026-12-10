@@ -21,7 +21,7 @@ class LifecycleJourneyTest extends DuskTestCase
             $this->acceptCookies($browser);
             $browser->assertPathIs('/appeal');
 
-            foreach (['/subscription', '/account', '/account/blocked-users'] as $path) {
+            foreach (['/subscription', '/account'] as $path) {
                 $browser->visit($path)->assertPathIs('/appeal');
             }
         });

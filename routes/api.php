@@ -26,7 +26,6 @@ use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\SupportChatController;
 use App\Http\Controllers\Api\SupportTicketController;
 use App\Http\Controllers\Api\UnreadCountsController;
-use App\Http\Controllers\Api\UserSafetyController;
 use App\Http\Controllers\Internal\ExternalErrorReportController;
 use App\Http\Middleware\EnforceMinimumAppVersion;
 use App\Http\Middleware\EnsureApiAccessGates;
@@ -206,22 +205,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::delete('/avatar', [ProfileController::class, 'destroyAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.destroy');
         });
 
-        Route::prefix('users')->name('users.')->group(function () {
-            Route::post('/{user}/block', [UserSafetyController::class, 'block'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('block');
-            Route::delete('/{user}/block', [UserSafetyController::class, 'unblock'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('unblock');
-            Route::post('/{user}/report', [UserSafetyController::class, 'report'])->whereId('user')->middleware('throttle.light:10,60,user-report')->name('report');
-        });
-    });
-
-    // A letiltottak listája a webes account.blocked-users kapuival: a profil és
-    // az aktiválás hiánya nem akadály.
-    Route::get('/users/blocked', [UserSafetyController::class, 'blocked'])
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified), 'throttle.light:60,1,blocked-users'])
-        ->name('users.blocked');
-
-    Route::middleware(['jwt.auth', 'api.gates'])->group(function () {
-
-        Route::get('/users/report-reasons', [UserSafetyController::class, 'reportReasons'])->middleware('throttle.light:60,1,report-reasons')->name('users.report-reasons');
     });
 
     // Funkció-végpontok II. (6. fázis): értesítések, jogi elfogadás, fiók,

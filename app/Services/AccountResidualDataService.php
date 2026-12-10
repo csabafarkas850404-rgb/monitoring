@@ -43,7 +43,6 @@ final class AccountResidualDataService
             [__('admin.deleted_data.store.social_accounts'), 'MySQL social_accounts', fn () => DB::table('social_accounts')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.refresh_tokens'), 'MySQL refresh_tokens', fn () => DB::table('refresh_tokens')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.user_regions'), 'MySQL user_regions', fn () => DB::table('user_regions')->where('user_id', $userId)->count()],
-            [__('admin.deleted_data.store.user_blocks'), 'MySQL user_blocks', fn () => DB::table('user_blocks')->where('blocker_id', $userId)->orWhere('blocked_id', $userId)->count()],
             [__('admin.deleted_data.store.support_tickets'), 'MySQL support_tickets', fn () => DB::table('support_tickets')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.error_subscriptions'), 'MySQL error_subscriptions', fn () => DB::table('error_subscriptions')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.account_exports'), 'MySQL account_exports (+ S3 account-exports/)', fn () => DB::table('account_exports')->where('user_id', $userId)->count()],

@@ -126,7 +126,7 @@ A hibák továbbra is eljutnak az error-reporterhez (csak a renderelés változo
 <tr><td>403</td><td><code>account_suspended</code>, <code>email_not_verified</code>, <code>region_switch_cooldown</code>, <code>region_check_required</code>, <code>legal_acceptance_required</code></td><td>A hozzáférési kapuk (lásd lent). A belépésnél (<code>POST /api/v1/auth/login</code>) <code>account_suspended</code>, <code>email_not_verified</code> és <code>mfa_required</code> (admin fiók) is előfordul.</td></tr>
 <tr><td>401, 403, 409, 410, 503</td><td><code>invalid_social_token</code> (401), <code>email_not_allowed</code> (403), <code>invalid_verification_link</code> (403), <code>social_email_taken</code> (409), <code>registration_expired</code> (410), <code>social_provider_unavailable</code> (503)</td><td>A 3. fázis végpontjai (regisztráció, aktiválás, közösségi belépés), lásd az 5/c pontot.</td></tr>
 <tr><td>403, 409, 410, 429, 502</td><td><code>confirmation_required</code> (403), <code>invalid_login_link</code> (403), <code>phone_reconfirm_unavailable</code> (403), <code>phone_taken</code> (409), <code>last_sign_in_method</code> (409), <code>challenge_expired</code> (410), <code>resend_wait</code> (429), <code>sms_daily_limit</code> (429), <code>confirmation_locked</code> (429), <code>subscription_cancellation_failed</code> (502), <code>apple_revocation_failed</code> (502), <code>account_deletion_failed</code> (500)</td><td>A 4. fázis végpontjai (SMS-es és linkes belépés, megerősítés, fióktörlés, telefonszám), lásd az 5/d pontot. A <code>resend_wait</code> és a <code>confirmation_locked</code> <code>Retry-After</code> fejléccel és <code>retry_after</code> (másodperc) mezővel jön.</td></tr>
-<tr><td>409, 422</td><td><code>cannot_block_self</code> (422), <code>cannot_report_self</code> (422), <code>last_sign_in_method</code> (409), <code>marketing_consent_unavailable</code> (409), <code>social_account_taken</code> (409), <code>social_provider_already_linked</code> (409)</td><td>A funkció-végpontok (profil, biztonság, fiók) üzleti hibái, lásd az 5/e és 5/f pontot. Az <code>App\Exceptions\ApiFeatureException</code> rendereli; csomaghoz kötött hiba nincs, és az appban nincs fizetés, ezért link sincs.</td></tr>
+<tr><td>409, 422</td><td><code>last_sign_in_method</code> (409), <code>marketing_consent_unavailable</code> (409), <code>social_account_taken</code> (409), <code>social_provider_already_linked</code> (409)</td><td>A funkció-végpontok (profil, biztonság, fiók) üzleti hibái, lásd az 5/e és 5/f pontot. Az <code>App\Exceptions\ApiFeatureException</code> rendereli; csomaghoz kötött hiba nincs, és az appban nincs fizetés, ezért link sincs.</td></tr>
 </tr>
 <tr><td>403</td><td><code>forbidden</code></td><td>Egyéb tiltás (policy, a végpont saját szabálya).</td></tr>
 <tr><td>404</td><td><code>not_found</code></td><td>Ismeretlen útvonal vagy nem létező erőforrás (a <code>ModelNotFoundException</code> is).</td></tr>
@@ -568,10 +568,9 @@ hogy a szám másik fiókhoz tartozik-e, szándékosan csak a kód ellenőrzése
 az utolsó belépési mód nem törölhető (<code>User::hasSignInMethodBesides()</code>, 409 <code>last_sign_in_method</code>), az SMS-belépés kapcsolójától függetlenül.</p>
 
 <h2>5/e. Profil, biztonság</h2>
-<p>A webes <code>ProfileController</code> és <code>UserSafetyController</code> JSON-os megfelelői
-(<code>App\Http\Controllers\Api\*</code>), a közös logika service-ben: <code>ProfileService</code>, <code>AvatarService</code>,
-<code>UserSafetyService</code> (<code>blockedUsersQuery()</code>). A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>meta</code> a <code>per_page</code> és a <code>next_cursor</code> (<code>null</code> az utolsó lapon).</p>
-<p><strong>Kapuk és hitelesítés.</strong> Nincs profilkitöltési kapu (2026-12-10 óta): a profil-végpontok a teljes kapusorral mennek, a <em>letiltottak listája</em> a webes <code>account.*</code> módjára az aktiválás nélkül is. A személyes adatot kezelő és az író végpontok <code>strict()</code> tokent kapnak (a kijelentkezett token nem módosíthat), a csak olvasó listák (letiltottak, jelentési okok) <code>jwt.auth</code>-ot.</p>
+<p>A webes <code>ProfileController</code> JSON-os megfelelője
+(<code>App\Http\Controllers\Api\*</code>), a közös logika service-ben: <code>ProfileService</code>, <code>AvatarService</code>. A válaszok <code>data</code> csomagolásúak.</p>
+<p><strong>Kapuk és hitelesítés.</strong> Nincs profilkitöltési kapu (2026-12-10 óta): a profil-végpontok a teljes kapusorral mennek. A személyes adatot kezelő és az író végpontok <code>strict()</code> tokent kapnak (a kijelentkezett token nem módosíthat).</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>
@@ -610,41 +609,6 @@ az utolsó belépési mód nem törölhető (<code>User::hasSignInMethodBesides(
 <td>strict</td>
 <td><code>throttle.light:10,10</code> (avatar)</td>
 <td>A feltöltött profilkép törlése; idempotens, a válasz a frissített profil. A profilkép nem kötelező.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/users/blocked</code></td>
-<td><code>api.v1.users.blocked</code></td>
-<td>strict (profil- és aktiválás-kapu nélkül)</td>
-<td><code>throttle.light:60,1</code> (blocked-users)</td>
-<td>A letiltott userek, a legutóbbi tiltás elöl, kurzoros lapozással (<code>?limit=</code>, <code>?cursor=</code>): <code>user_id</code>, <code>name</code>, <code>avatar_url</code>, <code>blocked_at</code>. A törölt fiókok nem szerepelnek.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/users/report-reasons</code></td>
-<td><code>api.v1.users.report-reasons</code></td>
-<td>jwt.auth + <code>api.gates</code></td>
-<td><code>throttle.light:60,1</code> (report-reasons)</td>
-<td>A jelentés választható okai a kérés nyelvén: <code>key</code> és <code>label</code>.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/users/{user}/block</code></td>
-<td><code>api.v1.users.block</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:30,60</code> (user-block)</td>
-<td>Letiltás; idempotens, 204. Saját magát: 422 <code>cannot_block_self</code>; nem létező user: 404.</td>
-</tr>
-<tr>
-<td><code>DELETE /api/v1/users/{user}/block</code></td>
-<td><code>api.v1.users.unblock</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:30,60</code> (user-block)</td>
-<td>A tiltás feloldása; idempotens, 204.</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/users/{user}/report</code></td>
-<td><code>api.v1.users.report</code></td>
-<td>strict + <code>api.gates</code></td>
-<td><code>throttle.light:10,60</code> (user-report)</td>
-<td>Body: <code>reason</code> (a report-reasons kulcsai), <code>description</code> (nem kötelező, legfeljebb 2000 karakter). 201: <code>id</code>, <code>reason</code>, <code>created_at</code>. Bárki jelenthető (saját magát nem: 422 <code>cannot_report_self</code>). Az automatikus korlátozás (kiskorú jelzés) szinkron fut, mint a weben.</td>
 </tr>
 </tbody>
 </table></div>
@@ -741,7 +705,7 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 <td><code>api.v1.account.show</code></td>
 <td>strict (profil és aktiválás nélkül)</td>
 <td><code>throttle.light:30,1</code> (account-show)</td>
-<td>A fiók adatai: <code>id</code>, <code>name</code>, <code>email</code>, <code>pending_email</code>, <code>email_verified_at</code>, <code>locale</code>, <code>created_at</code>, <code>sign_in_methods</code> (<code>password</code>: boolean, <code>phone</code>: maszkolva vagy <code>null</code>, <code>social_accounts</code>: darabszám), <code>marketing_consent</code> (<code>granted</code>, <code>version</code>, <code>available</code>), <code>blocked_users_count</code>. Jelszót, hash-t nem ad.</td>
+<td>A fiók adatai: <code>id</code>, <code>name</code>, <code>email</code>, <code>pending_email</code>, <code>email_verified_at</code>, <code>locale</code>, <code>created_at</code>, <code>sign_in_methods</code> (<code>password</code>: boolean, <code>phone</code>: maszkolva vagy <code>null</code>, <code>social_accounts</code>: darabszám), <code>marketing_consent</code> (<code>granted</code>, <code>version</code>, <code>available</code>). Jelszót, hash-t nem ad.</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/account/export</code></td>

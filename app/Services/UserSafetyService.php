@@ -2,210 +2,22 @@
 
 namespace App\Services;
 
-use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
 use App\Models\User;
-use App\Models\UserBlock;
 use App\Models\UserReport;
-use App\Support\BatchedCacheForget;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use InvalidArgumentException;
 
+/**
+ * A moderáció felfüggesztés/korlátozás része: a felfüggesztés (és a feloldása a fellebbezés
+ * jóváhagyásakor) és a "pending review" korlátozás. A user-user letiltás és a felhasználói
+ * bejelentés (a monitoring-termékben nincs user-user interakció) megszűnt: bejelentést ma már csak
+ * az admin (lásd AdminReportController::suspendSignalMatch()) és a rendszer hoz létre.
+ */
 class UserSafetyService
 {
     public function __construct(
         private readonly AbuseSignalService $abuseSignalService,
         private readonly SuspensionBillingService $suspensionBilling,
     ) {}
-
-    /**
-     * Egy user letiltása - idempotens (ha már le van tiltva, nem hoz létre
-     * duplikált sort). A letiltott user a letiltó oldalán minden
-     * kapcsolatból kizárt (lásd isBlocked()).
-     */
-    public function block(int $blockerId, int $blockedId): void
-    {
-        if ($blockerId === $blockedId) {
-            throw new InvalidArgumentException('A felhasználó nem tilthatja le saját magát.');
-        }
-
-        UserBlock::firstOrCreate([
-            'blocker_id' => $blockerId,
-            'blocked_id' => $blockedId,
-        ]);
-        $this->forgetBlockedUserIds($blockerId, $blockedId);
-    }
-
-    /**
-     * Letiltás visszavonása.
-     */
-    public function unblock(int $blockerId, int $blockedId): void
-    {
-        UserBlock::where('blocker_id', $blockerId)
-            ->where('blocked_id', $blockedId)
-            ->delete();
-        $this->forgetBlockedUserIds($blockerId, $blockedId);
-    }
-
-    /**
-     * A $blockerId által letiltott userek (a legutóbbi tiltás elöl), a
-     * partner profiljával - a webes "Letiltott felhasználók" oldal (lapozva)
-     * és az API (kurzoros lapozással) közös lekérdezése. A törölt fiókokat nem
-     * listázzuk: azokkal úgysem jöhet létre újra kapcsolat. A (created_at,
-     * blocked_id) szerinti rendezés egyértelmű (a kurzoros lapozáshoz kell: egy
-     * letiltónál a blocked_id egyedi), és a tiltások létrehozási sorrendjét követi.
-     *
-     * @return Builder<UserBlock>
-     */
-    public function blockedUsersQuery(int $blockerId): Builder
-    {
-        return UserBlock::where('blocker_id', $blockerId)
-            ->whereHas('blocked')
-            ->with('blocked.profile')
-            ->orderByDesc('created_at')
-            ->orderByDesc('blocked_id');
-    }
-
-    /**
-     * Egy törölt fiók MINDEN tiltása (a saját tiltásai és a rá vonatkozók is): a sorok törlése és
-     * az érintett tiltási listák cache-ének ürítése - lásd AccountDeletionService::deleteAccount().
-     */
-    public function removeBlocksOf(int $userId): void
-    {
-        $blocks = UserBlock::where('blocker_id', $userId)->orWhere('blocked_id', $userId)->get(['blocker_id', 'blocked_id']);
-
-        UserBlock::where('blocker_id', $userId)->orWhere('blocked_id', $userId)->delete();
-
-        foreach ($blocks->flatMap(fn (UserBlock $block) => [$block->blocker_id, $block->blocked_id])->push($userId)->unique() as $id) {
-            Cache::memo()->forget(self::blockedUserIdsCacheKey((int) $id));
-        }
-    }
-
-    /**
-     * Bármelyik irányban fennálló letiltás - ha A letiltotta B-t, vagy B
-     * letiltotta A-t, a kettejük közti interakció
-     * egyaránt tiltott. A cache-elt blockedUserIds()-ból dönt, így hívásonként
-     * egy MySQL-lekérdezés helyett egy cache-olvasás.
-     */
-    public function isBlocked(int $userIdA, int $userIdB): bool
-    {
-        return $this->blockedUserIds($userIdA)->contains($userIdB);
-    }
-
-    /**
-     * Minden userId, akivel $userId bármelyik irányban letiltás-kapcsolatban
-     * áll - EGYETLEN lekérdezéssel, egy lista tömeges szűréséhez, ahelyett
-     * hogy isBlocked()-et hívnánk elemenként. Az így kapott ID-halmazt a hívó
-     * egyszerre vonja ki a listából.
-     *
-     * Cache-elve (a block()/unblock() eldobja mindkét fél kulcsát). A 10
-     * perces TTL a régiónkénti cache miatt kell: multi-region deploynál a
-     * másik régió cache-ét a letiltás nem dobja el.
-     *
-     * @return Collection<int, int>
-     */
-    public function blockedUserIds(int $userId): Collection
-    {
-        /** @var list<int> $blockedUserIds */
-        $blockedUserIds = Cache::memo()->remember(self::blockedUserIdsCacheKey($userId), now()->addMinutes(10), fn () => UserBlock::where('blocker_id', $userId)
-            ->orWhere('blocked_id', $userId)
-            ->get(['blocker_id', 'blocked_id'])
-            ->flatMap(fn (UserBlock $block) => [$block->blocker_id, $block->blocked_id])
-            ->reject(fn (int $id) => $id === $userId)
-            ->unique()
-            ->values()
-            ->all());
-
-        return collect($blockedUserIds);
-    }
-
-    /**
-     * A blockedUserIds() cache-ének eldobása mindkét érintett usernél - a
-     * user_blocks táblát csak a block()/unblock() írja.
-     */
-    private function forgetBlockedUserIds(int $userIdA, int $userIdB): void
-    {
-        BatchedCacheForget::keys(self::blockedUserIdsCacheKey($userIdA), self::blockedUserIdsCacheKey($userIdB));
-    }
-
-    public static function blockedUserIdsCacheKey(int $userId): string
-    {
-        return "user_blocks:{$userId}";
-    }
-
-    /**
-     * Egy user bejelentése. Nem idempotens (ugyanaz a user ugyanazt a
-     * másikat többször, akár eltérő indokkal is bejelentheti) - minden
-     * bejelentés önálló, "pending" státuszú sor, amit a support/admin bírál
-     * el (lásd ReportStatus).
-     *
-     * Mellékhatás, MIELŐTT a control visszatér a hívóhoz (szándékosan
-     * szinkron, ugyanebben a requestben): auto-korlátozás (lásd
-     * maybeAutoRestrict()) - a "kiskorú" jelzés azonnal, más ok esetén
-     * küszöbérték (különböző jelentők száma egy időablakban) alapján.
-     *
-     * Az AI-priorizálást (App\Jobs\TriageUserReportJob) SZÁNDÉKOSAN NEM ez
-     * indítja el automatikusan - az admin a jelentés részletei oldalon
-     * (admin.reports.show) egy gombbal indítja, lásd App\Http\Controllers\
-     * Admin\AdminReportController::triage().
-     */
-    public function report(int $reporterId, int $reportedUserId, ReportReason $reason, ?string $description = null): UserReport
-    {
-        if ($reporterId === $reportedUserId) {
-            throw new InvalidArgumentException('A felhasználó nem jelentheti be saját magát.');
-        }
-
-        // Nem töltünk be teljes User modellt (a users tábla felesleges
-        // terhelése lenne) - az érvényességet a user_reports FK-constraint
-        // (reporter_id/reported_user_id -> users.id) garantálja: egy nem
-        // létező ID esetén a lenti create() dob majd hibát.
-        $report = UserReport::create([
-            'reporter_id' => $reporterId,
-            'reported_user_id' => $reportedUserId,
-            'reason' => $reason,
-            'description' => $description,
-        ]);
-
-        $this->maybeAutoRestrict($reason, $reportedUserId);
-
-        return $report;
-    }
-
-    /**
-     * "Kiskorú" jelzésnél AZONNAL (első jelentésre) korlátoz - ez jogilag
-     * kiemelt súlyú kategória, nem várhat a többi ok küszöbértékére. Minden
-     * más oknál csak akkor, ha a jelentett usert legalább
-     * config('moderation.auto_restrict_threshold') KÜLÖNBÖZŐ jelentő
-     * jelentette be az elmúlt config('moderation.auto_restrict_window_days')
-     * napban - a "különböző jelentő" feltétel véd az ellen, hogy egyetlen
-     * rosszindulatú jelentő tömegesen jelentve auto-korlátozást tudjon
-     * kiváltani.
-     */
-    private function maybeAutoRestrict(ReportReason $reason, int $reportedUserId): void
-    {
-        if ($reason === ReportReason::Underage) {
-            $this->restrict($reportedUserId);
-
-            return;
-        }
-
-        // A már elutasított (Dismissed - "nincs szabályszegés") jelentések
-        // nem számítanak bele a küszöbértékbe, különben egy régen alaptalannak
-        // bizonyult jelentés örökre "terhelné" a usert egy teljesen független,
-        // jövőbeli jelentéssel szemben.
-        $distinctReporterCount = UserReport::where('reported_user_id', $reportedUserId)
-            ->where('status', '!=', ReportStatus::Dismissed->value)
-            ->where('created_at', '>=', Carbon::now()->subDays((int) config('moderation.auto_restrict_window_days')))
-            ->distinct('reporter_id')
-            ->count('reporter_id');
-
-        if ($distinctReporterCount >= (int) config('moderation.auto_restrict_threshold')) {
-            $this->restrict($reportedUserId);
-        }
-    }
 
     /**
      * "Pending review" korlátozás (restricted_at). Idempotens: már korlátozott vagy felfüggesztett userre

@@ -63,7 +63,6 @@ use App\Http\Controllers\SupportReportController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\SwitchLanguageController;
 use App\Http\Controllers\UnreadCountsController;
-use App\Http\Controllers\UserSafetyController;
 use App\Http\Controllers\WellKnownController;
 use App\Http\Controllers\WithdrawalController;
 use App\Http\Middleware\EnsureAccountNotSuspended;
@@ -287,7 +286,6 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::post('/social/{provider}', [SocialLoginController::class, 'connect'])->whereIn('provider', LoginMethods::SOCIAL_PROVIDERS)->middleware('password.confirm')->name('social.connect');
     Route::post('/marketing-consent', [AccountController::class, 'grantMarketingConsent'])->middleware(['not-impersonating', 'throttle.light:10,10,marketing-consent'])->name('marketing-consent.store');
     Route::delete('/marketing-consent', [AccountController::class, 'withdrawMarketingConsent'])->middleware(['not-impersonating', 'throttle.light:10,10,marketing-consent'])->name('marketing-consent.destroy');
-    Route::get('/blocked-users', [UserSafetyController::class, 'blockedUsers'])->name('blocked-users');
 });
 
 Route::middleware('auth')->prefix('profile')->name('profile.')->group(function () {
@@ -612,12 +610,6 @@ Route::middleware('auth')->prefix('billing')->name('billing.')->group(function (
     Route::post('/', [BillingController::class, 'update'])->middleware('not-impersonating')->name('update');
     Route::get('/invoices', [BillingController::class, 'invoices'])->name('invoices');
     Route::get('/invoices/{invoice}/download', [BillingController::class, 'downloadInvoice'])->whereId('invoice')->name('invoices.download');
-});
-
-Route::middleware('auth')->prefix('users/{user}')->name('users.')->group(function () {
-    Route::post('/block', [UserSafetyController::class, 'block'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('block');
-    Route::delete('/block', [UserSafetyController::class, 'unblock'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('unblock');
-    Route::post('/report', [UserSafetyController::class, 'report'])->whereId('user')->middleware('throttle.light:10,60,user-report')->name('report');
 });
 
 Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {

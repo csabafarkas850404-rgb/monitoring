@@ -27,16 +27,6 @@ class ApiFeatureException extends RuntimeException
         parent::__construct($errorCode);
     }
 
-    public static function cannotBlockSelf(): self
-    {
-        return new self('cannot_block_self', 422, 'safety.cannot_block_self');
-    }
-
-    public static function cannotReportSelf(): self
-    {
-        return new self('cannot_report_self', 422, 'safety.cannot_report_self');
-    }
-
     /**
      * A provider-fiók már egy másik felhasználóhoz tartozik.
      */

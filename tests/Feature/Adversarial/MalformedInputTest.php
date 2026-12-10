@@ -144,7 +144,6 @@ class MalformedInputTest extends TestCase
             'locale' => ['PUT', '/api/v1/account/locale', ['locale' => 'hu']],
             'profile' => ['PATCH', '/api/v1/profile', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
             'avatar upload' => ['POST', '/api/v1/profile/avatar', ['avatar' => 'x']],
-            'report' => ['POST', '/api/v1/users/{partner}/report', ['reason' => 'spam', 'description' => 'x']],
             'legal region' => ['POST', '/api/v1/legal/region', ['location_type' => 'default']],
             'legal accept' => ['POST', '/api/v1/legal/accept', ['terms' => true, 'terms_version' => 1, 'marketing_consent' => true, 'marketing_consent_version' => 1]],
             'account email' => ['PATCH', '/api/v1/account/email', ['email' => 'masik@example.com'], 'confirmed'],
@@ -187,7 +186,6 @@ class MalformedInputTest extends TestCase
             'support report' => ['POST', '/support/report', ['subject' => 'Tárgy', 'body' => 'Szöveg', 'category_key' => '', 'chat_transcript' => '[{"role":"user","content":"x"}]']],
             'profile' => ['PATCH', '/profile', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
             'billing' => ['POST', '/billing', ['name' => 'Teszt Elek', 'email' => 'szamla@example.com', 'country_code' => 'HU', 'post_code' => '1011', 'city' => 'Budapest', 'address_line' => 'Fő utca 1.', 'state' => '']],
-            'report' => ['POST', '/users/{partner}/report', ['reason' => 'spam', 'description' => 'x']],
             'subscription checkout' => ['POST', '/payment/subscription', ['plan' => 'nincs-ilyen', 'immediate_performance' => 1]],
             'payment status' => ['GET', '/payment/success', ['payment_record_id' => 'x']],
             'payment cancel' => ['GET', '/payment/cancel', ['payment_record_id' => 'x']],
@@ -221,8 +219,6 @@ class MalformedInputTest extends TestCase
     public static function endpointsWithAnIdInThePath(): array
     {
         return [
-            'block' => ['POST', '/api/v1/users/%s/block'],
-            'unblock' => ['DELETE', '/api/v1/users/%s/block'],
             'ticket' => ['GET', '/api/v1/support/tickets/%s'],
             'notification read' => ['POST', '/api/v1/notifications/%s/read'],
             'social account' => ['DELETE', '/api/v1/account/social/%s'],

@@ -14,7 +14,6 @@ use App\Models\Subscription;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketReply;
 use App\Models\User;
-use App\Models\UserBlock;
 use App\Models\UserRegion;
 use App\Models\UserReport;
 use App\Models\UserReportAppeal;
@@ -61,7 +60,6 @@ class UserAuditTrailService
             InvoiceItem::class => __('account-export.audit_types.invoice_items'),
             LegalAcceptance::class => __('account-export.audit_types.legal_acceptances'),
             SocialAccount::class => __('account-export.audit_types.social_accounts'),
-            UserBlock::class => __('account-export.audit_types.blocks'),
             UserReport::class => __('account-export.audit_types.reports'),
             UserReportAppeal::class => __('account-export.audit_types.appeals'),
             DynamoPaymentRecord::class => __('account-export.audit_types.payment_events'),
@@ -146,13 +144,6 @@ class UserAuditTrailService
             return $user->relationLoaded('socialAccounts')
                 ? $user->socialAccounts->pluck('id')->all()
                 : $user->socialAccounts()->pluck('id')->all();
-        }
-
-        if ($type === UserBlock::class) {
-            return UserBlock::where('blocker_id', $user->id)->orWhere('blocked_id', $user->id)
-                ->get(['blocker_id', 'blocked_id'])
-                ->map(fn (UserBlock $block) => UserBlock::auditId($block->blocker_id, $block->blocked_id))
-                ->all();
         }
 
         if ($type === UserReport::class) {

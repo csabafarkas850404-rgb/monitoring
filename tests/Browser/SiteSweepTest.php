@@ -20,7 +20,7 @@ class SiteSweepTest extends DuskTestCase
      * @var list<string>
      */
     private const array PAGES = [
-        '/home', '/profile', '/account', '/account/blocked-users',
+        '/home', '/profile', '/account',
         '/notifications', '/billing', '/billing/invoices', '/payment', '/payment/history', '/subscription',
         '/support/my-tickets', '/support/report', '/faq', '/impresszum',
         '/compliance', '/compliance/history', '/compliance/documents/privacy_policy', '/compliance/documents/terms',

@@ -20,7 +20,7 @@ class MainPagesTest extends DuskTestCase
         '/home', '/notifications', '/account',
         '/profile', '/billing', '/billing/invoices', '/payment', '/payment/history', '/subscription',
         '/support/report', '/support/my-tickets', '/faq',
-        '/impresszum', '/account/blocked-users', '/account/phone', '/payment/success', '/appeal',
+        '/impresszum', '/account/phone', '/payment/success', '/appeal',
         '/compliance', '/compliance/history',
         '/compliance/documents/privacy_policy', '/compliance/region-check', '/mfa/totp', '/password/confirm',
     ];

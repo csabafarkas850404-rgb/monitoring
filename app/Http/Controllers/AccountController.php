@@ -14,7 +14,6 @@ use App\Listeners\RecordSessionLoginTime;
 use App\Models\AccountExport;
 use App\Models\SocialAccount;
 use App\Models\User;
-use App\Models\UserBlock;
 use App\Services\AccountDeletionService;
 use App\Services\AccountEmailChangeService;
 use App\Services\AccountExportRequestService;
@@ -54,7 +53,6 @@ class AccountController extends Controller
             'hasPassword' => $user->password !== null,
             'marketingConsentDocument' => $legalCompliance->getPublishedDocuments($user->default_country_code)['marketing_consent'] ?? null,
             'marketingConsentVersion' => $legalCompliance->getUserCompliance($user)['marketing_consent'] ?? null,
-            'blockedUsersCount' => UserBlock::where('blocker_id', $user->id)->count(),
             'accountExport' => AccountExport::query()->find($user->id),
         ]);
     }

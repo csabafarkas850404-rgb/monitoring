@@ -67,7 +67,6 @@ return [
         'invoice_items' => 'Invoice items',
         'legal_acceptances' => 'Legal acceptances',
         'social_accounts' => 'Social accounts',
-        'blocks' => 'Blocks',
         'reports' => 'Reports',
         'payment_events' => 'Payment events',
         'appeals' => 'Appeals',

@@ -64,7 +64,6 @@ return [
         'invoice_items' => 'Rechnungspositionen',
         'legal_acceptances' => 'Rechtliche Zustimmungen',
         'social_accounts' => 'Social-Konten',
-        'blocks' => 'Blockierungen',
         'reports' => 'Meldungen',
         'payment_events' => 'Zahlungsereignisse',
         'appeals' => 'Einsprüche',

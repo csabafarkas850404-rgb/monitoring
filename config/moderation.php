@@ -3,33 +3,6 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | Automatikus korlátozás küszöbértéke
-    |--------------------------------------------------------------------------
-    |
-    | Hány KÜLÖNBÖZŐ jelentő szükséges ahhoz, hogy egy user automatikusan
-    | korlátozásra kerüljön (restricted_at), MÉG mielőtt egy admin ténylegesen
-    | átnézné a jelentéseket - lásd UserSafetyService::report(). Szándékosan
-    | a jelentők SZÁMA, nem a jelentések száma - így egyetlen rosszindulatú
-    | jelentő nem tud egymaga (tömegesen jelentve) auto-korlátozást kiváltani.
-    |
-    | A "kiskorú" (ReportReason::Underage) jelzésű jelentés ettől függetlenül,
-    | AZONNAL (első jelentésre) korlátoz.
-    */
-    'auto_restrict_threshold' => env('MODERATION_AUTO_RESTRICT_THRESHOLD', 3),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Automatikus korlátozás időablaka (nap)
-    |--------------------------------------------------------------------------
-    |
-    | A fenti küszöbértéket csak ennyi napon belüli jelentések között
-    | számoljuk (rolling window) - egy régi, elszigetelt jelentés ne
-    | halmozódjon be egy mostanival.
-    */
-    'auto_restrict_window_days' => env('MODERATION_AUTO_RESTRICT_WINDOW_DAYS', 7),
-
-    /*
-    |--------------------------------------------------------------------------
     | Felfüggesztés utáni automatikus lemondás (nap)
     |--------------------------------------------------------------------------
     |

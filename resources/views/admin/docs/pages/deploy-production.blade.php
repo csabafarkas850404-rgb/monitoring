@@ -434,7 +434,7 @@ azt itt, az <a href="{{ route('admin.docs.invoicing') }}">{{ __('admin-docs.page
 <p>Ezekhez jelenleg nincs (vagy csak vázlatos) <code>docs/*.md</code> - élesítés előtt
 érdemes külön átnézni a kódot/route-listát:</p>
 <ul>
-<li><strong>Moderáció</strong>: <code>UserReport</code>/<code>UserBlock</code>/<code>UserReportAppeal</code> modellek,
+<li><strong>Moderáció</strong>: <code>UserReport</code>/<code>UserReportAppeal</code> modellek (felfüggesztés és fellebbezés),
 <code>/admin/reports</code> felület - lásd a 0. pont admin-jogosultsági blokkolóját.</li>
 <li><strong>Jogi megfelelőség</strong>: <code>legal_documents</code>/<code>legal_regions</code>/<code>legal_countries</code>/
 <code>legal_acceptances</code> táblák, <code>LegalComplianceServiceProvider</code> - régiónkénti

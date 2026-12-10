@@ -23,7 +23,6 @@ use App\Models\Subscription;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketReply;
 use App\Models\User;
-use App\Models\UserBlock;
 use App\Models\UserRegion;
 use App\Models\UserReport;
 use App\Models\UserReportAppeal;
@@ -78,7 +77,6 @@ class AdminAuditLogController extends Controller
             LegalRegion::class => __('admin.audit_logs.types.legal_region'),
             LegalCountry::class => __('admin.audit_logs.types.legal_country'),
             SocialAccount::class => __('admin.audit_logs.types.social_account'),
-            UserBlock::class => __('admin.audit_logs.types.user_block'),
             UserReport::class => __('admin.audit_logs.types.user_report'),
             UserReportAppeal::class => __('admin.audit_logs.types.user_report_appeal'),
             DynamoPaymentRecord::class => __('admin.audit_logs.types.payment_record'),

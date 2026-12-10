@@ -14,9 +14,9 @@ use App\Models\ReportedError;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Services\AccountDeletionService;
+use App\Services\MonitoringAccountData;
 use App\Services\Social\AppleAuthService;
 use App\Services\UserCacheClearingService;
-use App\Services\UserSafetyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Password;
@@ -303,7 +303,7 @@ class AccountDeletionServiceTest extends TestCase
         Queue::fake();
         $user = User::factory()->create(['email' => 'still-here@example.test']);
         SocialAccount::create(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'google-rollback']);
-        $this->mock(UserSafetyService::class)->shouldReceive('removeBlocksOf')->andThrow(new RuntimeException('DB connection lost'));
+        $this->mock(MonitoringAccountData::class)->shouldReceive('erase')->andThrow(new RuntimeException('DB connection lost'));
 
         try {
             app(AccountDeletionService::class)->deleteAccount($user);

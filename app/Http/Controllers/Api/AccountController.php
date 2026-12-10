@@ -12,7 +12,6 @@ use App\Http\Resources\AccountResource;
 use App\Models\AccountExport;
 use App\Models\DynamoFcmToken;
 use App\Models\User;
-use App\Models\UserBlock;
 use App\Services\AccessTokenBlacklist;
 use App\Services\AccountDeletionService;
 use App\Services\AccountExportRequestService;
@@ -60,7 +59,6 @@ class AccountController extends Controller
             'marketing_consent_version' => $legalCompliance->getUserCompliance($user)['marketing_consent'] ?? null,
             'marketing_consent_available' => isset($published['marketing_consent']),
             'social_accounts_count' => $user->socialAccounts()->count(),
-            'blocked_users_count' => UserBlock::where('blocker_id', $user->id)->count(),
             'phone_masked' => $user->phone ? PhoneNumber::mask($user->phone) : null,
         ]);
     }

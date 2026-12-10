@@ -54,7 +54,6 @@ class FaqSeeder extends Seeder
      */
     private const array PAGE_LINKS = [
         'account.edit' => ['account.title'],
-        'account.blocked-users' => ['account.blocked_users_title', 'account.blocked_users_manage_button'],
         'profile.edit' => ['profile.nav_label'],
         'notifications.index' => ['notifications.nav_label'],
         'subscription.index' => ['subscription.title'],

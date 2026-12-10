@@ -45,7 +45,6 @@ class AccountResource extends JsonResource
                 'version' => $this->resource['marketing_consent_version'],
                 'available' => $this->resource['marketing_consent_available'],
             ],
-            'blocked_users_count' => $this->resource['blocked_users_count'],
         ];
     }
 }

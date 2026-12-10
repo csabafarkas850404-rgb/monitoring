@@ -52,7 +52,6 @@ class AccountDeletionService
         private readonly UserAuditTrailService $userAuditTrailService,
         private readonly AbuseSignalService $abuseSignalService,
         private readonly WithdrawalRefundService $withdrawalRefunds,
-        private readonly UserSafetyService $userSafetyService,
         private readonly UserCacheClearingService $userCacheClearing,
         private readonly AppleAuthService $appleAuth,
     ) {}
@@ -235,7 +234,7 @@ class AccountDeletionService
 
             AccountExport::query()->whereKey($user->id)->delete();
 
-            // API refresh tokenek, régió-előzmény, tiltások, támogatási jegyek: személyes/azonosító
+            // API refresh tokenek, régió-előzmény, támogatási jegyek: személyes/azonosító
             // adatok, amiknek a törölt fióknál nincs szerepe (a bejelentések és fellebbezések váza
             // visszaélés-megelőzési bizonyítékként marad, a személyes tartalmuk viszont kitakarva).
             RefreshToken::where('user_id', $user->id)->delete();
@@ -243,7 +242,6 @@ class AccountDeletionService
             // tárolja - az anonimizálás ELŐTT, amíg a cím még ismert.
             Password::broker()->getRepository()->delete($user);
             UserRegion::where('user_id', $user->id)->delete();
-            $this->userSafetyService->removeBlocksOf($user->id);
             // A monitoring-adatok (monitorok, csatornák, státuszoldalak...): a fiók anonimizálása nem törli fizikailag a
             // users sort, így az adatbázis cascade-je nem fut - kifejezetten törölni kell, különben a monitorok tovább futnának.
             app(MonitoringAccountData::class)->erase($user->id);

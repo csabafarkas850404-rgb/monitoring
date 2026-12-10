@@ -155,12 +155,13 @@ class FreeToolsTest extends TestCase
 
     public function test_the_ssl_checker_reports_validity_expiry_and_issuer(): void
     {
-        $this->app->instance(TlsCertificateFetcher::class, new FakeTlsCertificateFetcher(FakeTlsCertificateFetcher::certificate(CarbonImmutable::now()->addDays(45)->addHour()->timestamp, ['example.com'])));
+        $expires = CarbonImmutable::now()->addDays(45)->addHour();
+        $this->app->instance(TlsCertificateFetcher::class, new FakeTlsCertificateFetcher(FakeTlsCertificateFetcher::certificate($expires->timestamp, ['example.com'])));
 
         $this->withHeader('Accept-Language', 'en')->post(route('tools.run', 'ssl-checker'), ['url' => 'example.com'])
             ->assertOk()
             ->assertSee('The certificate is valid.')
-            ->assertSee('Expires: '.now()->addDays(45)->format('Y-m-d').' (in 45 days)')
+            ->assertSee('Expires: '.$expires->format('Y-m-d').' (in 45 days)')
             ->assertSee("Let's Encrypt");
     }
 

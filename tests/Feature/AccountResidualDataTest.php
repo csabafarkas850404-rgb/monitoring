@@ -16,7 +16,6 @@ use App\Models\SocialAccount;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketReply;
 use App\Models\User;
-use App\Models\UserBlock;
 use App\Models\UserRegion;
 use App\Models\UserReport;
 use App\Models\UserReportAppeal;
@@ -55,8 +54,6 @@ class AccountResidualDataTest extends TestCase
         SocialAccount::create(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'g-1']);
         RefreshToken::factory()->create(['user_id' => $user->id]);
         UserRegion::create(['user_id' => $user->id, 'region_code' => 'EU', 'switched_at' => now()]);
-        UserBlock::create(['blocker_id' => $user->id, 'blocked_id' => $other->id]);
-        UserBlock::create(['blocker_id' => $other->id, 'blocked_id' => $user->id]);
 
         $own = SupportTicket::create(['user_id' => $user->id, 'subject' => 'Titkos', 'original_locale' => 'hu', 'original_body' => 'Személyes szöveg', 'status' => 'open']);
         SupportTicketReply::create(['support_ticket_id' => $own->id, 'author_type' => SupportTicketAuthorType::Admin, 'author_id' => $other->id, 'body' => 'Válasz']);

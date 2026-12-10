@@ -3,7 +3,6 @@
 namespace Tests\Browser;
 
 use App\Models\User;
-use App\Models\UserBlock;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Dusk\Browser;
@@ -17,40 +16,6 @@ use Tests\DuskTestCase;
 class AccountPagesTest extends DuskTestCase
 {
     private const string PHONE = '+36301234567';
-
-    public function test_a_user_can_unblock_someone_from_the_blocked_users_page(): void
-    {
-        $user = $this->createCompliantUser();
-        $blocked = $this->createCompliantUser(['name' => 'Letiltott Lajos']);
-        UserBlock::create(['blocker_id' => $user->id, 'blocked_id' => $blocked->id]);
-
-        $this->browse(function (Browser $browser) use ($user) {
-            $browser->loginAs($user)->visit('/account/blocked-users');
-            $this->acceptCookies($browser);
-
-            $browser->assertSee('Letiltott Lajos')
-                ->press(__('account.blocked_users_unblock_button'))
-                // A gomb form-ja egy natív confirm() párbeszédet kér.
-                ->acceptDialog()
-                ->waitForText(__('safety.unblocked'))
-                ->assertSee(__('account.blocked_users_empty'))
-                ->assertDontSee('Letiltott Lajos');
-        });
-
-        $this->assertDatabaseMissing('user_blocks', ['blocker_id' => $user->id]);
-    }
-
-    public function test_the_blocked_users_page_is_empty_for_a_user_who_blocked_nobody(): void
-    {
-        $user = $this->createCompliantUser();
-
-        $this->browse(function (Browser $browser) use ($user) {
-            $browser->loginAs($user)->visit('/account/blocked-users');
-            $this->acceptCookies($browser);
-
-            $browser->waitForText(__('account.blocked_users_empty'));
-        });
-    }
 
     public function test_a_user_can_add_a_phone_number_with_an_sms_code(): void
     {

@@ -12,7 +12,6 @@ use App\Models\LegalDocumentCountry;
 use App\Models\LegalRegion;
 use App\Models\SocialAccount;
 use App\Models\User;
-use App\Models\UserBlock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
@@ -74,7 +73,6 @@ class AccountSettingsControllerTest extends TestCase
         $user->setVerifiedPhone('+36301234567');
         $user->save();
         SocialAccount::create(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'g-1']);
-        UserBlock::create(['blocker_id' => $user->id, 'blocked_id' => User::factory()->create()->id]);
 
         $response = $this->getJson('/api/v1/account', $this->bearer($user))
             ->assertOk()
@@ -86,8 +84,7 @@ class AccountSettingsControllerTest extends TestCase
             ->assertJsonPath('data.sign_in_methods.social_accounts', 1)
             ->assertJsonPath('data.marketing_consent.granted', true)
             ->assertJsonPath('data.marketing_consent.version', 1)
-            ->assertJsonPath('data.marketing_consent.available', true)
-            ->assertJsonPath('data.blocked_users_count', 1);
+            ->assertJsonPath('data.marketing_consent.available', true);
 
         $this->assertNotNull($response->json('data.email_verified_at'));
         $this->assertNotSame('+36301234567', $response->json('data.sign_in_methods.phone'));

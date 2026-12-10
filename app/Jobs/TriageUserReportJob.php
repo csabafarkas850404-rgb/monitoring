@@ -27,8 +27,7 @@ use Throwable;
  *
  * Dispatch: App\Http\Controllers\Admin\AdminReportController::triage() -
  * SZÁNDÉKOSAN gombnyomásra (admin.reports.show oldal "AI-elemzés indítása"
- * gombja), NEM automatikusan a jelentés létrehozásakor (lásd
- * App\Services\UserSafetyService::report() docblockja), hogy egy
+ * gombja), NEM automatikusan a jelentés létrehozásakor hogy egy
  * beállított API kulcs mellett se AI-hívás induljon minden egyes
  * jelentésnél admin-döntés nélkül. Szinkron dispatchSync()-cel hívva fut
  * (az admin azonnal látja az eredményt a redirect után), a ShouldQueue

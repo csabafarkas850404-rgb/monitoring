@@ -70,7 +70,7 @@ class EnsureLegalComplianceTest extends TestCase
         $this->publish('privacy_policy', 1);
         $user = $this->hungarianUser(null);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertRedirect(route('legal-compliance::checkpoint'));
+        $this->actingAs($user)->get('/profile')->assertRedirect(route('legal-compliance::checkpoint'));
     }
 
     public function test_a_new_privacy_policy_version_sends_the_user_back_to_the_checkpoint(): void
@@ -79,7 +79,7 @@ class EnsureLegalComplianceTest extends TestCase
         $this->publish('privacy_policy', 2);
         $user = $this->hungarianUser(['privacy_policy' => 1]);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertRedirect(route('legal-compliance::checkpoint'));
+        $this->actingAs($user)->get('/profile')->assertRedirect(route('legal-compliance::checkpoint'));
     }
 
     public function test_a_new_terms_version_of_the_users_region_sends_them_to_the_checkpoint(): void
@@ -89,7 +89,7 @@ class EnsureLegalComplianceTest extends TestCase
         $this->publish('terms', 2, $this->europe);
         $user = $this->hungarianUser(['privacy_policy' => 1, 'terms' => ['EU' => 1]]);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertRedirect(route('legal-compliance::checkpoint'));
+        $this->actingAs($user)->get('/profile')->assertRedirect(route('legal-compliance::checkpoint'));
     }
 
     public function test_new_terms_of_another_region_do_not_stop_the_user(): void
@@ -102,7 +102,7 @@ class EnsureLegalComplianceTest extends TestCase
         $this->publish('terms', 3, $usa, $unitedStates);
         $user = $this->hungarianUser(['privacy_policy' => 1, 'terms' => ['EU' => 1]]);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
     }
 
     public function test_a_user_who_accepted_the_current_versions_is_let_through(): void
@@ -112,7 +112,7 @@ class EnsureLegalComplianceTest extends TestCase
         $this->publish('terms', 1, $this->europe);
         $user = $this->hungarianUser(['privacy_policy' => 2, 'terms' => ['EU' => 1]]);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
     }
 
     /**
@@ -131,7 +131,7 @@ class EnsureLegalComplianceTest extends TestCase
         $this->publish('privacy_policy', 2, country: $germany);
         $user = $this->hungarianUser(['privacy_policy' => 1]);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
         $this->actingAs($user)->get('/compliance/checkpoint')->assertRedirect(route('home'));
     }
 }

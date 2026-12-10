@@ -69,7 +69,6 @@ return [
         'invoice_items' => 'Számlatételek',
         'legal_acceptances' => 'Jogi elfogadások',
         'social_accounts' => 'Social fiókok',
-        'blocks' => 'Letiltások',
         'reports' => 'Bejelentések',
         'payment_events' => 'Fizetési események',
         'appeals' => 'Fellebbezések',

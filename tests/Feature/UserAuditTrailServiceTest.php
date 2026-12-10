@@ -8,7 +8,6 @@ use App\Models\Subscription;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketReply;
 use App\Models\User;
-use App\Models\UserBlock;
 use App\Models\UserRegion;
 use App\Models\WithdrawalRequest;
 use App\Services\PhoneCodeService;
@@ -39,15 +38,11 @@ class UserAuditTrailServiceTest extends TestCase
         WithdrawalRequest::factory()->create(['user_id' => $otherUser->id]);
 
         $profile = $user->profile;
-        UserBlock::create(['blocker_id' => $user->id, 'blocked_id' => $otherUser->id]);
-        UserBlock::create(['blocker_id' => $otherUser->id, 'blocked_id' => $user->id]);
-        UserBlock::create(['blocker_id' => $otherUser->id, 'blocked_id' => User::factory()->create()->id]);
 
         $ids = app(UserAuditTrailService::class)->resolveAllIds($user);
 
         $this->assertSame([$profile->getKey()], $ids[Profile::class]);
         $this->assertSame([$user->id], $ids[Profile::class]);
-        $this->assertEqualsCanonicalizing(["{$user->id}:{$otherUser->id}", "{$otherUser->id}:{$user->id}"], $ids[UserBlock::class]);
 
         $this->assertSame([$subscription->id], $ids[Subscription::class]);
         $this->assertSame([$user->id], $ids[UserRegion::class]);

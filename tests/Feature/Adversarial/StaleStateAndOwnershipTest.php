@@ -140,32 +140,6 @@ class StaleStateAndOwnershipTest extends TestCase
         $this->flushHeaders()->withHeaders(['User-Agent' => 'Mozilla/5.0', ...$otherDevice])->getJson($uri)->assertUnauthorized();
     }
 
-    /**
-     * @return array<string, array{0: string, 1: string, 2: array<string, mixed>}>
-     */
-    public static function actionsOnAnotherUser(): array
-    {
-        return [
-            'block' => ['POST', '/api/v1/users/%d/block', []],
-            'report' => ['POST', '/api/v1/users/%d/report', ['reason' => 'spam']],
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $payload
-     */
-    #[DataProvider('actionsOnAnotherUser')]
-    public function test_an_action_aimed_at_a_deleted_account_is_refused(string $method, string $uri, array $payload): void
-    {
-        $user = User::factory()->create();
-        $deleted = User::factory()->create();
-        $deleted->delete();
-
-        $response = $this->json($method, sprintf($uri, $deleted->id), $payload, $this->bearer($user));
-
-        $this->assertContains($response->status(), [403, 404, 422], "Váratlan státusz: {$response->status()}");
-    }
-
     public function test_a_refresh_token_cannot_be_rotated_by_another_users_session(): void
     {
         $owner = User::factory()->create();

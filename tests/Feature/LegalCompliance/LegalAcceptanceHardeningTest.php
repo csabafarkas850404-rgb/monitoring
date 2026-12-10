@@ -108,7 +108,7 @@ class LegalAcceptanceHardeningTest extends TestCase
 
         // Az amerikai ÁSZF-et most kéri a checkpoint (a régi, magyar ország szövege nem tartalmazza).
         $this->actingAs($user)->withHeaders(['X-Country-Code' => 'US'])
-            ->get('/account/blocked-users')->assertRedirect(route('legal-compliance::checkpoint'));
+            ->get('/profile')->assertRedirect(route('legal-compliance::checkpoint'));
     }
 
     public function test_a_country_without_texts_cannot_become_the_permanent_location(): void
@@ -132,7 +132,7 @@ class LegalAcceptanceHardeningTest extends TestCase
         $this->publish('marketing_consent', 2, null, [$hungary]);
         $user = $this->hungarianUser(['accepted_compliance' => ['privacy_policy' => 1, 'terms' => ['EU' => 1], 'marketing_consent' => 1]]);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertRedirect(route('legal-compliance::checkpoint'));
+        $this->actingAs($user)->get('/profile')->assertRedirect(route('legal-compliance::checkpoint'));
 
         $this->actingAs($user)->post('/compliance/accept', [])->assertRedirect(route('home'));
 
@@ -144,7 +144,7 @@ class LegalAcceptanceHardeningTest extends TestCase
             'legal_document_id' => LegalDocument::where('type', 'marketing_consent')->where('version', 1)->value('id'),
         ]);
         // A checkpoint ezután nem jön elő újra.
-        $this->actingAs($user)->get('/account/blocked-users')->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
     }
 
     public function test_an_empty_marketing_consent_value_is_not_a_consent(): void
@@ -166,7 +166,7 @@ class LegalAcceptanceHardeningTest extends TestCase
         $user = $this->hungarianUser();
         $checkpoint = route('legal-compliance::checkpoint');
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertRedirect($checkpoint);
+        $this->actingAs($user)->get('/profile')->assertRedirect($checkpoint);
 
         $this->actingAs($user)->get('/account')->assertOk();
         $this->actingAs($user)->get('/subscription')->assertOk();
@@ -354,7 +354,7 @@ class LegalAcceptanceHardeningTest extends TestCase
         $this->assertNotNull(LegalDocumentCountry::where('legal_document_id', $terms->id)->where('legal_country_id', $new['CH']->id)->value('url'));
 
         // A meglévő user nem kér újra-elfogadást.
-        $this->actingAs($user)->get('/account/blocked-users')->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
     }
 
     public function test_texts_cannot_be_added_to_an_older_version_or_to_a_country_that_already_has_one(): void

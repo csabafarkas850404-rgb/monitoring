@@ -94,7 +94,7 @@ class MarketingConsentCheckpointTest extends TestCase
             'accepted_compliance' => null,
         ]);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
     }
 
     public function test_a_withdrawn_marketing_consent_is_not_requested_again_after_a_new_version(): void
@@ -117,7 +117,7 @@ class MarketingConsentCheckpointTest extends TestCase
         LegalDocument::flushLatestVersionsCache();
         $this->assertSame(2, app(LegalComplianceService::class)->getPublishedDocuments('HU')['marketing_consent']['version']);
 
-        $this->actingAs($user)->get('/account/blocked-users')->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
     }
 
     /**

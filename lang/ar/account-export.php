@@ -67,7 +67,6 @@ return [
         'invoice_items' => 'بنود الفاتورة',
         'legal_acceptances' => 'الموافقات القانونية',
         'social_accounts' => 'حسابات التواصل الاجتماعي',
-        'blocks' => 'الحظر',
         'reports' => 'البلاغات',
         'payment_events' => 'أحداث الدفع',
         'appeals' => 'الطعون',

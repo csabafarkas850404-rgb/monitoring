@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Az oldalak axios-hívásai (resources/js/report-form.js) JSON-t várnak. Egy átirányítást az axios követne, és a
+ * Az oldalak axios-hívásai JSON-t várnak. Egy átirányítást az axios követne, és a
  * hivatkozó oldal teljes HTML-jét letöltené "sikerként" - felesleges
  * kéréssel, és a kapu-middleware-eknél (felfüggesztés, jogi elfogadás, profil)
  * hamis sikerrel.
@@ -17,74 +17,15 @@ class AjaxResponsesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_blocking_via_ajax_returns_json_instead_of_a_redirect(): void
-    {
-        $user = User::factory()->create();
-        $target = User::factory()->create();
-
-        $this->actingAs($user)->postJson("/users/{$target->id}/block")
-            ->assertOk()
-            ->assertJson(['message' => __('safety.blocked')]);
-
-        $this->assertDatabaseHas('user_blocks', ['blocker_id' => $user->id, 'blocked_id' => $target->id]);
-    }
-
-    public function test_blocking_yourself_via_ajax_returns_422_json(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)->postJson("/users/{$user->id}/block")
-            ->assertUnprocessable()
-            ->assertJson(['message' => __('safety.cannot_block_self')]);
-
-        $this->assertDatabaseCount('user_blocks', 0);
-    }
-
-    public function test_unblocking_via_ajax_returns_json_instead_of_a_redirect(): void
-    {
-        $user = User::factory()->create();
-        $target = User::factory()->create();
-        $this->actingAs($user)->postJson("/users/{$target->id}/block")->assertOk();
-
-        $this->deleteJson("/users/{$target->id}/block")
-            ->assertOk()
-            ->assertJson(['message' => __('safety.unblocked')]);
-
-        $this->assertDatabaseCount('user_blocks', 0);
-    }
-
-    public function test_reporting_via_ajax_returns_json_instead_of_a_redirect(): void
-    {
-        $user = User::factory()->create();
-        $target = User::factory()->create();
-
-        $this->actingAs($user)->postJson("/users/{$target->id}/report", ['reason' => 'spam'])
-            ->assertOk()
-            ->assertJson(['message' => __('safety.reported')]);
-
-        $this->assertDatabaseHas('user_reports', ['reporter_id' => $user->id, 'reported_user_id' => $target->id]);
-    }
-
-    public function test_reporting_yourself_via_ajax_returns_422_json(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)->postJson("/users/{$user->id}/report", ['reason' => 'spam'])
-            ->assertUnprocessable()
-            ->assertJson(['message' => __('safety.cannot_report_self')]);
-
-        $this->assertDatabaseCount('user_reports', 0);
-    }
-
     public function test_the_throttled_json_response_is_localized(): void
     {
         $user = User::factory()->create();
 
-        for ($attempt = 0; $attempt < 10; $attempt++) {
-            $this->actingAs($user)->postJson('/users/'.$user->id.'/report', ['reason' => 'spam'])->assertUnprocessable();
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->actingAs($user)->postJson('/support/report', [])->assertUnprocessable();
         }
 
-        $this->actingAs($user)->postJson('/users/'.$user->id.'/report', ['reason' => 'spam'])
+        $this->actingAs($user)->postJson('/support/report', [])
             ->assertTooManyRequests()
             ->assertJson(['message' => __('errors.429.text')]);
     }
