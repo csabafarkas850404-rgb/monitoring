@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Contracts\TlsCertificateFetcher;
-use App\Domain\Monitoring\Enums\MonitorStatus;
-use App\Domain\Monitoring\Events\MonitorRecovered;
-use App\Domain\Monitoring\Events\MonitorWentDown;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorCheckResult;
-use App\Domain\Monitoring\Services\MonitorCheckRunner;
+use App\Contracts\HostResolver;
+use App\Contracts\TlsCertificateFetcher;
+use App\Enums\MonitorStatus;
+use App\Events\MonitorRecovered;
+use App\Events\MonitorWentDown;
+use App\Models\Monitor;
+use App\Models\MonitorCheckResult;
+use App\Services\MonitorCheckRunner;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;

@@ -44,14 +44,14 @@
                             {{ __('monitoring.status_page.service.'.$row['status']) }}
                         </span>
                     </div>
-                    <div class="d-flex gap-1" role="img" aria-label="{{ __('monitoring.status_page.bar_label', ['days' => \App\Domain\Monitoring\Services\StatusPageData::DAYS, 'uptime' => $row['uptime'] === null ? __('monitoring.detail.no_data') : rtrim(rtrim(number_format($row['uptime'], 2, '.', ''), '0'), '.').' %']) }}">
+                    <div class="d-flex gap-1" role="img" aria-label="{{ __('monitoring.status_page.bar_label', ['days' => \App\Services\StatusPageData::DAYS, 'uptime' => $row['uptime'] === null ? __('monitoring.detail.no_data') : rtrim(rtrim(number_format($row['uptime'], 2, '.', ''), '0'), '.').' %']) }}">
                         @foreach ($row['days'] as $day)
                             <span class="flex-fill rounded-1 {{ $dayClass($day['uptime']) }}" style="height: 1.6rem; min-width: 2px"
                                   title="{{ $day['date'] }}: {{ $day['uptime'] === null ? __('monitoring.detail.no_data') : rtrim(rtrim(number_format($day['uptime'], 2, '.', ''), '0'), '.').' %' }}"></span>
                         @endforeach
                     </div>
                     <div class="d-flex justify-content-between small text-body-secondary mt-1">
-                        <span>{{ __('monitoring.status_page.days_ago', ['days' => \App\Domain\Monitoring\Services\StatusPageData::DAYS]) }}</span>
+                        <span>{{ __('monitoring.status_page.days_ago', ['days' => \App\Services\StatusPageData::DAYS]) }}</span>
                         <span>{{ $row['uptime'] === null ? __('monitoring.detail.no_data') : __('monitoring.status_page.uptime', ['uptime' => rtrim(rtrim(number_format($row['uptime'], 2, '.', ''), '0'), '.')]) }}</span>
                         <span>{{ __('monitoring.status_page.today') }}</span>
                     </div>

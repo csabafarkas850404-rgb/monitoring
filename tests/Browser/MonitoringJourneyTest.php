@@ -2,9 +2,9 @@
 
 namespace Tests\Browser;
 
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
 use App\Enums\SubscriptionPlan;
+use App\Models\AlertChannel;
+use App\Models\Monitor;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;

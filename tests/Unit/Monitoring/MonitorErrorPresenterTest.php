@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Monitoring;
 
-use App\Domain\Monitoring\Support\MonitorErrorPresenter;
+use App\Support\MonitorErrorPresenter;
 use Tests\TestCase;
 
 class MonitorErrorPresenterTest extends TestCase

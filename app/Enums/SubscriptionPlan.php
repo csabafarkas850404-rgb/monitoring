@@ -118,7 +118,7 @@ enum SubscriptionPlan: string implements PurchasablePlan
     }
 
     /**
-     * Monitoring: a használható riasztási csatornák típusai (App\Domain\Monitoring\Enums\AlertChannelType értékei).
+     * Monitoring: a használható riasztási csatornák típusai (App\Enums\AlertChannelType értékei).
      *
      * @return list<string>
      */

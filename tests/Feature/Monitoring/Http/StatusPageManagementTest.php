@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\StatusPage;
-use App\Domain\Monitoring\Services\StatusPageData;
+use App\Models\Monitor;
+use App\Models\StatusPage;
 use App\Models\User;
+use App\Services\StatusPageData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;

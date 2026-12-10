@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Monitoring\Checks;
 
-use App\Domain\Monitoring\Checks\CheckOutcome;
-use App\Domain\Monitoring\Checks\SecurityHeadersCheck;
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Models\Monitor;
+use App\Contracts\HostResolver;
+use App\Models\Monitor;
+use App\Services\Checks\CheckOutcome;
+use App\Services\Checks\SecurityHeadersCheck;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Monitoring\FakeHostResolver;
 use Tests\TestCase;

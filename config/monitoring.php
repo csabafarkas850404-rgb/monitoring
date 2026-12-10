@@ -5,7 +5,7 @@
 | Monitoring termék beállításai
 |--------------------------------------------------------------------------
 |
-| Az ellenőrző motor (App\Domain\Monitoring) közös beállításai. A
+| A monitoring termék ellenőrző motorjának közös beállításai. A
 | felhasználó által megadott URL-ekre MI küldünk kéréseket, ezért minden
 | kimenő kérés a SafeHttpClienten megy át (SSRF-védelem), ennek a
 | korlátai vannak itt.

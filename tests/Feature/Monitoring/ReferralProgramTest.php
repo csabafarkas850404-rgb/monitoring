@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Listeners\ReverseReferralReward;
-use App\Domain\Monitoring\Listeners\RewardReferral;
-use App\Domain\Monitoring\Models\Referral;
-use App\Domain\Monitoring\Models\ReferralCode;
-use App\Domain\Monitoring\Services\ReferralService;
+use App\Listeners\ReverseReferralReward;
+use App\Listeners\RewardReferral;
+use App\Models\Referral;
+use App\Models\ReferralCode;
 use App\Models\User;
+use App\Services\ReferralService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

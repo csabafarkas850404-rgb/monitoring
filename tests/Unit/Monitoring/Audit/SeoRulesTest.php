@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\Monitoring\Audit;
 
-use App\Domain\Monitoring\Audit\AuditFinding;
-use App\Domain\Monitoring\Audit\SeoRules;
+use App\Services\Audit\AuditFinding;
+use App\Services\Audit\SeoRules;
 use Dom\HTMLDocument;
 use PHPUnit\Framework\TestCase;
 

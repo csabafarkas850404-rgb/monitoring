@@ -2,11 +2,11 @@
 
 namespace Tests\Unit\Monitoring\Audit;
 
-use App\Domain\Monitoring\Audit\AuditFinding;
-use App\Domain\Monitoring\Audit\LinkExtractor;
-use App\Domain\Monitoring\Audit\MixedContentRules;
-use App\Domain\Monitoring\Audit\RobotsRules;
-use App\Domain\Monitoring\Enums\AuditIssueSeverity;
+use App\Enums\AuditIssueSeverity;
+use App\Services\Audit\AuditFinding;
+use App\Services\Audit\LinkExtractor;
+use App\Services\Audit\MixedContentRules;
+use App\Services\Audit\RobotsRules;
 use Dom\HTMLDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -3,7 +3,7 @@
     <h2 id="landing-tools" class="welcome-section-title">{{ __('monitoring.landing.tools_title') }}</h2>
     <p class="text-body-secondary">{{ __('monitoring.landing.tools_text') }}</p>
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
-        @foreach (\App\Domain\Monitoring\Services\FreeAuditService::TOOLS as $tool)
+        @foreach (\App\Services\FreeAuditService::TOOLS as $tool)
             <div class="col">
                 <a href="{{ route('tools.show', $tool) }}" class="card h-100 text-decoration-none">
                     <div class="card-body">

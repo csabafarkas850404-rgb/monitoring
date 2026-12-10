@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Audit\MonitorAuditRunner;
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Jobs\RunMonitorAuditJob;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorAudit;
+use App\Contracts\HostResolver;
 use App\Enums\SubscriptionPlan;
+use App\Jobs\RunMonitorAuditJob;
+use App\Models\Monitor;
+use App\Models\MonitorAudit;
 use App\Models\User;
+use App\Services\Audit\MonitorAuditRunner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;

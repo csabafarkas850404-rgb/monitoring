@@ -21,7 +21,7 @@
 </head>
 <body>
 @php
-    use App\Domain\Monitoring\Support\ReportFormat;
+    use App\Support\ReportFormat;
     $summary = $report['summary'];
 @endphp
     <h1>{{ __('monitoring.reports.heading', ['month' => $monthLabel]) }}</h1>

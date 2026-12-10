@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Http\Controllers\PublicToolController;
-use App\Domain\Monitoring\Jobs\RunMonitorAuditJob;
-use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
-use App\Domain\Monitoring\Models\Monitor;
 use App\Enums\SubscriptionPlan;
+use App\Http\Controllers\PublicToolController;
+use App\Jobs\RunMonitorAuditJob;
+use App\Jobs\RunMonitorCheckJob;
+use App\Models\Monitor;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;

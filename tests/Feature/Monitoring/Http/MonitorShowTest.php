@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Enums\AuditIssueCategory;
-use App\Domain\Monitoring\Enums\AuditIssueSeverity;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorAudit;
-use App\Domain\Monitoring\Models\MonitorAuditIssue;
-use App\Domain\Monitoring\Models\MonitorCheckResult;
-use App\Domain\Monitoring\Models\MonitorDailyStat;
-use App\Domain\Monitoring\Models\MonitorIncident;
-use App\Domain\Monitoring\Services\MonitorUptimeCalculator;
-use App\Domain\Monitoring\Services\ResponseTimeSeries;
+use App\Enums\AuditIssueCategory;
+use App\Enums\AuditIssueSeverity;
+use App\Models\Monitor;
+use App\Models\MonitorAudit;
+use App\Models\MonitorAuditIssue;
+use App\Models\MonitorCheckResult;
+use App\Models\MonitorDailyStat;
+use App\Models\MonitorIncident;
 use App\Models\User;
+use App\Services\MonitorUptimeCalculator;
+use App\Services\ResponseTimeSeries;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

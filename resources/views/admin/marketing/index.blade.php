@@ -54,7 +54,7 @@
         </div>
 
         @if ($truncated)
-            <div class="alert alert-info mt-3 mb-0" role="status">{{ __('admin.marketing.truncated', ['max' => \App\Domain\Monitoring\Services\MarketingAttributionReport::MAX_ROWS]) }}</div>
+            <div class="alert alert-info mt-3 mb-0" role="status">{{ __('admin.marketing.truncated', ['max' => \App\Services\MarketingAttributionReport::MAX_ROWS]) }}</div>
         @endif
     </div>
 @endsection

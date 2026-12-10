@@ -82,7 +82,7 @@
             <div class="col-6 col-md-auto">
                 <label for="monitor-filter" class="form-label small mb-1">{{ __('monitoring.dashboard.filter_label') }}</label>
                 <select id="monitor-filter" name="filter" class="form-select" onchange="this.form.requestSubmit()">
-                    @foreach (\App\Domain\Monitoring\Services\MonitorDashboardQuery::FILTERS as $option)
+                    @foreach (\App\Services\MonitorDashboardQuery::FILTERS as $option)
                         <option value="{{ $option }}" @selected($filter === $option)>{{ __('monitoring.dashboard.filters.'.$option) }}</option>
                     @endforeach
                 </select>
@@ -102,7 +102,7 @@
             <div class="col-6 col-md-auto">
                 <label for="monitor-sort" class="form-label small mb-1">{{ __('monitoring.dashboard.sort_label') }}</label>
                 <select id="monitor-sort" name="sort" class="form-select" onchange="this.form.requestSubmit()">
-                    @foreach (\App\Domain\Monitoring\Services\MonitorDashboardQuery::SORTS as $option)
+                    @foreach (\App\Services\MonitorDashboardQuery::SORTS as $option)
                         <option value="{{ $option }}" @selected($sort === $option)>{{ __('monitoring.dashboard.sorts.'.$option) }}</option>
                     @endforeach
                 </select>
@@ -146,7 +146,7 @@
                                     <td><x-monitoring.status-badge :monitor="$monitor" /></td>
                                     <td class="text-center">
                                         @if ($monitor->health_score !== null)
-                                            @php($band = \App\Domain\Monitoring\Enums\HealthBand::fromScore($monitor->health_score))
+                                            @php($band = \App\Enums\HealthBand::fromScore($monitor->health_score))
                                             <span class="badge text-bg-{{ $band->color() }}" title="{{ $band->label() }}">{{ $monitor->health_score }}</span>
                                             <span class="visually-hidden">{{ $band->label() }}</span>
                                         @else

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Monitoring\Checks;
 
-use App\Domain\Monitoring\Checks\HttpCheck;
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Models\Monitor;
+use App\Contracts\HostResolver;
+use App\Models\Monitor;
+use App\Services\Checks\HttpCheck;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

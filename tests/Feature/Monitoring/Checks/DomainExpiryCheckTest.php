@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Monitoring\Checks;
 
-use App\Domain\Monitoring\Checks\DomainExpiryCheck;
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Models\Monitor;
+use App\Contracts\HostResolver;
+use App\Models\Monitor;
+use App\Services\Checks\DomainExpiryCheck;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;

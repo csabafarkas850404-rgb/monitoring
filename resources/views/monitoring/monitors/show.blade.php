@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $errors_presenter = app(\App\Domain\Monitoring\Support\MonitorErrorPresenter::class);
+    $errors_presenter = app(\App\Support\MonitorErrorPresenter::class);
     $expiry = function (?\Carbon\CarbonInterface $at): ?array {
         return $at === null ? null : ['date' => $at->format('Y-m-d'), 'days' => (int) now()->diffInDays($at, false), 'past' => $at->isPast()];
     };
@@ -57,7 +57,7 @@
                                 <span class="small text-body-secondary">{{ __('monitoring.health.not_rated') }}</span>
                             @else
                                 <div class="progress flex-grow-1" role="progressbar" aria-label="{{ __('monitoring.health.components.'.$component) }}" aria-valuenow="{{ $score }}" aria-valuemin="0" aria-valuemax="100" style="height: .6rem">
-                                    <div class="progress-bar bg-{{ \App\Domain\Monitoring\Enums\HealthBand::fromScore($score)->color() }}" style="width: {{ $score }}%"></div>
+                                    <div class="progress-bar bg-{{ \App\Enums\HealthBand::fromScore($score)->color() }}" style="width: {{ $score }}%"></div>
                                 </div>
                                 <span class="small fw-semibold" style="width: 2.5rem">{{ $score }}</span>
                             @endif
@@ -183,7 +183,7 @@
                     <p class="mb-0 text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ __('monitoring.detail.audit_clean') }}</p>
                 @else
                     @foreach ($audit->issues->groupBy(fn ($issue) => $issue->category->value) as $category => $issues)
-                        <h3 class="h6 mt-3">{{ \App\Domain\Monitoring\Enums\AuditIssueCategory::from($category)->label() }}</h3>
+                        <h3 class="h6 mt-3">{{ \App\Enums\AuditIssueCategory::from($category)->label() }}</h3>
                         <ul class="list-unstyled mb-0">
                             @foreach ($issues->sortByDesc(fn ($issue) => ['critical' => 2, 'warning' => 1, 'info' => 0][$issue->severity->value]) as $issue)
                                 <li class="mb-2">

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Enums\AlertChannelType;
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Notifications\AlertChannelTestNotification;
-use App\Domain\Monitoring\Notifications\AlertChannelVerificationNotification;
+use App\Enums\AlertChannelType;
+use App\Models\AlertChannel;
+use App\Models\Monitor;
 use App\Models\User;
+use App\Notifications\AlertChannelTestNotification;
+use App\Notifications\AlertChannelVerificationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;

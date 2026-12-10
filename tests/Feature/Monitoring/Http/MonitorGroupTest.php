@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorGroup;
+use App\Contracts\HostResolver;
 use App\Enums\SubscriptionPlan;
+use App\Models\Monitor;
+use App\Models\MonitorGroup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\Monitoring\GivesPlans;

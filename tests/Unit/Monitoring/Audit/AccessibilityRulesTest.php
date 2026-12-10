@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\Monitoring\Audit;
 
-use App\Domain\Monitoring\Audit\AccessibilityRules;
-use App\Domain\Monitoring\Audit\AuditFinding;
+use App\Services\Audit\AccessibilityRules;
+use App\Services\Audit\AuditFinding;
 use Dom\HTMLDocument;
 use PHPUnit\Framework\TestCase;
 

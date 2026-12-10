@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Models\SignupAttribution;
-use App\Domain\Monitoring\Services\MarketingAttributionReport;
-use App\Domain\Monitoring\Services\ReferralService;
-use App\Domain\Monitoring\Support\AttributionResolver;
+use App\Models\SignupAttribution;
 use App\Models\User;
+use App\Services\MarketingAttributionReport;
+use App\Services\ReferralService;
+use App\Support\AttributionResolver;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

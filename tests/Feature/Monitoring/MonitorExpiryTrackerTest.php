@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Checks\CheckOutcome;
-use App\Domain\Monitoring\Events\DomainExpiringSoon;
-use App\Domain\Monitoring\Events\SslExpiringSoon;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Services\MonitorExpiryTracker;
+use App\Events\DomainExpiringSoon;
+use App\Events\SslExpiringSoon;
+use App\Models\Monitor;
+use App\Services\Checks\CheckOutcome;
+use App\Services\MonitorExpiryTracker;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;

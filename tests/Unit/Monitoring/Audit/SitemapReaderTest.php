@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Monitoring\Audit;
 
-use App\Domain\Monitoring\Audit\SitemapReader;
+use App\Services\Audit\SitemapReader;
 use PHPUnit\Framework\TestCase;
 
 class SitemapReaderTest extends TestCase

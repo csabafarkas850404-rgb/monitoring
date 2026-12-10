@@ -2,7 +2,7 @@
 
 namespace Tests\Support\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
+use App\Contracts\HostResolver;
 
 /**
  * Hálózat nélküli feloldó a tesztekhez: a megadott hostokhoz a megadott

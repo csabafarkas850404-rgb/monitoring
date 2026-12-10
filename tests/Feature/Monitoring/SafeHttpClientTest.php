@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Exceptions\UnsafeTargetException;
-use App\Domain\Monitoring\Support\SafeHttpClient;
+use App\Contracts\HostResolver;
+use App\Exceptions\UnsafeTargetException;
+use App\Support\SafeHttpClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;

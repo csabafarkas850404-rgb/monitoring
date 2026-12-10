@@ -2,8 +2,8 @@
 
 namespace Tests\Support\Monitoring;
 
-use App\Domain\Monitoring\Contracts\TlsCertificateFetcher;
-use App\Domain\Monitoring\Support\TlsHandshakeResult;
+use App\Contracts\TlsCertificateFetcher;
+use App\Support\TlsHandshakeResult;
 
 /**
  * Hálózat nélküli TLS-kézfogás a tesztekhez, előre megadott tanúsítvánnyal.

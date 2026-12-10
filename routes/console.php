@@ -242,9 +242,8 @@ Schedule::command('expirations:check')
     ->withoutOverlapping()
     ->onOneServer();
 
-// --- Monitoring termék (App\Domain\Monitoring) ---
-// A termék parancsai az app/Domain/Monitoring/Console alatt élnek, a
-// bootstrap/app.php withCommands()-a tölti be őket.
+// --- Monitoring termék ---
+// A termék parancsai az app/Console/Commands alatt élnek (monitors:*, billing:*, referrals:*).
 
 // Percenként az esedékes monitorok ellenőrzése a "checks" queue-ra (lásd
 // DispatchDueMonitorChecksCommand). A MySQL-t írja, ezért csak a primary

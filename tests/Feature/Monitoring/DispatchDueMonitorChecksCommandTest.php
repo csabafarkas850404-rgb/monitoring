@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Services\MonitorCheckRunner;
 use App\Enums\SubscriptionPlan;
+use App\Jobs\RunMonitorCheckJob;
+use App\Models\Monitor;
+use App\Services\MonitorCheckRunner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\Monitoring\GivesPlans;

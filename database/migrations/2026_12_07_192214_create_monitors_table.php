@@ -14,7 +14,7 @@ return new class extends Migration
             // Ügyfél/csoport (lásd monitor_groups), a csoport törlésekor a monitor megmarad.
             $table->foreignId('monitor_group_id')->nullable()->constrained('monitor_groups')->nullOnDelete();
             $table->string('name');
-            // App\Domain\Monitoring\Enums\MonitorType
+            // App\Enums\MonitorType
             $table->string('type', 16);
             // HTTP és kulcsszó típusnál az URL, TCP port típusnál a host + port.
             $table->string('url', 2048)->nullable();
@@ -31,7 +31,7 @@ return new class extends Migration
             // A csomag korlátja miatt (lásd monitors:enforce-plan-limits) szüneteltetett: csomagváltáskor
             // visszakapcsol, a felhasználó saját szüneteltetésétől eltérően.
             $table->boolean('paused_by_plan')->default(false);
-            // App\Domain\Monitoring\Enums\MonitorStatus
+            // App\Enums\MonitorStatus
             $table->string('status', 16)->default('pending');
             $table->timestamp('last_checked_at')->nullable();
             $table->timestamp('next_check_at')->nullable();

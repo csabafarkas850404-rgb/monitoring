@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Monitoring\Checks;
 
-use App\Domain\Monitoring\Checks\TcpPortCheck;
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Contracts\TcpConnector;
-use App\Domain\Monitoring\Models\Monitor;
+use App\Contracts\HostResolver;
+use App\Contracts\TcpConnector;
+use App\Models\Monitor;
+use App\Services\Checks\TcpPortCheck;
 use Tests\Support\Monitoring\FakeHostResolver;
 use Tests\Support\Monitoring\FakeTcpConnector;
 use Tests\TestCase;

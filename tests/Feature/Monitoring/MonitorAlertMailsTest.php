@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorIncident;
-use App\Domain\Monitoring\Notifications\AlertChannelTestNotification;
-use App\Domain\Monitoring\Notifications\AlertChannelVerificationNotification;
-use App\Domain\Monitoring\Notifications\DomainExpiringSoonNotification;
-use App\Domain\Monitoring\Notifications\MonitorAlertNotification;
-use App\Domain\Monitoring\Notifications\MonitorDownNotification;
-use App\Domain\Monitoring\Notifications\MonitorRecoveredNotification;
-use App\Domain\Monitoring\Notifications\SslExpiringSoonNotification;
+use App\Models\AlertChannel;
+use App\Models\Monitor;
+use App\Models\MonitorIncident;
 use App\Models\User;
+use App\Notifications\AlertChannelTestNotification;
+use App\Notifications\AlertChannelVerificationNotification;
+use App\Notifications\DomainExpiringSoonNotification;
+use App\Notifications\MonitorAlertNotification;
+use App\Notifications\MonitorDownNotification;
+use App\Notifications\MonitorRecoveredNotification;
+use App\Notifications\SslExpiringSoonNotification;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\AnonymousNotifiable;
 use PHPUnit\Framework\Attributes\DataProvider;

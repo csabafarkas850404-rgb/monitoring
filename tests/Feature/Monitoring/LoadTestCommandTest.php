@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Models\Monitor;
+use App\Models\Monitor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;

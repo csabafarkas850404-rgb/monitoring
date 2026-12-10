@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Enums\AlertChannelType;
-use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
-use App\Domain\Monitoring\Jobs\SendChannelAlertJob;
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\StatusPage;
-use App\Domain\Monitoring\Notifications\MonitorsPausedByPlanNotification;
-use App\Domain\Monitoring\Services\MonitorCheckRunner;
-use App\Domain\Monitoring\Services\MonitorPlanLimits;
+use App\Contracts\HostResolver;
+use App\Enums\AlertChannelType;
 use App\Enums\SubscriptionPlan;
+use App\Jobs\RunMonitorCheckJob;
+use App\Jobs\SendChannelAlertJob;
+use App\Models\AlertChannel;
+use App\Models\Monitor;
+use App\Models\StatusPage;
+use App\Notifications\MonitorsPausedByPlanNotification;
+use App\Services\MonitorCheckRunner;
+use App\Services\MonitorPlanLimits;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;

@@ -61,7 +61,7 @@
                 <option value="{{ $seconds }}" @selected((int) old('check_interval_seconds', $monitor->check_interval_seconds) === $seconds)>{{ __('monitoring.form.interval.'.$seconds) }}</option>
             @endforeach
         </select>
-        <div class="form-text">{{ __('monitoring.plan.interval_note', ['plan' => app(\App\Domain\Monitoring\Services\MonitorPlanLimits::class)->plan(auth()->user())->label()]) }}</div>
+        <div class="form-text">{{ __('monitoring.plan.interval_note', ['plan' => app(\App\Services\MonitorPlanLimits::class)->plan(auth()->user())->label()]) }}</div>
         <x-field-error field="check_interval_seconds" />
     </div>
 

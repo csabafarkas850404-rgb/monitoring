@@ -81,10 +81,7 @@ Makefile- és shell-oldalon ugyanez a kulcs adja a konténer- és network-neveke
    (`server_name` és a tanúsítvány fájlnevei), `docker/mysql/init.sql` (adatbázisnév), valamint a `/etc/hosts`
    bejegyzés és az mkcert tanúsítvány a `<slug>.test` névre. A `docker-compose.yml` service-nevei
    (`base-saas-php`, `base-saas-mysql` stb.) belső DNS-nevek, szándékosan fixek, ezeket nem kell átírni.
-4. A termék saját kódját külön helyre tedd, hogy a merge-konfliktus minimális legyen: `app/Domain/<Termek>/`
-   (modellek, szolgáltatások, kontrollerek), külön route-fájl (pl. `routes/<termek>.php`, a
-   `bootstrap/app.php`-ban betöltve), saját migrációk és saját `lang/*/<termek>.php`. A bázis fájljait csak ott
-   módosítsd, ahol elkerülhetetlen.
+4. Új termék indításához a monitoring kódja az alap: lásd `docs/NEW-PRODUCT.md` (mit kell kivenni, mit kell átírni).
 5. Bázis-frissítés behúzása:
 
    ```bash

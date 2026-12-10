@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Monitoring;
 
-use App\Domain\Monitoring\Support\PublicAddressChecker;
+use App\Support\PublicAddressChecker;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

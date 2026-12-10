@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\StatusPage;
+use App\Models\AlertChannel;
+use App\Models\Monitor;
+use App\Models\StatusPage;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;

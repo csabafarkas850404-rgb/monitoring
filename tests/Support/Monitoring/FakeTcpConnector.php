@@ -2,7 +2,7 @@
 
 namespace Tests\Support\Monitoring;
 
-use App\Domain\Monitoring\Contracts\TcpConnector;
+use App\Contracts\TcpConnector;
 
 /**
  * Hálózat nélküli TCP-összekötő a tesztekhez: rögzíti a hívásokat, és a

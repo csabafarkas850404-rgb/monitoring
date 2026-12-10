@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Monitoring\Checks;
 
-use App\Domain\Monitoring\Checks\DnsCheck;
-use App\Domain\Monitoring\Contracts\DnsRecordLookup;
-use App\Domain\Monitoring\Models\Monitor;
+use App\Contracts\DnsRecordLookup;
+use App\Models\Monitor;
+use App\Services\Checks\DnsCheck;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Monitoring\FakeDnsRecordLookup;
 use Tests\TestCase;

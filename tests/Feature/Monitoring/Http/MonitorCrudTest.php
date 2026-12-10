@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Enums\MonitorStatus;
-use App\Domain\Monitoring\Enums\MonitorType;
-use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
-use App\Domain\Monitoring\Models\Monitor;
+use App\Contracts\HostResolver;
+use App\Enums\MonitorStatus;
+use App\Enums\MonitorType;
 use App\Enums\SubscriptionPlan;
+use App\Jobs\RunMonitorCheckJob;
+use App\Models\Monitor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;

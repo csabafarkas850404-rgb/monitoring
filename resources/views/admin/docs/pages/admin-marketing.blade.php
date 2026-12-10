@@ -47,7 +47,7 @@
 
 <h3>Fájlok és tesztek</h3>
 <ul>
-<li><code>app/Domain/Monitoring/Http/Middleware/CaptureAttribution.php</code>, <code>app/Domain/Monitoring/Support/AttributionResolver.php</code>, <code>app/Domain/Monitoring/Listeners/RecordSignupAttribution.php</code>, <code>app/Domain/Monitoring/Services/MarketingAttributionReport.php</code>, <code>resources/views/admin/marketing/index.blade.php</code>; teszt: <code>tests/Feature/Monitoring/SignupAttributionTest.php</code>.</li>
+<li><code>app/Http/Middleware/CaptureAttribution.php</code>, <code>app/Support/AttributionResolver.php</code>, <code>app/Listeners/RecordSignupAttribution.php</code>, <code>app/Services/MarketingAttributionReport.php</code>, <code>resources/views/admin/marketing/index.blade.php</code>; teszt: <code>tests/Feature/Monitoring/SignupAttributionTest.php</code>.</li>
 </ul>
 
 <h2>Vigyázat és előfeltételek</h2>

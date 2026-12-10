@@ -1,9 +1,9 @@
 <?php
 
-use App\Domain\Monitoring\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\AcceptJson;
 use App\Http\Middleware\ApplyWebLocale;
 use App\Http\Middleware\BlockKnownBots;
+use App\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\EnforceMinimumAppVersion;
 use App\Http\Middleware\EnsureAccountNotSuspended;
 use App\Http\Middleware\EnsureApiAccessGates;
@@ -73,10 +73,7 @@ return Application::configure(basePath: $basePath)
     // EventServiceProvider ebben a projektben, enélkül ez korábban
     // egyáltalán nem futott volna le (lásd App\Listeners\LogSuccessfulLogin
     // és a többi auth-event audit listener).
-    // A monitoring termék parancsai (app/Domain/Monitoring/Console).
-    ->withCommands([$basePath.'/app/Domain/Monitoring/Console'])
-    // A monitoring termék listenerei (app/Domain/Monitoring/Listeners) is bekerülnek az automatikus felderítésbe.
-    ->withEvents(discover: [$basePath.'/app/Listeners', $basePath.'/app/Domain/Monitoring/Listeners'])
+    ->withEvents(discover: [$basePath.'/app/Listeners'])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: [
             'app_locale',

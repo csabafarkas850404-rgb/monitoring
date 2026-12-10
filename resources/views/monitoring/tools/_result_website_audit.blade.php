@@ -4,7 +4,7 @@
         <div class="small mt-1">{{ __('monitoring.audit.tips.homepage_unreachable') }}</div>
     </div>
 @else
-    @php($band = \App\Domain\Monitoring\Enums\HealthBand::fromScore($result['score']))
+    @php($band = \App\Enums\HealthBand::fromScore($result['score']))
     <div class="card mb-3">
         <div class="card-body">
             <div class="row g-4 align-items-center">
@@ -17,7 +17,7 @@
                         <div class="d-flex align-items-center gap-3 mb-2">
                             <span class="small text-body-secondary" style="width: 9rem">{{ __('monitoring.health.components.'.$component) }}</span>
                             <div class="progress flex-grow-1" role="progressbar" aria-label="{{ __('monitoring.health.components.'.$component) }}" aria-valuenow="{{ $score }}" aria-valuemin="0" aria-valuemax="100" style="height: .6rem">
-                                <div class="progress-bar bg-{{ \App\Domain\Monitoring\Enums\HealthBand::fromScore($score)->color() }}" style="width: {{ $score }}%"></div>
+                                <div class="progress-bar bg-{{ \App\Enums\HealthBand::fromScore($score)->color() }}" style="width: {{ $score }}%"></div>
                             </div>
                             <span class="small fw-semibold" style="width: 2.5rem">{{ $score }}</span>
                         </div>

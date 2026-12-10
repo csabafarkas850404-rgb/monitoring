@@ -2,15 +2,15 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Enums\MonitorStatus;
-use App\Domain\Monitoring\Enums\MonitorType;
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorAudit;
-use App\Domain\Monitoring\Models\MonitorAuditIssue;
-use App\Domain\Monitoring\Models\MonitorCheckResult;
-use App\Domain\Monitoring\Models\MonitorIncident;
-use App\Domain\Monitoring\Models\StatusPage;
+use App\Enums\MonitorStatus;
+use App\Enums\MonitorType;
+use App\Models\AlertChannel;
+use App\Models\Monitor;
+use App\Models\MonitorAudit;
+use App\Models\MonitorAuditIssue;
+use App\Models\MonitorCheckResult;
+use App\Models\MonitorIncident;
+use App\Models\StatusPage;
 use App\Models\User;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

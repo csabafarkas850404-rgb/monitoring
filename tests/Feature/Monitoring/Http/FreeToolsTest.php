@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Contracts\TlsCertificateFetcher;
-use App\Domain\Monitoring\Http\Controllers\PublicToolController;
-use App\Domain\Monitoring\Services\FreeAuditService;
+use App\Contracts\HostResolver;
+use App\Contracts\TlsCertificateFetcher;
+use App\Http\Controllers\PublicToolController;
 use App\Models\User;
+use App\Services\FreeAuditService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;

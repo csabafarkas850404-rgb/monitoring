@@ -29,7 +29,7 @@ technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
      `stream_socket_client` + `openssl_x509_parse` mind elérhető.
 2. **A termék kódja külön helyre kerül**, hogy a base-saas frissítései (`git fetch upstream && git merge upstream/<ág>`)
    konfliktus nélkül behúzhatók maradjanak:
-   - `app/Domain/Monitoring/` (Models, Services, Checks, Jobs, Http/Controllers, Notifications, Enums, Policies)
+   - a termékkód (2026-12-10 óta a szokásos `app/` mappákban: Models, Services (+ Checks, Audit, Delivery), Jobs, Http/Controllers, Notifications, Enums, Policies; korábban `app/Domain/Monitoring/` alatt)
    - `routes/monitoring.php`, a `bootstrap/app.php`-ban betöltve (ez az egy base-fájl módosul érdemben)
    - `database/migrations/` saját migrációk, `monitor_` / `status_page_` stb. táblaelőtaggal
    - `resources/views/monitoring/`, `lang/*/monitoring.php`, `tests/Feature/Monitoring/`, `tests/Unit/Monitoring/`
@@ -64,9 +64,9 @@ A base-saasba javasolt: scheduler service a docker-compose-ba.
 - **Kész, ha:** a `/home` belépés után betölt, a DynamoDB-táblák léteznek, a scheduler lokálisan fut.
 
 ### 1.1 Adatmodell (migrációk, modellek, factoryk) — KÉSZ (2026-12-07)
-**Megvalósítás:** 10 create migráció (`database/migrations/2026_12_07_1922*`), enumok az `app/Domain/Monitoring/Enums/`-ban, modellek az
-`app/Domain/Monitoring/Models/`-ban (`#[UseFactory]` és `#[UsePolicy]` attribútummal, így a base-fájlokhoz nem kellett nyúlni),
-policyk az `app/Domain/Monitoring/Policies/`-ban, factoryk a `database/factories/Monitoring/`-ban, tesztek a `tests/Feature/Monitoring/`-ban.
+**Megvalósítás:** 10 create migráció (`database/migrations/2026_12_07_1922*`), enumok az `app/Enums/`-ban, modellek az
+`app/Models/`-ban (`#[UseFactory]` és `#[UsePolicy]` attribútummal, így a base-fájlokhoz nem kellett nyúlni),
+policyk az `app/Policies/`-ban, factoryk a `database/factories/Monitoring/`-ban, tesztek a `tests/Feature/Monitoring/`-ban.
 Eltérések a leírástól: a `monitors.expected_status` helyett `expected_status_min`/`expected_status_max` van (alapból 200/399);
 az `audit_id` neve `monitor_audit_id`; az `alert_channels` kapott egy `name` mezőt; a `User` modellen nincs `monitors()` kapcsolat (a base-modellt nem módosítottuk).
 
@@ -92,15 +92,15 @@ Táblák (mind `user_id`-hoz kötve; csapat-/szervezetmodell nincs, az 5. fázis
   `logo_path` nullable, `brand_color`, `hide_branding` bool)
 - `status_page_monitor` pivot (`sort_order`, `display_name`)
 
-Modellek az `App\Domain\Monitoring\Models` alatt, `@return HasMany<...>` docblockokkal, factorykkal.
+Modellek az `App\Models` alatt, `@return HasMany<...>` docblockokkal, factorykkal.
 Policy: egy felhasználó csak a saját monitorait, csatornáit és státuszoldalait látja (`MonitorPolicy` stb.).
 - **Kész, ha:** `migrate` lefut, a factoryk működnek, és van egy policy-teszt arra, hogy más user monitorja 403-at ad.
 
 ### 1.2 Biztonságos HTTP-kliens (SSRF-védelem) — KÉSZ (2026-12-07)
-**Megvalósítás:** `app/Domain/Monitoring/Support/` (`SafeHttpClient`, `PublicTargetGuard`, `PublicAddressChecker`, `TargetUrl`, `SafeHttpResponse`),
+**Megvalósítás:** `app/Support/` (`SafeHttpClient`, `PublicTargetGuard`, `PublicAddressChecker`, `TargetUrl`, `SafeHttpResponse`),
 `Contracts/HostResolver` (tesztben `Tests\Support\Monitoring\FakeHostResolver`), `Rules/PublicUrl`, `config/monitoring.php`, fordítások a `lang/*/monitoring.php`-ban.
 A számmal/hexával írt IPv4 hostnevek (2130706433, 0x7f.1) és az URL-ben megadott jelszó is tiltott. A CURLOPT_RESOLVE-os IP-rögzítést és a méretkorlát-megszakítást valódi kéréssel is ellenőriztük (a `Http::fake()` ezt nem látja).
-`App\Domain\Monitoring\Support\SafeHttpClient` (vagy hasonló):
+`App\Support\SafeHttpClient` (vagy hasonló):
 - Csak `http`/`https` séma és csak a megengedett portok (80, 443, 8080, 8443 és a felhasználó által megadott port
   a TCP-ellenőrzésnél, de ott is csak publikus IP-re).
 - A hostnevet **mi oldjuk fel**, és ha bármelyik cím privát, loopback, link-local (169.254.0.0/16, **ide tartozik
@@ -113,7 +113,7 @@ A számmal/hexával írt IPv4 hostnevek (2130706433, 0x7f.1) és az URL-ben mega
   `http://10.0.0.5`, egy privát IP-re feloldódó hostnév és egy privát címre mutató átirányítás mind elutasításra kerül.
 
 ### 1.3 Ellenőrzések (Checks) — KÉSZ (2026-12-07)
-**Megvalósítás:** `app/Domain/Monitoring/Checks/` (`Check` interfész + `CheckOutcome`, `HttpCheck`, `TcpPortCheck`, `SslCheck`, `DnsCheck`, `DomainExpiryCheck`, `SecurityHeadersCheck`).
+**Megvalósítás:** `app/Services/Checks/` (`Check` interfész + `CheckOutcome`, `HttpCheck`, `TcpPortCheck`, `SslCheck`, `DnsCheck`, `DomainExpiryCheck`, `SecurityHeadersCheck`).
 A hálózat cserélhető interfészek mögött van (`TcpConnector`, `TlsCertificateFetcher`, `DnsRecordLookup`, `HostResolver`), a teszt fake-jei a `tests/Support/Monitoring/`-ban.
 `CheckOutcome::$passed` az "elérhető"/"hibátlan" jelzés, az `error` stabil hibakód (`unexpected_status: 503`, `timeout`, `ssl_expired`...). A DNS-változás ujjlenyomatát a cache őrzi.
 A regisztrálható domaint az utolsó 2, majd 3 címkéből találgatja (nincs public suffix lista); a `.hu` és az RDAP-kiesés "nem elérhető", nem hiba.
@@ -217,7 +217,7 @@ A cím titkosítva tárolódik, felhasználónként egyszer vehető fel. Telegra
 ## 3. Fázis – Megkülönböztető funkciók
 
 ### 3.1 Weboldal-audit (SEO, akadálymentesség, linkek) — KÉSZ (2026-12-07)
-**Megvalósítás:** `app/Domain/Monitoring/Audit/`: tiszta szabályosztályok HTML-re (`\Dom\HTMLDocument`, nincs új függőség): `SeoRules`, `AccessibilityRules`, `MixedContentRules`, `RobotsRules`, `LinkExtractor`; a hálózatos rész a `MonitorAuditRunner` (főoldal, robots.txt, sitemap, http→https átirányítás, belső linkek HEAD-del, 405/501 esetén GET-tel; 401/403/429 nem törött link),
+**Megvalósítás:** `app/Services/Audit/`: tiszta szabályosztályok HTML-re (`\Dom\HTMLDocument`, nincs új függőség): `SeoRules`, `AccessibilityRules`, `MixedContentRules`, `RobotsRules`, `LinkExtractor`; a hálózatos rész a `MonitorAuditRunner` (főoldal, robots.txt, sitemap, http→https átirányítás, belső linkek HEAD-del, 405/501 esetén GET-tel; 401/403/429 nem törött link),
 mind a `SafeHttpClienten`. A biztonsági fejlécek közös szabálya a `Support/SecurityHeaderEvaluator`. Eredmény: `MonitorAudit` + `MonitorAuditIssue` (stabil kód + paraméterek, törött linknél az URL). Nem HTML cél (JSON API) "nem alkalmazható" auditot kap.
 Ütemezés: létrehozáskor (URL-es monitor), és `monitors:audit-due` naponta 02:15 (a gyakoriság most `config('monitoring.audit_interval_days')` csomagonként: Free 7, többi 1 nap; a 4.1-ben a `SubscriptionPlan`-ba költözik). A sitemap első N oldalának auditja (csomagfüggő) még nincs, csak a főoldal és annak belső linkjei.
 A problémák fordítása és javítási tippje: `monitoring.audit.issues.*` / `monitoring.audit.tips.*` (29 kód, 6 nyelv).

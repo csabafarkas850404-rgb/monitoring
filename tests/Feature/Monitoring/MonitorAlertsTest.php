@@ -2,22 +2,22 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Enums\AlertChannelType;
-use App\Domain\Monitoring\Events\DomainExpiringSoon;
-use App\Domain\Monitoring\Events\SslExpiringSoon;
-use App\Domain\Monitoring\Jobs\SendChannelAlertJob;
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorIncident;
-use App\Domain\Monitoring\Notifications\DomainExpiringSoonNotification;
-use App\Domain\Monitoring\Notifications\MonitorDownNotification;
-use App\Domain\Monitoring\Notifications\MonitorRecoveredNotification;
-use App\Domain\Monitoring\Notifications\SslExpiringSoonNotification;
-use App\Domain\Monitoring\Services\MonitorCheckRunner;
+use App\Contracts\HostResolver;
+use App\Enums\AlertChannelType;
 use App\Enums\SubscriptionPlan;
+use App\Events\DomainExpiringSoon;
+use App\Events\SslExpiringSoon;
+use App\Jobs\SendChannelAlertJob;
+use App\Models\AlertChannel;
 use App\Models\DynamoUserNotification;
+use App\Models\Monitor;
+use App\Models\MonitorIncident;
 use App\Models\User;
+use App\Notifications\DomainExpiringSoonNotification;
+use App\Notifications\MonitorDownNotification;
+use App\Notifications\MonitorRecoveredNotification;
+use App\Notifications\SslExpiringSoonNotification;
+use App\Services\MonitorCheckRunner;
 use App\Services\UserNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;

@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Audit\HealthScoreCalculator;
-use App\Domain\Monitoring\Checks\CheckOutcome;
-use App\Domain\Monitoring\Enums\AuditIssueCategory;
-use App\Domain\Monitoring\Enums\AuditIssueSeverity;
-use App\Domain\Monitoring\Enums\HealthBand;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorAudit;
-use App\Domain\Monitoring\Models\MonitorAuditIssue;
-use App\Domain\Monitoring\Models\MonitorDailyStat;
-use App\Domain\Monitoring\Services\HealthScoreService;
-use App\Domain\Monitoring\Services\MonitorStateUpdater;
+use App\Enums\AuditIssueCategory;
+use App\Enums\AuditIssueSeverity;
+use App\Enums\HealthBand;
+use App\Models\Monitor;
+use App\Models\MonitorAudit;
+use App\Models\MonitorAuditIssue;
+use App\Models\MonitorDailyStat;
+use App\Services\Audit\HealthScoreCalculator;
+use App\Services\Checks\CheckOutcome;
+use App\Services\HealthScoreService;
+use App\Services\MonitorStateUpdater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;

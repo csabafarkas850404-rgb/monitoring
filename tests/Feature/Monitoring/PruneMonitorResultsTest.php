@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorCheckResult;
-use App\Domain\Monitoring\Models\MonitorDailyStat;
 use App\Enums\SubscriptionPlan;
+use App\Models\Monitor;
+use App\Models\MonitorCheckResult;
+use App\Models\MonitorDailyStat;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;

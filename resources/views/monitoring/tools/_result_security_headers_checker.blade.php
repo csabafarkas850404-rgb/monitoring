@@ -3,7 +3,7 @@
 @else
     <div class="card">
         <ul class="list-group list-group-flush">
-            @foreach (\App\Domain\Monitoring\Services\FreeAuditService::SECURITY_HEADERS as $header)
+            @foreach (\App\Services\FreeAuditService::SECURITY_HEADERS as $header)
                 @php($missing = in_array($header, $result['missing_headers'], true))
                 <li class="list-group-item">
                     <div class="d-flex justify-content-between align-items-center gap-2">

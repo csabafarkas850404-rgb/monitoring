@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Enums\AlertChannelType;
-use App\Domain\Monitoring\Models\AlertChannel;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Services\MonitorCheckRunner;
+use App\Contracts\HostResolver;
+use App\Enums\AlertChannelType;
 use App\Enums\SubscriptionPlan;
+use App\Models\AlertChannel;
+use App\Models\Monitor;
+use App\Services\MonitorCheckRunner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

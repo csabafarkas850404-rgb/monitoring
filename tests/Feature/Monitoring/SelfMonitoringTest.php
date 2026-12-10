@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Jobs\SelfMonitoringHeartbeatJob;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Notifications\SelfMonitoringAlertNotification;
-use App\Domain\Monitoring\Services\SelfMonitor;
 use App\Enums\Role;
+use App\Jobs\SelfMonitoringHeartbeatJob;
+use App\Models\Monitor;
 use App\Models\User;
+use App\Notifications\SelfMonitoringAlertNotification;
+use App\Services\SelfMonitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;

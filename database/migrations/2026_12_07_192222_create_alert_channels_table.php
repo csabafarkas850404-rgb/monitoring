@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name', 100);
-            // App\Domain\Monitoring\Enums\AlertChannelType
+            // App\Enums\AlertChannelType
             $table->string('type', 16);
             // Titkosított (encrypted:array) csatorna-beállítások: webhook URL, bot token stb.
             $table->text('config');

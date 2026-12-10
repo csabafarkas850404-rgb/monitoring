@@ -39,7 +39,7 @@
                                             @unless (in_array($channel->type, $allowedTypes, true))
                                                 <div class="small mt-1"><span class="badge text-bg-secondary"><i class="bi bi-lock-fill" aria-hidden="true"></i> {{ __('monitoring.plan.channel_locked') }}</span> <a href="{{ route('payment.choose') }}">{{ __('monitoring.plan.upgrade') }}</a></div>
                                             @endunless
-                                            @if ($channel->type === \App\Domain\Monitoring\Enums\AlertChannelType::Telegram && ! $channel->is_verified)
+                                            @if ($channel->type === \App\Enums\AlertChannelType::Telegram && ! $channel->is_verified)
                                                 @php($code = $channel->config['link_code'] ?? null)
                                                 @if ($code && (int) ($channel->config['link_code_expires_at'] ?? 0) >= now()->timestamp)
                                                     <div class="small mt-1">
@@ -69,10 +69,10 @@
                                                         @csrf
                                                         <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-send" aria-hidden="true"></i> {{ __('monitoring.channels.send_test') }}</button>
                                                     </form>
-                                                @elseif (in_array($channel->type, [\App\Domain\Monitoring\Enums\AlertChannelType::Email, \App\Domain\Monitoring\Enums\AlertChannelType::Telegram], true))
+                                                @elseif (in_array($channel->type, [\App\Enums\AlertChannelType::Email, \App\Enums\AlertChannelType::Telegram], true))
                                                     <form method="POST" action="{{ route('alert-channels.resend', $channel) }}">
                                                         @csrf
-                                                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-envelope-arrow-up" aria-hidden="true"></i> {{ $channel->type === \App\Domain\Monitoring\Enums\AlertChannelType::Telegram ? __('monitoring.channels.new_code') : __('monitoring.channels.resend') }}</button>
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-envelope-arrow-up" aria-hidden="true"></i> {{ $channel->type === \App\Enums\AlertChannelType::Telegram ? __('monitoring.channels.new_code') : __('monitoring.channels.resend') }}</button>
                                                     </form>
                                                 @endif
                                                 <form method="POST" action="{{ route('alert-channels.destroy', $channel) }}" data-confirm="{{ __('monitoring.channels.delete_confirm') }}">

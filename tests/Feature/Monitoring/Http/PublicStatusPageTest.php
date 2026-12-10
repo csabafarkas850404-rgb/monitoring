@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorCheckResult;
-use App\Domain\Monitoring\Models\MonitorDailyStat;
-use App\Domain\Monitoring\Models\MonitorIncident;
-use App\Domain\Monitoring\Models\StatusPage;
-use App\Domain\Monitoring\Services\StatusPageData;
+use App\Models\Monitor;
+use App\Models\MonitorCheckResult;
+use App\Models\MonitorDailyStat;
+use App\Models\MonitorIncident;
+use App\Models\StatusPage;
 use App\Models\User;
+use App\Services\StatusPageData;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;

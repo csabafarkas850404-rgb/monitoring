@@ -2,7 +2,7 @@
 
 namespace Tests\Support\Monitoring;
 
-use App\Domain\Monitoring\Contracts\DnsRecordLookup;
+use App\Contracts\DnsRecordLookup;
 
 /**
  * Hálózat nélküli DNS-lekérdezés a tesztekhez: host és típus szerinti rekordok.

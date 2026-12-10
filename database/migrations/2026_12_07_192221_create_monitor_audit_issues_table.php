@@ -11,9 +11,9 @@ return new class extends Migration
         Schema::create('monitor_audit_issues', function (Blueprint $table) {
             $table->id();
             $table->foreignId('monitor_audit_id')->constrained()->cascadeOnDelete();
-            // App\Domain\Monitoring\Enums\AuditIssueCategory
+            // App\Enums\AuditIssueCategory
             $table->string('category', 16);
-            // App\Domain\Monitoring\Enums\AuditIssueSeverity
+            // App\Enums\AuditIssueSeverity
             $table->string('severity', 16);
             // Stabil problémakód (pl. "missing_meta_description"), ebből lesz a fordított szöveg.
             $table->string('code', 64);

@@ -64,7 +64,7 @@
     <section aria-labelledby="other-tools" class="mb-5">
         <h2 id="other-tools" class="h5">{{ __('monitoring.tools.other_tools') }}</h2>
         <ul class="list-unstyled d-flex flex-wrap gap-3 mb-0">
-            @foreach (\App\Domain\Monitoring\Services\FreeAuditService::TOOLS as $other)
+            @foreach (\App\Services\FreeAuditService::TOOLS as $other)
                 @continue($other === $tool)
                 <li><a href="{{ route('tools.show', $other) }}">{{ __('monitoring.tools.items.'.$other.'.name') }}</a></li>
             @endforeach

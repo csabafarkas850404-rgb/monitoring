@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Enums\AlertChannelType;
-use App\Domain\Monitoring\Models\AlertChannel;
+use App\Contracts\HostResolver;
+use App\Enums\AlertChannelType;
+use App\Models\AlertChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;

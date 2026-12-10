@@ -13,7 +13,7 @@
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $landingDescription }}">
     <meta property="og:url" content="{{ url('/') }}">
-    <script type="application/ld+json">{!! \App\Domain\Monitoring\Support\StructuredData::landing(config('app.name'), $landingDescription, url('/'), $faqItems) !!}</script>
+    <script type="application/ld+json">{!! \App\Support\StructuredData::landing(config('app.name'), $landingDescription, url('/'), $faqItems) !!}</script>
 @endpush
 
 @section('content')

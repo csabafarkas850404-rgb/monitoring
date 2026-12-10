@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Rules\PublicUrl;
+use App\Contracts\HostResolver;
+use App\Rules\PublicUrl;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Monitoring\FakeHostResolver;

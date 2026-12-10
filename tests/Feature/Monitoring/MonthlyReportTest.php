@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorDailyStat;
-use App\Domain\Monitoring\Models\MonitorGroup;
-use App\Domain\Monitoring\Models\MonitorIncident;
-use App\Domain\Monitoring\Notifications\MonthlyReportNotification;
-use App\Domain\Monitoring\Services\ReportData;
 use App\Enums\SubscriptionPlan;
+use App\Models\Monitor;
+use App\Models\MonitorDailyStat;
+use App\Models\MonitorGroup;
+use App\Models\MonitorIncident;
+use App\Notifications\MonthlyReportNotification;
+use App\Services\ReportData;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;

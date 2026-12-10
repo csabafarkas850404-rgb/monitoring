@@ -1,19 +1,19 @@
 <?php
 
-use App\Domain\Monitoring\Http\Controllers\AlertChannelController;
-use App\Domain\Monitoring\Http\Controllers\BotController;
-use App\Domain\Monitoring\Http\Controllers\HealthController;
-use App\Domain\Monitoring\Http\Controllers\MonitorController;
-use App\Domain\Monitoring\Http\Controllers\MonitorGroupController;
-use App\Domain\Monitoring\Http\Controllers\PartnerController;
-use App\Domain\Monitoring\Http\Controllers\PublicStatusPageController;
-use App\Domain\Monitoring\Http\Controllers\PublicToolController;
-use App\Domain\Monitoring\Http\Controllers\ReferralController;
-use App\Domain\Monitoring\Http\Controllers\ReportController;
-use App\Domain\Monitoring\Http\Controllers\ReportShareController;
-use App\Domain\Monitoring\Http\Controllers\SeoController;
-use App\Domain\Monitoring\Http\Controllers\SharedReportController;
-use App\Domain\Monitoring\Http\Controllers\StatusPageController;
+use App\Http\Controllers\AlertChannelController;
+use App\Http\Controllers\BotController;
+use App\Http\Controllers\HealthController;
+use App\Http\Controllers\MonitorController;
+use App\Http\Controllers\MonitorGroupController;
+use App\Http\Controllers\PartnerController;
+use App\Http\Controllers\PublicStatusPageController;
+use App\Http\Controllers\PublicToolController;
+use App\Http\Controllers\ReferralController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReportShareController;
+use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SharedReportController;
+use App\Http\Controllers\StatusPageController;
 use Illuminate\Support\Facades\Route;
 
 /*

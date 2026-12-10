@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Delivery\AlertMessage;
-use App\Domain\Monitoring\Delivery\ChannelDispatcher;
-use App\Domain\Monitoring\Enums\AlertChannelType;
-use App\Domain\Monitoring\Exceptions\ChannelDeliveryException;
-use App\Domain\Monitoring\Jobs\SendChannelAlertJob;
-use App\Domain\Monitoring\Models\AlertChannel;
+use App\Contracts\HostResolver;
+use App\Enums\AlertChannelType;
+use App\Exceptions\ChannelDeliveryException;
+use App\Jobs\SendChannelAlertJob;
+use App\Models\AlertChannel;
+use App\Services\Delivery\AlertMessage;
+use App\Services\Delivery\ChannelDispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;

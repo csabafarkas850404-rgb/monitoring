@@ -3,8 +3,8 @@
 @php
     $monthLabel = $report['month']->locale(app()->getLocale())->isoFormat('MMMM YYYY');
     $summary = $report['summary'];
-    $format = fn (?float $value): string => \App\Domain\Monitoring\Support\ReportFormat::percent($value);
-    $minutes = fn (int $total): string => \App\Domain\Monitoring\Support\ReportFormat::minutes($total);
+    $format = fn (?float $value): string => \App\Support\ReportFormat::percent($value);
+    $minutes = fn (int $total): string => \App\Support\ReportFormat::minutes($total);
     $delta = ($summary['uptime'] !== null && $summary['previous_uptime'] !== null) ? round($summary['uptime'] - $summary['previous_uptime'], 2) : null;
 @endphp
 

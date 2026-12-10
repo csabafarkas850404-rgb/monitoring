@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Monitoring\Checks;
 
-use App\Domain\Monitoring\Checks\CheckOutcome;
-use App\Domain\Monitoring\Checks\SslCheck;
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Contracts\TlsCertificateFetcher;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Support\TlsHandshakeResult;
+use App\Contracts\HostResolver;
+use App\Contracts\TlsCertificateFetcher;
+use App\Models\Monitor;
+use App\Services\Checks\CheckOutcome;
+use App\Services\Checks\SslCheck;
+use App\Support\TlsHandshakeResult;
 use Carbon\CarbonImmutable;
 use Tests\Support\Monitoring\FakeHostResolver;
 use Tests\Support\Monitoring\FakeTlsCertificateFetcher;

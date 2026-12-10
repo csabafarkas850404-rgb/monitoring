@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorGroup;
-use App\Domain\Monitoring\Models\ReportShare;
-use App\Domain\Monitoring\Notifications\MonthlyReportNotification;
-use App\Domain\Monitoring\Services\ReportData;
-use App\Domain\Monitoring\Services\ReportPdf;
 use App\Enums\SubscriptionPlan;
+use App\Models\Monitor;
+use App\Models\MonitorGroup;
+use App\Models\ReportShare;
+use App\Notifications\MonthlyReportNotification;
+use App\Services\ReportData;
+use App\Services\ReportPdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;

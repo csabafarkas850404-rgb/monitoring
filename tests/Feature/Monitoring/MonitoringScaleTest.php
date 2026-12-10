@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Monitoring;
 
-use App\Domain\Monitoring\Contracts\HostResolver;
-use App\Domain\Monitoring\Jobs\RunMonitorCheckJob;
-use App\Domain\Monitoring\Models\Monitor;
-use App\Domain\Monitoring\Models\MonitorCheckResult;
-use App\Domain\Monitoring\Services\MonitorCheckRunner;
+use App\Contracts\HostResolver;
 use App\Enums\SubscriptionPlan;
+use App\Jobs\RunMonitorCheckJob;
+use App\Models\Monitor;
+use App\Models\MonitorCheckResult;
+use App\Services\MonitorCheckRunner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;

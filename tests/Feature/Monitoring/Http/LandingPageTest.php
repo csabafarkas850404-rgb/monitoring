@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Monitoring\Http;
 
-use App\Domain\Monitoring\Services\FreeAuditService;
 use App\Enums\SubscriptionPlan;
 use App\Models\User;
+use App\Services\FreeAuditService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
