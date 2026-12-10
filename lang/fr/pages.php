@@ -2,14 +2,28 @@
 
 return [
 
-    // Bejelentkezett kezdőoldal (/home): a lorem ipsum helyőrzők, a valódi szöveg váltja őket.
+    // Bejelentkezett kezdőoldal (/home): első lépések, amíg a usernek nincs monitorja.
     'home_page' => [
         'greeting' => 'Bonjour, :name !',
-        'lead' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'tile_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'notes_title' => 'Bon à savoir',
-        'notes_text_1' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-        'notes_text_2' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'lead' => 'Commençons par votre premier site surveillé : quelques clics, et nous vous prévenons s\'il tombe.',
+        'first_title' => 'Ajoutez votre premier site',
+        'first_text' => 'Saisissez son adresse, la première vérification s\'exécute immédiatement. Les alertes sont envoyées à l\'adresse e-mail de votre compte.',
+        'first_cta' => 'Créer votre premier moniteur',
+        'next_title' => 'Étapes suivantes',
+        'done' => 'Fait',
+        'step_channel_title' => 'Autres canaux d\'alerte',
+        'step_channel_text' => 'Telegram, Slack, Discord, un webhook ou l\'adresse e-mail d\'un collègue, pour que les alertes ne passent pas inaperçues.',
+        'step_channel_cta' => 'Canaux',
+        'step_status_title' => 'Page d\'état publique',
+        'step_status_text' => 'Une page pour vos clients où ils voient si votre service fonctionne.',
+        'step_status_cta' => 'Pages d\'état',
+        'step_billing_title' => 'Données de facturation',
+        'step_billing_text' => 'En tant que particulier ou entreprise (avec numéro fiscal) : elles figurent sur vos factures.',
+        'step_billing_cta' => 'Données de facturation',
+        'tile_profile' => 'Votre nom et votre photo de profil.',
+        'tile_account' => 'Paramètres du compte, export des données, suppression du compte.',
+        'tile_subscription' => 'Votre offre et le paiement.',
+        'tile_support' => 'Signaler un problème et obtenir de l\'aide.',
     ],
 
     // Nyitóoldal: a lorem ipsum helyőrzők, a valódi bemutatkozó szöveg váltja őket.

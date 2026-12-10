@@ -2,14 +2,28 @@
 
 return [
 
-    // Bejelentkezett kezdőoldal (/home): a lorem ipsum helyőrzők, a valódi szöveg váltja őket.
+    // Bejelentkezett kezdőoldal (/home): első lépések, amíg a usernek nincs monitorja.
     'home_page' => [
         'greeting' => 'مرحبًا، :name!',
-        'lead' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'tile_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'notes_title' => 'معلومات مفيدة',
-        'notes_text_1' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-        'notes_text_2' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'lead' => 'لنبدأ بأول موقع تراقبه: بضع نقرات، وسنخبرك إذا توقف.',
+        'first_title' => 'أضف موقعك الأول',
+        'first_text' => 'أدخل عنوانه وسيُنفَّذ أول فحص فورًا. تُرسل التنبيهات إلى بريد حسابك الإلكتروني.',
+        'first_cta' => 'إنشاء أول مراقب',
+        'next_title' => 'الخطوات التالية',
+        'done' => 'تم',
+        'step_channel_title' => 'قنوات تنبيه إضافية',
+        'step_channel_text' => 'تيليجرام أو سلاك أو ديسكورد أو ويب هوك أو بريد زميل، حتى لا تمر التنبيهات دون ملاحظة.',
+        'step_channel_cta' => 'القنوات',
+        'step_status_title' => 'صفحة حالة عامة',
+        'step_status_text' => 'صفحة لعملائك يرون فيها ما إذا كانت خدمتك تعمل.',
+        'step_status_cta' => 'صفحات الحالة',
+        'step_billing_title' => 'بيانات الفوترة',
+        'step_billing_text' => 'كفرد أو كشركة (مع رقم ضريبي): تظهر في فواتيرك.',
+        'step_billing_cta' => 'بيانات الفوترة',
+        'tile_profile' => 'اسمك وصورة ملفك الشخصي.',
+        'tile_account' => 'إعدادات الحساب وتصدير البيانات وحذف الحساب.',
+        'tile_subscription' => 'باقتك والدفع.',
+        'tile_support' => 'الإبلاغ عن مشكلة والحصول على مساعدة.',
     ],
 
     // Nyitóoldal: a lorem ipsum helyőrzők, a valódi bemutatkozó szöveg váltja őket.

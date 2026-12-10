@@ -2,9 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\DTOs\BillingAddressData;
+use App\Models\AlertChannel;
+use App\Models\BillingAccount;
 use App\Models\LegalCountry;
 use App\Models\LegalRegion;
+use App\Models\Monitor;
 use App\Models\Profile;
+use App\Models\StatusPage;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -108,5 +113,43 @@ class HomeControllerTest extends TestCase
         $user = User::factory()->create(['name' => 'ödön Teszt']);
 
         $this->actingAs($user)->get('/home')->assertSee('>Ö</span>', false);
+    }
+
+    public function test_a_user_without_monitors_sees_the_first_steps_with_their_progress(): void
+    {
+        $user = User::factory()->create();
+        StatusPage::factory()->for($user)->create();
+
+        $this->actingAs($user)->withHeader('Accept-Language', 'en')->get('/home')
+            ->assertOk()
+            ->assertSee(route('monitors.create'), false)
+            ->assertSee('Create your first monitor')
+            ->assertSee(route('alert-channels.index'), false)
+            ->assertSee(route('status-pages.index'), false)
+            ->assertSee(route('billing.edit'), false)
+            ->assertSeeInOrder(['More alert channels', 'Done', 'Public status page'])
+            ->assertDontSee('Lorem ipsum');
+    }
+
+    public function test_the_steps_mark_channels_and_complete_billing_details_as_done(): void
+    {
+        $user = User::factory()->create();
+        AlertChannel::factory()->for($user)->create();
+        BillingAccount::create([
+            'user_id' => $user->id, 'name' => 'Teszt', 'billing_address' => new BillingAddressData('HU', '1011', 'Budapest', 'Fő utca 1.'),
+        ]);
+
+        $html = $this->actingAs($user)->withHeader('Accept-Language', 'en')->get('/home')->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count((string) $html, 'badge text-bg-success'));
+    }
+
+    public function test_a_user_with_a_monitor_lands_on_the_monitor_list(): void
+    {
+        $user = User::factory()->create();
+        Monitor::factory()->for($user)->create();
+
+        $this->actingAs($user)->get('/home')->assertRedirect(route('monitors.index'));
+        $this->actingAs(User::factory()->create())->get('/home')->assertOk();
     }
 }

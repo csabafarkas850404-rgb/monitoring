@@ -2,14 +2,28 @@
 
 return [
 
-    // Bejelentkezett kezdőoldal (/home): a lorem ipsum helyőrzők, a valódi szöveg váltja őket.
+    // Bejelentkezett kezdőoldal (/home): első lépések, amíg a usernek nincs monitorja.
     'home_page' => [
         'greeting' => 'Hello, :name!',
-        'lead' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'tile_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'notes_title' => 'Good to know',
-        'notes_text_1' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-        'notes_text_2' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'lead' => 'Let\'s start with your first monitored website: a few clicks, and we will tell you when it goes down.',
+        'first_title' => 'Add your first website',
+        'first_text' => 'Enter its address and the first check runs right away. Alerts go to your account e-mail address.',
+        'first_cta' => 'Create your first monitor',
+        'next_title' => 'Next steps',
+        'done' => 'Done',
+        'step_channel_title' => 'More alert channels',
+        'step_channel_text' => 'Telegram, Slack, Discord, a webhook or a colleague\'s e-mail address, so alerts do not go unnoticed.',
+        'step_channel_cta' => 'Channels',
+        'step_status_title' => 'Public status page',
+        'step_status_text' => 'A page for your clients where they can see whether your service is up.',
+        'step_status_cta' => 'Status pages',
+        'step_billing_title' => 'Billing details',
+        'step_billing_text' => 'As an individual or a company (with a tax number): these appear on your invoices.',
+        'step_billing_cta' => 'Billing details',
+        'tile_profile' => 'Your name and profile picture.',
+        'tile_account' => 'Account settings, data export, account deletion.',
+        'tile_subscription' => 'Your plan and payment.',
+        'tile_support' => 'Report a problem and get help.',
     ],
 
     // Nyitóoldal: a lorem ipsum helyőrzők, a valódi bemutatkozó szöveg váltja őket.

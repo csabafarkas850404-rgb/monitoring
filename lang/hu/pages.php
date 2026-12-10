@@ -2,14 +2,28 @@
 
 return [
 
-    // Bejelentkezett kezdőoldal (/home): a lorem ipsum helyőrzők, a valódi szöveg váltja őket.
+    // Bejelentkezett kezdőoldal (/home): első lépések, amíg a usernek nincs monitorja.
     'home_page' => [
         'greeting' => 'Szia, :name!',
-        'lead' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'tile_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'notes_title' => 'Tudnivalók',
-        'notes_text_1' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-        'notes_text_2' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'lead' => 'Kezdjük az első figyelt weboldaladdal: néhány kattintás, és szólunk, ha leáll.',
+        'first_title' => 'Add meg az első weboldalad',
+        'first_text' => 'Írd be a címét, és az első ellenőrzés azonnal lefut. A riasztást a fiókod e-mail-címére küldjük.',
+        'first_cta' => 'Első monitor létrehozása',
+        'next_title' => 'További lépések',
+        'done' => 'Kész',
+        'step_channel_title' => 'További riasztási csatorna',
+        'step_channel_text' => 'Telegram, Slack, Discord, webhook vagy egy kolléga e-mail-címe, hogy a riasztás ne maradjon észrevétlen.',
+        'step_channel_cta' => 'Csatornák',
+        'step_status_title' => 'Publikus státuszoldal',
+        'step_status_text' => 'Egy oldal az ügyfeleidnek, ahol látják, működik-e a szolgáltatásod.',
+        'step_status_cta' => 'Státuszoldalak',
+        'step_billing_title' => 'Számlázási adatok',
+        'step_billing_text' => 'Magánszemélyként vagy cégként (adószámmal): ezek kerülnek a számlákra.',
+        'step_billing_cta' => 'Számlázási adatok',
+        'tile_profile' => 'A neved és a profilképed.',
+        'tile_account' => 'Fiókbeállítások, adatexport, fiók törlése.',
+        'tile_subscription' => 'A csomagod és a fizetés.',
+        'tile_support' => 'Hibabejelentés és segítség.',
     ],
 
     // Nyitóoldal: a lorem ipsum helyőrzők, a valódi bemutatkozó szöveg váltja őket.

@@ -2,14 +2,28 @@
 
 return [
 
-    // Bejelentkezett kezdőoldal (/home): a lorem ipsum helyőrzők, a valódi szöveg váltja őket.
+    // Bejelentkezett kezdőoldal (/home): első lépések, amíg a usernek nincs monitorja.
     'home_page' => [
         'greeting' => 'Hallo, :name!',
-        'lead' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        'tile_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        'notes_title' => 'Gut zu wissen',
-        'notes_text_1' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-        'notes_text_2' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'lead' => 'Beginnen wir mit Ihrer ersten überwachten Website: ein paar Klicks, und wir melden uns, wenn sie ausfällt.',
+        'first_title' => 'Fügen Sie Ihre erste Website hinzu',
+        'first_text' => 'Geben Sie die Adresse ein, die erste Prüfung läuft sofort. Alarme gehen an die E-Mail-Adresse Ihres Kontos.',
+        'first_cta' => 'Ersten Monitor anlegen',
+        'next_title' => 'Nächste Schritte',
+        'done' => 'Erledigt',
+        'step_channel_title' => 'Weitere Alarmkanäle',
+        'step_channel_text' => 'Telegram, Slack, Discord, ein Webhook oder die E-Mail-Adresse eines Kollegen, damit Alarme nicht untergehen.',
+        'step_channel_cta' => 'Kanäle',
+        'step_status_title' => 'Öffentliche Statusseite',
+        'step_status_text' => 'Eine Seite für Ihre Kunden, auf der sie sehen, ob Ihr Dienst läuft.',
+        'step_status_cta' => 'Statusseiten',
+        'step_billing_title' => 'Rechnungsdaten',
+        'step_billing_text' => 'Als Privatperson oder Unternehmen (mit Steuernummer): Diese erscheinen auf Ihren Rechnungen.',
+        'step_billing_cta' => 'Rechnungsdaten',
+        'tile_profile' => 'Ihr Name und Ihr Profilbild.',
+        'tile_account' => 'Kontoeinstellungen, Datenexport, Konto löschen.',
+        'tile_subscription' => 'Ihr Tarif und die Zahlung.',
+        'tile_support' => 'Problem melden und Hilfe erhalten.',
     ],
 
     // Nyitóoldal: a lorem ipsum helyőrzők, a valódi bemutatkozó szöveg váltja őket.
