@@ -240,7 +240,10 @@ class CompanyBillingTest extends TestCase
         $make = fn (string $country, string $number, string $type = 'company') => new BillingAccount(['name' => 'X', 'customer_type' => $type, 'tax_number' => $number, 'billing_address' => new BillingAddressData($country, '1', 'C', 'A')]);
 
         $this->assertSame(['type' => 'hu_tin', 'value' => '10537914-4-44'], $make('HU', '10537914-4-44')->stripeTaxIdPayload());
-        $this->assertSame(['type' => 'eu_vat', 'value' => 'DE123456789'], $make('DE', 'DE123456789')->stripeTaxIdPayload());
+        $this->assertNull($make('DE', 'DE123456789')->stripeTaxIdPayload(), 'Megerősítetlen EU-s adószám nem kerül a Stripe-ra.');
+        $verified = $make('DE', 'DE123456789');
+        $verified->vat_verified_at = now();
+        $this->assertSame(['type' => 'eu_vat', 'value' => 'DE123456789'], $verified->stripeTaxIdPayload());
         $this->assertSame(['type' => 'us_ein', 'value' => '12-3456789'], $make('US', '12-3456789')->stripeTaxIdPayload());
         $this->assertSame(['type' => 'au_abn', 'value' => '51824753556'], $make('AU', '51824753556')->stripeTaxIdPayload());
         $this->assertNull($make('BR', '123')->stripeTaxIdPayload());
@@ -325,7 +328,7 @@ class CompanyBillingTest extends TestCase
     public function test_the_stripe_tax_id_is_created_for_a_company_and_stale_ones_are_removed(): void
     {
         $user = User::factory()->create(['stripe_id' => 'cus_b2b']);
-        BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
+        BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'vat_verified_at' => now(), 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
 
         $this->mockStripeTaxIds(
             [['id' => 'txi_old', 'type' => 'eu_vat', 'value' => 'DE999999999']],
@@ -341,7 +344,7 @@ class CompanyBillingTest extends TestCase
     public function test_an_up_to_date_stripe_tax_id_is_left_alone_and_an_individual_loses_it(): void
     {
         $user = User::factory()->create(['stripe_id' => 'cus_b2b']);
-        $account = BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
+        $account = BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'vat_verified_at' => now(), 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
 
         $this->mockStripeTaxIds([['id' => 'txi_ok', 'type' => 'eu_vat', 'value' => 'DE123456789']], function ($customers): void {
             $customers->shouldNotReceive('deleteTaxId');
@@ -360,7 +363,7 @@ class CompanyBillingTest extends TestCase
     public function test_a_stripe_rejection_of_the_tax_id_is_logged_and_does_not_break_the_flow(): void
     {
         $user = User::factory()->create(['stripe_id' => 'cus_b2b']);
-        BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
+        BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'vat_verified_at' => now(), 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
 
         $this->mockStripeTaxIds([], function ($customers): void {
             $customers->shouldReceive('createTaxId')->once()->andThrow(InvalidRequestException::factory('Invalid value'));
@@ -374,7 +377,7 @@ class CompanyBillingTest extends TestCase
     public function test_a_user_without_a_stripe_customer_needs_no_sync(): void
     {
         $user = User::factory()->create();
-        BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
+        BillingAccount::create(['user_id' => $user->id, 'name' => 'GmbH', 'customer_type' => 'company', 'tax_number' => 'DE123456789', 'vat_verified_at' => now(), 'billing_address' => new BillingAddressData('DE', '10115', 'Berlin', 'Str. 1')]);
 
         $user->fresh()->syncStripeTaxId();
 

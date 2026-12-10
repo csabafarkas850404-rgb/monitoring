@@ -47,10 +47,17 @@ class WithdrawalRefundService
     ) {}
 
     /**
-     * Igaz, ha a felhasználót a jogszabály megilleti az elállás (14 nap, EU).
+     * Igaz, ha a felhasználót a jogszabály megilleti az elállás (14 nap, EU). Csak fogyasztót illet meg: a céges
+     * (üzleti) vevő számlázási fiókja (BillingAccount::isCompany()) kizárja - nincs elállási gomb, nincs azonnali
+     * teljesítési nyilatkozat, az ÁSZF is kizárja (lásd docs/legal-drafts). Az önkéntes (goodwill) visszatérítés a
+     * cégeknek is jár, az nem jogi kötelezettség.
      */
     public function hasStatutoryRight(User $user): bool
     {
+        if ($user->billingAccount?->isCompany()) {
+            return false;
+        }
+
         [$country, $state] = $this->refundPolicyResolver->jurisdictionOf($user);
 
         return $this->refundPolicyResolver->resolve($country, $state, RefundReason::StatutoryWithdrawal) instanceof EuWithdrawalRefundPolicy;

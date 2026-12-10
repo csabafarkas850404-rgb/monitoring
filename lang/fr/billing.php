@@ -65,6 +65,13 @@ return [
         'verified_hint' => 'Confirmé par VIES : autoliquidation.',
     ],
 
+    'vat_revoked' => [
+        'subject' => 'Votre numéro de TVA n\'est plus valide',
+        'intro' => 'Selon le contrôle VIES, le numéro de TVA :number n\'est plus valide.',
+        'consequence' => 'L\'autoliquidation ne s\'applique donc plus : vos prochaines factures incluront la TVA. Si votre numéro est valide ou si vous en avez un nouveau, saisissez-le dans vos données de facturation et nous le confirmerons de nouveau.',
+        'action' => 'Données de facturation',
+    ],
+
     'errors' => [
         'invoice_creation_failed' => 'La création de la facture a échoué chez Billingo.',
         'invoice_retrieval_failed' => 'La récupération de la facture a échoué chez Billingo.',

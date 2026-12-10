@@ -313,3 +313,11 @@ Schedule::command('monitors:self-check')
     ->everyMinute()
     ->withoutOverlapping()
     ->onOneServer();
+
+// Naponta a VIES-sel megerősített EU-s közösségi adószámok időszakos újraellenőrzése (a fordított adózás
+// megszűnik, ha az adószám érvénytelenné vált) - lásd ReverifyVatNumbersCommand.
+Schedule::command('billing:reverify-vat')
+    ->when($primaryOnly)
+    ->dailyAt('04:10')
+    ->withoutOverlapping()
+    ->onOneServer();

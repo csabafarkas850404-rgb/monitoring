@@ -65,6 +65,13 @@ return [
         'verified_hint' => 'Von VIES bestätigt: Reverse Charge.',
     ],
 
+    'vat_revoked' => [
+        'subject' => 'Ihre USt-IdNr. ist nicht mehr gültig',
+        'intro' => 'Laut VIES-Prüfung ist die USt-IdNr. :number nicht mehr gültig.',
+        'consequence' => 'Das Reverse-Charge-Verfahren entfällt daher: Ihre nächsten Rechnungen enthalten MwSt. Ist Ihre Nummer gültig oder haben Sie eine neue, tragen Sie sie in Ihren Rechnungsdaten ein, dann bestätigen wir sie erneut.',
+        'action' => 'Rechnungsdaten',
+    ],
+
     'errors' => [
         'invoice_creation_failed' => 'Die Rechnungserstellung bei Billingo ist fehlgeschlagen.',
         'invoice_retrieval_failed' => 'Der Rechnungsabruf bei Billingo ist fehlgeschlagen.',

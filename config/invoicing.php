@@ -141,6 +141,9 @@ return [
     | helyű szolgáltatás). KÖNYVELŐI MEGERŐSÍTÉST IGÉNYEL, hogy ez a helyes kód a NAV-adatszolgáltatáshoz
     | (lásd /admin/docs/todo); eltérő kódot az INVOICE_REVERSE_CHARGE_VAT_CODE env állít.
     */
+    // A VIES-sel megerősített közösségi adószámot ennyi naponként ellenőrzi újra a billing:reverify-vat.
+    'vat_reverify_days' => (int) env('INVOICE_VAT_REVERIFY_DAYS', 30),
+
     'reverse_charge_vat_code' => env('INVOICE_REVERSE_CHARGE_VAT_CODE', 'EU'),
 
     /*

@@ -102,6 +102,12 @@ class BillingAccount extends Model
 
         $type = app(TaxNumberValidator::class)->stripeType($country);
 
+        // EU-s (nem magyar) közösségi adószám csak megerősítve kerül a Stripe-ra: így egy lejárt vagy a VIES által
+        // el nem fogadott szám nem ad fordított adózást a Stripe Tax-nál sem.
+        if ($type === 'eu_vat' && $this->vat_verified_at === null) {
+            return null;
+        }
+
         return $type === null ? null : ['type' => $type, 'value' => (string) $this->tax_number];
     }
 

@@ -65,6 +65,13 @@ return [
         'verified_hint' => 'Confirmado por VIES: inversión del sujeto pasivo.',
     ],
 
+    'vat_revoked' => [
+        'subject' => 'Tu número de IVA ya no es válido',
+        'intro' => 'Según la comprobación de VIES, el número de IVA :number ya no es válido.',
+        'consequence' => 'Por ello ya no se aplica la inversión del sujeto pasivo: tus próximas facturas incluirán IVA. Si tu número es válido o tienes uno nuevo, introdúcelo en tus datos de facturación y lo confirmaremos de nuevo.',
+        'action' => 'Datos de facturación',
+    ],
+
     'errors' => [
         'invoice_creation_failed' => 'Error al crear la factura en Billingo.',
         'invoice_retrieval_failed' => 'Error al recuperar la factura en Billingo.',

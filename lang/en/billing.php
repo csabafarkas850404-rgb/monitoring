@@ -65,6 +65,13 @@ return [
         'verified_hint' => 'Confirmed by VIES: reverse charge.',
     ],
 
+    'vat_revoked' => [
+        'subject' => 'Your VAT number is no longer valid',
+        'intro' => 'According to the VIES check, the VAT number :number is no longer valid.',
+        'consequence' => 'The reverse charge therefore no longer applies: your next invoices include VAT. If your number is valid or you have a new one, enter it in your billing details and we will confirm it again.',
+        'action' => 'Billing details',
+    ],
+
     'errors' => [
         'invoice_creation_failed' => 'Invoice creation failed at Billingo.',
         'invoice_retrieval_failed' => 'Invoice retrieval failed at Billingo.',

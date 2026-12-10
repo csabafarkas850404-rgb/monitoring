@@ -65,6 +65,13 @@ return [
         'verified_hint' => 'A VIES megerősítette: fordított adózás.',
     ],
 
+    'vat_revoked' => [
+        'subject' => 'A közösségi adószámod már nem érvényes',
+        'intro' => 'A VIES ellenőrzése szerint a(z) :number közösségi adószám már nem érvényes.',
+        'consequence' => 'Ezért a fordított adózás megszűnt: a következő számláid ÁFÁ-val készülnek. Ha az adószámod érvényes, vagy újat kaptál, add meg a számlázási adataidnál, és újra megerősítjük.',
+        'action' => 'Számlázási adatok',
+    ],
+
     'errors' => [
         'invoice_creation_failed' => 'Számla létrehozása sikertelen a Billingo-nál.',
         'invoice_retrieval_failed' => 'Számla lekérdezése sikertelen a Billingo-nál.',
