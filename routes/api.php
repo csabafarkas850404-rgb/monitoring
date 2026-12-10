@@ -16,7 +16,6 @@ use App\Http\Controllers\Api\LegalController;
 use App\Http\Controllers\Api\LocaleController;
 use App\Http\Controllers\Api\LoginLinkController;
 use App\Http\Controllers\Api\NotificationController;
-use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PhoneLoginController;
 use App\Http\Controllers\Api\ProfileController;
@@ -146,7 +145,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         // (api.confirmed, X-Confirmation-Token fejléc). Mint a weben, a profil és az
         // aktiválás kapuja nem kell (a password.* és account.* azokat is átengedi), a
         // többi igen. A throttle a webesé (6 kísérlet / 10 perc, kód küldése 6/perc).
-        Route::middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified)])->group(function () {
+        Route::middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified)])->group(function () {
             Route::post('/confirm', [ConfirmationController::class, 'confirm'])->middleware('throttle.light:6,10,password-confirm')->name('confirm');
             Route::post('/confirm/code', [ConfirmationController::class, 'sendCode'])->middleware(['api.app-check', 'throttle.light:6,1,confirm-code'])->name('confirm.code');
         });
@@ -167,13 +166,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // A fióktörlés a függő jogi elfogadástól és a régió-ellenőrzéstől független jog (GDPR 17. cikk),
     // ezért ezek kapuit is átengedi - lásd a webes EnsureLegalCompliance::RIGHTS_ROUTES-t.
     Route::prefix('account')->name('account.')
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired), 'api.confirmed'])
+        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired), 'api.confirmed'])
         ->group(function () {
             Route::delete('/', [AccountController::class, 'destroy'])->middleware('throttle.light:10,60,account-destroy')->name('destroy');
         });
 
     Route::prefix('account')->name('account.')
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified), 'api.confirmed'])
+        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified), 'api.confirmed'])
         ->group(function () {
             Route::prefix('phone')->name('phone.')->group(function () {
                 Route::post('/', [AccountPhoneController::class, 'send'])->middleware(['api.app-check:consume', 'throttle.light:5,10,sms'])->name('send');
@@ -187,36 +186,25 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // jogi elfogadásra váró user appja is le tudja venni az eszközét.
     Route::prefix('devices')->name('devices.')->group(function () {
         Route::post('/push-token', [DevicePushTokenController::class, 'store'])
-            ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete), 'throttle.light:20,60,push-token'])
+            ->middleware([JwtAuthMiddleware::strict(), 'api.gates', 'throttle.light:20,60,push-token'])
             ->name('push-token.store');
         Route::delete('/push-token', [DevicePushTokenController::class, 'destroy'])
             ->middleware([JwtAuthMiddleware::strict(), 'throttle.light:20,60,push-token'])
             ->name('push-token.destroy');
     });
-    // Funkció-végpontok (5. fázis): profil, onboarding,
-    // biztonság. A kapuk a webes megfelelőkkel azonosak (lásd a webes
-    // Ensure* kivételeit): az onboarding, a profil és a helyzet-beküldés a
-    // kitöltetlen profillal is elérhető (ProfileIncomplete kivétel), a többi a
-    // teljes kapusorral megy. A személyes adatot kezelő és az író végpontok
+    // Funkció-végpontok (5. fázis): profil, biztonság. A kapuk a webes
+    // megfelelőkkel azonosak (lásd a webes Ensure* kivételeit), a teljes
+    // kapusorral mennek. A személyes adatot kezelő és az író végpontok
     // strict() tokent kapnak (kijelentkezett token nem módosíthat), a csak
     // olvasó listák jwt.auth-ot. A throttle-ok a webes route-okéi (azonos
     // előtaggal), ahol a webnek nincs, ott bőkezű, olvasó-végponti korlát.
-    Route::middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete)])->group(function () {
+    Route::middleware([JwtAuthMiddleware::strict(), 'api.gates'])->group(function () {
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/', [ProfileController::class, 'show'])->middleware('throttle.light:60,1,profile-show')->name('show');
             Route::patch('/', [ProfileController::class, 'update'])->middleware('throttle.light:30,10,profile-update')->name('update');
             Route::post('/avatar', [ProfileController::class, 'updateAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.update');
             Route::delete('/avatar', [ProfileController::class, 'destroyAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.destroy');
         });
-
-        Route::prefix('onboarding')->name('onboarding.')->group(function () {
-            Route::get('/', [OnboardingController::class, 'show'])->middleware('throttle.light:60,1,onboarding-show')->name('show');
-            Route::post('/details', [OnboardingController::class, 'storeDetails'])->middleware('throttle.light:30,10,onboarding-details')->name('details.store');
-        });
-
-    });
-
-    Route::middleware([JwtAuthMiddleware::strict(), 'api.gates'])->group(function () {
 
         Route::prefix('users')->name('users.')->group(function () {
             Route::post('/{user}/block', [UserSafetyController::class, 'block'])->whereId('user')->middleware('throttle.light:30,60,user-block')->name('block');
@@ -228,7 +216,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // A letiltottak listája a webes account.blocked-users kapuival: a profil és
     // az aktiválás hiánya nem akadály.
     Route::get('/users/blocked', [UserSafetyController::class, 'blocked'])
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified), 'throttle.light:60,1,blocked-users'])
+        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified), 'throttle.light:60,1,blocked-users'])
         ->name('users.blocked');
 
     Route::middleware(['jwt.auth', 'api.gates'])->group(function () {
@@ -261,14 +249,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // $pollingEndpointExclusions szerint csak a felfüggesztés kapuja marad (az
     // e-mail-, régió-, jogi és profil-kapu nem, mert egy háttér-hívásnak a hibakód
     // nem segít). A tokenhez kötött, ritkán érzékeny adat: jwt.auth (0 Redis).
-    Route::middleware(['jwt.auth', EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified, AccessGate::RegionSwitchCooldown, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired, AccessGate::ProfileIncomplete)])->group(function () {
+    Route::middleware(['jwt.auth', EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified, AccessGate::RegionSwitchCooldown, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired)])->group(function () {
         Route::get('/unread-counts', [UnreadCountsController::class, 'show'])->middleware('throttle.light:30,1,unread-counts')->name('unread-counts');
     });
 
     // Jogi elfogadás: a webes legal-compliance::* kivételeivel (az e-mail-, profil-,
     // régió- és jogi kapu nem zár, mert ezekkel lehet a kapukat feloldani).
     Route::prefix('legal')->name('legal.')
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired)])
+        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired)])
         ->group(function () {
             Route::get('/region', [LegalController::class, 'region'])->middleware('throttle.light:30,1,legal-region')->name('region.show');
             Route::post('/region', [LegalController::class, 'storeRegion'])->middleware('throttle.light:10,10,legal-region-store')->name('region.store');
@@ -283,7 +271,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // password.confirm). Az 'account' előtag a 4. fázis csoportjával azonos
     // névtérben van (api.v1.account.*).
     Route::prefix('account')->name('account.')
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified)])
+        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified)])
         ->group(function () {
             Route::get('/', [AccountController::class, 'show'])->middleware('throttle.light:30,1,account-show')->name('show');
 
@@ -309,7 +297,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // (GDPR 7. cikk (3)) a függő jogi elfogadástól és a régió-ellenőrzéstől független
     // jog, ezért ezek kapuit is átengedi - lásd a webes EnsureLegalCompliance::RIGHTS_ROUTES-t.
     Route::prefix('account')->name('account.')
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired)])
+        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified, AccessGate::RegionCheckRequired, AccessGate::LegalAcceptanceRequired)])
         ->group(function () {
             Route::post('/export', [AccountController::class, 'requestExport'])->middleware('throttle.light:3,60,account-export')->name('export.store');
             Route::get('/export', [AccountController::class, 'showExport'])->middleware('throttle.light:60,1,account-export-status')->name('export.show');
@@ -325,7 +313,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // akadály). A jegyek személyes adatot tartalmaznak, strict(). A vendég-jegy
     // (bejelentkezés nélküli beküldés) az API-n nincs.
     Route::prefix('support')->name('support.')
-        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::EmailNotVerified)])
+        ->middleware([JwtAuthMiddleware::strict(), EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified)])
         ->group(function () {
             Route::get('/tickets', [SupportTicketController::class, 'index'])->middleware('throttle.light:30,1,support-tickets')->name('tickets.index');
             Route::post('/tickets', [SupportTicketController::class, 'store'])->middleware(['api.app-check', 'throttle.light:5,60,support-report'])->name('tickets.store');

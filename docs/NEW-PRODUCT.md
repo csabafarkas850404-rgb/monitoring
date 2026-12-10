@@ -83,3 +83,5 @@ Ezek a base-fájlok tartalmaznak termékhez kötött részt; új terméknél ké
 - A `tests/Feature/Api/ProfileControllerTest::test_it_returns_the_own_profile` üres AWS-bucket env miatt bukik (S3 nélkül); az `.env`-ben a bucket beállítása megszünteti.
 - A fordított adózás Billingo-kódja (`INVOICE_REVERSE_CHARGE_VAT_CODE`, alapból `EU`) és az ÁSZF üzleti ügyfeles pontja könyvelői/jogi jóváhagyásra vár: új termék indulása előtt erősítsd meg.
 - A `monitoring` név több helyen a termékhez kötött (queue-név `checks`, tábla- és config-nevek): a kivételkor keress rá a `monitor` szóra (`grep -ril monitor app resources routes config lang tests`).
+- Nincs profilkitöltési kapu (sem a weben, sem az API-n: `AccessGate::ProfileIncomplete`, `/api/v1/onboarding*`, `OnboardingStep` megszűnt). Ha egy új termék kötelező profilt kér, új kaput kell felvenni az `AccessGate` enumba és az `AccessGateService`-be.
+- A Facebook- és az Apple-belépés alapból ki van kapcsolva (`LOGIN_FACEBOOK_ENABLED`, `LOGIN_APPLE_ENABLED`), a kód megmaradt; a `phpunit.xml` bekapcsolva futtatja a tesztjeiket.

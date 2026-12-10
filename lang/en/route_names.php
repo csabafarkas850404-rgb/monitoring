@@ -44,8 +44,6 @@ return [
     'api.v1.auth.social.login' => 'while signing in with a social account via the API',
     'api.v1.devices.push-token.destroy' => 'while removing a device push token via the API',
     'api.v1.devices.push-token.store' => 'while registering a device push token via the API',
-    'api.v1.onboarding.details.store' => 'while saving the onboarding details via the API',
-    'api.v1.onboarding.show' => 'while loading the onboarding state via the API',
     'api.v1.profile.avatar.destroy' => 'while removing the profile picture via the API',
     'api.v1.profile.avatar.update' => 'while uploading the profile picture via the API',
     'api.v1.profile.show' => 'while loading the profile via the API',

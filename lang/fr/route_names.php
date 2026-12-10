@@ -44,8 +44,6 @@ return [
     'api.v1.auth.social.login' => 'lors de la connexion sociale via l\'API',
     'api.v1.devices.push-token.destroy' => 'lors de la suppression du jeton push d\'un appareil via l\'API',
     'api.v1.devices.push-token.store' => 'lors de l\'enregistrement du jeton push d\'un appareil via l\'API',
-    'api.v1.onboarding.details.store' => 'lors de l\'enregistrement des données d\'intégration via l\'API',
-    'api.v1.onboarding.show' => 'lors du chargement de l\'état de l\'intégration via l\'API',
     'api.v1.profile.avatar.destroy' => 'lors de la suppression de la photo de profil via l\'API',
     'api.v1.profile.avatar.update' => 'lors de l\'envoi de la photo de profil via l\'API',
     'api.v1.profile.show' => 'lors du chargement du profil via l\'API',

@@ -27,8 +27,11 @@
         <env name="APP_FAKER_LOCALE" value="hu_HU"/>
         <!-- Az SMS-es belépés a .env.example-ben alapból ki van kapcsolva; az SMS-es
              (telefonos) regisztrációs útvonalak tesztjei bekapcsolt módra épülnek
-             (SMS_DRIVER=log, valódi SMS nem megy ki). -->
+             (SMS_DRIVER=log, valódi SMS nem megy ki). A Facebook- és az Apple-belépés is
+             alapból ki van kapcsolva (a kód megmarad), a tesztjeik bekapcsolt módra épülnek. -->
         <env name="LOGIN_SMS_ENABLED" value="true"/>
+        <env name="LOGIN_FACEBOOK_ENABLED" value="true"/>
+        <env name="LOGIN_APPLE_ENABLED" value="true"/>
         <env name="INVOICE_RECONCILIATION_STRIPE_CHECK_ENABLED" value="false"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

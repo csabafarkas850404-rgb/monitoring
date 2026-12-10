@@ -15,7 +15,6 @@ return [
     'region_switch_cooldown' => 'You signed in from a different region and the waiting period after a region change has not passed yet. Please try again later.',
     'region_check_required' => 'Your country does not match the region of your account. You can confirm the region on the website.',
     'legal_acceptance_required' => 'You need to accept a new legal document to continue.',
-    'profile_incomplete' => 'Complete your profile to continue.',
     'invalid_social_token' => 'The sign-in could not be verified. Please try again.',
     'social_provider_unavailable' => 'The sign-in provider is temporarily unavailable. Please try again later.',
     'social_email_taken' => 'An account already exists for this email address. Sign in with the method you used before, then connect it to this account in your account settings.',

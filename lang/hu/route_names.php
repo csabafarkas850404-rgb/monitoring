@@ -44,8 +44,6 @@ return [
     'api.v1.auth.social.login' => 'az API-s közösségi belépéskor',
     'api.v1.devices.push-token.destroy' => 'az eszköz push-tokenjének API-s törlésekor',
     'api.v1.devices.push-token.store' => 'az eszköz push-tokenjének API-s regisztrálásakor',
-    'api.v1.onboarding.details.store' => 'az onboarding adatainak API-s mentésekor',
-    'api.v1.onboarding.show' => 'az onboarding állapotának API-s lekérésekor',
     'api.v1.profile.avatar.destroy' => 'a profilkép API-s törlésekor',
     'api.v1.profile.avatar.update' => 'a profilkép API-s feltöltésekor',
     'api.v1.profile.show' => 'a profil API-s lekérésekor',

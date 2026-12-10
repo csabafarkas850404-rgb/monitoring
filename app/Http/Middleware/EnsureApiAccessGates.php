@@ -16,8 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Ensure* middleware-ekkel azonos szabályok (lásd App\Services\
  * AccessGateService), de átirányítás helyett 403 és gépi hibakód az 'error'
  * mezőben (App\Enums\AccessGate): account_suspended, email_not_verified,
- * region_switch_cooldown, region_check_required, legal_acceptance_required,
- * profile_incomplete. Link nincs a válaszban: a teendőt az app tudja.
+ * region_switch_cooldown, region_check_required, legal_acceptance_required.
+ * Link nincs a válaszban: a teendőt az app tudja.
  *
  * Csak a jwt.auth / JwtAuthMiddleware UTÁN használható. A JWT-claimekből
  * épített user részleges (nincs benne suspended_at, régiókód stb.), ezért a
@@ -27,9 +27,8 @@ use Symfony\Component\HttpFoundation\Response;
  * lát. A kapuk a webes middleware-ekkel azonos cache-elt olvasásokat
  * használják (Profile::cachedByUserId(), UserRegion::cached() stb.).
  *
- * A route-specifikus kivételek (pl. a profilkitöltő végpont nem kérheti a
- * profil meglétét) a middleware paraméterei: EnsureApiAccessGates::skipping(
- * AccessGate::ProfileIncomplete).
+ * A route-specifikus kivételek (pl. a kapu feloldására szolgáló végpontok)
+ * a middleware paraméterei: EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified).
  */
 class EnsureApiAccessGates
 {
@@ -39,7 +38,7 @@ class EnsureApiAccessGates
     ) {}
 
     /**
-     * Route-definícióhoz: ->middleware(EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete)).
+     * Route-definícióhoz: ->middleware(EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified)).
      */
     public static function skipping(AccessGate ...$gates): string
     {

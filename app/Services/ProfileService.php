@@ -4,14 +4,12 @@ namespace App\Services;
 
 use App\Models\Profile;
 use App\Models\User;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * A profil személyes adatainak mentése - a webes ProfileController/
- * OnboardingController és a mobil API (Api\ProfileController/
- * OnboardingController) közös logikája. A validáció a hívó request-osztályáé;
- * a születési dátum csak egyszer, az onboarding során állítható be (utána a
+ * A profil személyes adatainak mentése - a webes ProfileController és a
+ * mobil API (Api\ProfileController) közös logikája. A validáció a hívó
+ * request-osztályáé; a születési dátum csak egyszer állítható be (utána a
  * mentés figyelmen kívül hagyja).
  */
 class ProfileService
@@ -45,36 +43,6 @@ class ProfileService
                 $profile->save();
             }
         });
-
-        return $profile;
-    }
-
-    /**
-     * Az onboarding lépése: becenév és születési dátum. A profil a
-     * képfeltöltés miatt már létezhet (dátum nélkül) - ilyenkor a meglévő
-     * sort egészítjük ki. Ha a személyes adatok már megvannak, nem ír.
-     *
-     * @param  array{name: string, birthdate: string}  $validated
-     */
-    public function storeOnboardingDetails(User $user, array $validated): Profile
-    {
-        $profile = $user->profile()->firstOrNew();
-
-        if ($profile->hasPersonalDetails()) {
-            return $profile;
-        }
-
-        $user->update(['name' => $validated['name']]);
-
-        $profile->user_id = $user->id;
-        $profile->birthdate = $validated['birthdate'];
-
-        try {
-            $profile->save();
-        } catch (UniqueConstraintViolationException) {
-            // Dupla beküldés: a másik kérés már létrehozta a profilt, az marad.
-            return $user->profile()->firstOrFail();
-        }
 
         return $profile;
     }

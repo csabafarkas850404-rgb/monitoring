@@ -44,8 +44,6 @@ return [
     'api.v1.auth.social.login' => 'bei der Social-Anmeldung über die API',
     'api.v1.devices.push-token.destroy' => 'beim Entfernen eines Geräte-Push-Tokens über die API',
     'api.v1.devices.push-token.store' => 'beim Registrieren eines Geräte-Push-Tokens über die API',
-    'api.v1.onboarding.details.store' => 'beim Speichern der Onboarding-Daten über die API',
-    'api.v1.onboarding.show' => 'beim Laden des Onboarding-Status über die API',
     'api.v1.profile.avatar.destroy' => 'beim Entfernen des Profilbilds über die API',
     'api.v1.profile.avatar.update' => 'beim Hochladen des Profilbilds über die API',
     'api.v1.profile.show' => 'beim Laden des Profils über die API',

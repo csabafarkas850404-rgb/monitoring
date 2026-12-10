@@ -15,7 +15,6 @@ return [
     'region_switch_cooldown' => 'Egy másik régióból jelentkeztél be, és a régióváltás utáni várakozási idő még nem telt le. Próbáld újra később.',
     'region_check_required' => 'Az országod nem egyezik a fiókod régiójával. A régió megerősítése a weboldalon lehetséges.',
     'legal_acceptance_required' => 'Új jogi dokumentumot kell elfogadnod a folytatáshoz.',
-    'profile_incomplete' => 'Töltsd ki a profilodat a folytatáshoz.',
     'invalid_social_token' => 'A belépést nem sikerült ellenőrizni. Próbáld újra.',
     'social_provider_unavailable' => 'A belépési szolgáltató átmenetileg nem érhető el. Próbáld újra később.',
     'social_email_taken' => 'Ehhez az e-mail címhez már tartozik fiók. Lépj be a korábban használt belépési móddal, majd a Fiók oldalon kösd össze ezzel a fiókkal.',

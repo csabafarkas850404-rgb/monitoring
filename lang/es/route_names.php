@@ -44,8 +44,6 @@ return [
     'api.v1.auth.social.login' => 'al iniciar sesión con una cuenta social mediante la API',
     'api.v1.devices.push-token.destroy' => 'al eliminar el token push de un dispositivo mediante la API',
     'api.v1.devices.push-token.store' => 'al registrar el token push de un dispositivo mediante la API',
-    'api.v1.onboarding.details.store' => 'al guardar los datos de incorporación mediante la API',
-    'api.v1.onboarding.show' => 'al cargar el estado de la incorporación mediante la API',
     'api.v1.profile.avatar.destroy' => 'al eliminar la foto de perfil mediante la API',
     'api.v1.profile.avatar.update' => 'al subir la foto de perfil mediante la API',
     'api.v1.profile.show' => 'al cargar el perfil mediante la API',

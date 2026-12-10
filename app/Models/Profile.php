@@ -17,8 +17,7 @@ use Illuminate\Support\Facades\Storage;
  * kitöltendő adatokat.
  *
  * A születési dátum a social és a telefonos regisztrációkor azonnal ide kerül
- * (lásd a CreatesRegisteredUser trait); a jelszavas (e-mailes) regisztráció
- * után az onboarding lépésén (lásd App\Http\Controllers\OnboardingController).
+ * (lásd a CreatesRegisteredUser trait); egyébként a profil oldalon adható meg.
  * A SESSION_BIRTHDATE_KEY a korábbi (profil-oldalon véglegesített) folyamat
  * maradványa: a még nyitott, régi session-ök miatt a
  * App\Http\Controllers\ProfileController::update() továbbra is kezeli.
@@ -68,7 +67,7 @@ class Profile extends Model
     /**
      * A profil nyers attribútumokkal cache-elt lekérdezése user_id alapján -
      * a navbar-avatar olvassa minden bejelentkezett
-     * oldalbetöltésen (és az API-kapu az isComplete() ellenőrzéshez), így enélkül
+     * oldalbetöltésen így enélkül
      * egy külön SQL-lekérdezés futna a "profiles" táblán szinte minden
      * kérésnél. Ugyanaz a minta, mint App\Models\UserRegion::cached()-nél:
      * setRawAttributes()-szal hidratáljuk, sosem cache-elt Eloquent-példányt
@@ -76,7 +75,7 @@ class Profile extends Model
      *
      * FONTOS: a visszaadott példányon - a UserRegion::cached()-hez és
      * User::findCached()-hez hasonlóan - SOSE hívj save()-et: kizárólag
-     * OLVASÁSRA (pl. isComplete() ellenőrzés) használd.
+     * OLVASÁSRA használd.
      *
      * A "nincs profil" eredményt is cache-eljük (false): egy még profilt nem
      * töltött user (lásd a docblockot fent - a sor csak az első mentéskor jön
@@ -133,33 +132,5 @@ class Profile extends Model
         }
 
         return Storage::disk(self::AVATAR_DISK)->url($this->avatar_path);
-    }
-
-    /**
-     * Az onboarding kész: a születési dátum meg van adva (a becenév a users
-     * táblában él, de ugyanazon az űrlapon kérjük - lásd
-     * App\Http\Controllers\OnboardingController).
-     */
-    public function hasPersonalDetails(): bool
-    {
-        return $this->birthdate !== null;
-    }
-
-    /**
-     * Van-e feltöltött profilkép (opcionális, lásd isComplete()).
-     */
-    public function hasAvatar(): bool
-    {
-        return $this->avatar_path !== null;
-    }
-
-    /**
-     * A profil "kitöltöttnek" számít, ha az onboarding kész (személyes
-     * adatok) - ezt csak a mobil API kapuja (AccessGate::ProfileIncomplete) kéri
-     * számon, a webes felület nem. A profilkép opcionális.
-     */
-    public function isComplete(): bool
-    {
-        return $this->hasPersonalDetails();
     }
 }

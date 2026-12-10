@@ -12,7 +12,6 @@ return [
     'region_switch_cooldown' => 'Iniciaste sesión desde otra región y el tiempo de espera tras el cambio de región aún no ha terminado. Inténtalo de nuevo más tarde.',
     'region_check_required' => 'Tu país no coincide con la región de tu cuenta. Puedes confirmar la región en el sitio web.',
     'legal_acceptance_required' => 'Debes aceptar un nuevo documento legal para continuar.',
-    'profile_incomplete' => 'Completa tu perfil para continuar.',
     'invalid_social_token' => 'No se pudo verificar el inicio de sesión. Inténtalo de nuevo.',
     'social_provider_unavailable' => 'El servicio de inicio de sesión no está disponible temporalmente. Inténtalo más tarde.',
     'social_email_taken' => 'Ya existe una cuenta con este correo electrónico. Inicia sesión con el método que usaste antes y vincúlalo a esta cuenta en los ajustes de la cuenta.',

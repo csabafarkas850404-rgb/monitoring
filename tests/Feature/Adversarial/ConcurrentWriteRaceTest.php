@@ -4,7 +4,6 @@ namespace Tests\Feature\Adversarial;
 
 use App\Enums\AppealStatus;
 use App\Enums\ReportReason;
-use App\Models\Profile;
 use App\Models\User;
 use App\Models\UserReport;
 use App\Models\UserReportAppeal;
@@ -110,25 +109,6 @@ class ConcurrentWriteRaceTest extends TestCase
         // visszagördül - élesben a másik kérés sora megmarad.)
         $this->assertDatabaseMissing('users', ['email' => 'dupla@example.com', 'name' => 'Elek']);
         $this->assertGuest();
-    }
-
-    public function test_a_double_submitted_api_onboarding_request_succeeds_instead_of_failing(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-        $this->competingWriteBefore(Profile::class, 'creating', fn () => DB::table('profiles')->insert([
-            'user_id' => $user->id,
-            'birthdate' => '1990-01-01',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]));
-
-        $this->postJson(
-            '/api/v1/onboarding/details',
-            ['name' => 'Elek', 'birthdate' => '1990-01-01'],
-            ['Authorization' => 'Bearer '.$this->accessTokenFor($user)['token']],
-        )->assertSuccessful();
-
-        $this->assertSame(1, Profile::where('user_id', $user->id)->count());
     }
 
     public function test_a_double_submitted_appeal_leaves_a_single_pending_appeal(): void

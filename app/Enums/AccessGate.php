@@ -9,7 +9,7 @@ namespace App\Enums;
  *
  * Az esetek sorrendje a kiértékelés sorrendje (lásd AccessGateService::
  * firstFailingGate()), ami megegyezik a webes middleware-ek sorrendjével
- * (bootstrap/app.php): felfüggesztés, e-mail, régiózár, jogi kapu, profil.
+ * (bootstrap/app.php): felfüggesztés, e-mail, régiózár, jogi kapu.
  */
 enum AccessGate: string
 {
@@ -18,7 +18,6 @@ enum AccessGate: string
     case RegionSwitchCooldown = 'region_switch_cooldown';
     case RegionCheckRequired = 'region_check_required';
     case LegalAcceptanceRequired = 'legal_acceptance_required';
-    case ProfileIncomplete = 'profile_incomplete';
 
     public function message(): string
     {

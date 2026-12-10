@@ -37,8 +37,6 @@ class ProfileControllerTest extends TestCase
                 'name' => 'Anna',
                 'birthdate' => '1995-04-03',
                 'avatar_url' => $user->profile->fresh()->avatarUrl(),
-                'onboarding_step' => 'complete',
-                'profile_complete' => true,
                 'birthdate_editable' => false,
             ]]);
     }
@@ -49,8 +47,6 @@ class ProfileControllerTest extends TestCase
 
         $this->getJson('/api/v1/profile', $this->bearer($user))
             ->assertOk()
-            ->assertJsonPath('data.onboarding_step', 'details')
-            ->assertJsonPath('data.profile_complete', false)
             ->assertJsonPath('data.birthdate_editable', true)
             ->assertJsonPath('data.avatar_url', null);
     }
@@ -89,7 +85,6 @@ class ProfileControllerTest extends TestCase
         $this->patchJson('/api/v1/profile', ['name' => 'Béla', 'birthdate' => '1990-01-02'], $this->bearer($user))
             ->assertOk()
             ->assertJsonPath('data.birthdate', '1990-01-02')
-            ->assertJsonPath('data.onboarding_step', 'complete')
             ->assertJsonPath('data.birthdate_editable', false);
 
         $profile = Profile::where('user_id', $user->id)->first();

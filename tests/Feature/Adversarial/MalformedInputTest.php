@@ -144,7 +144,6 @@ class MalformedInputTest extends TestCase
             'locale' => ['PUT', '/api/v1/account/locale', ['locale' => 'hu']],
             'profile' => ['PATCH', '/api/v1/profile', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
             'avatar upload' => ['POST', '/api/v1/profile/avatar', ['avatar' => 'x']],
-            'onboarding' => ['POST', '/api/v1/onboarding/details', ['name' => 'Elek', 'birthdate' => '1990-01-01']],
             'report' => ['POST', '/api/v1/users/{partner}/report', ['reason' => 'spam', 'description' => 'x']],
             'legal region' => ['POST', '/api/v1/legal/region', ['location_type' => 'default']],
             'legal accept' => ['POST', '/api/v1/legal/accept', ['terms' => true, 'terms_version' => 1, 'marketing_consent' => true, 'marketing_consent_version' => 1]],

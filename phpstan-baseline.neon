@@ -453,7 +453,7 @@ parameters:
 		-
 			message: '#^Property App\\Models\\Profile\:\:\$birthdate \(Carbon\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
-			count: 2
+			count: 1
 			path: app/Services/ProfileService.php
 
 		-

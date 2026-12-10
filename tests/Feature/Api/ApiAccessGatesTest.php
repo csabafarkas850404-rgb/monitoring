@@ -40,7 +40,7 @@ class ApiAccessGatesTest extends TestCase
             'default_region_code' => $request->user()->default_region_code,
             'suspended' => $request->user()->suspended_at !== null,
         ]);
-        Route::middleware(['api', 'jwt.auth', EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, AccessGate::LegalAcceptanceRequired)])
+        Route::middleware(['api', 'jwt.auth', EnsureApiAccessGates::skipping(AccessGate::LegalAcceptanceRequired)])
             ->get('/api/v1/__test/gated-skipping', fn () => 'ok');
         Route::middleware(['api', 'api.gates'])->get('/api/v1/__test/gated-without-token', fn () => 'ok');
     }
@@ -193,29 +193,16 @@ class ApiAccessGatesTest extends TestCase
         $this->gatedGet($this->euUser(['accepted_compliance' => ['privacy_policy' => 2]]))->assertOk();
     }
 
-    public function test_an_incomplete_profile_is_forbidden(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-
-        $this->gatedGet($user)
-            ->assertForbidden()
-            ->assertExactJson(['message' => __('api-auth.profile_incomplete'), 'error' => 'profile_incomplete']);
-    }
-
     public function test_the_gates_are_evaluated_in_the_order_of_the_web_middleware_chain(): void
     {
         $this->seedEurope();
         $this->publishPrivacyPolicy(1);
         $user = $this->euUser(['default_region_code' => 'US', 'temp_region_code' => 'US']);
-        $user->profile()->delete();
 
         $this->gatedGet($user)->assertJsonPath('error', 'region_check_required');
 
         $user->forceFill(['default_region_code' => 'EU', 'temp_region_code' => 'EU'])->save();
         $this->gatedGet($user)->assertJsonPath('error', 'legal_acceptance_required');
-
-        $user->forceFill(['accepted_compliance' => ['privacy_policy' => 1]])->save();
-        $this->gatedGet($user)->assertJsonPath('error', 'profile_incomplete');
 
         $user->forceFill(['suspended_at' => now()])->save();
         $this->gatedGet($user)->assertJsonPath('error', 'account_suspended');
@@ -226,8 +213,8 @@ class ApiAccessGatesTest extends TestCase
         $this->seedEurope();
         $this->publishPrivacyPolicy(1);
         $user = $this->euUser();
-        $user->profile()->delete();
 
+        $this->gatedGet($user)->assertJsonPath('error', 'legal_acceptance_required');
         $this->gatedGet($user, '/api/v1/__test/gated-skipping')->assertOk();
 
         $user->forceFill(['suspended_at' => now()])->save();

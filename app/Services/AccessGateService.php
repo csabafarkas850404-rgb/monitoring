@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\AccessGate;
-use App\Models\Profile;
 use App\Models\User;
 use App\Models\UserRegion;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -133,11 +132,6 @@ class AccessGateService
         return $this->isLegalAcceptanceRequired($user) ? AccessGate::LegalAcceptanceRequired : null;
     }
 
-    public function isProfileIncomplete(int $userId): bool
-    {
-        return ! Profile::cachedByUserId($userId)?->isComplete();
-    }
-
     /**
      * Az első olyan kapu, amin a user elakad - a webes middleware-ek
      * láncának sorrendjében. A $skip a route-ra jellemző kivételek (pl. a
@@ -167,10 +161,6 @@ class AccessGateService
 
         if ($applies(AccessGate::LegalAcceptanceRequired) && $this->isLegalAcceptanceRequired($user)) {
             return AccessGate::LegalAcceptanceRequired;
-        }
-
-        if ($applies(AccessGate::ProfileIncomplete) && $this->isProfileIncomplete($user->id)) {
-            return AccessGate::ProfileIncomplete;
         }
 
         return null;

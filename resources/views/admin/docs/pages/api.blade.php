@@ -123,7 +123,7 @@ A hibák továbbra is eljutnak az error-reporterhez (csak a renderelés változo
 <tbody>
 <tr><td>401</td><td><code>token_missing</code>, <code>token_invalid</code>, <code>token_expired</code>, <code>token_revoked</code></td><td>A <code>JwtAuthMiddleware</code> hibái. <code>token_expired</code>: frissíts (<code>POST /api/v1/auth/refresh</code>); a többinél jelentkeztesd ki a usert. <code>invalid_grant</code>: a refresh token érvénytelen vagy lejárt (a refresh végponton), jelentkeztesd be újra.</td></tr>
 <tr><td>401</td><td><code>unauthenticated</code></td><td>Egyéb hitelesítési hiba.</td></tr>
-<tr><td>403</td><td><code>account_suspended</code>, <code>email_not_verified</code>, <code>region_switch_cooldown</code>, <code>region_check_required</code>, <code>legal_acceptance_required</code>, <code>profile_incomplete</code></td><td>A hozzáférési kapuk (lásd lent). A belépésnél (<code>POST /api/v1/auth/login</code>) <code>account_suspended</code>, <code>email_not_verified</code> és <code>mfa_required</code> (admin fiók) is előfordul.</td></tr>
+<tr><td>403</td><td><code>account_suspended</code>, <code>email_not_verified</code>, <code>region_switch_cooldown</code>, <code>region_check_required</code>, <code>legal_acceptance_required</code></td><td>A hozzáférési kapuk (lásd lent). A belépésnél (<code>POST /api/v1/auth/login</code>) <code>account_suspended</code>, <code>email_not_verified</code> és <code>mfa_required</code> (admin fiók) is előfordul.</td></tr>
 <tr><td>401, 403, 409, 410, 503</td><td><code>invalid_social_token</code> (401), <code>email_not_allowed</code> (403), <code>invalid_verification_link</code> (403), <code>social_email_taken</code> (409), <code>registration_expired</code> (410), <code>social_provider_unavailable</code> (503)</td><td>A 3. fázis végpontjai (regisztráció, aktiválás, közösségi belépés), lásd az 5/c pontot.</td></tr>
 <tr><td>403, 409, 410, 429, 502</td><td><code>confirmation_required</code> (403), <code>invalid_login_link</code> (403), <code>phone_reconfirm_unavailable</code> (403), <code>phone_taken</code> (409), <code>last_sign_in_method</code> (409), <code>challenge_expired</code> (410), <code>resend_wait</code> (429), <code>sms_daily_limit</code> (429), <code>confirmation_locked</code> (429), <code>subscription_cancellation_failed</code> (502), <code>apple_revocation_failed</code> (502), <code>account_deletion_failed</code> (500)</td><td>A 4. fázis végpontjai (SMS-es és linkes belépés, megerősítés, fióktörlés, telefonszám), lásd az 5/d pontot. A <code>resend_wait</code> és a <code>confirmation_locked</code> <code>Retry-After</code> fejléccel és <code>retry_after</code> (másodperc) mezővel jön.</td></tr>
 <tr><td>409, 422</td><td><code>cannot_block_self</code> (422), <code>cannot_report_self</code> (422), <code>last_sign_in_method</code> (409), <code>marketing_consent_unavailable</code> (409), <code>social_account_taken</code> (409), <code>social_provider_already_linked</code> (409)</td><td>A funkció-végpontok (profil, biztonság, fiók) üzleti hibái, lásd az 5/e és 5/f pontot. Az <code>App\Exceptions\ApiFeatureException</code> rendereli; csomaghoz kötött hiba nincs, és az appban nincs fizetés, ezért link sincs.</td></tr>
@@ -163,11 +163,10 @@ nem jó): a middleware a user teljes modelljét a webes guarddal azonos, cache-e
 <tr><td>3</td><td><code>region_switch_cooldown</code></td><td>"Impossible travel": a user utoljára megerősített infra-régiója más, és a váltás óta nem telt el a <code>REGION_SWITCH_COOLDOWN_MINUTES</code>, <code>EnsureRegionSwitchCooldown</code>. A régió rögzítése itt is megtörténik, mint a weben. A válasz a <code>retry_at</code> (ISO 8601, a várakozás vége) és a <code>retry_after_seconds</code> (hátralévő másodpercek, felfelé kerekítve) mezőt is tartalmazza, a webes <code>region-guard.blocked</code> oldal <code>availableAt</code> értékével azonos számításból (<code>AccessGateService::regionSwitchAvailableAt()</code>).</td></tr>
 <tr><td>4</td><td><code>region_check_required</code></td><td>A kérés országa nincs a user alap- vagy ideiglenes régiójában, <code>EnsureLegalCompliance</code>.</td></tr>
 <tr><td>5</td><td><code>legal_acceptance_required</code></td><td>Van elfogadandó jogi dokumentum (adatkezelési tájékoztató, a régió ÁSZF-je, marketing-hozzájárulás új verziója).</td></tr>
-<tr><td>6</td><td><code>profile_incomplete</code></td><td>A profil nincs kitöltve, <code>EnsureProfileIsComplete</code>.</td></tr>
 </tbody>
 </table></div>
 <p><strong>Kivételek:</strong> a webes kivétel-listák (route-nevek) helyett az API-n a route kér kivételt:
-<code>EnsureApiAccessGates::skipping(AccessGate::ProfileIncomplete, ...)</code>. A profilkitöltő, a jogi elfogadó és hasonló, a kapu feloldására szolgáló
+<code>EnsureApiAccessGates::skipping(AccessGate::EmailNotVerified, ...)</code>. A jogi elfogadó és hasonló, a kapu feloldására szolgáló
 végpontok így kérhetik a megfelelő kapu kihagyását. Az <code>auth.*</code> végpontok (belépés, frissítés, kijelentkezés, <code>me</code>) szándékosan kapu nélküliek:
 az app ezekkel jut el odáig, hogy a kapu hibakódját egyáltalán lássa. Az admin MFA-kapu az API-n nincs: MFA-köteles admin fiók nem kap tokent.</p>
 
@@ -568,13 +567,11 @@ a felfüggesztett fiók a weben sem törölheti magát (403 <code>account_suspen
 hogy a szám másik fiókhoz tartozik-e, szándékosan csak a kód ellenőrzése után derül ki (409 <code>phone_taken</code>), különben bármelyik belépett user SMS nélkül kitalálhatná, kinek van fiókja egy számmal. Tiltott szám visszaélés-jele a fiókot korlátozottá teszi. Törlés: <code>DELETE /account/phone</code>;
 az utolsó belépési mód nem törölhető (<code>User::hasSignInMethodBesides()</code>, 409 <code>last_sign_in_method</code>), az SMS-belépés kapcsolójától függetlenül.</p>
 
-<h2>5/e. Profil, onboarding, biztonság</h2>
-<p>A webes <code>ProfileController</code>, <code>OnboardingController</code> és <code>UserSafetyController</code> JSON-os megfelelői
+<h2>5/e. Profil, biztonság</h2>
+<p>A webes <code>ProfileController</code> és <code>UserSafetyController</code> JSON-os megfelelői
 (<code>App\Http\Controllers\Api\*</code>), a közös logika service-ben: <code>ProfileService</code>, <code>AvatarService</code>,
 <code>UserSafetyService</code> (<code>blockedUsersQuery()</code>). A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>meta</code> a <code>per_page</code> és a <code>next_cursor</code> (<code>null</code> az utolsó lapon).</p>
-<p><strong>Kapuk és hitelesítés.</strong> A kapuk a webes kivételekkel egyeznek: az <em>onboarding és a profil (és a profilkép)</em> a kitöltetlen profillal is elérhető
-(<code>AccessGate::ProfileIncomplete</code> kivétel; az aktiválás, a felfüggesztés, a régió és a jogi kapu él), a <em>letiltottak listája</em> a webes <code>account.*</code> módjára a profil és az aktiválás nélkül is; minden más a teljes kapusorral megy
-(<code>profile_incomplete</code> a profil kitöltéséig). A személyes adatot kezelő és az író végpontok <code>strict()</code> tokent kapnak (a kijelentkezett token nem módosíthat), a csak olvasó listák (letiltottak, jelentési okok) <code>jwt.auth</code>-ot.</p>
+<p><strong>Kapuk és hitelesítés.</strong> Nincs profilkitöltési kapu (2026-12-10 óta): a profil-végpontok a teljes kapusorral mennek, a <em>letiltottak listája</em> a webes <code>account.*</code> módjára az aktiválás nélkül is. A személyes adatot kezelő és az író végpontok <code>strict()</code> tokent kapnak (a kijelentkezett token nem módosíthat), a csak olvasó listák (letiltottak, jelentési okok) <code>jwt.auth</code>-ot.</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>
@@ -589,44 +586,30 @@ az utolsó belépési mód nem törölhető (<code>User::hasSignInMethodBesides(
 <tr>
 <td><code>GET /api/v1/profile</code></td>
 <td><code>api.v1.profile.show</code></td>
-<td>strict (profil-kapu nélkül)</td>
+<td>strict</td>
 <td><code>throttle.light:60,1</code> (profile-show)</td>
-<td>A saját profil: <code>id</code>, <code>name</code>, <code>birthdate</code> (YYYY-MM-DD), <code>avatar_url</code>, <code>onboarding_step</code> (<code>details</code> / <code>complete</code>), <code>profile_complete</code>, <code>birthdate_editable</code>. Profil nélkül is válaszol (üres mezők, <code>details</code> lépés).</td>
+<td>A saját profil: <code>id</code>, <code>name</code>, <code>birthdate</code> (YYYY-MM-DD), <code>avatar_url</code>, <code>birthdate_editable</code>. Profil nélkül is válaszol (üres mezők).</td>
 </tr>
 <tr>
 <td><code>PATCH /api/v1/profile</code></td>
 <td><code>api.v1.profile.update</code></td>
-<td>strict (profil-kapu nélkül)</td>
+<td>strict</td>
 <td><code>throttle.light:30,10</code> (profile-update)</td>
 <td>Részleges módosítás: <code>name</code>, <code>birthdate</code>. A születési dátum <strong>csak egyszer</strong> adható meg (<code>birthdate_editable</code>); a webbel ellentétben az utólagos módosítási kísérlet 422 (a mezőn), nem csendes figyelmen kívül hagyás - az azonos érték elfogadott. Az 1. fázis kor-szabálya (<code>AdultBirthdate</code>) él. Csak a nevet módosító kérés nem hoz létre üres profilsort.</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/profile/avatar</code></td>
 <td><code>api.v1.profile.avatar.update</code></td>
-<td>strict (profil-kapu nélkül)</td>
+<td>strict</td>
 <td><code>throttle.light:10,10</code> (avatar)</td>
 <td>Multipart, <code>avatar</code> fájlmező (jpeg, png, gif, bmp, webp, avif; legfeljebb 8 MB és 2048x2048 px). Az <code>AvatarService</code> 480 px-es WEBP-re alakítja. Hibás vagy nem feldolgozható kép: 422 (<code>avatar</code>). Válasz: a frissített profil.</td>
 </tr>
 <tr>
 <td><code>DELETE /api/v1/profile/avatar</code></td>
 <td><code>api.v1.profile.avatar.destroy</code></td>
-<td>strict (profil-kapu nélkül)</td>
+<td>strict</td>
 <td><code>throttle.light:10,10</code> (avatar)</td>
-<td>A feltöltött profilkép törlése; idempotens, a válasz a frissített profil. A profilkép nem kötelező, a törlés nem változtatja az <code>onboarding_step</code>-et.</td>
-</tr>
-<tr>
-<td><code>GET /api/v1/onboarding</code></td>
-<td><code>api.v1.onboarding.show</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:60,1</code> (onboarding-show)</td>
-<td>A regisztráció utáni kötelező lépések állapota: <code>step</code> (<code>details</code> -> <code>complete</code>), <code>has_personal_details</code>, <code>has_avatar</code>, <code>profile_complete</code>, <code>minimum_age</code>, <code>max_birthdate</code> (a dátumválasztó felső határa). Az egyetlen kötelező lépés a <code>POST /onboarding/details</code>; a profilkép opcionális (a profilkép-végpontok, mint a weben).</td>
-</tr>
-<tr>
-<td><code>POST /api/v1/onboarding/details</code></td>
-<td><code>api.v1.onboarding.details.store</code></td>
-<td>strict (profil-kapu nélkül)</td>
-<td><code>throttle.light:30,10</code> (onboarding-details)</td>
-<td>Body: <code>name</code>, <code>birthdate</code> (a webes <code>StoreOnboardingDetailsRequest</code> szabályai). Idempotens: ha a személyes adatok már megvannak, nem ír (a második kérés a jelenlegi állapotot adja). Válasz: az onboarding állapota.</td>
+<td>A feltöltött profilkép törlése; idempotens, a válasz a frissített profil. A profilkép nem kötelező.</td>
 </tr>
 <tr>
 <td><code>GET /api/v1/users/blocked</code></td>
@@ -904,7 +887,7 @@ A válaszok <code>data</code> csomagolásúak; a lapozható listáknál a <code>
 <tr><td><code>APPLE_BUNDLE_IDS</code></td><td>Az iOS app Bundle ID-ja (vesszővel több is): az identity token <code>aud</code>-ja és a kód-beváltás/visszavonás <code>client_id</code>-ja. Alapérték: <code>IOS_BUNDLE_ID</code>.</td></tr>
 <tr><td><code>APPLE_TEAM_ID</code>, <code>APPLE_KEY_ID</code>, <code>APPLE_PRIVATE_KEY</code> / <code>APPLE_PRIVATE_KEY_PATH</code></td><td>Az Apple kliens-titok (ES256 JWT) aláírásához: Team ID (alapérték: <code>IOS_TEAM_ID</code>), a "Sign in with Apple" kulcs azonosítója, és a .p8 kulcs tartalma (a sortörések <code>\n</code>-ként is jöhetnek) vagy a fájl útvonala. Kulcs nélkül sem a mobil, sem a webes Apple-belépés nem kapcsol be.</td></tr>
 <tr><td><code>APPLE_CLIENT_ID</code>, <code>APPLE_REDIRECT_URI</code></td><td>Csak a webes Apple-belépéshez: az Apple Services ID és a POST visszatérési cím (alapérték: a <code>social.apple.callback</code> route URL-je; az Apple Developer fiókban is be kell jegyezni).</td></tr>
-<tr><td><code>LOGIN_APPLE_ENABLED</code></td><td>Az Apple-belépés kapcsolója a weben és az API-n (alapérték: igaz; a fentiek nélkül úgyis kikapcsolt).</td></tr>
+<tr><td><code>LOGIN_APPLE_ENABLED</code></td><td>Az Apple-belépés kapcsolója a weben és az API-n (alapérték: hamis, a monitoring-termék nem kéri; bekapcsolva is csak a fentiek mellett él).</td></tr>
 <tr><td><code>JWT_CONFIRMATION_TTL_SECONDS</code></td><td>A <code>POST /api/v1/auth/confirm</code> tokenjének élettartama másodpercben (alapérték: 600). <code>config/auth.php</code>.</td></tr>
 <tr><td><code>LOGIN_SMS_ENABLED</code>, <code>SMS_DRIVER</code>, <code>LOGIN_SMS_ALLOWED_COUNTRIES</code>, <code>LOGIN_SMS_RECONFIRM_AFTER_DAYS</code></td><td>Az SMS-es belépés a weben és az API-n közös (alapból kikapcsolt; lásd az <a href="{{ route('admin.docs.aws-sms-setup') }}">SMS-beállítás</a> oldalt). <code>LOGIN_EMAIL_LINK_ENABLED</code>: a belépő link kapcsolója (alapérték: igaz). <code>config/login.php</code>.</td></tr>
 <tr><td><code>MOBILE_APP_CHECK_MODE</code></td><td><code>off</code> (alap) | <code>report</code> | <code>enforce</code>: a Firebase App Check eszköz-hitelesítés módja (2/a. fejezet). <code>config/mobile.php</code>. Éles működéshez <code>FIREBASE_CREDENTIALS</code> kell.</td></tr>

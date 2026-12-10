@@ -9,6 +9,9 @@
 | lásd App\Support\LoginMethods. Kikapcsolt módnál a gomb/link nem jelenik
 | meg, a végpontjai pedig 404-et adnak.
 |
+| A Facebook- és Apple-belépés alapból KI van kapcsolva (a monitoring-termék
+| nem kéri; a kód megmarad, a kapcsoló + a client_id bekapcsolja).
+|
 | A social providereknél (google, facebook, apple) a kapcsoló mellett a
 | config/services.php client_id-ja is kell - üres client_id mellett a mód
 | a kapcsolótól függetlenül ki van kapcsolva. A mobilappnak külön feltétel
@@ -37,8 +40,8 @@
 return [
     'methods' => [
         'google' => (bool) env('LOGIN_GOOGLE_ENABLED', true),
-        'facebook' => (bool) env('LOGIN_FACEBOOK_ENABLED', true),
-        'apple' => (bool) env('LOGIN_APPLE_ENABLED', true),
+        'facebook' => (bool) env('LOGIN_FACEBOOK_ENABLED', false),
+        'apple' => (bool) env('LOGIN_APPLE_ENABLED', false),
         'email_link' => (bool) env('LOGIN_EMAIL_LINK_ENABLED', true),
         'sms' => (bool) env('LOGIN_SMS_ENABLED', false),
     ],

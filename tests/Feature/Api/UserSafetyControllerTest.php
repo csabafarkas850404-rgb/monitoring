@@ -113,15 +113,6 @@ class UserSafetyControllerTest extends TestCase
         $this->getJson('/api/v1/users/blocked', $headers)->assertOk()->assertJsonCount(0, 'data');
     }
 
-    public function test_the_blocked_list_is_available_with_an_unfinished_profile(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-        $target = User::factory()->create();
-
-        $this->getJson('/api/v1/users/blocked', $this->bearer($user))->assertOk();
-        $this->postJson("/api/v1/users/{$target->id}/block", [], $this->bearer($user))->assertForbidden()->assertJsonPath('error', 'profile_incomplete');
-    }
-
     public function test_report_creates_a_report(): void
     {
         $user = User::factory()->create();

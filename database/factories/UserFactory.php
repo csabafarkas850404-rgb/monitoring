@@ -37,12 +37,9 @@ class UserFactory extends Factory
     }
 
     /**
-     * Alapértelmezetten minden factory-val létrehozott user egy kész
-     * (App\Models\Profile::isComplete()) profillal jön létre - enélkül
-     * App\Http\Middleware\EnsureProfileIsComplete minden tesztben, ami egy
-     * sima factory-userrel egy védett oldalra navigál, a profil-oldalra
-     * irányítaná a usert. Lásd withoutProfile() azoknak a teszteknek, amik
-     * kifejezetten a hiányos-profil ágat fedik le.
+     * Alapértelmezetten minden factory-val létrehozott user egy
+     * kitöltött (születési dátumos) profillal jön létre. Lásd withoutProfile()
+     * azoknak a teszteknek, amik a profil nélküli esetet fedik le.
      */
     public function configure(): static
     {

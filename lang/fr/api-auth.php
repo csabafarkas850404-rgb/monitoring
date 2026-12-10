@@ -12,7 +12,6 @@ return [
     'region_switch_cooldown' => 'Vous vous êtes connecté depuis une autre région et le délai d\'attente après un changement de région n\'est pas encore écoulé. Veuillez réessayer plus tard.',
     'region_check_required' => 'Votre pays ne correspond pas à la région de votre compte. Vous pouvez confirmer la région sur le site web.',
     'legal_acceptance_required' => 'Vous devez accepter un nouveau document juridique pour continuer.',
-    'profile_incomplete' => 'Complétez votre profil pour continuer.',
     'invalid_social_token' => 'La connexion n\'a pas pu être vérifiée. Réessaie.',
     'social_provider_unavailable' => 'Le service de connexion est temporairement indisponible. Réessaie plus tard.',
     'social_email_taken' => 'Un compte existe déjà pour cette adresse e-mail. Connecte-toi avec la méthode utilisée auparavant, puis associe-la à ce compte dans les paramètres du compte.',

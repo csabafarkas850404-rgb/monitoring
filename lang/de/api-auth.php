@@ -12,7 +12,6 @@ return [
     'region_switch_cooldown' => 'Du hast dich aus einer anderen Region angemeldet, und die Wartezeit nach einem Regionswechsel ist noch nicht abgelaufen. Bitte versuche es später erneut.',
     'region_check_required' => 'Dein Land stimmt nicht mit der Region deines Kontos überein. Die Region kannst du auf der Website bestätigen.',
     'legal_acceptance_required' => 'Du musst ein neues Rechtsdokument akzeptieren, um fortzufahren.',
-    'profile_incomplete' => 'Vervollständige dein Profil, um fortzufahren.',
     'invalid_social_token' => 'Die Anmeldung konnte nicht überprüft werden. Bitte versuche es erneut.',
     'social_provider_unavailable' => 'Der Anmeldedienst ist vorübergehend nicht erreichbar. Bitte versuche es später erneut.',
     'social_email_taken' => 'Zu dieser E-Mail-Adresse existiert bereits ein Konto. Melde dich mit der bisherigen Methode an und verknüpfe es dann in den Kontoeinstellungen mit diesem Konto.',

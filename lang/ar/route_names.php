@@ -44,8 +44,6 @@ return [
     'api.v1.auth.social.login' => 'أثناء تسجيل الدخول الاجتماعي عبر واجهة API',
     'api.v1.devices.push-token.destroy' => 'أثناء إزالة رمز الإشعارات للجهاز عبر واجهة البرمجة',
     'api.v1.devices.push-token.store' => 'أثناء تسجيل رمز الإشعارات للجهاز عبر واجهة البرمجة',
-    'api.v1.onboarding.details.store' => 'أثناء حفظ بيانات الإعداد الأولي عبر واجهة البرمجة',
-    'api.v1.onboarding.show' => 'أثناء تحميل حالة الإعداد الأولي عبر واجهة البرمجة',
     'api.v1.profile.avatar.destroy' => 'أثناء حذف صورة الملف الشخصي عبر واجهة البرمجة',
     'api.v1.profile.avatar.update' => 'أثناء رفع صورة الملف الشخصي عبر واجهة البرمجة',
     'api.v1.profile.show' => 'أثناء تحميل الملف الشخصي عبر واجهة البرمجة',
