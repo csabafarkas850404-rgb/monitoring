@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\LegalCountry;
 use App\Models\User;
 use App\Services\LegalComplianceService;
@@ -50,6 +51,27 @@ class TestUserSeeder extends Seeder
 
         $user->profile()->updateOrCreate([], [
             'birthdate' => now()->subYears(25)->format('Y-m-d'),
+        ]);
+
+        // Helyi fejlesztéshez: alapértelmezett Superadmin (admin felület, /admin/docs). A belépés után
+        // az admin MFA-t kér (e-mailes kód, helyben a log/mailpit). Éles környezetben nem fut: ott az
+        // INITIAL_ADMIN_EMAIL-ből a create_initial_admin_user migráció hozza létre az admint.
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@monitoring.test'],
+            [
+                'name' => 'Admin',
+                'email_verified_at' => now(),
+                'password' => Hash::make('Admin01!'),
+                'default_country_code' => $countryCode,
+                'default_region_code' => $regionCode,
+                'temp_region_code' => $regionCode,
+                'accepted_compliance' => $acceptedCompliance,
+            ]
+        );
+        $admin->forceFill(['role' => Role::Superadmin])->save();
+
+        $admin->profile()->updateOrCreate([], [
+            'birthdate' => now()->subYears(30)->format('Y-m-d'),
         ]);
     }
 }
