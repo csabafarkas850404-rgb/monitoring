@@ -1200,6 +1200,7 @@ return [
             'error' => 'HIBA',
         ],
         'store' => [
+            'monitoring' => 'Monitoring-adatok (monitorok, csoportok, csatornák, státuszoldalak, megosztások, meghívó-kód, forrás-mérés)',
             'user' => 'Felhasználó',
             'profile' => 'Profil',
             'social_accounts' => 'Közösségi fiókok',

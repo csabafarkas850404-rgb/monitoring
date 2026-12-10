@@ -244,6 +244,9 @@ class AccountDeletionService
             Password::broker()->getRepository()->delete($user);
             UserRegion::where('user_id', $user->id)->delete();
             $this->userSafetyService->removeBlocksOf($user->id);
+            // A monitoring-adatok (monitorok, csatornák, státuszoldalak...): a fiók anonimizálása nem törli fizikailag a
+            // users sort, így az adatbázis cascade-je nem fut - kifejezetten törölni kell, különben a monitorok tovább futnának.
+            app(MonitoringAccountData::class)->erase($user->id);
             // Vendég-jegyeket csak megerősített címnél törlünk: a megadott címet a vendég
             // jegyénél senki nem ellenőrizte (lásd User::visibleSupportTickets()).
             $this->deleteSupportTickets($user->id, $user->hasVerifiedEmail() ? $originalEmail : null);

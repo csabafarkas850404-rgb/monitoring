@@ -144,6 +144,8 @@ class AccountExportService
         // beleértjük, ugyanazzal a feloldással, mint amit az admin
         // "Felhasználóra keresés / Összes" fül használ - lásd
         // UserAuditTrailService docblockja.
+        yield from app(MonitoringAccountData::class)->exportSections($user, $f);
+
         yield $f('audit_events') => $this->userAuditTrailService->historyForAllTypes($user)->map(fn (DynamoAuditLog $entry) => [
             $f('type') => UserAuditTrailService::types()[$entry->auditable_type] ?? $entry->auditable_type,
             $f('event') => $entry->event,

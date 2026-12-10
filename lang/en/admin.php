@@ -1200,6 +1200,7 @@ return [
             'error' => 'ERROR',
         ],
         'store' => [
+            'monitoring' => 'Monitoring data (monitors, groups, channels, status pages, shares, referral code, signup attribution)',
             'user' => 'User',
             'profile' => 'Profile',
             'social_accounts' => 'Social accounts',

@@ -48,6 +48,7 @@ final class AccountResidualDataService
             [__('admin.deleted_data.store.error_subscriptions'), 'MySQL error_subscriptions', fn () => DB::table('error_subscriptions')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.account_exports'), 'MySQL account_exports (+ S3 account-exports/)', fn () => DB::table('account_exports')->where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.abuse_signals'), 'MySQL user_abuse_signals', fn () => DB::table('user_abuse_signals')->where('user_id', $userId)->count()],
+            [__('admin.deleted_data.store.monitoring'), 'MySQL monitors, monitor_groups, alert_channels, status_pages, report_shares, referral_codes, signup_attributions', fn () => array_sum(app(MonitoringAccountData::class)->remainingCounts($userId))],
             [__('admin.deleted_data.store.notifications'), 'DynamoDB notifications', fn () => DynamoUserNotification::where('user_id', $userId)->count()],
             [__('admin.deleted_data.store.fcm_tokens'), 'DynamoDB fcm_tokens', fn () => DynamoFcmToken::where('user_id', $userId)->withIndex('user_id-index')->get()->count()],
         ] as [$store, $location, $counter]) {

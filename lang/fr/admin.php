@@ -854,6 +854,7 @@ return [
             'error' => 'ERREUR',
         ],
         'store' => [
+            'monitoring' => 'Données de surveillance (moniteurs, groupes, canaux, pages d\'état, partages, code de parrainage, source d\'inscription)',
             'user' => 'Utilisateur',
             'profile' => 'Profil',
             'social_accounts' => 'Comptes sociaux',
