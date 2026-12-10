@@ -14,8 +14,8 @@ services:
         image: 'nginx:1.28.0'
         container_name: '${APP_SLUG:-base-saas}-nginx-container'
         ports:
-            - '70:80'
-            - '443:443'
+            - '${HOST_PORT_HTTP:-70}:80'
+            - '${HOST_PORT_HTTPS:-443}:443'
         volumes:
             - './docker/nginx/default.conf:/etc/nginx/conf.d/default.conf'
             - '.:/var/www/html'
@@ -45,7 +45,7 @@ services:
         extra_hosts:
             - "host.docker.internal:host-gateway"
         ports:
-            - "8093:9003"
+            - "${HOST_PORT_XDEBUG:-8093}:9003"
         # A Dockerfile ENV-ben beállított OPCACHE_* alapértékek (docker/php/
         # Dockerfile) felülírása a .env-ből, image-újraépítés nélkül - lásd
         # /admin/docs/opcache. A `:-...` a docker/php/Dockerfile-beli
@@ -104,7 +104,7 @@ services:
             --enforce-gtid-consistency=ON
             --binlog-format=ROW
         ports:
-            - '3296:3306'
+            - '${HOST_PORT_MYSQL:-3296}:3306'
         environment:
             MYSQL_ROOT_PASSWORD: root
             MYSQL_DATABASE: '${DB_DATABASE:-base_saas}'
@@ -143,7 +143,7 @@ services:
             --enforce-gtid-consistency=ON
             --binlog-format=ROW
         ports:
-            - '3297:3306'
+            - '${HOST_PORT_MYSQL_REPLICA:-3297}:3306'
         environment:
             MYSQL_ROOT_PASSWORD: root
             TZ: Europe/Budapest
@@ -181,7 +181,7 @@ services:
         image: redis:7.4
         container_name: '${APP_SLUG:-base-saas}-redis-container'
         ports:
-            - "6369:6379"
+            - "${HOST_PORT_REDIS:-6369}:6379"
         networks:
             - base-saas
     base-saas-dynamodb:
@@ -191,7 +191,7 @@ services:
         working_dir: /home/dynamodblocal
         command: '-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data'
         ports:
-            - '8100:8000'
+            - '${HOST_PORT_DYNAMODB:-8100}:8000'
         volumes:
             - './docker/dynamodb/data:/home/dynamodblocal/data'
         networks:
@@ -218,7 +218,7 @@ services:
             AWS_ACCESS_KEY_ID: dynamodblocal
             AWS_SECRET_ACCESS_KEY: secret
         ports:
-            - '8001:8001'
+            - '${HOST_PORT_DYNAMODB_ADMIN:-8001}:8001'
         networks:
             - base-saas
         depends_on:
@@ -285,4 +285,4 @@ services:
         networks:
             - base-saas
         ports:
-            - '8090:8090'
+            - '${HOST_PORT_PENTEST:-8090}:8090'

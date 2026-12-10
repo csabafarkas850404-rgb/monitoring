@@ -128,8 +128,11 @@ else
 fi
 
 log "Kész. Elérhetőségek:"
-log "  https://${APP_SLUG}.test          (443, mkcert tanúsítvány)"
-log "  http://${APP_SLUG}.test:70        (dev http)"
-log "  http://localhost:8001        (dynamodb-admin)"
+HTTPS_PORT="$(grep -E '^HOST_PORT_HTTPS=' .env 2>/dev/null | cut -d= -f2)"; HTTPS_PORT="${HTTPS_PORT:-443}"
+HTTP_PORT="$(grep -E '^HOST_PORT_HTTP=' .env 2>/dev/null | cut -d= -f2)"; HTTP_PORT="${HTTP_PORT:-70}"
+ADMIN_PORT="$(grep -E '^HOST_PORT_DYNAMODB_ADMIN=' .env 2>/dev/null | cut -d= -f2)"; ADMIN_PORT="${ADMIN_PORT:-8001}"
+log "  https://${APP_SLUG}.test:${HTTPS_PORT}   (mkcert tanúsítvány)"
+log "  http://${APP_SLUG}.test:${HTTP_PORT}       (dev http)"
+log "  http://localhost:${ADMIN_PORT}        (dynamodb-admin)"
 
 "${COMPOSE[@]}" ps
