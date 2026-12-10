@@ -12,7 +12,6 @@ use App\Http\Middleware\EnsureLegalCompliance;
 use App\Http\Middleware\EnsureLocalEnvironment;
 use App\Http\Middleware\EnsureMfaVerified;
 use App\Http\Middleware\EnsureNotProduction;
-use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\EnsureRegionSwitchCooldown;
 use App\Http\Middleware\EnsureSessionIsCurrent;
 use App\Http\Middleware\EnsureUserHasAdminPermission;
@@ -131,7 +130,6 @@ return Application::configure(basePath: $basePath)
             // Korábban a /home route-hoz volt kötve (routes/web.php) - lásd
             // EnsureLegalCompliance saját docblockja, miért lett globális.
             EnsureLegalCompliance::class,
-            EnsureProfileIsComplete::class,
         ]);
         $middleware->prependToGroup('api', [
             AcceptJson::class,

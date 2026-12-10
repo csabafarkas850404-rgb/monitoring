@@ -112,23 +112,6 @@ class ConcurrentWriteRaceTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_a_double_submitted_web_onboarding_form_moves_on_instead_of_failing(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-        $this->competingWriteBefore(Profile::class, 'creating', fn () => DB::table('profiles')->insert([
-            'user_id' => $user->id,
-            'birthdate' => '1990-01-01',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]));
-
-        $this->actingAs($user)
-            ->post(route('onboarding.details.store'), ['name' => 'Elek', 'birthdate' => '1990-01-01'])
-            ->assertRedirect(route('home'));
-
-        $this->assertSame(1, Profile::where('user_id', $user->id)->count());
-    }
-
     public function test_a_double_submitted_api_onboarding_request_succeeds_instead_of_failing(): void
     {
         $user = User::factory()->withoutProfile()->create();

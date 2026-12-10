@@ -1,10 +1,8 @@
 @props(['profile', 'heading' => null, 'removable' => true])
 
 {{--
-    Megosztott profilkép-kezelő widget - a /profile és a /account oldal
-    Profil card-ja is ezt rendereli, hogy egy helyen legyen karbantartva a
-    feltöltés+vágás (resources/js/avatar-cropper.js). Mindkét oldalon csak EGY
-    példány renderelődik egyszerre, így a JS-oldali
+    Profilkép-kezelő widget a /profile oldalon: feltöltés+vágás (resources/js/avatar-cropper.js). Az oldalon csak EGY
+    példány renderelődik, így a JS-oldali
     `getElementById('avatar-cropper')` (lásd avatar-cropper.js
     initAvatarCropper()) változtatás nélkül működik.
 
@@ -25,7 +23,7 @@
             <img src="{{ $profile->avatarUrl() }}" alt="" class="avatar-cropper-avatar-img" data-avatar-preview>
         @else
             <div class="avatar-cropper-placeholder" data-avatar-placeholder>
-                {{ mb_substr(auth()->user()->name, 0, 1) }}
+                {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}
             </div>
         @endif
     </div>

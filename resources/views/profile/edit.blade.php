@@ -23,19 +23,12 @@
                             <x-field-error field="name" />
                         </div>
 
-                        {{-- A születési dátum egyszer, a regisztrációkor adható meg - csak
-                             akkor szerkeszthető itt, ha sem a profilban, sem a session-ben
-                             nincs meg (lásd ProfileController::edit()). --}}
+                        {{-- A születési dátum (ha a regisztráció során megadták) csak olvasható;
+                             a webes felület nem kér újat (lásd ProfileController::edit()). --}}
                         <div class="mb-3">
                             @if ($birthdate)
                                 <x-input-label for="birthdate-readonly" class="form-label">{{ __('profile.birthdate_label') }}</x-input-label>
                                 <input id="birthdate-readonly" type="text" class="form-control" disabled value="{{ $birthdate->format('Y.m.d.') }}">
-                            @else
-                                <x-input-label for="birthdate" class="form-label" required>{{ __('profile.birthdate_label') }}</x-input-label>
-                                <input id="birthdate" type="date" name="birthdate" class="form-control @error('birthdate') is-invalid @enderror"
-                                       value="{{ old('birthdate') }}" max="{{ $maxBirthdate }}" required
-                                       @error('birthdate') aria-invalid="true" aria-describedby="birthdate-error" @enderror>
-                                <x-field-error field="birthdate" />
                             @endif
                         </div>
 

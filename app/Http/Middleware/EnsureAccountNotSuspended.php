@@ -16,8 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
  * appeal oldalt, a logoutot és az impersonate.stop-ot, hogy ne alakuljon ki
  * redirect-loop, és a felfüggesztett user (vagy egy épp őt megszemélyesítő
  * admin, lásd App\Http\Controllers\ImpersonateController) tényleg tudjon
- * fellebbezni/kijelentkezni/visszaváltani. A cookie-consent.* és a language.update is kivétel (mint az
- * EnsureProfileIsComplete-nél): kapu mögött a süti-hozzájárulás különben sosem állna
+ * fellebbezni/kijelentkezni/visszaváltani. A cookie-consent.* és a language.update is kivétel: kapu mögött a süti-hozzájárulás különben sosem állna
  * be (a felugró ablak minden oldalon újra megjelenne), és a láblécben látszó
  * nyelvválasztó sem működne (a felhasználó nem tudna a saját nyelvére váltani).
  *

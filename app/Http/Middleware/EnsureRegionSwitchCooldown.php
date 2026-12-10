@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  * megerősített) régiójában eközben változatlanul, korlátozás nélkül tud
  * dolgozni, hiszen ott a tárolt region_code egyezik a kiszolgáló régióval.
  *
- * A EnsureAccountNotSuspended/EnsureProfileIsComplete mintáját követi:
+ * A EnsureAccountNotSuspended mintáját követi:
  * globális 'web' middleware, Auth::check()-re gate-elve, saját route + a
  * logout kivételével a redirect-loop elkerülésére. Az impersonate.stop is
  * kivétel, hogy egy más régióban megerősített usert megszemélyesítő admin

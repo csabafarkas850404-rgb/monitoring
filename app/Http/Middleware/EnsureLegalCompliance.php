@@ -15,11 +15,11 @@ use Symfony\Component\HttpFoundation\Response;
  * ezért egy user, aki sosem látogatott el /home-ra (pl. egyenesen
  * /profile-ra navigált egy könyvjelzőről), teljesen megkerülhette a
  * jogi/régió-ellenőrzést, és a temp_region_code sem frissült. Az
- * EnsureAccountNotSuspended/EnsureProfileIsComplete/EnsureRegionSwitchCooldown
+ * EnsureAccountNotSuspended/EnsureRegionSwitchCooldown
  * mintáját követve mostantól GLOBÁLIS 'web' middleware (lásd
  * bootstrap/app.php) - a saját route-jai (checkpoint, accept, region.check,
  * region.store, documents, documents.list, history), a logout, az impersonate.stop és az
- * EnsureProfileIsComplete-hez hasonlóan az appeal.* (felfüggesztett user
+ * EnsureAccountNotSuspended-hez hasonlóan az appeal.* (felfüggesztett user
  * fellebbezése) és a verification.* (email-megerősítő link mindig
  * működjön) kivételével, hogy ne alakuljon ki átirányítási kör, és ezek a
  * más middleware-eknek fenntartott "menekülőút" route-ok itt is

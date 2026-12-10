@@ -121,8 +121,6 @@ return [
     'login.phone.resend' => 'lors du renvoi d\'un code SMS',
     'login.phone.verify' => 'lors de la vérification d\'un code SMS',
     'login.phone.reset' => 'lors du redémarrage de la connexion par téléphone',
-    'onboarding.details' => 'sur la page des informations personnelles de l\'onboarding',
-    'onboarding.details.store' => 'lors de l\'enregistrement des informations personnelles pendant l\'onboarding',
     'phone.complete' => 'sur la page de fin d\'inscription par téléphone',
     'phone.complete.store' => 'lors de la fin de l\'inscription par téléphone',
     'account.phone.show' => 'sur la page d\'ajout d\'un numéro de téléphone',

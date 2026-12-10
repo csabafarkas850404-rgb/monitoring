@@ -24,7 +24,4 @@ return [
 
     'save_button' => 'Mentés',
     'profile_updated' => 'A profilod frissült.',
-
-    'complete_profile_first' => 'Az oldal használatához előbb töltsd ki a profilodat.',
-    'complete_profile_first_admin' => 'Az oldal használatához előbb töltsd ki a profilodat - adminként profil nélkül csak az admin felület érhető el.',
 ];

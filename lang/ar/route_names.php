@@ -121,8 +121,6 @@ return [
     'login.phone.resend' => 'عند إعادة إرسال رمز SMS',
     'login.phone.verify' => 'عند التحقق من رمز SMS',
     'login.phone.reset' => 'عند إعادة بدء الدخول بالهاتف',
-    'onboarding.details' => 'في صفحة البيانات الشخصية أثناء التسجيل الأولي',
-    'onboarding.details.store' => 'عند حفظ البيانات الشخصية أثناء التسجيل الأولي',
     'phone.complete' => 'في صفحة إكمال التسجيل بالهاتف',
     'phone.complete.store' => 'عند إكمال التسجيل بالهاتف',
     'account.phone.show' => 'في صفحة إضافة رقم هاتف',

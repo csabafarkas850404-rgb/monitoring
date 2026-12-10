@@ -121,8 +121,6 @@ return [
     'login.phone.resend' => 'az SMS-kód újraküldésekor',
     'login.phone.verify' => 'az SMS-kód ellenőrzésekor',
     'login.phone.reset' => 'a telefonos belépés újrakezdésekor',
-    'onboarding.details' => 'az onboarding személyes adatok oldalán',
-    'onboarding.details.store' => 'a személyes adatok mentésekor az onboardingban',
     'phone.complete' => 'a telefonos regisztráció befejezése oldalon',
     'phone.complete.store' => 'a telefonos regisztráció befejezésekor',
     'account.phone.show' => 'a telefonszám hozzáadása oldalon',

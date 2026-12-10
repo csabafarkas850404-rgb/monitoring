@@ -5,10 +5,10 @@ namespace App\Enums;
 use App\Models\Profile;
 
 /**
- * A regisztráció utáni kötelező onboarding lépései (lásd App\Http\Controllers\
- * OnboardingController és az API megfelelője): a személyes adatok (becenév,
- * születési dátum). Ugyanez adja a Profile::isComplete()-et, amit az
- * EnsureProfileIsComplete kapu és az AccessGate::ProfileIncomplete is használ.
+ * A mobil API onboarding-lépései (lásd App\Http\Controllers\Api\
+ * OnboardingController): a személyes adatok (becenév, születési dátum). A webes
+ * felület nem kér onboardingot. Ugyanez adja a Profile::isComplete()-et, amit az
+ * AccessGate::ProfileIncomplete (API-kapu) használ.
  * Új kötelező lépés (pl. cégadatok) egy új case-szel és a forProfile()
  * bővítésével vehető fel.
  */

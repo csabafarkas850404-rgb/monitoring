@@ -44,29 +44,3 @@
     border-radius: 1rem;
 }
 
-// Chat: felső avatar-sor és a beszélgetéslista sorai.
-.skeleton-chat-topbar {
-    display: flex;
-    gap: 1rem;
-}
-
-.skeleton-chat-topbar__item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: .4rem;
-}
-
-.skeleton-chat-row {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .75rem 1rem;
-}
-
-.skeleton-chat-row__text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: .4rem;
-}

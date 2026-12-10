@@ -158,20 +158,6 @@ abstract class DuskTestCase extends BaseTestCase
      * @param  array<string, mixed>  $attributes  Felülírja/kiegészíti az
      *                                            alapértelmezett attribútumokat (lásd User::factory()->create()).
      */
-    /**
-     * A jelszavas regisztráció utáni kötelező onboarding (lásd
-     * App\Http\Controllers\OnboardingController): személyes adatok. A böngésző
-     * az onboarding oldalán kell, hogy álljon.
-     */
-    protected function completeOnboarding(Browser $browser, string $name, string $birthdate = '1990-05-15'): Browser
-    {
-        $browser->waitForLocation('/onboarding/details')
-            ->type('name', $name)
-            ->tap(fn (Browser $browser) => $this->fillDate($browser, 'birthdate', $birthdate))
-            ->press(__('onboarding.details_submit'));
-
-        return $browser;
-    }
 
     /**
      * Egy <input type="date"> kitöltése nyelvfüggetlenül: a gépelt dátum

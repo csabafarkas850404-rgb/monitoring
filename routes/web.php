@@ -51,7 +51,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpersonateController;
 use App\Http\Controllers\ImpressumController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicComplianceController;
@@ -71,7 +70,6 @@ use App\Http\Middleware\EnsureAccountNotSuspended;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureLegalCompliance;
 use App\Http\Middleware\EnsureMfaVerified;
-use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\EnsureRegionSwitchCooldown;
 use App\Support\LoginMethods;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -112,17 +110,15 @@ Auth::routes(['verify' => true]);
 
 // A háttérben futó, oldalt nem renderelő poll-/heartbeat-végpontok (lásd
 // resources/js/app.js): az oldal-szintű "kapuőr" middleware-ek (jogi
-// elfogadás, kitöltött profil, régióváltási várakozás) ezeken nem futnak.
-// Csak felesleges cache-olvasások lennének, és egy átirányítás (a
-// checkpoint/profil oldalra) egy JSON-t váró XHR-re értelmetlen. Korábban
-// mindhárom middleware külön, részben eltérő listában sorolta fel ezeket az
-// útvonalakat.
-$pollingEndpointExclusions = [EnsureEmailIsVerified::class, EnsureLegalCompliance::class, EnsureProfileIsComplete::class, EnsureRegionSwitchCooldown::class];
+// elfogadás, régióváltási várakozás) ezeken nem futnak. Csak felesleges
+// cache-olvasások lennének, és egy átirányítás (a checkpoint oldalra) egy
+// JSON-t váró XHR-re értelmetlen.
+$pollingEndpointExclusions = [EnsureEmailIsVerified::class, EnsureLegalCompliance::class, EnsureRegionSwitchCooldown::class];
 
 // Az Auth::routes() név nélkül regisztrálja a POST /password/confirm-et -
-// név nélkül a 'password.*' kivétel (EnsureEmailIsVerified,
-// EnsureProfileIsComplete) nem vonatkozna rá, és egy aktiválatlan vagy
-// profil nélküli user a megerősítés elküldésekor is átirányítást kapna (pl.
+// név nélkül a 'password.*' kivétel (EnsureEmailIsVerified) nem
+// vonatkozna rá, és egy aktiválatlan user a megerősítés elküldésekor is
+// átirányítást kapna (pl.
 // az elírt e-mail-cím javítása előtt). Ugyanarra a metódusra+URI-ra
 // regisztrálva felülírja az eredetit.
 //
@@ -299,14 +295,6 @@ Route::middleware('auth')->prefix('profile')->name('profile.')->group(function (
     Route::patch('/', [ProfileController::class, 'update'])->middleware('throttle.light:30,10,profile-update')->name('update');
     Route::post('/avatar', [ProfileController::class, 'updateAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.update');
     Route::delete('/avatar', [ProfileController::class, 'destroyAvatar'])->middleware('throttle.light:10,10,avatar')->name('avatar.destroy');
-});
-
-// A jelszavas regisztráció utáni onboarding: személyes adatok - lásd
-// App\Http\Controllers\OnboardingController. Amíg nincs
-// kész, az EnsureProfileIsComplete ide irányít minden más oldalról.
-Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(function () {
-    Route::get('/details', [OnboardingController::class, 'details'])->name('details');
-    Route::post('/details', [OnboardingController::class, 'storeDetails'])->middleware('throttle.light:30,10,onboarding-details')->name('details.store');
 });
 
 Route::middleware(['auth', 'admin.permission:users'])->prefix('admin/users')->name('admin.users.')->group(function () {

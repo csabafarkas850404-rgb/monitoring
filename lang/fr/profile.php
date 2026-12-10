@@ -24,7 +24,4 @@ return [
 
     'save_button' => 'Enregistrer',
     'profile_updated' => 'Votre profil a été mis à jour.',
-
-    'complete_profile_first' => 'Veuillez d\'abord compléter votre profil pour ouvrir cette page.',
-    'complete_profile_first_admin' => 'Veuillez d\'abord compléter votre profil pour ouvrir cette page - en tant qu\'administrateur, seul l\'espace d\'administration est accessible sans profil.',
 ];

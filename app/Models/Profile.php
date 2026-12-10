@@ -67,8 +67,8 @@ class Profile extends Model
 
     /**
      * A profil nyers attribútumokkal cache-elt lekérdezése user_id alapján -
-     * App\Http\Middleware\EnsureProfileIsComplete ezt hívja minden
-     * bejelentkezett oldalbetöltésen (isComplete() ellenőrzéshez), így enélkül
+     * a navbar-avatar olvassa minden bejelentkezett
+     * oldalbetöltésen (és az API-kapu az isComplete() ellenőrzéshez), így enélkül
      * egy külön SQL-lekérdezés futna a "profiles" táblán szinte minden
      * kérésnél. Ugyanaz a minta, mint App\Models\UserRegion::cached()-nél:
      * setRawAttributes()-szal hidratáljuk, sosem cache-elt Eloquent-példányt
@@ -155,7 +155,8 @@ class Profile extends Model
 
     /**
      * A profil "kitöltöttnek" számít, ha az onboarding kész (személyes
-     * adatok), lásd EnsureProfileIsComplete. A profilkép opcionális.
+     * adatok) - ezt csak a mobil API kapuja (AccessGate::ProfileIncomplete) kéri
+     * számon, a webes felület nem. A profilkép opcionális.
      */
     public function isComplete(): bool
     {

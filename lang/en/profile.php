@@ -24,7 +24,4 @@ return [
 
     'save_button' => 'Save',
     'profile_updated' => 'Your profile was updated.',
-
-    'complete_profile_first' => 'Please complete your profile before opening this page.',
-    'complete_profile_first_admin' => 'Please complete your profile before opening this page - as an admin, only the admin area is available without a profile.',
 ];

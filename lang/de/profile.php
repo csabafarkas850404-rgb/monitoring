@@ -24,7 +24,4 @@ return [
 
     'save_button' => 'Speichern',
     'profile_updated' => 'Ihr Profil wurde aktualisiert.',
-
-    'complete_profile_first' => 'Bitte vervollständigen Sie zuerst Ihr Profil, um diese Seite zu öffnen.',
-    'complete_profile_first_admin' => 'Bitte vervollständigen Sie zuerst Ihr Profil, um diese Seite zu öffnen - als Admin ist ohne Profil nur der Admin-Bereich verfügbar.',
 ];

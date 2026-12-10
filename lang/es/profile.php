@@ -24,7 +24,4 @@ return [
 
     'save_button' => 'Guardar',
     'profile_updated' => 'Su perfil se ha actualizado.',
-
-    'complete_profile_first' => 'Complete primero su perfil para abrir esta página.',
-    'complete_profile_first_admin' => 'Complete primero su perfil para abrir esta página: como administrador, sin perfil solo está disponible el área de administración.',
 ];

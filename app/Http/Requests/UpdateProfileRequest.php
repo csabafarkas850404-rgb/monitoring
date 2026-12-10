@@ -3,13 +3,12 @@
 namespace App\Http\Requests;
 
 use App\Models\Profile;
-use App\Rules\AdultBirthdate;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * A profil mentése (ProfileController::update()): becenév és - ha még nincs -
- * születési dátum. A születési dátum, ha a regisztrációkor a session-be került (lásd
- * Profile::SESSION_BIRTHDATE_KEY), nem kérendő újra.
+ * A profil mentése (ProfileController::update()): csak a név. A webes felület nem kér
+ * születési dátumot (a jogi elfogadás elég); ha a regisztrációkor a session-be került (lásd
+ * Profile::SESSION_BIRTHDATE_KEY), a mentés azt is beírja.
  */
 class UpdateProfileRequest extends FormRequest
 {
@@ -25,15 +24,9 @@ class UpdateProfileRequest extends FormRequest
      */
     public function rules(): array
     {
-        $rules = [
+        return [
             'name' => ['required', 'string', 'max:255'],
         ];
-
-        if ($this->birthdateMissing()) {
-            $rules['birthdate'] = ['required', 'date', new AdultBirthdate($this->user()->default_country_code)];
-        }
-
-        return $rules;
     }
 
     /**
@@ -51,10 +44,5 @@ class UpdateProfileRequest extends FormRequest
     public function profile(): Profile
     {
         return $this->profile ??= $this->user()->profile()->firstOrNew();
-    }
-
-    public function birthdateMissing(): bool
-    {
-        return $this->profile()->birthdate === null && ! $this->session()->has(Profile::SESSION_BIRTHDATE_KEY);
     }
 }

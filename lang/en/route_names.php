@@ -121,8 +121,6 @@ return [
     'login.phone.resend' => 'when resending an SMS code',
     'login.phone.verify' => 'when verifying an SMS code',
     'login.phone.reset' => 'when restarting the phone login',
-    'onboarding.details' => 'on the onboarding personal details page',
-    'onboarding.details.store' => 'while saving personal details during onboarding',
     'phone.complete' => 'on the phone sign-up completion page',
     'phone.complete.store' => 'when completing the phone sign-up',
     'account.phone.show' => 'on the add phone number page',

@@ -28,10 +28,8 @@ class ProfileControllerTest extends TestCase
     }
 
     /**
-     * A /profile eredetileg csak a kötelező onboarding-lépés volt (lásd
-     * EnsureProfileIsComplete) és kész profilnál visszairányított a
-     * /account-ra - mostantól önálló, mindig elérhető oldal marad a
-     * profilkép és a név/nem kezelésére, kész profilnál sem irányít el.
+     * A /profile önálló, mindig elérhető oldal a profilkép és a név
+     * kezelésére, kész profilnál sem irányít el.
      */
     public function test_edit_renders_normally_even_when_the_profile_is_already_complete(): void
     {
@@ -67,31 +65,29 @@ class ProfileControllerTest extends TestCase
     }
 
     /**
-     * Ha a regisztrációkor megadott dátum sehol sincs meg (pl. a session
-     * lejárt a profil első mentése előtt), itt kell bekérni - különben a
-     * user sosem tudná megadni.
+     * A webes felület nem kér születési dátumot: hiányzó dátumnál sincs beviteli mező, és a mentéshez sem kell.
      */
-    public function test_update_requires_and_saves_the_birthdate_when_it_is_missing_everywhere(): void
+    public function test_a_missing_birthdate_is_not_asked_for_and_the_name_alone_saves(): void
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->actingAs($user)->get('/profile')->assertSee('name="birthdate"', false);
+        $this->actingAs($user)->get('/profile')->assertOk()->assertDontSee('name="birthdate"', false);
 
-        $this->actingAs($user)->patch('/profile', [
-            'name' => $user->name,
-        ])->assertSessionHasErrors('birthdate');
+        $this->actingAs($user)->patch('/profile', ['name' => 'Új Név'])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasNoErrors();
 
-        $this->actingAs($user)->patch('/profile', [
-            'name' => $user->name,
-            'birthdate' => now()->subYears(User::MINIMUM_AGE_YEARS - 1)->toDateString(),
-        ])->assertSessionHasErrors('birthdate');
+        $this->assertSame('Új Név', $user->fresh()->name);
+        $this->assertNull($user->fresh()->profile, 'Üres profilsor nem jön létre.');
+    }
 
-        $this->actingAs($user)->patch('/profile', [
-            'name' => $user->name,
-            'birthdate' => '1990-05-20',
-        ])->assertRedirect(route('profile.edit'));
+    public function test_a_birthdate_sent_by_a_client_is_ignored_on_the_web_profile(): void
+    {
+        $user = User::factory()->withoutProfile()->create();
 
-        $this->assertSame('1990-05-20', $user->fresh()->profile->birthdate->toDateString());
+        $this->actingAs($user)->patch('/profile', ['name' => 'Elek', 'birthdate' => '1990-05-20'])->assertSessionHasNoErrors();
+
+        $this->assertNull($user->fresh()->profile?->birthdate);
     }
 
     public function test_the_profile_form_has_no_looking_for_field(): void

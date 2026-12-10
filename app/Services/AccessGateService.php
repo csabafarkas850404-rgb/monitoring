@@ -14,8 +14,7 @@ use Illuminate\Support\Carbon;
  * profil) döntési logikájának EGYETLEN helye. Két fogyasztója van, külön
  * kivétel-listákkal és válasszal:
  * - a webes Ensure* middleware-ek (EnsureAccountNotSuspended,
- *   EnsureEmailIsVerified, EnsureRegionSwitchCooldown, EnsureLegalCompliance,
- *   EnsureProfileIsComplete): átirányítás / GateResponse,
+ *   EnsureEmailIsVerified, EnsureRegionSwitchCooldown, EnsureLegalCompliance): átirányítás / GateResponse,
  * - az API (EnsureApiAccessGates): 403 gépi hibakóddal (App\Enums\AccessGate).
  *
  * A metódusok a webessel azonos cache-elt olvasásokat használják

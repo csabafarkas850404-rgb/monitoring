@@ -26,14 +26,13 @@ class RegisterTest extends DuskTestCase
                 ->check('terms')
                 ->press(__('auth.Register'))
                 // A friss regisztráció email címe még nincs igazolva, ezért az
-                // email-igazolás oldalra érkezik (az onboarding csak utána jön).
+                // email-igazolás oldalra érkezik.
                 ->waitForLocation('/email/verify')
                 // Nem assertAuthenticated(): a Dusk /_dusk/user segédútvonala
-                // is a globális "web" middleware-ek mögött van, így a még
-                // hiányos profilú usert az EnsureProfileIsComplete arról is az
-                // onboardingra irányítaná - a bejelentkezett állapotot ezért a
-                // fejléc felhasználói menüje mutatja (a becenév helyén addig az
-                // e-mail-cím helyi része áll).
+                // a globális "web" middleware-ek mögött van (az aktiválatlan
+                // usert az e-mail-megerősítésre irányítják) - a bejelentkezett
+                // állapotot ezért a fejléc felhasználói menüje mutatja (a becenév
+                // helyén az e-mail-cím helyi része áll).
                 ->assertSeeIn('nav', 'dusk-reg-1');
         });
 
@@ -41,8 +40,7 @@ class RegisterTest extends DuskTestCase
     }
 
     /**
-     * A becenevet és a születési dátumot az onboarding kéri (lásd
-     * Tests\Browser\OnboardingTest), nem a regisztrációs űrlap.
+     * A becenevet és a születési dátumot nem a regisztrációs űrlap kéri.
      */
     public function test_the_register_form_does_not_ask_for_name_or_birthdate(): void
     {

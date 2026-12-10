@@ -121,9 +121,8 @@ class MarketingConsentCheckpointTest extends TestCase
     }
 
     /**
-     * Regresszió: az EnsureProfileIsComplete a checkpointról a profilra, az
-     * EnsureLegalCompliance a profilról a checkpointra irányított - hiányos
-     * profilú, elfogadatlan dokumentumú usernél végtelen átirányítási kör.
+     * Profil nélküli, elfogadatlan dokumentumú usernél a checkpoint elérhető
+     * (a jogi kapu nem irányít vissza a profilra).
      */
     public function test_checkpoint_is_reachable_for_a_user_with_an_incomplete_profile(): void
     {

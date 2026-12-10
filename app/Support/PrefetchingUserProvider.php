@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Http\Middleware\EnsureProfileIsComplete;
+use App\Http\Middleware\EnsureLegalCompliance;
 use App\Http\Middleware\EnsureRegionSwitchCooldown;
 use App\Models\Profile;
 use App\Models\UserRegion;
@@ -17,13 +17,13 @@ use Illuminate\Support\Facades\Cache;
  * RemoveUserFromCacheOnLogout listener írja/törli), a Cache::memo()-n át
  * olvasva/írva. A user (auth_user:{id}) betöltésekor ugyanabba az egyetlen Redis MGET-be teszi a
  * profil- (profile:{id}) és - ha az APP_REGION be van állítva - a régió-
- * bejegyzést (user_region:{id}) is, amit az EnsureProfileIsComplete és az
+ * bejegyzést (user_region:{id}) is, amit a navbar-avatar (a profil) és az
  * EnsureRegionSwitchCooldown a kérés későbbi részében úgyis olvasni fog.
- * Az eredmény a Cache::memo()-ba kerül, ahonnan a két middleware (és a
- * navbar-avatar) már Redis-hívás nélkül olvas - kérésenként így 1 (vagy 2)
+ * Az eredmény a Cache::memo()-ba kerül, ahonnan az olvasók már Redis-hívás nélkül olvasnak - kérésenként így 1 (vagy 2)
  * Redis round-trip marad a 2 (vagy 3) helyett.
  *
- * Csak akkor olvas előre egy kulcsot, ha az adott middleware az aktuális
+ * Csak akkor olvas előre egy kulcsot, ha az adott middleware (a profilnál az
+ * EnsureLegalCompliance, vagyis a teljes oldalas, navbaros útvonalak) az aktuális
  * route-on tényleg lefut (a háttér poll-/heartbeat-végpontokról a
  * routes/web.php $pollingEndpointExclusions kiveszi őket) - különben a
  * leggyakoribb kérések kapnának felesleges, nagyobb MGET-választ. Route
@@ -86,7 +86,7 @@ class PrefetchingUserProvider extends EloquentUserProvider
         $middleware = app('router')->gatherRouteMiddleware($route);
         $cacheKeys = [];
 
-        if (in_array(EnsureProfileIsComplete::class, $middleware, true)) {
+        if (in_array(EnsureLegalCompliance::class, $middleware, true)) {
             $cacheKeys[] = Profile::cacheKey($userId);
         }
 

@@ -80,13 +80,13 @@ class UserLocalePersistenceTest extends TestCase
         $this->assertSame('xx', $user->fresh()->locale);
     }
 
-    public function test_the_language_can_be_switched_behind_the_profile_gate(): void
+    public function test_the_language_can_be_switched_by_a_user_without_a_profile(): void
     {
         $user = User::factory()->withoutProfile()->create(['locale' => 'hu']);
 
-        $response = $this->actingAs($user)->from('/onboarding/details')->post(route('language.update'), ['locale' => 'en']);
+        $response = $this->actingAs($user)->from('/profile')->post(route('language.update'), ['locale' => 'en']);
 
-        $response->assertRedirect('/onboarding/details');
+        $response->assertRedirect('/profile');
         $this->assertSame('en', $this->localeCookie($response));
         $this->assertSame('en', $user->fresh()->locale);
     }

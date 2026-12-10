@@ -21,10 +21,9 @@ class ProfileController extends Controller
      * A /profile önálló oldal a profil (név, születési dátum, profilkép)
      * kezelésére, elkülönítve a fiókbeállításoktól (/account).
      *
-     * A születési dátum az első mentésig még csak a session-ben van (lásd
-     * Profile::SESSION_BIRTHDATE_KEY) - ilyenkor azt mutatjuk. Ha sehol
-     * sincs (pl. a session közben lejárt), a nézet szerkeszthető mezőt ad,
-     * különben a user sosem tudná megadni.
+     * A születési dátum, ha a regisztráció során megadták, csak olvasható
+     * (az első mentésig még csak a session-ben van, lásd
+     * Profile::SESSION_BIRTHDATE_KEY); a webes felület nem kér újat.
      */
     public function edit(): View
     {
@@ -34,7 +33,6 @@ class ProfileController extends Controller
         return view('profile.edit', [
             'profile' => $profile,
             'birthdate' => $profile?->birthdate ?? ($pendingBirthdate ? CarbonImmutable::parse($pendingBirthdate) : null),
-            'maxBirthdate' => now()->subYears(User::MINIMUM_AGE_YEARS)->toDateString(),
         ]);
     }
 

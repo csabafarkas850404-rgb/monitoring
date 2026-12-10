@@ -280,12 +280,11 @@ class RegisterControllerTest extends TestCase
     }
 
     /**
-     * A becenév, a születési dátum és a nem már nem a regisztrációkor kérődik:
+     * A becenév, a születési dátum és a nem nem a regisztrációkor kérődik:
      * a user profil nélkül jön létre (az e-mail-cím helyi része a
-     * helyettesítő neve), és az EnsureProfileIsComplete az onboarding első
-     * lépésére irányítja.
+     * helyettesítő neve), és az aktiválás után akadálytalanul használhatja az oldalt.
      */
-    public function test_registration_creates_the_user_without_a_profile_and_the_gate_sends_them_to_onboarding(): void
+    public function test_registration_creates_the_user_without_a_profile_and_lets_them_in_after_activation(): void
     {
         $this->seedLegalCompliance();
 
@@ -295,10 +294,10 @@ class RegisterControllerTest extends TestCase
         $this->assertSame('teszt.elek', $user->name);
         $this->assertNull($user->profile);
 
-        // Az e-mail megerősítése (EnsureEmailIsVerified) az onboarding előtt jön.
+        // Az e-mail megerősítése (EnsureEmailIsVerified) kötelező, utána nincs további kapu.
         $this->get('/home')->assertRedirect(route('verification.notice'));
         $user->markEmailAsVerified();
-        $this->actingAs($user->fresh())->get('/home')->assertRedirect(route('onboarding.details'));
+        $this->actingAs($user->fresh())->get('/home')->assertOk();
     }
 
     public function test_registration_ignores_submitted_name_and_birthdate(): void

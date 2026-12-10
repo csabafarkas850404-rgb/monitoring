@@ -102,4 +102,11 @@ class HomeControllerTest extends TestCase
         $response->assertSee('data-nav-avatar', false);
         $this->assertSame([], $profileQueries);
     }
+
+    public function test_the_navbar_avatar_without_a_picture_shows_the_uppercase_initial(): void
+    {
+        $user = User::factory()->create(['name' => 'ödön Teszt']);
+
+        $this->actingAs($user)->get('/home')->assertSee('>Ö</span>', false);
+    }
 }

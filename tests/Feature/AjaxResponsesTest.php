@@ -107,21 +107,12 @@ class AjaxResponsesTest extends TestCase
         $this->actingAs($user)->get('/subscription')->assertRedirect(route('appeal.show'));
     }
 
-    public function test_an_incomplete_profile_gets_a_json_redirect_target_on_ajax(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-
-        $this->actingAs($user)->postJson('/payment/subscription', ['plan' => 'standard'])
-            ->assertForbidden()
-            ->assertJson(['redirect' => route('onboarding.details')]);
-    }
-
-    public function test_an_incomplete_profile_is_still_redirected_on_normal_page_requests(): void
+    public function test_a_user_without_a_profile_is_not_held_back_on_normal_pages(): void
     {
         $user = User::factory()->withoutProfile()->create();
         Profile::query()->where('user_id', $user->id)->delete();
 
-        $this->actingAs($user)->get('/subscription')->assertRedirect(route('onboarding.details'));
+        $this->actingAs($user)->get('/subscription')->assertOk();
     }
 
     public function test_payment_pages_ignore_array_shaped_record_ids(): void

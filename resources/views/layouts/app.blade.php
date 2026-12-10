@@ -180,7 +180,7 @@
                         </li>
                         <li class="nav-item dropdown">
                             <a id="navbarDropdown" class="nav-link dropdown-toggle app-nav-link app-nav-pill d-flex align-items-center @if(request()->routeIs('profile.edit', 'account.edit', 'notifications.index', 'billing.edit', 'billing.invoices', 'payment.history', 'subscription.index', 'qr.*', 'support.tickets.*', 'error-reporter.subscriptions.*')) active @endif" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                {{-- A cache-elt profil (mint az EnsureProfileIsComplete-ben): az Auth::user()->profile reláció minden oldalbetöltésen egy SQL lenne. --}}
+                                {{-- A cache-elt profil: az Auth::user()->profile reláció minden oldalbetöltésen egy SQL lenne. --}}
                                 <x-nav-avatar :profile="\App\Models\Profile::cachedByUserId(Auth::id())" :name="Auth::user()->name" />
                                 <span class="app-nav-link-text">{{ Auth::user()->name }}</span>
                             </a>
