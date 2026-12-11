@@ -10,7 +10,7 @@
 $glow-shadow: tokens.$card-shadow;
 $glow-shadow-dark: tokens.$card-shadow-dark;
 
-// Nyugodt, statikus háttér: semleges (slate) alap és EGYETLEN, nagyon halvány rózsa-fény az oldal
+// Nyugodt, statikus háttér: meleg, semleges (stone) alap és EGYETLEN, nagyon halvány teal-fény az oldal
 // tetején, ami lefelé eltűnik. Nem animált és nem `fixed` (az oldallal együtt görög) - a korábbi
 // mozgó "aurora" folt-háttér elvonta a figyelmet, és folyamatos újrafestést okozott.
 body {
@@ -24,24 +24,9 @@ body {
     background-image: radial-gradient(60rem 26rem at 50% -8rem, tokens.$page-glow-dark, transparent 70%);
 }
 
-// Lágy, 3D hatású gömbök a háttérben: három nagy, nagyon halvány forma az oldal tetején (jobb oldalon egy nagy,
-// bal oldalon egy közepes, középen egy kicsi). Az árnyékolás egy eltolt fénypontból (bal-felső) és egy halvány
-// rózsa-árnyalatból (jobb-alsó) áll, a szélük szoros, de lágy. Statikus, nem `fixed` (az oldallal együtt görög),
-// és a képernyő szélességéhez igazodik. A forma a body::before-on van (z-index: -1), így a tartalom és a kártyák
-// fölötte vannak, és nem kell külön elem a nézetekben.
-// Egy gömb 3 réteg (felülről): eltolt fénypont, halvány rózsa-árnyalat a jobb-alsó oldalon és az alap-árnyalat. A
-// `closest-side` miatt a gradiens PONTOSAN a gömb csempéjén belül marad (a csempe a gömb átmérője), így nincs
-// négyzet alakú levágás, és a szél lágyan fut ki. $highlight/$mid/$shade/$tint: lásd tokens.
-@mixin sphere-layers($highlight, $mid, $shade, $tint) {
-    $layers:
-        radial-gradient(circle closest-side at 34% 30%, $highlight 0, transparent 100%),
-        radial-gradient(circle closest-side at 66% 72%, $tint 0, transparent 100%),
-        radial-gradient(circle closest-side at 50% 50%, $mid 0, $shade 82%, transparent 100%);
-
-    // Három gömb (nagy, közepes, kicsi) ugyanazzal a 3 réteggel.
-    background-image: $layers, $layers, $layers;
-}
-
+// Finom pontrács a háttérben: az oldal tetején látszik, lefelé (maszkkal) elhalványul - "műszerfal" hatás
+// a korábbi lágy gömbök helyett. Statikus, nem `fixed` (az oldallal együtt görög). A forma a body::before-on van
+// (z-index: -1), így a tartalom és a kártyák fölötte vannak, és nem kell külön elem a nézetekben.
 body {
     position: relative;
 }
@@ -53,23 +38,15 @@ body::before {
     right: 0;
     left: 0;
     z-index: -1;
-    height: min(60rem, 100%);
+    height: min(34rem, 100%);
     pointer-events: none;
-    background-repeat: no-repeat;
-    // Gömbönként 3 réteg, a rétegek mérete és helye a gömbé: nagy (jobb felül), közepes (bal, lejjebb), kicsi (jobbra lent).
-    background-size:
-        min(38rem, 92vw) min(38rem, 92vw), min(38rem, 92vw) min(38rem, 92vw), min(38rem, 92vw) min(38rem, 92vw),
-        min(20rem, 54vw) min(20rem, 54vw), min(20rem, 54vw) min(20rem, 54vw), min(20rem, 54vw) min(20rem, 54vw),
-        min(9rem, 24vw) min(9rem, 24vw), min(9rem, 24vw) min(9rem, 24vw), min(9rem, 24vw) min(9rem, 24vw);
-    background-position:
-        calc(100% + 8rem) -10rem, calc(100% + 8rem) -10rem, calc(100% + 8rem) -10rem,
-        -6rem 24rem, -6rem 24rem, -6rem 24rem,
-        74% 36rem, 74% 36rem, 74% 36rem;
-    @include sphere-layers(tokens.$sphere-highlight, tokens.$sphere-mid, tokens.$sphere-shade, tokens.$sphere-tint);
+    background-image: radial-gradient(circle at center, tokens.$grid-dot 1px, transparent 1.4px);
+    background-size: 1.5rem 1.5rem;
+    mask-image: linear-gradient(to bottom, #000 0, transparent 100%);
 }
 
 [data-bs-theme="dark"] body::before {
-    @include sphere-layers(tokens.$sphere-highlight-dark, tokens.$sphere-mid-dark, tokens.$sphere-shade-dark, tokens.$sphere-tint-dark);
+    background-image: radial-gradient(circle at center, tokens.$grid-dot-dark 1px, transparent 1.4px);
 }
 
 // Tömör fehér kártya vékony szegéllyel és finom árnyékkal (a háttértől a tónusa választja el).

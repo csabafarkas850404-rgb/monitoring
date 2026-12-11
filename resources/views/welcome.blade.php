@@ -42,9 +42,9 @@
 
         <div class="col-12 col-lg-5" aria-hidden="true">
             <div class="welcome-visual">
-                <div class="welcome-visual__card welcome-visual__card--back"><i class="bi bi-stars"></i></div>
+                <div class="welcome-visual__card welcome-visual__card--back"><i class="bi bi-broadcast-pin"></i></div>
                 <div class="welcome-visual__card welcome-visual__card--front">
-                    <i class="bi bi-rocket-takeoff-fill"></i>
+                    <i class="bi bi-activity"></i>
                     <span class="welcome-visual__line"></span>
                     <span class="welcome-visual__line welcome-visual__line--short"></span>
                 </div>
@@ -61,7 +61,7 @@
     </section>
 
     <section class="row row-cols-1 row-cols-md-3 g-4 welcome-features">
-        @foreach ([1 => 'compass', 2 => 'people', 3 => 'shield-check'] as $number => $icon)
+        @foreach ([1 => 'speedometer2', 2 => 'broadcast', 3 => 'shield-check'] as $number => $icon)
             <div class="col">
                 <div class="card h-100 welcome-feature">
                     <div class="card-body p-4">

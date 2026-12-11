@@ -8,30 +8,24 @@
 
 // Az oldal háttere és a kártyák felülete (lásd _surfaces.scss): nyugodt, semleges (slate) alap,
 // amiről a fehér kártya a tónusával és egy vékony szegéllyel válik el - nincs mozgó/színes háttér.
-$page-bg: #f8fafc;
-$page-bg-dark: #0f172a;
-$card-bg-dark: #1e293b;
-$card-border: #e2e8f0;
-$card-border-dark: rgba(255, 255, 255, .08);
+$page-bg: #fafaf9;
+$page-bg-dark: #0d1513;
+$card-bg-dark: #16211e;
+$card-border: #e7e5e4;
+$card-border-dark: rgba(255, 255, 255, .09);
 // A felületek (kártya, riasztás, legördülő, Felfedezés szűrő, Matchek, Chat) KÖZÖS árnyéka: egy szoros és
 // egy lágy, nagy sugarú réteg. Az árnyékot csak itt kell módosítani.
-$card-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px -12px rgba(15, 23, 42, .1);
-$card-shadow-dark: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -12px rgba(0, 0, 0, .5);
+$card-shadow: 0 1px 2px rgba(28, 25, 23, .05);
+$card-shadow-dark: 0 1px 2px rgba(0, 0, 0, .35);
 
-// A háttér lágy, 3D hatású gömbjei (lásd _surfaces.scss body::before): fénypont - közép - árnyék.
-// Világos módban a fénypont fehér, az árnyék halvány slate, sötét módban fordítva (finom, alacsony kontraszt).
-$sphere-highlight: #fff;
-$sphere-mid: #eef2f7;
-$sphere-shade: #dde5ee;
-$sphere-tint: rgba(225, 29, 72, .07);
-$sphere-highlight-dark: #33425b;
-$sphere-mid-dark: #1d2a40;
-$sphere-shade-dark: #162033;
-$sphere-tint-dark: rgba(225, 29, 72, .12);
+// A háttér finom pontrácsa (lásd _surfaces.scss body::before): az oldal tetején látszik, lefelé elhalványul.
+// A pont a teal elsődleges szín átlátszóan, sötét módban kicsit erősebben.
+$grid-dot: rgba(15, 118, 110, .22);
+$grid-dot-dark: rgba(94, 234, 212, .16);
 
-// Egyetlen, nagyon halvány rózsa-fény az oldal tetején (az elsődleges szín átlátszóan).
-$page-glow: rgba(225, 29, 72, .06);
-$page-glow-dark: rgba(225, 29, 72, .14);
+// Egyetlen, nagyon halvány teal-fény az oldal tetején (az elsődleges szín átlátszóan).
+$page-glow: rgba(15, 118, 110, .07);
+$page-glow-dark: rgba(45, 212, 191, .10);
 
 // A kártyák korábbi sarok-átmenetének végszíne (discover.scss .discover-card, matches.scss
 // .match-card, cookie-consent.scss) - egyezik a kártya alapszínével, így az átmenet sík.
@@ -44,7 +38,7 @@ $card-corner-color-dark: $card-bg-dark;
 
 // Elválasztó vonalak (lásd app.scss .admin-dashboard-group-title,
 // _tables.scss .table thead th / tbody tr) - világos/sötét pár.
-$divider-color: #ececec;
+$divider-color: #e7e5e4;
 $divider-color-dark: rgba(255, 255, 255, .1);
 
 // Másodlagos/meta szöveg szürkéje (lásd chat.scss időbélyegek,
@@ -86,15 +80,15 @@ $neutral-100: #f1f3f5;
 $neutral-500: #9aa0a6;
 $neutral-700: #495057;
 $dark-body-bg: $page-bg-dark;
-$page-title-color: #545454;
-// Az oldal- és hős-címek színe: a korábbi szürke (#545454) és a tiszta fekete között félúton (sötét módban a halvány szürke és a fehér között).
-$page-title-strong: #2a2a2a;
-$page-title-strong-dark: #dde2e8;
+$page-title-color: #57534e;
+// Az oldal- és hős-címek színe: meleg, nagyon sötét barna-fekete (sötét módban halvány, zöldes fehér).
+$page-title-strong: #1c1917;
+$page-title-strong-dark: #e4ece8;
 
 // Egyedi akcentusok: matches.scss/chat.scss kék, discover.scss rózsaszín,
 // chat.scss online-pötty és olvasatlan-jelvény.
 $accent-blue: #2f6fed;
-$accent-pink: #e11d48;
+$accent-pink: #d97706;
 $online-green: #22c55e;
 $badge-danger: #ef4444;
 
@@ -113,11 +107,11 @@ $status-disputed: #842029;
 
 // Telített .alert-* háttérszínek és a rájuk kalibrált szövegszín (lásd
 // app.scss .alert-success...).
-$alert-success-bg: #26ff9c;
-$alert-danger-bg: #ff2e41;
-$alert-info-bg: #63f0ff;
-$alert-warning-bg: #ffdc6f;
-$alert-danger-text: #1c0000;
+$alert-success-bg: #8fe3b8;
+$alert-danger-bg: #fca5a5;
+$alert-info-bg: #7dd3fc;
+$alert-warning-bg: #fcd34d;
+$alert-danger-text: #450a0a;
 
 // Az admin csempék / bal menü csoportjainak mély akcentus-palettája.
 $palette-orange-900: #7c2d12;

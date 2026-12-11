@@ -19,7 +19,7 @@
 @use 'aws-monitoring';
 @use 'admin-docs';
 
-@import url('https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap');
+@import url('https://fonts.bunny.net/css?family=manrope:400,500,600,700,800&display=swap');
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
 $page-title-color: tokens.$page-title-color;
@@ -353,7 +353,7 @@ h3 {
     color: $page-title-color;
 }
 
-// A .btn-primary az elsődleges (rózsa-bordó) szín; a hover/active állapot sötétebb
+// A .btn-primary az elsődleges (mély teal) szín; a hover/active állapot sötétebb
 // árnyalat. Az egyedi színű (.btn-admin-tile-N) és az átlátszó hátterű
 // (pl. .btn-outline-*) gombok szándékosan kimaradnak. A nyers szín fehér
 // szöveggel ~4.7:1 kontrasztot ad (AA).
@@ -773,7 +773,7 @@ $btn-primary-color-active: variables.$brand-primary-active;
 // ugyanúgy fehér szöveget mutasson, mint a kitöltött .btn-primary - a
 // Bootstrap saját color-contrast() számítása ezt nem feltétlen így döntené el.
 .btn-outline-primary {
-    // A szöveg a sötétebb rózsa (hover szín): a világos (#f8fafc) háttéren a nyers $primary csak 4,49:1, ez 6+:1.
+    // A szöveg a sötétebb teal (hover szín): a világos (#fafaf9) háttéren a nyers $primary csak 4,49:1, ez 6+:1.
     --bs-btn-color: #{variables.$brand-primary-hover};
     --bs-btn-hover-bg: #{variables.$brand-primary};
     --bs-btn-hover-border-color: #{variables.$brand-primary};
