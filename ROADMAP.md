@@ -36,7 +36,8 @@ technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
    - A base-fájlokat (layout, menü, `SubscriptionPlan`, `routes/console.php`, `docker-compose.yml`) csak ott
      módosítsd, ahol elkerülhetetlen, és a commit üzenetben jelöld meg.
 3. **Ha valami általános (nem monitoring-specifikus) javítás**, például egy scheduler-konténer a compose-ban
-   vagy egy base-hiba, azt jelezd a tulajdonosnak: azt a base-saasban kell megcsinálni, és onnan behúzni.
+   vagy egy alap-hiba, azt jelezd a tulajdonosnak. 2026-12-11 óta a **monitoring a közös alap forrása** (lásd lent
+   "Új termékek alapja"): az általános javítás ide kerül, és a 2. termék előtti újraépítésnél bekerül az új alapba.
 4. **Egy lépés = egy commit** a `main`-ből nyitott feature ágon (`feature/<fázis>-<rövid-név>`). Commit előtt
    fussanak le az érintett tesztek, a pint és a stan. Pusholni és merge-ölni csak a tulajdonos kérésére szabad.
 5. **Biztonság:** a felhasználó által megadott URL-ekre mi küldünk kéréseket, ezért **SSRF-védelem kötelező**
@@ -392,15 +393,26 @@ Egy munkamenetben egy lépést (vagy kettő kisebbet) érdemes kérni az asszisz
 7. **Több régióból ellenőrzés** (pl. Frankfurt + egy másik régió, hogy a hamis riasztások kiszűrhetők legyenek). Alapértelmezés: egy
    régió + a 2 egymás utáni hibás eredmény szabálya.
 8. **Éles queue:** külön SQS queue és worker a `checks`-hez. Alapértelmezés: igen.
-9. **Git remote:** a `monitoring` repónak még nincs `origin`-je (csak `upstream` → base-saas). Hová kerül a saját repó?
-10. **Az APP_SLUG ág** (`project-slug-parametrization`) még nincs beolvasztva a base-saas fő ágába. Ezt a base-saasban le kell zárni,
-    hogy a későbbi upstream merge-ök tiszták maradjanak.
+9. **Git remote:** KÉSZ: `origin` = `github.com/csabafarkas850404-rgb/monitoring` (privát), a `base-saas` az `upstream` marad, amíg az újraépítés meg nem történik.
+10. **Az APP_SLUG ág** (`project-slug-parametrization`): ELVETVE, a base-saas nem kap további fejlesztést; az új alap a monitoringból épül újra (lásd lent).
 11. **Partnerfeltételek** (tárhelycégek, ügynökségek): jutalék (mekkora, meddig) vagy kedvezmény. Alapértelmezés: nincs eldöntve, a partneroldal nem ígér összeget, a partnerlink csak mér (`utm_source=partner-<cégnév>`), a kifizetés kézi.
 
 ---
 
+## Új termékek alapja (döntés: 2026-12-11)
+
+**Hibrid újraépítés a 2. termék indítása előtt.** A `base-saas` sablon elavult (a monitoring 59 committal és kb. 650 fájllal
+előrébb jár, az általános fejlesztések csak itt vannak meg), ezért nem fejlesztjük tovább. A 2. termék elindítása előtt a
+`base-saas`-t **egyszer újraépítjük a monitoringból**: a monitoring-specifikus részek (monitor- és ellenőrzési modellek, szolgáltatások,
+jobok, nézetek, `routes/monitoring.php`, `lang/*/monitoring.php`, a csomagkorlátok tartalma, a docs-oldalak monitoring-részei, tesztek) kikerülnek,
+az általános alap (belépés, fiók, számlázás, kinézet, CI, deploy, hat nyelv) marad. Az újraépített alapból indulnak az új termékek
+külön repóként, `upstream` remote-tal, hogy az alap javításai `git merge`-dzsel behúzhatók legyenek.
+Addig: az általános javítások a monitoringban készülnek, és külön, jól elnevezett commitokban (a későbbi kigyűjtéshez); a `base-saas` fájljaiból semmi nem szükséges.
+Az infrastruktúra (`saas-platform-infra`) és a CI/deploy workflow-k ettől függetlenek.
+
 ## Állapotnapló
 
+- 2026-12-11: döntés az új termékek alapjáról (hibrid újraépítés a 2. termék előtt, lásd fent); közös infra terve (`docs/SHARED-INFRA-PLAN.md`, Lite profil) és az infra-repó váza (`saas-platform-infra`) kész, AWS-en semmi nem jött létre; CI workflow-k (`.github/workflows`), `REDIS_PREFIX=mon:`.
 - 2026-12-10: az alapból örökölt maradékok tisztítása kész: webes és API profilkapu + onboarding kivéve, Facebook/Apple belépés alapból kikapcsolva, fióktörlés a monitoring-adatokra is, havi riport kikapcsolható + megjelenítési időzóna (`MONITORING_TIMEZONE`), user-user tiltás/bejelentés kivéve (a felfüggesztés + fellebbezés marad), a mobil API egyelőre marad (`docs/NEW-PRODUCT.md` 7. pont).
 - 2026-12-09: céges (B2B) számlázás kész: magánszemély/cég választó, adószám (HU ellenőrző számjeggyel, EU közösségi adószám VIES-sel, US EIN, AU ABN), fordított adózás megerősített EU-s adóalanynál, Stripe tax ID, Billingo-partner (FOREIGN külföldinél). A cégekre nem vonatkozik az elállási jog (`WithdrawalRefundService::hasStatutoryRight()` hamis cégnek, nincs elállási gomb és azonnali-teljesítési nyilatkozat), a megerősített EU-s adószámokat a `billing:reverify-vat` naponta/30 naponként újraellenőrzi. A fordított adózás Billingo-kódja és az ÁSZF üzleti ügyfeles pontja könyvelői/jogi jóváhagyásra vár (lásd /admin/docs/invoicing#ceges-vevok). A base-fájlokat módosítja (BillingAccount, BillingController, VatRateResolver, Billingo-adapter): a base-saasba is át kell vinni.
 - 2026-12-09: a 7. fázis fejlesztői része kész (kiadási anyagok a `docs/outreach/` alatt, forrás-mérés + Admin → Marketing oldal, megosztás-blokk az eszközökön, `/partners` oldal). Új tábla: `signup_attributions` (a dev adatbázison `php artisan migrate`).
