@@ -27,6 +27,9 @@ class ProfileControllerTest extends TestCase
 
     public function test_it_returns_the_own_profile(): void
     {
+        // Hamis lemez: az avatar URL-je ne függjön az S3 bucket (AWS_BUCKET) beállításától.
+        Storage::fake(Profile::AVATAR_DISK);
+
         $user = User::factory()->create(['name' => 'Anna']);
         $user->profile->forceFill(['birthdate' => '1995-04-03', 'avatar_path' => 'avatars/anna.webp'])->save();
 
