@@ -6,7 +6,7 @@ import './bootstrap';
 // oldal-specifikus modulokat.
 import '@hotwired/turbo';
 import axios from 'axios';
-import { Alert, Modal, Toast } from 'bootstrap';
+import { Alert, Carousel, Modal, Toast } from 'bootstrap';
 import initCookieConsent from "./cookie-consent.js";
 import initAvatarCropper from "./avatar-cropper.js";
 import { initBusySubmit } from './busy-submit.js';
@@ -342,6 +342,26 @@ function initPasswordToggles() {
             button.setAttribute('aria-pressed', willShow ? 'true' : 'false');
             button.setAttribute('aria-label', willShow ? button.dataset.hideLabel : button.dataset.showLabel);
         });
+    });
+}
+
+/**
+ * A nyitóoldal képernyőkép-carouselje (resources/views/welcome.blade.php, [data-showcase-carousel]): ~5,5 mp-enként
+ * léptet, egérrel fölé víve vagy fókuszban megáll, és "csökkentett mozgás" beállításnál (prefers-reduced-motion)
+ * NEM lép magától, csak a nyilakkal/pontokkal. Turbo-oldalankénti újrainicializálásnál a Bootstrap a meglévő
+ * példányt adja vissza (getOrCreateInstance), a friss DOM-ra pedig újat hoz létre.
+ */
+function initShowcaseCarousel() {
+    const element = document.querySelector('[data-showcase-carousel]');
+    if (!element) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Carousel.getOrCreateInstance(element, {
+        interval: 5500,
+        ride: reduceMotion ? false : 'carousel',
+        pause: 'hover',
+        touch: true,
+        wrap: true,
     });
 }
 
@@ -735,6 +755,7 @@ document.addEventListener('turbo:load', () => {
     initAutoDismissAlerts();
     initPasswordToggles();
     initCopyFields();
+    initShowcaseCarousel();
     initAutoOpenModals();
     initPushSettings();
     initThemeToggle();

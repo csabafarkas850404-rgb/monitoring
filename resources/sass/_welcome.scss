@@ -195,3 +195,176 @@
 [data-bs-theme="dark"] .welcome-section-title {
     color: tokens.$page-title-strong-dark;
 }
+
+// ---------------------------------------------------------------------------
+// Képernyőkép-carousel a vendég nyitóoldalon (welcome.blade.php, .welcome-showcase): minden dia egy böngészőkeret
+// (asztali nézet) és egy rátett telefonkeret (mobil nézet) ugyanarról az oldalról, alatta cím és leírás.
+// ---------------------------------------------------------------------------
+.showcase-carousel {
+    position: relative;
+    max-width: 62rem;
+    margin-inline: auto;
+    padding-inline: 0;
+}
+
+.showcase-slide {
+    padding-bottom: 1.5rem;
+}
+
+.showcase-shots {
+    position: relative;
+    margin-bottom: 3rem;
+    margin-inline: 1rem 1.5rem;
+}
+
+.showcase-browser {
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .9rem;
+    background-color: var(--bs-body-bg);
+    box-shadow: 0 2rem 4rem -2.25rem rgba(var(--bs-emphasis-color-rgb), .5), 0 2px 8px rgba(var(--bs-emphasis-color-rgb), .06);
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+}
+
+.showcase-browser__bar {
+    display: flex;
+    gap: .4rem;
+    padding: .65rem .9rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    background-color: rgba(var(--bs-emphasis-color-rgb), .04);
+
+    span {
+        width: .65rem;
+        height: .65rem;
+        border-radius: 50%;
+        background-color: rgba(var(--bs-emphasis-color-rgb), .18);
+    }
+}
+
+// A telefon jobb alul lóg rá a böngészőkeretre; a szélessége a keretéhez igazodik (a kép aránya 390:844).
+.showcase-phone {
+    position: absolute;
+    right: -1.25rem;
+    bottom: -2.25rem;
+    width: clamp(5.5rem, 19%, 12rem);
+    overflow: hidden;
+    border: .3rem solid #1c1917;
+    border-radius: 1.6rem;
+    background-color: #1c1917;
+    box-shadow: 0 1.5rem 2.5rem -1rem rgba(0, 0, 0, .55);
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 1.25rem;
+    }
+}
+
+.showcase-caption {
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
+}
+
+.showcase-caption__title {
+    margin-bottom: .35rem;
+    font-size: tokens.$type-h3;
+    font-weight: 800;
+    letter-spacing: tokens.$type-tracking-tight;
+    color: tokens.$page-title-strong;
+}
+
+.showcase-caption__text {
+    margin-bottom: 0;
+    line-height: 1.6;
+    color: var(--bs-secondary-color);
+}
+
+[data-bs-theme="dark"] .showcase-caption__title {
+    color: tokens.$page-title-strong-dark;
+}
+
+// Léptető nyilak a kép két oldalán (a képterület magasságának közepén), kerek, halvány gombok.
+.showcase-nav {
+    position: absolute;
+    top: 38%;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 50%;
+    font-size: 1.1rem;
+    color: var(--bs-emphasis-color);
+    background-color: rgba(var(--bs-body-bg-rgb), .92);
+    box-shadow: 0 .5rem 1rem -.5rem rgba(var(--bs-emphasis-color-rgb), .45);
+    transition: background-color tokens.$transition-fast ease-in-out, color tokens.$transition-fast ease-in-out;
+    transform: translateY(-50%);
+
+    &:hover,
+    &:focus-visible {
+        color: tokens.$color-white;
+        background-color: var(--bs-primary);
+    }
+
+    &--prev {
+        left: -.5rem;
+    }
+
+    &--next {
+        right: -.5rem;
+    }
+}
+
+// A Bootstrap indikátorai alapból a kép fölé csúsznának, itt a leírás alá kerülnek, pont formájúak.
+.showcase-dots {
+    position: static;
+    margin: .5rem 0 0;
+
+    [data-bs-target] {
+        width: .6rem;
+        height: .6rem;
+        margin-inline: .25rem;
+        border: 0;
+        border-radius: 50%;
+        background-color: rgba(var(--bs-emphasis-color-rgb), .25);
+        opacity: 1;
+        transition: width tokens.$transition-fast ease-in-out, background-color tokens.$transition-fast ease-in-out;
+
+        &.active {
+            width: 1.75rem;
+            border-radius: tokens.$radius-pill;
+            background-color: var(--bs-primary);
+        }
+    }
+}
+
+@media (max-width: 575.98px) {
+    .showcase-shots {
+        margin-inline: .25rem 1rem;
+    }
+
+    .showcase-phone {
+        right: -.75rem;
+        width: 34%;
+        border-width: .22rem;
+        border-radius: 1.2rem;
+
+        img {
+            border-radius: 1rem;
+        }
+    }
+
+    .showcase-nav {
+        display: none;
+    }
+}

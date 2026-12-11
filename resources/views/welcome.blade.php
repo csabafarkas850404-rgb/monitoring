@@ -70,6 +70,61 @@
         </div>
     </section>
 
+    {{-- Vendégeknek: képernyőkép-carousel egy Platinum csomagos, több ügyfelet kezelő fiók főbb oldalairól, asztali és
+         mobil nézetben (a képeket a tests/Browser/ShowcaseScreenshotsTest + tests/Browser/showcase/optimize.py állítja
+         elő, lásd public/images/showcase/<nyelv>/). Az automatikus léptetést a resources/js/app.js initShowcaseCarousel()
+         vezérli (csökkentett mozgás beállításnál kikapcsolva). --}}
+    @guest
+        @php
+            $showcaseLocale = in_array(app()->getLocale(), ['en', 'hu', 'de', 'fr', 'es'], true) ? app()->getLocale() : 'en';
+            $showcaseSlides = ['monitors', 'monitor', 'alerts', 'status_pages', 'status'];
+            $showcaseImage = fn (string $slide, string $view): string => asset('images/showcase/'.$showcaseLocale.'/'.str_replace('_', '-', $slide).'-'.$view.'.webp');
+        @endphp
+        <section class="welcome-showcase" aria-labelledby="showcase-title">
+            <div class="text-center mb-4">
+                <h2 id="showcase-title" class="welcome-section-title">{{ __('pages.welcome.showcase_title') }}</h2>
+                <p class="welcome-lead mx-auto">{{ __('pages.welcome.showcase_lead') }}</p>
+            </div>
+
+            <div id="showcase-carousel" class="carousel slide carousel-fade showcase-carousel" data-showcase-carousel role="region" aria-roledescription="carousel" aria-label="{{ __('pages.welcome.showcase_label') }}">
+                <div class="carousel-inner">
+                    @foreach ($showcaseSlides as $index => $slide)
+                        <div class="carousel-item @if ($loop->first) active @endif" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ $loop->count }}">
+                            <div class="showcase-slide">
+                                <div class="showcase-shots">
+                                    <div class="showcase-browser">
+                                        <div class="showcase-browser__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                                        <img src="{{ $showcaseImage($slide, 'desktop') }}" width="1280" height="806" alt="{{ __('pages.welcome.showcase_'.$slide.'_title') }}: {{ __('pages.welcome.showcase_'.$slide.'_text') }}" decoding="async">
+                                    </div>
+                                    <div class="showcase-phone" aria-hidden="true">
+                                        <img src="{{ $showcaseImage($slide, 'mobile') }}" width="390" height="844" alt="" decoding="async">
+                                    </div>
+                                </div>
+                                <div class="showcase-caption">
+                                    <h3 class="showcase-caption__title">{{ __('pages.welcome.showcase_'.$slide.'_title') }}</h3>
+                                    <p class="showcase-caption__text">{{ __('pages.welcome.showcase_'.$slide.'_text') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <button class="showcase-nav showcase-nav--prev" type="button" data-bs-target="#showcase-carousel" data-bs-slide="prev" aria-label="{{ __('pages.welcome.showcase_prev') }}">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button class="showcase-nav showcase-nav--next" type="button" data-bs-target="#showcase-carousel" data-bs-slide="next" aria-label="{{ __('pages.welcome.showcase_next') }}">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
+
+                <div class="carousel-indicators showcase-dots">
+                    @foreach ($showcaseSlides as $index => $slide)
+                        <button type="button" data-bs-target="#showcase-carousel" data-bs-slide-to="{{ $index }}" @if ($loop->first) class="active" aria-current="true" @endif aria-label="{{ __('pages.welcome.showcase_go', ['n' => $loop->iteration]) }}"></button>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endguest
+
     <section class="welcome-about">
         <h2 class="welcome-section-title">{{ __('pages.welcome.about_title') }}</h2>
         <div class="row g-4">

@@ -28,4 +28,32 @@ class WelcomePageTest extends TestCase
             ->assertSee(route('home'), false)
             ->assertDontSee(__('pages.welcome.cta_title'));
     }
+
+    public function test_a_guest_sees_the_showcase_carousel_in_the_chosen_language(): void
+    {
+        $this->withUnencryptedCookie('app_locale', 'de')->get('/')
+            ->assertOk()
+            ->assertSee('data-showcase-carousel', false)
+            ->assertSee('images/showcase/de/monitors-desktop.webp', false)
+            ->assertSee('images/showcase/de/status-mobile.webp', false)
+            ->assertSee(__('pages.welcome.showcase_title', [], 'de'));
+    }
+
+    public function test_a_logged_in_user_does_not_get_the_showcase_carousel(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/')
+            ->assertOk()
+            ->assertDontSee('data-showcase-carousel', false);
+    }
+
+    public function test_every_showcase_image_exists_for_every_supported_language(): void
+    {
+        foreach (config('language-selector.locales') as $locale) {
+            foreach (['monitors', 'monitor', 'alerts', 'status-pages', 'status'] as $page) {
+                foreach (['desktop', 'mobile'] as $view) {
+                    $this->assertFileExists(public_path("images/showcase/{$locale}/{$page}-{$view}.webp"));
+                }
+            }
+        }
+    }
 }

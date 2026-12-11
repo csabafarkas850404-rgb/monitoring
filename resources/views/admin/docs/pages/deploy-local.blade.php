@@ -274,6 +274,22 @@ suite-ot futtatja, csak a <code>php artisan test</code> Laravel-formázott kimen
 </ul>
 <p>Az összes AWS-szolgáltatás (DynamoDB, SES, SQS, CloudWatch, Cost Explorer stb.) beállításának áttekintése és a környezetenkénti különbségek: <a href="{{ route('admin.docs.aws') }}">{{ __('admin-docs.pages.aws.title', [], 'hu') }}</a>.</p>
 
+<h2>13.6 A nyitóoldal bemutató képernyőképeinek újragenerálása</h2>
+<p>A vendég nyitóoldal carouselje (<code>resources/views/welcome.blade.php</code>, <code>public/images/showcase/&lt;nyelv&gt;/</code>) egy Platinum
+csomagos, több ügyfelet kezelő fiók képernyőképeit mutatja asztali és mobil nézetben, minden támogatott nyelven. A képeket a Dusk
+<code>ShowcaseScreenshotsTest</code> készíti: demo-adatokat (14 monitor, ügyfélcsoportok, riasztási csatornák, státuszoldalak, incidensek)
+tölt a <code>monitoring_dusk</code> adatbázisba, bejelentkezik, és oldalanként két képet ment (1366x860 és 390x844). A teszt a rendes Dusk-futásban kihagyja
+magát, csak a <code>SHOWCASE_SCREENSHOTS=1</code> változóval fut (a Selenium konténer és a <code>make dusk-env</code> előfeltétel, mint a többi Dusk-tesztnél; a JS/CSS-t előbb <code>npm run build</code>):</p>
+<pre><code>make dusk-env
+docker compose up -d monitoring-selenium
+docker exec -e SHOWCASE_SCREENSHOTS=1 monitoring-php-container php artisan dusk tests/Browser/ShowcaseScreenshotsTest.php
+python3 tests/Browser/showcase/optimize.py</code></pre>
+<ul>
+<li>Egy nyelvre: <code>-e SHOWCASE_LOCALES=en</code>. A nyelvek a <code>config/language-selector.php</code> listáját követik.</li>
+<li>A nyers PNG-k a <code>tests/Browser/screenshots/</code>-ba kerülnek (nem verziózott), az <code>optimize.py</code> a <code>public/images/showcase/</code>-be írja a WebP fájlokat (~1,5 MB összesen).</li>
+<li>Ha új oldal kerül a carouselbe: a teszt oldallistája, a <code>welcome.blade.php</code> <code>$showcaseSlides</code> tömbje és a <code>pages.welcome.showcase_*</code> nyelvi kulcsok (mind a hat nyelven) együtt módosítandók.</li>
+</ul>
+
 <h2>14. Pentest eszközök (opcionális)</h2>
 <p>A <code class="doc-ref" title="docker-compose.yml">docker-compose.yml</code> egy <code>pentest</code>
 <a href="https://docs.docker.com/compose/how-tos/profiles/" target="_blank" rel="noopener noreferrer">compose profile</a>
