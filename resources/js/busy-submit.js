@@ -9,6 +9,11 @@
 
 const BUSY_CLASS = 'is-busy';
 
+// Biztonsági határidő a Turbo-s beküldésekhez: ha ennyi idő alatt sem érkezik válasz (megszakadt/elakadt kérés),
+// a pörgő jelző nem ragad be örökre - a gomb újra használható, és a felhasználó újra megpróbálhatja.
+const TURBO_BUSY_TIMEOUT_MS = 20000;
+const busyTimers = new WeakMap();
+
 function markBusy(form, button) {
     form.dataset.busy = '1';
     button?.classList.add(BUSY_CLASS);
@@ -16,6 +21,8 @@ function markBusy(form, button) {
 }
 
 function clearBusy(form) {
+    clearTimeout(busyTimers.get(form));
+    busyTimers.delete(form);
     delete form.dataset.busy;
     form.querySelectorAll(`.${BUSY_CLASS}`).forEach((button) => {
         button.classList.remove(BUSY_CLASS);
@@ -54,6 +61,17 @@ export function initBusySubmit() {
         }
 
         markBusy(form, event.detail?.formSubmission?.submitter ?? form.querySelector('[type="submit"]'));
+        clearTimeout(busyTimers.get(form));
+        busyTimers.set(form, setTimeout(() => clearBusy(form), TURBO_BUSY_TIMEOUT_MS));
+    });
+
+    // Hálózati hiba (a kérés el sem jutott a szerverig / megszakadt): azonnal oldjuk fel a gombot.
+    document.addEventListener('turbo:fetch-request-error', (event) => {
+        const form = event.target;
+
+        if (form instanceof HTMLFormElement) {
+            clearBusy(form);
+        }
     });
 
     document.addEventListener('turbo:submit-end', (event) => {

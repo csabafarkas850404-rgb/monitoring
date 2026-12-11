@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initBusySubmit } from '../../resources/js/busy-submit.js';
 
 function buildForm({ noBusy = false } = {}) {
@@ -72,5 +72,32 @@ describe('initBusySubmit', () => {
 
         expect(button.classList.contains('is-busy')).toBe(false);
         expect(form.dataset.busy).toBeUndefined();
+    });
+
+    describe('stuck Turbo submissions', () => {
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('releases the button after the safety timeout when no response arrives', () => {
+            vi.useFakeTimers();
+            const { form, button } = buildForm();
+            form.dispatchEvent(new CustomEvent('turbo:submit-start', { bubbles: true, detail: { formSubmission: { submitter: button } } }));
+            expect(button.classList.contains('is-busy')).toBe(true);
+
+            vi.advanceTimersByTime(20000);
+
+            expect(button.classList.contains('is-busy')).toBe(false);
+            expect(form.dataset.busy).toBeUndefined();
+        });
+
+        it('releases the button immediately on a Turbo network error', () => {
+            const { form, button } = buildForm();
+            form.dispatchEvent(new CustomEvent('turbo:submit-start', { bubbles: true, detail: { formSubmission: { submitter: button } } }));
+
+            form.dispatchEvent(new CustomEvent('turbo:fetch-request-error', { bubbles: true }));
+
+            expect(button.classList.contains('is-busy')).toBe(false);
+        });
     });
 });
