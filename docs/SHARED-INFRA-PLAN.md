@@ -1,6 +1,6 @@
 # Közös infrastruktúra a SaaS-családnak - terv
 
-Állapot: **TERV, jóváhagyásra vár** (2026-12-11). Még semmi nem épült meg, és AWS-hez sem nyúltunk.
+Állapot: **TERV, jóváhagyásra vár** (2026-12-11; az 1.5 pont szerinti olcsó "Lite" profil az első éles lépés, a 2-12. pont a növekedési lépcső). Még semmi nem épült meg, és AWS-hez sem nyúltunk.
 Az AWS-oldali munka a ROADMAP szerint a tulajdonossal közös: itt a "mit, miből, milyen sorrendben" áll, a döntések az 11. pontban.
 
 ## 1. Cél
@@ -9,6 +9,63 @@ A `monitoring` (és a jövőbeli saas-projects oldalak) kapjanak a bookerhez has
 (Terraform + deploy-szkriptek + CI/CD), de úgy, hogy **az oldalak ugyanazokon a drága, fix költségű erőforrásokon osztoznak**
 (adatbázis-cluster, Redis, hálózat, load balancer), ahol csak lehet. A booker saját infrája (`booker-infra`, `booker-infra-dev`,
 `booker-commands`) **változatlan marad**, és nem is érintjük.
+
+## 1.5 Első kör: olcsó "Lite" éles profil (egyetlen EC2 gép)
+
+A teljes terv (ECS Fargate + Aurora + ALB + NAT, a 2-12. pont) kb. $200-240/hó fix költség. Induláskor, kis forgalomnál és elfogadott rövid
+(akár egy órás) kieséssel ez **felesleges**. Ezért az első éles környezet a **Lite profil**: egyetlen EC2 gép, rajta ugyanaz a Docker-es
+felépítés, mint a helyi fejlesztésben. A teljes (HA) architektúra a **növekedési lépcső** marad (lásd 1.6).
+
+### Felépítés
+- **Egy EC2 gép** (javasolt: `t4g.medium`, 2 vCPU/4 GB, ARM; kisebb forgalomnál `t4g.small`, 2 GB), **Elastic IP-vel**: ez egyben a monitoring
+  **fix kimenő IP-je** (a `/bot` oldalra és a `MONITORING_OUTBOUND_IPS`-be), NAT Gateway ($38/hó) nélkül.
+- **Docker Compose** a gépen, a production image-ekkel (a `docker/production/Dockerfile` már megvan): `web` (nginx+php-fpm), `queue-worker`,
+  `checks-worker`, `scheduler` (pontosan egy példány), **MySQL**, **Redis**.
+- **Reverse proxy** (Caddy: automatikus HTTPS/Let's Encrypt, host alapú routing az appok között), vagy Cloudflare elé téve (ingyenes TLS, az
+  eredeti szerver IP-je rejtve). Nincs ALB (~$25-30/hó megtakarítás).
+- **Adatbázis:** alapból a gépen futó MySQL konténer, **appenként külön adatbázis és felhasználó** (ugyanaz az elszigetelés, mint az 5. pontban),
+  Redis appenként külön logikai DB-vel és előtaggal. Ezért a későbbi költözés az Aurorára csak dump/restore és env-csere, nem újraírás.
+  Opció, ha éles ügyféladat van és kevesebb kézi munkát akarsz: **RDS `db.t4g.micro`, egy AZ** (kb. +$15-18/hó), automatikus mentéssel és
+  frissítéssel.
+- **AWS szolgáltatások használat szerint:** S3 (fájlok, auditnapló, mentések), DynamoDB (on-demand, tábla-előtaggal), SES (levelek),
+  Secrets Manager vagy SSM Parameter Store (a `.env` titkai). A gép **IAM instance profile**-t kap az app saját erőforrásaira szűkítve, nincs
+  hosszú életű hozzáférési kulcs a gépen.
+- **Queue:** Redis (a gépen); az SQS nem kell, a `checks` queue külön worker konténer.
+- **Hozzáférés:** nincs nyitott SSH, a gép **SSM Session Manager**-en át érhető el; a security group csak a 80/443-at engedi (vagy csak a
+  Cloudflare címtartományokat).
+- **Deploy:** GitHub Actions: teszt, image build, push (ECR vagy GHCR), majd SSM-en át `docker compose pull && docker compose up -d`; a migráció a
+  csere előtt fut egyszeri konténerben. A csere alatt néhány másodperc kiesés lehet, ami az elfogadott.
+- **Mentés:** éjszakai `mysqldump` appenként az S3-ba (élettartam-szabállyal), plusz napi EBS-snapshot (AWS DLM); a visszaállítást ki kell próbálni.
+- **Gép felügyelete:** automatikus biztonsági frissítések (`unattended-upgrades`), külső figyelő (ingyenes szolgáltatás) a `/health/monitoring`-ra, mert a
+  saját monitorozó rendszert nem a saját gépe figyelheti.
+
+### Költségbecslés (Frankfurt, becslés, nem árajánlat)
+
+| Tétel | Becslés/hó |
+|---|---|
+| EC2 `t4g.medium` (vagy `t4g.small`: ~$14) | ~$27 |
+| Elastic IP (publikus IPv4) | ~$3,65 |
+| EBS gp3 40 GB + snapshotok | ~$5 |
+| S3 + DynamoDB + SES + Secrets (kis forgalom) | ~$2-6 |
+| Route 53 zóna (ha nem Cloudflare a DNS) | ~$0,50 |
+| **Összesen (MySQL a gépen)** | **kb. $35-45/hó** (`t4g.small`-lal kb. $25-30) |
+| + RDS `db.t4g.micro` egy AZ (ha nem a gépen fut a MySQL) | + kb. $15-18/hó |
+
+Ez a teljes terv `starter` profiljának **kb. egyötöde**. További appok ugyanarra a gépre kerülnek (több RAM kell: `t4g.large`, 8 GB, ~$55/hó, 3-4 kisebb appra),
+ezért a közös költség itt is megoszlik.
+
+### Amit elfogadunk (kompromisszumok)
+- Egy gép, egy AZ: a gép vagy az AZ kiesésekor az oldal áll, amíg új gépet nem indítunk (a Terraformból és a mentésből ez kb. 30-60 perc). A monitoring termékben
+  ez kimaradó ellenőrzéseket és késő riasztásokat jelent; induló, kis ügyfélkörnél vállalható, a külső figyelő jelzi.
+- Nincs automatikus skálázás; a terhelést a gép mérete korlátozza (a ROADMAP szerinti 500 monitoros terhelési próba a gépen újrafuttatandó).
+- OS-frissítés, Docker és a mentések ellenőrzése kézi/félautomata feladat.
+- A MySQL a gépen: a lemez- és memóriaterhelést figyelni kell (riasztás CloudWatch-on vagy a külső figyelőn).
+- **SES éles hozzáférés** kérése (kimenő levelek a sandbox korlátján túl) legalább egy napot vesz igénybe, érdemes korán kérni.
+
+### 1.6 Mikor lépjünk tovább a teljes (ECS + Aurora) architektúrára
+Indikátorok (bármelyik): a gép tartósan >60-70% CPU/memória, az ügyfelek/bevétel már indokolják a HA-t (pl. fizető ügyfelek SLA-t várnak), a harmadik-negyedik app
+is megérkezik, vagy a gép már nem elég egy app `checks` terhelésére. A költözés: ugyanazok az image-ek, az env értékek cseréje, adatbázis
+dump/restore az Aurorára, DNS átállítás; a költözés alatt kb. egy óra kiesés, ami az elfogadott.
 
 ## 2. Kiinduló helyzet
 
@@ -126,7 +183,7 @@ workflow, ami teszt után image-et épít, ECR-be tölt, és a platform repó `d
 
 - **Külön `checks` queue és worker service**, a queue mélysége szerint skálázva (SQS), külön a többi háttérmunkától (ROADMAP).
 - **Pontosan egy scheduler task** (`desired_count = 1`, nincs autoscaling), hogy a percenkénti kiküldés ne duplázódjon.
-- **Fix kimenő IP-k:** a közös NAT Gateway Elastic IP-i. Már **1 NAT** is elég az induláshoz (1 IP, kb. +$38/hó), a későbbi 2. AZ-s NAT
+- **Fix kimenő IP-k:** (Lite profilban az EC2 gép Elastic IP-je, NAT nélkül.) A teljes stackben a közös NAT Gateway Elastic IP-i. Már **1 NAT** is elég az induláshoz (1 IP, kb. +$38/hó), a későbbi 2. AZ-s NAT
   második IP-t ad. Az IP-ket a `MONITORING_OUTBOUND_IPS` env-be és a nyilvános `/bot` oldalra kell írni. Mivel a NAT közös, a többi
   app kimenő forgalma is ezekről az IP-kről megy; ez a monitoringnak nem baj, de dokumentálni kell. **A `starter` profil "NAT nélkül"
   beállítása a monitoringnál nem használható.**
@@ -176,6 +233,7 @@ Három appnál ez kb. $280-380 (közös) a kb. $630-720 (külön stackek) helyet
 
 ## 11. Döntések, amik a tulajdonosra várnak
 
+0. **Lite profil az első kör?** Egy EC2 gép (kb. $35-45/hó) a teljes stack ($200-240/hó) helyett, rövid kieséssel és kézi üzemeltetéssel; a teljes stack a növekedési lépcső. MySQL a gépen, vagy kis RDS (+$15-18)?
 1. **AWS fiók:** ugyanabban a fiókban, mint a booker (egyszerűbb, de közös számla és közös jogosultság), vagy külön fiók (AWS Organizations)?
    Javaslat: legalább külön Terraform state és egységes címkézés; külön fiók, ha a booker éles működése miatt fontos az elkülönítés.
 2. **Régió:** `eu-central-1` (Frankfurt) a booker mintájára?
@@ -191,8 +249,10 @@ Három appnál ez kb. $280-380 (közös) a kb. $630-720 (külön stackek) helyet
 |---|---|---|---|
 | 0. Felkészítés | A monitoring app előkészítése: `REDIS_PREFIX` javítása, `.github/` workflow-k (teszt + deploy), a deploy-hoz szükséges env-ek felsorolása, `base-saas` sablon frissítése | **asszisztens** | nincs |
 | 1. Repó váz | `saas-platform-infra` váz: bootstrap, `modules/saas-app`, `stacks/shared`, `deploy/`, `scripts/`, tiers; `terraform validate`/`plan` helyben, AWS hozzáférés nélkül | **asszisztens** | nincs |
-| 2. Dev | State bootstrap, shared stack `starter` profillal, monitoring app-modul, `db-bootstrap`, első deploy, smoke teszt, SES sandbox | **közösen** (apply a tulajdonosé) | kb. $200+/hó |
-| 3. Éles | Shared éles stack, monitoring éles deploy, NAT IP-k a `/bot` oldalra, külső figyelő, terheléses próba (ROADMAP) | **közösen** | + éles költség |
+| 1b. Lite váz | `stacks/lite` + `modules/lite-host`: EC2, Elastic IP, IAM instance profile, security group, S3/DynamoDB/SES erőforrások, mentési szkriptek, Compose + Caddy sablonok, GitHub Actions deploy SSM-en át | **asszisztens** | nincs |
+| 2. Lite dev/próba | A Lite gép felállítása (dev/próba domainen, `t4g.small`), első deploy, smoke teszt, mentés-visszaállítás kipróbálása, SES hozzáférés kérése | **közösen** (apply a tulajdonosé) | kb. $25-30/hó |
+| 3. Lite éles | A monitoring élesítése a Lite gépen: `t4g.medium`, Elastic IP a `/bot` oldalra, külső figyelő, terheléses próba | **közösen** | kb. $35-45/hó |
+| 3b. (később) Teljes stack | A shared ECS + Aurora stack a növekedési lépcsőn (1.6), a dev/próba gép kiváltható vele | **közösen** | kb. $200-240/hó + appenként $40-70 |
 | 4. Telepítő | `new-app.sh`, a második oldal felvétele próbaként, README és költségdokumentum, admin docs frissítése | asszisztens + tulajdonos | + $40-70/app |
 | 5. (később, opcionális) | A booker és a család összevonásának mérlegelése | tulajdonos döntése | - |
 
@@ -203,6 +263,7 @@ bármi költséget termelne.
 
 - 0. fázis: a monitoring repóban a Redis-előtag javítása, `.github/workflows/tests.yml` és `deploy-*.yml` a bookeréből adaptálva, `base-saas`
   sablonra átvezetve.
+- 1b. fázis (a Lite profil, ez az első éles lépés): `stacks/lite` + `modules/lite-host` Terraform, a Compose/Caddy sablonok, a mentési és deploy-szkriptek.
 - 1. fázis: a `saas-platform-infra` repó váza, a `modules/saas-app` és `stacks/shared` Terraform kódja a `booker-infra` fájljaiból
   általánosítva (az `aurora.tf`, `redis.tf`, `ecs_*.tf`, `iam.tf`, `s3.tf`, `sqs.tf`, `ses.tf`, `autoscaling.tf` mintáira), a deploy-szkript
   általánosítása a `booker-commands/deploy/deploy.sh`-ból.
