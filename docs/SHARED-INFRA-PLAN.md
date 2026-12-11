@@ -20,13 +20,17 @@ felépítés, mint a helyi fejlesztésben. A teljes (HA) architektúra a **növe
 - **Egy EC2 gép** (javasolt: `t4g.medium`, 2 vCPU/4 GB, ARM; kisebb forgalomnál `t4g.small`, 2 GB), **Elastic IP-vel**: ez egyben a monitoring
   **fix kimenő IP-je** (a `/bot` oldalra és a `MONITORING_OUTBOUND_IPS`-be), NAT Gateway ($38/hó) nélkül.
 - **Docker Compose** a gépen, a production image-ekkel (a `docker/production/Dockerfile` már megvan): `web` (nginx+php-fpm), `queue-worker`,
-  `checks-worker`, `scheduler` (pontosan egy példány), **MySQL**, **Redis**.
+  `checks-worker`, `scheduler` (pontosan egy példány), **Redis**. A MySQL nem a gépen fut, hanem kis RDS-en (lásd lent).
 - **Reverse proxy** (Caddy: automatikus HTTPS/Let's Encrypt, host alapú routing az appok között), vagy Cloudflare elé téve (ingyenes TLS, az
   eredeti szerver IP-je rejtve). Nincs ALB (~$25-30/hó megtakarítás).
-- **Adatbázis:** alapból a gépen futó MySQL konténer, **appenként külön adatbázis és felhasználó** (ugyanaz az elszigetelés, mint az 5. pontban),
-  Redis appenként külön logikai DB-vel és előtaggal. Ezért a későbbi költözés az Aurorára csak dump/restore és env-csere, nem újraírás.
-  Opció, ha éles ügyféladat van és kevesebb kézi munkát akarsz: **RDS `db.t4g.micro`, egy AZ** (kb. +$15-18/hó), automatikus mentéssel és
-  frissítéssel.
+- **Adatbázis (döntés: kis RDS):** **RDS MySQL 8.4 `db.t4g.micro`, egy AZ**, 20 GB gp3 (automatikus növekedéssel), titkosítva, **7 napos automatikus
+  mentéssel és időpontra visszaállítással**, automatikus kisebb verziófrissítéssel. Nem nyilvános: a security group csak az EC2 gép security
+  groupjától engedi a 3306-ot. **Appenként külön adatbázis és felhasználó** (ugyanaz az elszigetelés, mint az 5. pontban; a felhasználókat egy
+  `scripts/create-app-db.sh` hozza létre), `max_user_connections` appenként. A gép RAM-ja így nem fogy a MySQL-re, ezért a `t4g.small` is elég lehet
+  egy app mellett. Redis appenként külön logikai DB-vel és előtaggal. A későbbi költözés az Aurorára dump/restore (vagy RDS-ből snapshot-migráció)
+  és env-csere, nem újraírás.
+  Megjegyzés: az RDS subnet group legalább két AZ-ban kér subnetet; ez az alapértelmezett VPC-ben adott, és nem kerül pluszba (egy AZ-ban fut
+  az instance, a másik subnet csak a szabály miatt kell).
 - **AWS szolgáltatások használat szerint:** S3 (fájlok, auditnapló, mentések), DynamoDB (on-demand, tábla-előtaggal), SES (levelek),
   Secrets Manager vagy SSM Parameter Store (a `.env` titkai). A gép **IAM instance profile**-t kap az app saját erőforrásaira szűkítve, nincs
   hosszú életű hozzáférési kulcs a gépen.
@@ -35,7 +39,7 @@ felépítés, mint a helyi fejlesztésben. A teljes (HA) architektúra a **növe
   Cloudflare címtartományokat).
 - **Deploy:** GitHub Actions: teszt, image build, push (ECR vagy GHCR), majd SSM-en át `docker compose pull && docker compose up -d`; a migráció a
   csere előtt fut egyszeri konténerben. A csere alatt néhány másodperc kiesés lehet, ami az elfogadott.
-- **Mentés:** éjszakai `mysqldump` appenként az S3-ba (élettartam-szabállyal), plusz napi EBS-snapshot (AWS DLM); a visszaállítást ki kell próbálni.
+- **Mentés:** az RDS 7 napos automatikus mentése (időpontra visszaállítás) + éjszakai `mysqldump` appenként az S3-ba (élettartam-szabállyal; egy app külön visszaállításához), plusz napi EBS-snapshot a gép lemezéről (AWS DLM; a Redis és a Compose-fájlok miatt); a visszaállítást ki kell próbálni.
 - **Gép felügyelete:** automatikus biztonsági frissítések (`unattended-upgrades`), külső figyelő (ingyenes szolgáltatás) a `/health/monitoring`-ra, mert a
   saját monitorozó rendszert nem a saját gépe figyelheti.
 
@@ -48,8 +52,10 @@ felépítés, mint a helyi fejlesztésben. A teljes (HA) architektúra a **növe
 | EBS gp3 40 GB + snapshotok | ~$5 |
 | S3 + DynamoDB + SES + Secrets (kis forgalom) | ~$2-6 |
 | Route 53 zóna (ha nem Cloudflare a DNS) | ~$0,50 |
-| **Összesen (MySQL a gépen)** | **kb. $35-45/hó** (`t4g.small`-lal kb. $25-30) |
-| + RDS `db.t4g.micro` egy AZ (ha nem a gépen fut a MySQL) | + kb. $15-18/hó |
+| RDS `db.t4g.micro` egy AZ + 20 GB gp3 + mentés (a 7 napos automatikus mentés a tároló méretéig ingyenes) | ~$16-18 |
+| **Összesen, `t4g.small` + RDS (induló kör, javasolt)** | **kb. $40-48/hó** |
+| Összesen, `t4g.medium` + RDS (ha több app vagy nagyobb `checks` terhelés) | kb. $52-63/hó |
+| (Összehasonlítás: MySQL a gépen, RDS nélkül) | $25-30 (`t4g.small`), $35-45 (`t4g.medium`) |
 
 Ez a teljes terv `starter` profiljának **kb. egyötöde**. További appok ugyanarra a gépre kerülnek (több RAM kell: `t4g.large`, 8 GB, ~$55/hó, 3-4 kisebb appra),
 ezért a közös költség itt is megoszlik.
@@ -59,7 +65,8 @@ ezért a közös költség itt is megoszlik.
   ez kimaradó ellenőrzéseket és késő riasztásokat jelent; induló, kis ügyfélkörnél vállalható, a külső figyelő jelzi.
 - Nincs automatikus skálázás; a terhelést a gép mérete korlátozza (a ROADMAP szerinti 500 monitoros terhelési próba a gépen újrafuttatandó).
 - OS-frissítés, Docker és a mentések ellenőrzése kézi/félautomata feladat.
-- A MySQL a gépen: a lemez- és memóriaterhelést figyelni kell (riasztás CloudWatch-on vagy a külső figyelőn).
+- Az RDS egy AZ-s (nincs automatikus feladatátvétel): AZ-kiesés esetén az időpontra visszaállítás kb. 20-40 perc. A tárhely-, CPU- és kapcsolatszám-riasztás
+  CloudWatch-on beállítandó (a `db.t4g.micro` 1 GB RAM-ja a szűk keresztmetszet, ha az appok száma nő).
 - **SES éles hozzáférés** kérése (kimenő levelek a sandbox korlátján túl) legalább egy napot vesz igénybe, érdemes korán kérni.
 
 ### 1.6 Mikor lépjünk tovább a teljes (ECS + Aurora) architektúrára
@@ -233,7 +240,7 @@ Három appnál ez kb. $280-380 (közös) a kb. $630-720 (külön stackek) helyet
 
 ## 11. Döntések, amik a tulajdonosra várnak
 
-0. **Lite profil az első kör?** Egy EC2 gép (kb. $35-45/hó) a teljes stack ($200-240/hó) helyett, rövid kieséssel és kézi üzemeltetéssel; a teljes stack a növekedési lépcső. MySQL a gépen, vagy kis RDS (+$15-18)?
+0. **Lite profil az első kör: DÖNTVE (2026-12-11).** Egy EC2 gép + **kis RDS `db.t4g.micro`** (kb. $40-48/hó) a teljes stack ($200-240/hó) helyett, rövid kieséssel; a teljes stack a növekedési lépcső.
 1. **AWS fiók:** ugyanabban a fiókban, mint a booker (egyszerűbb, de közös számla és közös jogosultság), vagy külön fiók (AWS Organizations)?
    Javaslat: legalább külön Terraform state és egységes címkézés; külön fiók, ha a booker éles működése miatt fontos az elkülönítés.
 2. **Régió:** `eu-central-1` (Frankfurt) a booker mintájára?
@@ -249,9 +256,9 @@ Három appnál ez kb. $280-380 (közös) a kb. $630-720 (külön stackek) helyet
 |---|---|---|---|
 | 0. Felkészítés | A monitoring app előkészítése: `REDIS_PREFIX` javítása, `.github/` workflow-k (teszt + deploy), a deploy-hoz szükséges env-ek felsorolása, `base-saas` sablon frissítése | **asszisztens** | nincs |
 | 1. Repó váz | `saas-platform-infra` váz: bootstrap, `modules/saas-app`, `stacks/shared`, `deploy/`, `scripts/`, tiers; `terraform validate`/`plan` helyben, AWS hozzáférés nélkül | **asszisztens** | nincs |
-| 1b. Lite váz | `stacks/lite` + `modules/lite-host`: EC2, Elastic IP, IAM instance profile, security group, S3/DynamoDB/SES erőforrások, mentési szkriptek, Compose + Caddy sablonok, GitHub Actions deploy SSM-en át | **asszisztens** | nincs |
-| 2. Lite dev/próba | A Lite gép felállítása (dev/próba domainen, `t4g.small`), első deploy, smoke teszt, mentés-visszaállítás kipróbálása, SES hozzáférés kérése | **közösen** (apply a tulajdonosé) | kb. $25-30/hó |
-| 3. Lite éles | A monitoring élesítése a Lite gépen: `t4g.medium`, Elastic IP a `/bot` oldalra, külső figyelő, terheléses próba | **közösen** | kb. $35-45/hó |
+| 1b. Lite váz | `stacks/lite` + `modules/lite-host`: EC2, Elastic IP, IAM instance profile, security group, RDS MySQL (`db.t4g.micro`, appenkénti DB/felhasználó szkript), S3/DynamoDB/SES erőforrások, mentési szkriptek, Compose + Caddy sablonok, GitHub Actions deploy SSM-en át | **asszisztens** | nincs |
+| 2. Lite dev/próba | A Lite gép + kis RDS felállítása (dev/próba domainen, `t4g.small`), első deploy, smoke teszt, időpontra visszaállítás kipróbálása, SES hozzáférés kérése | **közösen** (apply a tulajdonosé) | kb. $40-48/hó |
+| 3. Lite éles | A monitoring élesítése a Lite gépen (`t4g.small`, szükség esetén `t4g.medium`), Elastic IP a `/bot` oldalra, külső figyelő, terheléses próba | **közösen** | kb. $40-63/hó |
 | 3b. (később) Teljes stack | A shared ECS + Aurora stack a növekedési lépcsőn (1.6), a dev/próba gép kiváltható vele | **közösen** | kb. $200-240/hó + appenként $40-70 |
 | 4. Telepítő | `new-app.sh`, a második oldal felvétele próbaként, README és költségdokumentum, admin docs frissítése | asszisztens + tulajdonos | + $40-70/app |
 | 5. (később, opcionális) | A booker és a család összevonásának mérlegelése | tulajdonos döntése | - |
