@@ -89,19 +89,15 @@
             <div class="container app-navbar-inner">
                 <ul class="navbar-nav app-navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link app-nav-link @if(request()->routeIs('home')) active @endif" @if(request()->routeIs('home')) aria-current="page" @endif href="{{ auth()->check() ? route('home') : url('/') }}">
+                        {{-- A /home a monitorok listájára irányít, ha van monitor: ezért nincs külön "Monitorok" menüpont, és a Főoldal
+                             a monitor-oldalakon is aktív. --}}
+                        <a class="nav-link app-nav-link @if(request()->routeIs('home', 'monitors.*')) active @endif" @if(request()->routeIs('home', 'monitors.*')) aria-current="page" @endif href="{{ auth()->check() ? route('home') : url('/') }}">
                             <x-brand-mark />
                             <span class="app-nav-link-text">{{ __('common.home_link') }}</span>
                         </a>
                     </li>
                     {{-- Monitoring termék: a fő navigáció bejelentkezett usereknek (lásd routes/monitoring.php). --}}
                     @auth
-                        <li class="nav-item">
-                            <a class="nav-link app-nav-link @if(request()->routeIs('monitors.*')) active @endif" @if(request()->routeIs('monitors.*')) aria-current="page" @endif href="{{ route('monitors.index') }}">
-                                <i class="bi bi-activity" aria-hidden="true"></i>
-                                <span class="app-nav-link-text">{{ __('monitoring.nav.monitors') }}</span>
-                            </a>
-                        </li>
                         <li class="nav-item">
                             <a class="nav-link app-nav-link @if(request()->routeIs('alert-channels.*')) active @endif" @if(request()->routeIs('alert-channels.*')) aria-current="page" @endif href="{{ route('alert-channels.index') }}">
                                 <i class="bi bi-envelope-at" aria-hidden="true"></i>

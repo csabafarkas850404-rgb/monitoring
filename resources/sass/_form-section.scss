@@ -18,6 +18,26 @@
     }
 }
 
+// Tágas változat (class="form-section--spacious", a monitor- és a státuszoldal létrehozó/szerkesztő oldalán):
+// a cím és a leírás alatt ugyanakkora hely, mint a .page-header alatt (a profil oldalon), lg alatt sem szűkítve.
+.form-section--spacious {
+    .form-section-aside {
+        .page-title {
+            margin-bottom: .75rem !important;
+        }
+
+        p {
+            margin-bottom: 1.75rem !important;
+        }
+    }
+
+    @media (min-width: 992px) {
+        .form-section-aside .page-title {
+            margin-bottom: 1rem !important;
+        }
+    }
+}
+
 .form-section-aside-toggle {
     display: inline-flex;
     align-items: center;

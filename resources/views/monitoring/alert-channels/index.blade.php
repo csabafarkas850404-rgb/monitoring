@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <x-page-header :title="__('monitoring.channels.title')" :description="__('monitoring.channels.description')" />
+    <x-page-header class="page-header--spacious" :title="__('monitoring.channels.title')" :description="__('monitoring.channels.description')" />
 
     @if (session('webhook_secret'))
         <div class="alert alert-warning" role="alert">

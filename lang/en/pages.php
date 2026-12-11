@@ -40,7 +40,6 @@ return [
         'feature_3_title' => 'A status page for customers',
         'feature_3_text' => 'A public (or password-protected) page with 90-day uptime bars and incident times, without internal details.',
         'showcase_title' => 'See it in action',
-        'showcase_lead' => 'This is what a Platinum account that manages several clients looks like, on desktop and on mobile.',
         'showcase_label' => 'Product screenshots',
         'showcase_prev' => 'Previous screenshot',
         'showcase_next' => 'Next screenshot',

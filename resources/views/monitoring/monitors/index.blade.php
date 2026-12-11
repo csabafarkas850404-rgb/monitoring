@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <x-page-header :title="__('monitoring.dashboard.title')" :description="__('monitoring.dashboard.description')">
+    <x-page-header class="page-header--spacious" :title="__('monitoring.dashboard.title')" :description="__('monitoring.dashboard.description')">
         <x-slot:actions>
             <span class="small text-body-secondary align-self-center">{{ __('monitoring.plan.usage', ['count' => $monitorCount, 'limit' => $plan->monitorLimit(), 'plan' => $plan->label()]) }}</span>
             <a href="{{ route('referrals.index') }}" class="btn btn-outline-secondary"><i class="bi bi-gift" aria-hidden="true"></i> {{ __('monitoring.referrals.title') }}</a>

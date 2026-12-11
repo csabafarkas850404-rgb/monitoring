@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <x-page-header :title="__('monitoring.status_page.title')" :description="__('monitoring.status_page.description')">
+    <x-page-header class="page-header--spacious" :title="__('monitoring.status_page.title')" :description="__('monitoring.status_page.description')">
         <x-slot:actions>
             <span class="small text-body-secondary align-self-center">{{ __('monitoring.plan.status_page_usage', ['count' => $pages->count(), 'limit' => $plan->statusPageLimit() ?? '∞', 'plan' => $plan->label()]) }}</span>
             @if ($canCreate)

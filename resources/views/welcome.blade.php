@@ -80,12 +80,7 @@
             $showcaseSlides = ['monitors', 'monitor', 'monitor_audit', 'alerts', 'status_pages', 'status'];
             $showcaseImage = fn (string $slide, string $view): string => asset('images/showcase/'.$showcaseLocale.'/'.str_replace('_', '-', $slide).'-'.$view.'.webp');
         @endphp
-        <section class="welcome-showcase" aria-labelledby="showcase-title">
-            <div class="text-center mb-4">
-                <h2 id="showcase-title" class="welcome-section-title">{{ __('pages.welcome.showcase_title') }}</h2>
-                <p class="welcome-lead mx-auto">{{ __('pages.welcome.showcase_lead') }}</p>
-            </div>
-
+        <section class="welcome-showcase" aria-label="{{ __('pages.welcome.showcase_title') }}">
             <div id="showcase-carousel" class="carousel slide carousel-fade showcase-carousel" data-showcase-carousel role="region" aria-roledescription="carousel" aria-label="{{ __('pages.welcome.showcase_label') }}">
                 <div class="carousel-inner">
                     @foreach ($showcaseSlides as $index => $slide)

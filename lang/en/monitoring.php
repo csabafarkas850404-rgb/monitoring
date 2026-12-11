@@ -57,7 +57,6 @@ return [
         'greeting_generic' => 'Hi!',
     ],
     'nav' => [
-        'monitors' => 'Monitors',
         'alert_channels' => 'Alerts',
         'status_pages' => 'Status pages',
     ],

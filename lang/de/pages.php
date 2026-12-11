@@ -40,7 +40,6 @@ return [
         'feature_3_title' => 'Statusseite für Kunden',
         'feature_3_text' => 'Eine öffentliche (oder passwortgeschützte) Seite mit 90-Tage-Uptime-Balken und Vorfallzeiten, ohne interne Details.',
         'showcase_title' => 'So sieht es in der Praxis aus',
-        'showcase_lead' => 'So sieht ein Platinum-Konto aus, das mehrere Kunden verwaltet – am Desktop und auf dem Smartphone.',
         'showcase_label' => 'Produkt-Screenshots',
         'showcase_prev' => 'Vorheriger Screenshot',
         'showcase_next' => 'Nächster Screenshot',

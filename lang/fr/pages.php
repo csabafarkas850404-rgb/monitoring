@@ -40,7 +40,6 @@ return [
         'feature_3_title' => 'Page de statut pour les clients',
         'feature_3_text' => 'Une page publique (ou protégée par mot de passe) avec des barres de disponibilité sur 90 jours et les horaires des incidents, sans détails internes.',
         'showcase_title' => 'Découvrez-le en action',
-        'showcase_lead' => 'Voici à quoi ressemble un compte Platinum qui gère plusieurs clients, sur ordinateur et sur mobile.',
         'showcase_label' => 'Captures d\'écran du produit',
         'showcase_prev' => 'Capture précédente',
         'showcase_next' => 'Capture suivante',

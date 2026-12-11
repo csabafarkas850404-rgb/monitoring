@@ -57,7 +57,6 @@ return [
         'greeting_generic' => 'مرحبًا!',
     ],
     'nav' => [
-        'monitors' => 'المراقبون',
         'alert_channels' => 'التنبيهات',
         'status_pages' => 'صفحات الحالة',
     ],

@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    @include('partials.h1', ['title' => __('profile.title'), 'description' => __('profile.page_description')])
+    <x-page-header class="page-header--spacious" :title="__('profile.title')" :description="__('profile.page_description')" />
     <div class="row g-4">
         <div class="col-12 col-md-6">
             <div class="card h-100 admin-dash-card">

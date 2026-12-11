@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <x-form-section :title="__('monitoring.status_page.create_title')" :description="__('monitoring.status_page.create_description')">
+    <x-form-section class="form-section--spacious" :title="__('monitoring.status_page.create_title')" :description="__('monitoring.status_page.create_description')">
         <x-slot:aside>
             <x-form-note icon="shield-check" tone="safe" :title="__('monitoring.status_page.public_note_title')">{{ __('monitoring.status_page.public_note') }}</x-form-note>
         </x-slot:aside>

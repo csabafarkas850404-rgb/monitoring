@@ -222,10 +222,14 @@
     background-color: var(--bs-body-bg);
     box-shadow: 0 2rem 4rem -2.25rem rgba(var(--bs-emphasis-color-rgb), .5), 0 2px 8px rgba(var(--bs-emphasis-color-rgb), .06);
 
+    // A képernyőkép alját levágjuk (felülről igazítva), hogy a széles carousel ne legyen túl magas.
     img {
         display: block;
         width: 100%;
         height: auto;
+        aspect-ratio: 2.1 / 1;
+        object-fit: cover;
+        object-position: top;
     }
 }
 

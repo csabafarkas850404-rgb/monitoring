@@ -57,7 +57,6 @@ return [
         'greeting_generic' => 'Hallo!',
     ],
     'nav' => [
-        'monitors' => 'Monitore',
         'alert_channels' => 'Benachrichtigungen',
         'status_pages' => 'Statusseiten',
     ],

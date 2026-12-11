@@ -40,7 +40,6 @@ return [
         'feature_3_title' => 'Página de estado para clientes',
         'feature_3_text' => 'Una página pública (o protegida con contraseña) con barras de disponibilidad de 90 días y las horas de los incidentes, sin detalles internos.',
         'showcase_title' => 'Míralo en acción',
-        'showcase_lead' => 'Así se ve una cuenta Platinum que gestiona varios clientes, en escritorio y en móvil.',
         'showcase_label' => 'Capturas de pantalla del producto',
         'showcase_prev' => 'Captura anterior',
         'showcase_next' => 'Captura siguiente',

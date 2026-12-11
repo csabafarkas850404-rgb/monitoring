@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <x-form-section :title="__('monitoring.form.edit_title')" :description="$monitor->name">
+    <x-form-section class="form-section--spacious" :title="__('monitoring.form.edit_title')" :description="$monitor->name">
         <form method="POST" action="{{ route('monitors.update', $monitor) }}">
             @csrf
             @method('PATCH')

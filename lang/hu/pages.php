@@ -40,7 +40,6 @@ return [
         'feature_3_title' => 'Státuszoldal az ügyfeleknek',
         'feature_3_text' => 'Publikus (vagy jelszóval védett) oldal 90 napos uptime-sávokkal és az incidensek idejével, belső részletek nélkül.',
         'showcase_title' => 'Nézd működés közben',
-        'showcase_lead' => 'Így néz ki egy több ügyfelet kezelő, Platinum csomagos fiók asztali és mobil nézetben is.',
         'showcase_label' => 'Termék képernyőképek',
         'showcase_prev' => 'Előző képernyőkép',
         'showcase_next' => 'Következő képernyőkép',

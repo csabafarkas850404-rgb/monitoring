@@ -57,7 +57,6 @@ return [
         'greeting_generic' => 'Szia!',
     ],
     'nav' => [
-        'monitors' => 'Monitorok',
         'alert_channels' => 'Riasztások',
         'status_pages' => 'Státuszoldalak',
     ],
