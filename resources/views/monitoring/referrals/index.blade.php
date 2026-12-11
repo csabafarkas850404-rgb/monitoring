@@ -8,8 +8,8 @@
         <div class="card-body">
             <label for="referral-link" class="form-label fw-semibold">{{ __('monitoring.referrals.link_label') }}</label>
             <div class="input-group">
-                <input type="text" id="referral-link" class="form-control user-select-all" value="{{ $link }}" readonly>
-                <button type="button" class="btn btn-outline-primary" onclick="navigator.clipboard.writeText(document.getElementById('referral-link').value)"><i class="bi bi-clipboard" aria-hidden="true"></i> {{ __('monitoring.referrals.copy') }}</button>
+                <input type="text" id="referral-link" class="form-control" value="{{ $link }}" readonly data-select-on-focus>
+                <button type="button" class="btn btn-outline-primary" data-copy-target="referral-link"><i class="bi bi-clipboard" aria-hidden="true"></i> {{ __('monitoring.referrals.copy') }}</button>
             </div>
             <div class="form-text">{{ __('monitoring.referrals.rule') }}</div>
         </div>

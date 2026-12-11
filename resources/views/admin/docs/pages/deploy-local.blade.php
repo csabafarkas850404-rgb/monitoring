@@ -184,6 +184,14 @@ seeder forrását a pontos email/jelszóért).</li>
 <li>Ha a kapcsolat <code>Can't connect</code> hibát ad: <code>docker ps</code>, hogy fut-e a <code>monitoring-mysql-container</code> (<code>healthy</code>), és <code>grep HOST_PORT_MYSQL .env</code> a tényleges portért.</li>
 </ul>
 
+<h2>12.6 Helyi e-mailek (regisztrációs aktiváló levél, jelszó-visszaállítás)</h2>
+<p>Helyben az <code>.env</code>-ben <code>MAIL_MAILER=log</code> van: a levelek <strong>nem mennek ki</strong> sehova, a teljes üzenet
+(a hivatkozásokkal együtt) a naplóba kerül. A levelek a <code>mail</code> queue-n mennek, ezért a <code>monitoring-queue-worker-container</code>
+futnia kell. Az aktiváló (vagy jelszó-visszaállító) hivatkozás kikeresése:</p>
+<pre><code>docker exec monitoring-php-container sh -c 'grep -o "http[^ \"&lt;&gt;]*email/verify[^ \"&lt;&gt;]*" storage/logs/laravel-$(date +%F).log | tail -1'</code></pre>
+<p>A találatot a böngészőbe másolva a fiók aktiválódik (a hivatkozás 60 percig érvényes). Ha valódi kézbesítést szeretnél, állíts be egy
+SMTP-szolgáltatót az <code>.env</code>-ben (<code>MAIL_MAILER=smtp</code>, <code>MAIL_HOST</code>, <code>MAIL_PORT</code>, ...).</p>
+
 <h2>13. Automata tesztek</h2>
 <p>A fő adatbázis helyben alapból <code>sqlite :memory:</code> (<code class="doc-ref" title="phpunit.xml">phpunit.xml</code>) -
 a fejlesztői <code>monitoring</code> MySQL adatbázishoz nem nyúl. A DynamoDB-ben külön

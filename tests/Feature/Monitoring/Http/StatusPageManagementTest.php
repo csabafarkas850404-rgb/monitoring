@@ -56,7 +56,9 @@ class StatusPageManagementTest extends TestCase
         Monitor::factory()->for($user)->create(['name' => 'Webshop']);
 
         $this->actingAs($user)->get(route('status-pages.index'))->assertOk()->assertSee(__('monitoring.status_page.empty_title'));
-        $this->actingAs($user)->get(route('status-pages.create'))->assertOk()->assertSee('name="slug"', false)->assertSee('Webshop');
+        $this->actingAs($user)->get(route('status-pages.create'))->assertOk()->assertSee('name="slug"', false)->assertSee('Webshop')
+            // A jelszómező a közös komponenssel készül: van mutat/elrejt gombja.
+            ->assertSee('password-input-wrapper', false)->assertSee('data-password-toggle', false);
     }
 
     public function test_it_creates_a_page_with_monitors_names_and_order(): void

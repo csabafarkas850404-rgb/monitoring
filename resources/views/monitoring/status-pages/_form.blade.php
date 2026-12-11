@@ -28,8 +28,8 @@
 
 <div class="mb-3">
     <x-input-label for="password" class="form-label">{{ __('monitoring.status_page.password_label') }}</x-input-label>
-    <input type="password" name="password" id="password" minlength="8" maxlength="100" autocomplete="new-password" class="form-control @error('password') is-invalid @enderror"
-           aria-describedby="password-help @error('password') password-error @enderror" @error('password') aria-invalid="true" @enderror>
+    <x-password-input id="password" name="password" minlength="8" maxlength="100" autocomplete="new-password" class="@error('password') is-invalid @enderror"
+           aria-describedby="password-help @error('password') password-error @enderror" :aria-invalid="$errors->has('password') ? 'true' : null" />
     <div id="password-help" class="form-text">{{ $page->exists && $page->isPasswordProtected() ? __('monitoring.status_page.password_set_help') : __('monitoring.status_page.password_help') }}</div>
     <x-field-error field="password" />
     @if ($page->exists && $page->isPasswordProtected())

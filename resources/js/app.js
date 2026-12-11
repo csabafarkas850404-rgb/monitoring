@@ -346,6 +346,41 @@ function initPasswordToggles() {
 }
 
 /**
+ * Másolható, csak olvasható mezők (pl. meghívó- és megosztási link): fókuszkor/kattintáskor az egész érték
+ * kijelölődik (egy kattintás + Ctrl+C elég), de a szokásos egeres kijelölés (húzás, dupla kattintás) is
+ * működik - ezért NEM a CSS `user-select: all`-t használjuk, az ugyanis tiltja a részleges kijelölést.
+ * A `[data-copy-target]` gomb a megadott id-jű mező értékét a vágólapra másolja (Clipboard API, nem biztonságos
+ * környezetben execCommand tartalékkal), és ~1,5 másodpercre pipára cseréli az ikonját.
+ */
+function initCopyFields() {
+    document.querySelectorAll('[data-select-on-focus]').forEach((input) => {
+        input.addEventListener('focus', () => input.select());
+        input.addEventListener('click', () => {
+            if (input.selectionStart === input.selectionEnd) input.select();
+        });
+    });
+
+    document.querySelectorAll('[data-copy-target]').forEach((button) => {
+        const input = document.getElementById(button.dataset.copyTarget);
+        const icon = button.querySelector('i');
+        if (!input) return;
+
+        button.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(input.value);
+            } catch (e) {
+                input.select();
+                document.execCommand('copy');
+            }
+
+            if (!icon) return;
+            icon.classList.replace('bi-clipboard', 'bi-clipboard-check');
+            setTimeout(() => icon.classList.replace('bi-clipboard-check', 'bi-clipboard'), 1500);
+        });
+    });
+}
+
+/**
  * Sötét/világos mód váltógomb (lásd layouts/app.blade.php #theme-toggle) -
  * a fejlécben lévő inline szkript (lásd ott) oldalbetöltéskor már beállítja
  * a kezdő témát (mentett user-választás, ennek hiányában mindig világos),
@@ -699,6 +734,7 @@ document.addEventListener('turbo:load', () => {
     initAvatarCropper();
     initAutoDismissAlerts();
     initPasswordToggles();
+    initCopyFields();
     initAutoOpenModals();
     initPushSettings();
     initThemeToggle();

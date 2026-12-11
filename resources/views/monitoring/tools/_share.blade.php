@@ -7,8 +7,8 @@
         <p class="text-body-secondary">{{ __('monitoring.share.text') }}</p>
         <label for="share-link" class="form-label fw-semibold">{{ __('monitoring.share.link_label') }}</label>
         <div class="input-group mb-3">
-            <input type="text" id="share-link" class="form-control user-select-all" value="{{ $shareUrl }}" readonly>
-            <button type="button" class="btn btn-outline-primary" onclick="navigator.clipboard.writeText(document.getElementById('share-link').value)"><i class="bi bi-clipboard" aria-hidden="true"></i> {{ __('monitoring.referrals.copy') }}</button>
+            <input type="text" id="share-link" class="form-control" value="{{ $shareUrl }}" readonly data-select-on-focus>
+            <button type="button" class="btn btn-outline-primary" data-copy-target="share-link"><i class="bi bi-clipboard" aria-hidden="true"></i> {{ __('monitoring.referrals.copy') }}</button>
         </div>
         <div class="d-flex flex-wrap gap-3">
             <a class="btn btn-outline-secondary" href="mailto:?subject={{ rawurlencode(__('monitoring.share.mail_subject')) }}&body={{ rawurlencode(__('monitoring.share.mail_body', ['url' => $shareUrl])) }}"><i class="bi bi-envelope" aria-hidden="true"></i> {{ __('monitoring.share.mail') }}</a>
