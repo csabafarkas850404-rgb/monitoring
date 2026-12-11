@@ -65,8 +65,8 @@
 <li>Kattints a <strong>+ CREATE CREDENTIALS</strong> -&gt; <strong>OAuth client ID</strong> lehetőségre.</li>
 <li>Application type: <strong>Web application</strong>.</li>
 <li>Name: <code>Laravel Web Client</code>.</li>
-<li><strong>Authorized JavaScript origins:</strong> a base-saas <code>APP_URL</code>-je, helyben <code>https://booker-dev.oninflo.hu</code> (lásd lent, "Hibaelhárítás" szakasz, miért kell HTTPS).</li>
-<li><strong>Authorized redirect URIs:</strong> <code>https://booker-dev.oninflo.hu/login/google/callback</code> - <strong>FIGYELEM</strong>: a Google a <code>.test</code> végződést NEM fogadja el ("Invalid Redirect: must end with a public top-level domain"), ezért helyben a <code>booker-dev.oninflo.hu</code> nevet használjuk (lásd lent, "Helyi fejlesztői domain" szakasz). <strong>FIGYELEM</strong>: a base-saas route-ja <code>/login/{provider}/callback</code> (lásd <code>routes/web.php</code>), NEM <code>/auth/{provider}/callback</code> - ez utóbbi egy másik, gyakori Socialite-konvenció, de ebben a projektben nem ez van bekötve.</li>
+<li><strong>Authorized JavaScript origins:</strong> a monitoring <code>APP_URL</code>-je, helyben <code>https://booker-dev.oninflo.hu</code> (lásd lent, "Hibaelhárítás" szakasz, miért kell HTTPS).</li>
+<li><strong>Authorized redirect URIs:</strong> <code>https://booker-dev.oninflo.hu/login/google/callback</code> - <strong>FIGYELEM</strong>: a Google a <code>.test</code> végződést NEM fogadja el ("Invalid Redirect: must end with a public top-level domain"), ezért helyben a <code>booker-dev.oninflo.hu</code> nevet használjuk (lásd lent, "Helyi fejlesztői domain" szakasz). <strong>FIGYELEM</strong>: a monitoring route-ja <code>/login/{provider}/callback</code> (lásd <code>routes/web.php</code>), NEM <code>/auth/{provider}/callback</code> - ez utóbbi egy másik, gyakori Socialite-konvenció, de ebben a projektben nem ez van bekötve.</li>
 <li>Kattints a <strong>Create</strong> gombra.</li>
 </ul>
 </li>
@@ -91,7 +91,7 @@
 <li>A bal oldali menüben adja hozzá a <strong>Facebook Login for Business</strong> vagy <strong>Facebook Login</strong> terméket.</li>
 <li>Beállítások (Settings):
 <ul>
-<li><strong>Valid OAuth Redirect URIs:</strong> <code>https://booker-dev.oninflo.hu/login/facebook/callback</code> (a régi <code>https://base-saas.test/login/facebook/callback</code> mellé is felvehető) - <strong>FIGYELEM</strong>: a base-saas route-ja <code>/login/{provider}/callback</code> (lásd <code>routes/web.php</code>), NEM <code>/auth/{provider}/callback</code>, és a Facebook Login KIZÁRÓLAG <code>https://</code>-t fogad el, <code>http://</code>-t nem (lásd lent, "Hibaelhárítás" szakasz).</li>
+<li><strong>Valid OAuth Redirect URIs:</strong> <code>https://booker-dev.oninflo.hu/login/facebook/callback</code> (a régi <code>https://monitoring.test/login/facebook/callback</code> mellé is felvehető) - <strong>FIGYELEM</strong>: a monitoring route-ja <code>/login/{provider}/callback</code> (lásd <code>routes/web.php</code>), NEM <code>/auth/{provider}/callback</code>, és a Facebook Login KIZÁRÓLAG <code>https://</code>-t fogad el, <code>http://</code>-t nem (lásd lent, "Hibaelhárítás" szakasz).</li>
 </ul>
 </li>
 </ul>
@@ -117,35 +117,35 @@ szintű, kikerülhetetlen megkötése: a Facebook Login <strong>kizárólag <cod
 redirect URI-t fogad el</strong> - ha a ténylegesen elküldött redirect URI
 <code>http://</code>-vel kezdődik, a Facebook ezzel az üzenettel egyszerűen blokkolja a
 bejelentkezést, mielőtt bármi történne.</p>
-<p><strong>A base-saas projektben ennek tipikus oka az <code>.env</code> <code>APP_URL</code>-je</strong>, mert ebből
+<p><strong>A monitoring projektben ennek tipikus oka az <code>.env</code> <code>APP_URL</code>-je</strong>, mert ebből
 származik a <code>FACEBOOK_REDIRECT_URI</code> is (lásd <code>config/services.php</code>
 <code>'facebook.redirect'</code>):</p>
 <pre class="doc-code"><code>FACEBOOK_REDIRECT_URI="${APP_URL}/login/facebook/callback"
 </code></pre>
-<p>Ha az <code>APP_URL</code> a helyi dev HTTP-porton áll (<code>APP_URL=http://base-saas.test:70</code></p>
+<p>Ha az <code>APP_URL</code> a helyi dev HTTP-porton áll (<code>APP_URL=http://monitoring.test:70</code></p>
 <ul>
 <li>ez a <a href="{{ route('admin.docs.deploy-local') }}">{{ __('admin-docs.pages.deploy-local.title', [], 'hu') }}</a>-ben is dokumentált, teljesen jogos módja a projekt
 lokális futtatásának NEM-Facebook funkciókhoz), a Facebooknak ténylegesen
-<code>http://base-saas.test:70/login/facebook/callback</code> megy ki - ez váltja ki a
+<code>http://monitoring.test:70/login/facebook/callback</code> megy ki - ez váltja ki a
 fenti hibát.</li>
 </ul>
 <p><strong>Megoldás Facebook Login teszteléséhez:</strong></p>
 <ol>
 <li>Állítsd át (ideiglenesen, vagy Facebook-teszteléshez tartósan) az
 <code>.env</code>-ben:
-<pre class="doc-code"><code>APP_URL=https://base-saas.test
+<pre class="doc-code"><code>APP_URL=https://monitoring.test
 </code></pre>
 majd <code>php artisan config:clear</code> (vagy a php-fpm/queue konténer
 újraindítása), mert az <code>APP_URL</code> config-cache-elve is lehet.</li>
-<li>A böngészőben magát az oldalt is <strong><code>https://base-saas.test</code></strong>-en keresztül
+<li>A böngészőben magát az oldalt is <strong><code>https://monitoring.test</code></strong>-en keresztül
 nyisd meg (ne a <code>:70</code>-es HTTP porton) - a redirect URI a ténylegesen
 meglátogatott oldalból, nem csak az <code>.env</code>-ből származik.</li>
 <li>A Meta App Dashboardban (Facebook Login -&gt; Settings -&gt; Valid OAuth
 Redirect URIs) pontosan ez legyen regisztrálva:
-<pre class="doc-code"><code>https://base-saas.test/login/facebook/callback
+<pre class="doc-code"><code>https://monitoring.test/login/facebook/callback
 </code></pre>
 (lásd fent a "FIGYELEM" megjegyzést a <code>/login/{provider}/callback</code> route-ról.)</li>
-<li><strong>Előfeltétel, hogy a <code>https://base-saas.test</code> egyáltalán hibátlanul
+<li><strong>Előfeltétel, hogy a <code>https://monitoring.test</code> egyáltalán hibátlanul
 betöltsön a böngésződben</strong>: a <code>docker/certs/*.pem</code> fájlok nincsenek
 verziókezelve, a saját gépeden kell generálni őket a helyi mkcert CA-val
 (lásd <a href="{{ route('admin.docs.deploy-local') }}">{{ __('admin-docs.pages.deploy-local.title', [], 'hu') }}</a> "6. HTTPS tanúsítvány" szakasza). Generálás:
@@ -167,13 +167,13 @@ Dockerre mutat, DNS-rekord nem kell.</p>
 </li>
 <li>Tanúsítvány (mkcert, egyszer kell telepíteni és a helyi CA-t felvenni):
 <pre class="doc-code"><code class="language-bash">sudo apt install mkcert libnss3-tools</code></pre>
-@include('admin.docs.partials.mkcert', ['hosts' => 'base-saas.test "*.base-saas.test" booker-dev.oninflo.hu'])
-<pre class="doc-code"><code class="language-bash">docker restart base-saas-nginx-container</code></pre>
+@include('admin.docs.partials.mkcert', ['hosts' => 'monitoring.test "*.monitoring.test" booker-dev.oninflo.hu'])
+<pre class="doc-code"><code class="language-bash">docker restart monitoring-nginx-container</code></pre>
 (A fájlnevek maradnak, amiket a <code>docker/nginx/default.conf</code> hivatkozik.)</li>
 <li><code>docker/nginx/default.conf</code> <code>server_name</code>-jében szerepel a
 <code>booker-dev.oninflo.hu</code>, a <code>.env</code>-ben <code>APP_URL=https://booker-dev.oninflo.hu</code>.</li>
 <li>A teljes belépési folyamatot ezen a hoston kell végigcsinálni (NE a
-<code>base-saas.test</code>-en indítsd) - különben a session süti nem közös, és a
+<code>monitoring.test</code>-en indítsd) - különben a session süti nem közös, és a
 Socialite "InvalidStateException"-t dob a callbacknél.</li>
 </ol>
 

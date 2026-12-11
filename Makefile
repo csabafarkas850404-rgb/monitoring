@@ -7,8 +7,8 @@ ifneq (,$(wildcard .env))
 endif
 
 # A projekt azonosítója (kebab) és snake változata: konténernevek, DB-nevek.
-# Idézőjel nélkül kell az .env-ben (APP_SLUG=my-product). Alapérték: base-saas.
-APP_SLUG ?= base-saas
+# Idézőjel nélkül kell az .env-ben (APP_SLUG=my-product). Alapérték: monitoring.
+APP_SLUG ?= monitoring
 APP_SLUG_SNAKE := $(subst -,_,$(APP_SLUG))
 PHP_CONTAINER = $(APP_SLUG)-php-container
 MYSQL_CONTAINER = $(APP_SLUG)-mysql-container
@@ -81,24 +81,24 @@ test-js: ## Run the JS unit tests (usage: make test-js [FILE=tests/js/realtime.t
 	npx vitest run $(FILE)
 
 # Ugyanaz a csomag MySQL-en (mint a CI, lásd .github/workflows/tests.yml) -
-# a KÜLÖN <APP_SLUG_SNAKE>_test adatbázison (alapból base_saas_test), a -e
+# a KÜLÖN <APP_SLUG_SNAKE>_test adatbázison (alapból monitoring_test), a -e
 # felülírások miatt SOSEM a fejlesztői adatbázison. Ne használj helyette
 # --env=testing-et: .env.testing nincs, így az a .env-re esne vissza.
 # A DB_READ_HOST a compose service-neve (fix, lásd docker-compose.yml).
-MYSQL_TEST_ENV = -e DB_CONNECTION=mysql -e DB_DATABASE=$(APP_SLUG_SNAKE)_test -e DB_READ_HOST=base-saas-mysql
+MYSQL_TEST_ENV = -e DB_CONNECTION=mysql -e DB_DATABASE=$(APP_SLUG_SNAKE)_test -e DB_READ_HOST=monitoring-mysql
 
 # Böngészőtesztek (Laravel Dusk) a docker-compose selenium konténerével. A
 # .env.dusk.local-t a .env.example + tests/Browser/env/local.env-ből építi
 # (make dusk-env), így nem marad le a .env.example új kulcsaitól. A Dusk a
 # futás idejére a .env helyére teszi, és a végén visszaállítja - külön
-# <APP_SLUG_SNAKE>_dusk (alapból base_saas_dusk) adatbázis, 2-3-as Redis DB és "_dusk" DynamoDB
+# <APP_SLUG_SNAKE>_dusk (alapból monitoring_dusk) adatbázis, 2-3-as Redis DB és "_dusk" DynamoDB
 # táblák, a fejlesztői adatokhoz nem nyúl. Az S3-at igénylő tesztekhez (profilkép)
 # a nem verziózott tests/Browser/env/local.s3.env adja a hozzáférést, ha létezik.
 dusk-env: ## Build .env.dusk.local from .env.example + tests/Browser/env/local.env
 	tests/Browser/env/build-env.sh .env.dusk.local tests/Browser/env/local.env $(wildcard tests/Browser/env/local.s3.env)
 
 test-dusk: dusk-env ## Run the Dusk browser tests (usage: make test-dusk [FILE=tests/Browser/LoginTest.php])
-	docker compose up -d base-saas-selenium
+	docker compose up -d monitoring-selenium
 	docker exec $(MYSQL_CONTAINER) mysql -uroot -p$(DB_PASSWORD) -e "CREATE DATABASE IF NOT EXISTS $(APP_SLUG_SNAKE)_dusk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 	$(DOCKER_EXEC) php artisan dynamodb:create-test-tables --env=dusk.local
 	$(DOCKER_EXEC) php artisan dusk $(FILE)

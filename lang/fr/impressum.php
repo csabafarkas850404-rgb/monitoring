@@ -14,7 +14,7 @@ return [
 
     'provider_heading' => 'Prestataire de services',
     'provider_name_label' => 'Raison sociale',
-    'provider_name_value' => 'Base SaaS Digital Services Ltd. (données fictives)',
+    'provider_name_value' => 'Monitoring Digital Services Ltd. (données fictives)',
     'seat_label' => 'Siège social',
     'seat_value' => '1000 Budapest, Example street 1., Hongrie (données fictives)',
     'company_registration_label' => 'Numéro d\'immatriculation',

@@ -1,6 +1,6 @@
 @include('admin.docs.partials.aws-ref', ['services' => ['deploy', 'databases', 'redis', 'dynamodb', 's3', 'ses', 'sqs', 'cloudfront', 'secrets', 'monitoring', 'cost', 'env']])
 <div class="doc-callout doc-callout-warning"><strong>A <code>production</code> branch szándékosan nem létezik</strong> (2026-10-06) - a létrehozása push-nak számít, ami azonnal elindítaná az éles deploy-t. Az általános deploy-folyamat és a GitHub változók: <a href="{{ route('admin.docs.deploy') }}">{{ __('admin-docs.pages.deploy.title', [], 'hu') }}</a>.</div>
-<p>Ez a dokumentum egy helyre gyűjti, mi kell ahhoz, hogy a base-saas projekt
+<p>Ez a dokumentum egy helyre gyűjti, mi kell ahhoz, hogy a monitoring projekt
 élesben (nem lokál Docker Compose-ban) fusson - beleértve a <code>docs/*.md</code>
 modul-dokumentumok saját "Éles teendők" pontjait is. A részletes
 indoklásokért mindenhol a linkelt dokumentumra mutatunk; itt a <strong>teendő
@@ -41,10 +41,10 @@ queue-worker, a web, a stripe-webhook és az <strong>ütemező (scheduler)</stro
 <li><input disabled type="checkbox"> <strong><code>APP_NAME</code> (márkanév) és a Redis-/cache-előtag.</strong>
 Az <code>APP_NAME</code> nélkül a Laravel "Laravel" alapértéke látszana az SMS-es belépési kód szövegében, az
 emailek aláírásában/láblécében, az oldal <code>&lt;title&gt;</code>-jében és az <code>og:site_name</code>-ben.
-Terraform: <code>app_name</code> (alapból "Base SaaS"; a <code>mail_from_name</code> üresen ezt követi), a deploy-ban
-az <code>APP_NAME</code> GitHub repository variable (üresen "Base SaaS"). A Redis-kulcs előtagja
+Terraform: <code>app_name</code> (alapból "Monitoring"; a <code>mail_from_name</code> üresen ezt követi), a deploy-ban
+az <code>APP_NAME</code> GitHub repository variable (üresen "Monitoring"). A Redis-kulcs előtagja
 (<code>REDIS_PREFIX=bk:</code>), a cache-előtag (<code>CACHE_PREFIX=c:</code>) és a session-süti neve
-(<code>SESSION_COOKIE=base_saas_session</code>) <strong>szándékosan nem az <code>APP_NAME</code>-ből</strong> származik:
+(<code>SESSION_COOKIE=monitoring_session</code>) <strong>szándékosan nem az <code>APP_NAME</code>-ből</strong> származik:
 minden taskban és régióban azonosnak kell lennie (<code>App\Support\CrossRegionCache</code> mindkét régióban
 ugyanazt a cache-kulcsot használja), és későbbi módosításuk mindenkit kijelentkeztet és kiüríti a cache-t.
 Terraform: <code>redis_key_prefix</code>, <code>cache_key_prefix</code>, <code>session_cookie_name</code>
@@ -207,7 +207,7 @@ production workflow alapértéke; mind a négy sor külön SQS-sor, lásd
 <a href="{{ route('admin.docs.queue') }}">{{ __('admin-docs.pages.queue.title', [], 'hu') }}</a>. Visszaállás Redisre: <code>queue_connection = "redis"</code> és a
 <code>QUEUE_CONNECTION</code> repository variable.</li>
 <li><input checked disabled type="checkbox"> <strong>Queue worker konténerek</strong>: @include('admin.docs.partials.queue-groups')</li>
-<li><input checked disabled type="checkbox"> <strong>A <code>base-saas-queue-worker</code> service a sorok hosszára skálázódik</strong>
+<li><input checked disabled type="checkbox"> <strong>A <code>monitoring-queue-worker</code> service a sorok hosszára skálázódik</strong>
 (SQS mellett): az összes sor látható üzenetei osztva a futó taskokkal
 (<code>queue_backlog_per_task_target</code>, alapból 100; <code>queue_worker_max_count</code>, alapból 10).
 Redis-queue mellett nincs ilyen metrika, ott a <code>queue_worker_desired_count</code> fix.</li>
@@ -485,7 +485,7 @@ visszamenőleg is van adat).</li>
 jogosultság - lokálhoz egy külön IAM user statikus kulccsal,
 élesben a meglévő <code>booker-app-task-role</code>-ra rátéve (NE ugyanaz a
 kulcs, mint a DynamoDB/S3-hoz).</li>
-<li><input disabled type="checkbox"> (Csak ha az AWS fiók a Base SaaS-en kívül más projektet is futtat) Cost
+<li><input disabled type="checkbox"> (Csak ha az AWS fiók a Monitoring-en kívül más projektet is futtat) Cost
 allocation tag aktiválva.</li>
 <li><input disabled type="checkbox"> Az ECS task role (<code>booker-infra</code> <code>iam.tf</code>, <code>CostExplorerReadOnly</code>) tartalmazza a <code>ce:GetCostAndUsage</code>/<code>ce:GetDimensionValues</code> jogot, és a <code>terraform apply</code> lefutott; az éles task definitionben <code>AWS_COST_EXPLORER_ENABLED=true</code> (a kulcs üres). A kód (<code>AwsCostService</code> + <code>/admin/aws-cost</code>) megvan; a lekérdezés csak gombnyomásra fut.</li>
 <li><input disabled type="checkbox"> <strong>Fontos</strong>: ez a riport lokálban nem mérvadó (a lokál Docker

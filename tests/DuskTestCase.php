@@ -34,7 +34,7 @@ abstract class DuskTestCase extends BaseTestCase
      * truncate + újra-seed (lásd Illuminate\Foundation\Testing\DatabaseTruncation) -
      * a database/seeders/DatabaseSeeder (ezen keresztül a
      * LegalComplianceSeeder) nélkül a /register oldal 500-at dobna. A
-     * `base_saas_dusk` egy erre a célra létrehozott, a fejlesztői `base-saas`
+     * `monitoring_dusk` egy erre a célra létrehozott, a fejlesztői `monitoring`
      * adatbázistól KÜLÖN MySQL adatbázis (lásd .env.dusk.local) - ez a
      * truncation így sosem érinti a fejlesztői adatokat.
      */
@@ -43,7 +43,7 @@ abstract class DuskTestCase extends BaseTestCase
     /**
      * A `DatabaseTruncation` csak a MySQL táblákat üríti - a
      * SESSION_DRIVER=redis miatt a Laravel session-adat (a böngésző által
-     * még mindig hordozott `base_saas_session` cookie-hoz tartozó
+     * még mindig hordozott `monitoring_session` cookie-hoz tartozó
      * bejelentkezési állapot) enélkül túlélne egy truncate-et, és mivel a
      * truncate után az AUTO_INCREMENT-ek 1-től indulnak újra, egy korábbi
      * teszt beütött user ID-je könnyen egybeesne egy rákövetkező teszt
@@ -107,7 +107,7 @@ abstract class DuskTestCase extends BaseTestCase
     #[BeforeClass]
     public static function prepare(): void
     {
-        // Docker Compose-ban egy külön "base-saas-selenium" konténer (Selenium
+        // Docker Compose-ban egy külön "monitoring-selenium" konténer (Selenium
         // Standalone Chromium) adja a WebDrivert - lásd docker-compose.yml és
         // .env.dusk.local (DUSK_DRIVER_URL). Ha ez be van állítva, nem kell
         // (és nem is lehet - nincs telepítve Chrome ebben a konténerben) helyi

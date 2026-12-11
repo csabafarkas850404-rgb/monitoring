@@ -17,7 +17,7 @@ class DynamoDbTableProtectionTest extends TestCase
     public function test_it_applies_only_against_real_aws(): void
     {
         Config::set('dynamodb.default', 'local');
-        Config::set('dynamodb.connections.local.endpoint', 'http://base-saas-dynamodb:8000');
+        Config::set('dynamodb.connections.local.endpoint', 'http://monitoring-dynamodb:8000');
         $this->assertFalse(DynamoDbTableProtection::isApplicable());
 
         Config::set('dynamodb.default', 'aws_iam_role');

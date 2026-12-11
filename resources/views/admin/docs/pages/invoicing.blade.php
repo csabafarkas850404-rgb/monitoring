@@ -516,7 +516,7 @@ fennáll → riasztás.</li>
 <code>App\Services\FakeInvoiceProvider</code>-t (vagy egy anonymous class
 minimál-implementációt) köti be <code>$this-&gt;app-&gt;instance(InvoiceProvider::class, ...)</code>-tal.</p>
 <p>Futtatás:</p>
-<pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan test --filter=Billing
+<pre class="doc-code"><code class="language-bash">docker compose exec monitoring-php php artisan test --filter=Billing
 </code></pre>
 <h3>6.2 Amit NEM fed le automatizált teszt</h3>
 <p>A <code>BillingoInvoiceProvider</code> valódi HTTP-hívásait (a Swagger SDK-n keresztül)
@@ -554,7 +554,7 @@ szekciót.</li>
 egyetlen sora sem változik, mert mindenhol csak az <code>InvoiceProvider</code>
 interfészt ismerik.</p>
 <h2>8. Migrációk</h2>
-<pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan migrate
+<pre class="doc-code"><code class="language-bash">docker compose exec monitoring-php php artisan migrate
 </code></pre>
 <p>Táblák: <code>billing_accounts</code>, <code>invoices</code>, <code>invoice_items</code> (lásd a
 <code>create_billing_accounts_table</code>, <code>create_invoices_table</code>,

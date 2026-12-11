@@ -31,7 +31,7 @@ hivatkozunk).</li>
 <p>AWS Console → <strong>S3</strong> → <strong>Create bucket</strong></p>
 </li>
 <li>
-<p><strong>Bucket name</strong>: globálisan egyedi, pl. <code>base-saas-dev-&lt;sajat-egyedi-jelzes&gt;</code>
+<p><strong>Bucket name</strong>: globálisan egyedi, pl. <code>monitoring-dev-&lt;sajat-egyedi-jelzes&gt;</code>
 (kisbetű, kötőjel, nincs pont/aláhúzás)</p>
 </li>
 <li>

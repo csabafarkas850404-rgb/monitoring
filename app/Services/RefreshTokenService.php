@@ -244,7 +244,7 @@ class RefreshTokenService
      */
     private static function signature(string $familyId, #[\SensitiveParameter] string $secret): string
     {
-        $key = hash_hkdf('sha256', app('encrypter')->getKey(), 32, 'base-saas-api-refresh-token-signature');
+        $key = hash_hkdf('sha256', app('encrypter')->getKey(), 32, 'monitoring-api-refresh-token-signature');
 
         return hash_hmac('sha256', $familyId.'.'.$secret, $key);
     }
@@ -257,7 +257,7 @@ class RefreshTokenService
      */
     private static function successorEncrypter(#[\SensitiveParameter] string $previousToken): Encrypter
     {
-        return new Encrypter(hash_hkdf('sha256', $previousToken, 32, 'base-saas-api-refresh-token-successor'), 'aes-256-gcm');
+        return new Encrypter(hash_hkdf('sha256', $previousToken, 32, 'monitoring-api-refresh-token-successor'), 'aes-256-gcm');
     }
 
     private static function newExpiry(): Carbon

@@ -32,12 +32,12 @@ class AwsMonitoringServiceTest extends TestCase
         config()->set('aws-monitoring.enabled', true);
         config()->set('aws-monitoring.region', 'eu-central-1');
         config()->set('aws-monitoring.cache_seconds', 60);
-        config()->set('aws-monitoring.ecs_cluster', 'base-saas');
+        config()->set('aws-monitoring.ecs_cluster', 'monitoring');
         config()->set('aws-monitoring.components', [
             'web' => [
                 'icon' => 'bi-globe2',
-                'ecs_service' => 'base-saas-web',
-                'dimensions' => ['ClusterName' => 'base-saas', 'ServiceName' => 'base-saas-web'],
+                'ecs_service' => 'monitoring-web',
+                'dimensions' => ['ClusterName' => 'monitoring', 'ServiceName' => 'monitoring-web'],
                 'metrics' => [
                     'cpu' => ['namespace' => 'AWS/ECS', 'name' => 'CPUUtilization', 'stat' => 'Average', 'unit' => 'percent', 'warning' => 70, 'critical' => 85],
                     'memory' => ['namespace' => 'AWS/ECS', 'name' => 'MemoryUtilization', 'stat' => 'Average', 'unit' => 'percent', 'warning' => 75, 'critical' => 90],
@@ -100,7 +100,7 @@ class AwsMonitoringServiceTest extends TestCase
             ]]);
         });
         $this->ecsMock->append(new Result(['services' => [
-            ['serviceName' => 'base-saas-web', 'runningCount' => 1, 'desiredCount' => 2, 'pendingCount' => 1],
+            ['serviceName' => 'monitoring-web', 'runningCount' => 1, 'desiredCount' => 2, 'pendingCount' => 1],
         ]]));
 
         $snapshot = app(AwsMonitoringService::class)->snapshot();

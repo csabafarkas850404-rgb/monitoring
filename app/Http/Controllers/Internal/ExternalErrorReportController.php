@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
  * körülmény, pl. Redis timeout) észlel - lásd
  * booker-node/src/laravel/errorReporter.js. A meglévő hibabejelentő
  * `reported_errors` táblájába kerül, `source=booker-node`-ként, ugyanazzal
- * a signature-alapú dedup logikával, mint a base-saas saját (PHP)
+ * a signature-alapú dedup logikával, mint a monitoring saját (PHP)
  * kivételeinél (lásd App\Services\ErrorDispatchService). Nem user-facing
  * route: a `internal.secret` middleware (megosztott titok) védi.
  */

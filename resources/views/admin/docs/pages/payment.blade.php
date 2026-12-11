@@ -570,13 +570,13 @@ terhelte.</li>
 <h3>2.1 Előfeltételek (docker)</h3>
 <p>A <code>docker-compose.yml</code> tartalmazza a helyi DynamoDB-t és a hozzá tartozó admin
 felületet:</p>
-<pre class="doc-code"><code class="language-bash">docker compose up -d base-saas-dynamodb base-saas-dynamodb-admin base-saas-mysql base-saas-php base-saas-nginx
+<pre class="doc-code"><code class="language-bash">docker compose up -d monitoring-dynamodb monitoring-dynamodb-admin monitoring-mysql monitoring-php monitoring-nginx
 </code></pre>
 <ul>
 <li>DynamoDB Local admin GUI: <a href="http://localhost:8001" target="_blank" rel="noopener noreferrer">http://localhost:8001</a></li>
 <li>A <code>payments</code> tábla létrehozása (egyszer szükséges):</li>
 </ul>
-<pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan dynamodb:create-payments-table
+<pre class="doc-code"><code class="language-bash">docker compose exec monitoring-php php artisan dynamodb:create-payments-table
 </code></pre>
 <h3>2.2 .env beállítások teszteléshez</h3>
 <p>A <code>.env</code> már tartalmazza az alap DynamoDB-kapcsolatot. A Stripe rész:</p>
@@ -623,11 +623,11 @@ kockázatmentes előnézethez, mielőtt ténylegesen Stripe-hívást tenne).</p>
 <h3>2.4 Webhook fogadása helyben</h3>
 <p>Két lehetőség:</p>
 <p><strong>A) Stripe CLI-vel (valós Stripe teszt eseményekkel, ajánlott)</strong></p>
-<p>A <code>docker-compose.yml</code> tartalmaz egy <code>base-saas-stripe-cli</code> szolgáltatást
+<p>A <code>docker-compose.yml</code> tartalmaz egy <code>monitoring-stripe-cli</code> szolgáltatást
 (hivatalos <code>stripe/stripe-cli</code> image), így NEM kell a Stripe CLI-t a host
 gépre telepíteni, és a webhook signing secretet sem kell kézzel átmásolni:</p>
-<pre class="doc-code"><code class="language-bash">docker compose up -d base-saas-stripe-cli
-docker compose logs -f base-saas-stripe-cli
+<pre class="doc-code"><code class="language-bash">docker compose up -d monitoring-stripe-cli
+docker compose logs -f monitoring-stripe-cli
 </code></pre>
 <p>Az induláskor lefutó <code class="doc-ref" title="docker/stripe-cli/entrypoint.sh">docker/stripe-cli/entrypoint.sh</code>
 <code>stripe listen --print-secret</code>-tel lekéri a webhook signing secretet, és
@@ -642,7 +642,7 @@ projekt-gyökér <code>.env</code> <code>STRIPE_SECRET</code> értékéből kapj
 <p>Előfeltétel: a <code>.env</code> fájlnak léteznie kell a projekt gyökerében (a
 <code>STRIPE_SECRET</code>-tel kitöltve), mielőtt ezt a konténert elindítod - enélkül a
 script hibaüzenettel leáll.</p>
-<p>Ezután a <code>docker compose exec base-saas-stripe-cli stripe trigger checkout.session.completed</code> (vagy a <code>/payment</code> oldalon végigvitt valódi
+<p>Ezután a <code>docker compose exec monitoring-stripe-cli stripe trigger checkout.session.completed</code> (vagy a <code>/payment</code> oldalon végigvitt valódi
 teszt-fizetés, lásd 2.5) valós webhookot küld a helyi appnak. A
 <code>checkout.session.expired</code>-et a Stripe CLI <code>trigger</code> parancsa nem tudja
 szimulálni (a session ténylegesen csak 24 óra után jár le) - ezt helyben a
@@ -653,7 +653,7 @@ oldalon kattints a "Vissza" linkre - ez nem külön webhook, hanem a
 <code>PaymentController::cancel()</code> route-ra való visszairányítás.</p>
 <p><em>Alternatíva</em>: ha mégis a host gépeden van/akarod a Stripe CLI-t, ugyanez
 <code>stripe listen --forward-to localhost/stripe/webhook</code> paranccsal is működik
-(feltéve, hogy a <code>base-saas-nginx</code> a hoszt <code>localhost</code>-ján figyel, lásd
+(feltéve, hogy a <code>monitoring-nginx</code> a hoszt <code>localhost</code>-ján figyel, lásd
 docker-compose.yml portmapping).</p>
 <p><strong>B) Kézzel összeállított, aláírt payloaddal (ha nincs internet/Stripe CLI)</strong></p>
 <p>A fejlesztés során így ellenőriztük a teljes láncot Stripe API hívás nélkül is:
@@ -673,7 +673,7 @@ pl. <code>4242 4242 4242 4242</code>, tetszőleges jövőbeli lejárat, tetszől
 <li>Ellenőrizd a DynamoDB admin GUI-n (<a href="http://localhost:8001" target="_blank" rel="noopener noreferrer">http://localhost:8001</a> &gt; <code>payments</code> tábla),
 hogy a rekord <code>status=succeeded</code>-re állt-e, illetve tinkerrel:</li>
 </ol>
-<pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan tinker --execute="
+<pre class="doc-code"><code class="language-bash">docker compose exec monitoring-php php artisan tinker --execute="
 app(\App\Services\PaymentRecordService::class)-&gt;getForUser(&lt;user_id&gt;)-&gt;each(fn (\$r) =&gt; print_r(\$r-&gt;getAttributes()));
 "
 </code></pre>

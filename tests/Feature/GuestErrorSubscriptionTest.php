@@ -40,7 +40,7 @@ class GuestErrorSubscriptionTest extends TestCase
     {
         $error = ReportedError::create([
             'signature' => 'guest-sig-1',
-            'source' => 'base-saas',
+            'source' => 'monitoring',
             'exception_class' => 'RuntimeException',
             'message' => 'x',
             'file' => 'x.php',
@@ -67,7 +67,7 @@ class GuestErrorSubscriptionTest extends TestCase
     {
         $error = ReportedError::create([
             'signature' => 'guest-sig-2',
-            'source' => 'base-saas',
+            'source' => 'monitoring',
             'exception_class' => 'RuntimeException',
             'message' => 'x',
             'file' => 'x.php',
@@ -86,7 +86,7 @@ class GuestErrorSubscriptionTest extends TestCase
         $user = User::factory()->create();
         $error = ReportedError::create([
             'signature' => 'auth-sig-1',
-            'source' => 'base-saas',
+            'source' => 'monitoring',
             'exception_class' => 'RuntimeException',
             'message' => 'x',
             'file' => 'x.php',
@@ -106,7 +106,7 @@ class GuestErrorSubscriptionTest extends TestCase
     public function test_the_redirect_ignores_the_referer_of_a_failed_post_and_the_guest_sees_the_flash_message(): void
     {
         $token = ErrorSubscriptionToken::issue(ReportedError::create([
-            'signature' => 'guest-sig-3', 'source' => 'base-saas', 'exception_class' => 'RuntimeException',
+            'signature' => 'guest-sig-3', 'source' => 'monitoring', 'exception_class' => 'RuntimeException',
             'message' => 'x', 'file' => 'x.php', 'line' => 1, 'status' => 'OPEN',
         ])->id);
 

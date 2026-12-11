@@ -33,5 +33,5 @@ return [
     'max_attempts' => 5,
     'lockout_minutes' => 15,
 
-    'totp_issuer' => env('MFA_TOTP_ISSUER', env('APP_NAME', 'Base SaaS')),
+    'totp_issuer' => env('MFA_TOTP_ISSUER', env('APP_NAME', 'Monitoring')),
 ];

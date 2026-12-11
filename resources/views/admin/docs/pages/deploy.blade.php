@@ -1,7 +1,7 @@
 @include('admin.docs.partials.aws-ref', ['services' => ['deploy', 'sqs', 'dynamodb']])
-<p>Ugyanez a felállás érvényes a <strong>base-saas</strong> és a <strong>booker-node</strong> repóra is -
+<p>Ugyanez a felállás érvényes a <strong>monitoring</strong> és a <strong>booker-node</strong> repóra is -
 mindkettő saját workflow-kkal, de azonos branch-nevekkel, kapcsolókkal és
-szabályokkal. Az alábbi fájlnevek a base-saas repóra vonatkoznak
+szabályokkal. Az alábbi fájlnevek a monitoring repóra vonatkoznak
 (<code>.github/workflows/</code>), a booker-node-ban ugyanezek a nevek.</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
@@ -61,7 +61,7 @@ szabályokkal. Az alábbi fájlnevek a base-saas repóra vonatkoznak
 <tr>
 <td>naponta 05:17 UTC, kézi indítás</td>
 <td><code class="doc-ref" title=".github/workflows/security-audit.yml">security-audit.yml</code></td>
-<td>Függőségek és PHP-verzió ellenőrzése: <code>composer audit --locked --abandoned=fail</code>, <code>npm audit --audit-level=low</code>, és a futó PHP legalább a <code>composer.json</code> <code>extra.base-saas.minimum-php-version</code> értéke (<code>.github/scripts/check-php-version.php</code>). A tests.yml is hívja (<code>workflow_call</code>), ezért sérülékeny függőséggel vagy elavult PHP-val sem teszt-, sem deploy-futás nem megy át; az ütemezett futás azt az esetet fogja meg, amikor új advisory jelenik meg kódváltozás nélkül.</td>
+<td>Függőségek és PHP-verzió ellenőrzése: <code>composer audit --locked --abandoned=fail</code>, <code>npm audit --audit-level=low</code>, és a futó PHP legalább a <code>composer.json</code> <code>extra.monitoring.minimum-php-version</code> értéke (<code>.github/scripts/check-php-version.php</code>). A tests.yml is hívja (<code>workflow_call</code>), ezért sérülékeny függőséggel vagy elavult PHP-val sem teszt-, sem deploy-futás nem megy át; az ütemezett futás azt az esetet fogja meg, amikor új advisory jelenik meg kódváltozás nélkül.</td>
 </tr>
 <tr>
 <td>PR nyitása/frissítése (a cél <code>development</code>/<code>production</code> KIVÉTELÉVEL)</td>
@@ -149,7 +149,7 @@ deployolódik, a régi konténerek futnak tovább):
 <code>booker-development-ci-deploy</code>, ill. <code>booker-production-ci-deploy</code>
 IAM role-t veszi fel (lásd booker-infra-dev / booker-infra <code>iam.tf</code>).</li>
 <li>Docker image build a <code>docker/production/Dockerfile</code>-ból, push az ECR
-<code>base-saas</code> repóba a commit SHA-jával tagelve.</li>
+<code>monitoring</code> repóba a commit SHA-jával tagelve.</li>
 <li>Checkout a <strong>booker-commands</strong> repóból (ECS task definitionök +
 <code>deploy/deploy.sh</code>), majd a <code>deploy.sh</code>:
 <ul>
@@ -217,7 +217,7 @@ ingyenes Actions-keretéből fogynak (Free csomagban 2000 perc/hó Linux
 runneren). A GitHub jobonként, felfelé kerekített percekben számol. Ha a
 keret elfogy, alapértelmezett ($0-s) költéskorlát mellett a futások
 leállnak, nem keletkezik számla.</p>
-<p>Mért fogyasztás (2026-10-01 - 10-06, base-saas repó): 230 perc 14 push alatt,
+<p>Mért fogyasztás (2026-10-01 - 10-06, monitoring repó): 230 perc 14 push alatt,
 ebből 104 perc a nyitott <code>main -&gt; development</code> PR miatti második
 Tests-futás volt - ezt szünteti meg a deploy-PR-ek <code>branches-ignore</code>-ja.
 Egy <code>main</code> push ezután kb. 7-8 perc volt (PHPUnit ~3, Dusk ~3, Vitest ~1, a
@@ -235,7 +235,7 @@ teszt) addig fogyasztaná a havi Actions-keretet.</p>
 <h2>Kapcsolódó repók</h2>
 <ul>
 <li><strong>booker-commands</strong>: a Laravel ECS task definitionök + <code>deploy.sh</code>, ezt
-mindkét base-saas deploy workflow checkoutolja.</li>
+mindkét monitoring deploy workflow checkoutolja.</li>
 <li><strong>booker-infra</strong> (<code>master</code> branch) / <strong>booker-infra-dev</strong> (ugyanaz a
 GitHub repó, <code>main</code> branch): Terraform - ezeket nem CI deployolja, hanem
 kézi <code>terraform apply</code>.</li>

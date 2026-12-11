@@ -184,7 +184,7 @@ class AppleWebLoginTest extends TestCase
 
     private function provider(Request $request, array $responses): AppleSocialiteProvider
     {
-        $provider = new AppleSocialiteProvider($request, 'hu.booker.web', '', 'https://base-saas.test/login/apple/callback');
+        $provider = new AppleSocialiteProvider($request, 'hu.booker.web', '', 'https://monitoring.test/login/apple/callback');
         $provider->setHttpClient(new Client(['handler' => HandlerStack::create(new MockHandler($responses))]));
 
         return $provider;

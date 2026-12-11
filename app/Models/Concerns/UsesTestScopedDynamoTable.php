@@ -4,8 +4,8 @@ namespace App\Models\Concerns;
 
 /**
  * MINDEN DynamoDB-modellen kötelező (lásd app/Models/Dynamo*.php) - anélkül a
- * teszt-suite (phpunit.xml) és az éles/dev base-saas-php-container UGYANAZT a
- * DynamoDB Local ("base-saas-dynamodb", -sharedDb móddal indítva - lásd
+ * teszt-suite (phpunit.xml) és az éles/dev monitoring-php-container UGYANAZT a
+ * DynamoDB Local ("monitoring-dynamodb", -sharedDb móddal indítva - lásd
  * docker-compose.yml) táblát írná/olvasná/törölné, mert a DYNAMODB_CONNECTION
  * (config/dynamodb.php) nincs felülírva phpunit.xml-ben.
  *

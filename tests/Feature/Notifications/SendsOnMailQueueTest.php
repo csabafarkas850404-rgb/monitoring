@@ -33,12 +33,12 @@ class SendsOnMailQueueTest extends TestCase
     public static function waitedForMails(): array
     {
         return [
-            'belépési link' => [fn () => new LoginLinkNotification('https://base-saas.test/login/link/abc', 15)],
+            'belépési link' => [fn () => new LoginLinkNotification('https://monitoring.test/login/link/abc', 15)],
             'MFA-kód' => [fn () => new MfaEmailCodeNotification('123456', 10)],
             'azonosító kód' => [fn () => new IdentityConfirmationCodeNotification('654321', 10)],
-            'email-aktiválás' => [fn () => new VerifyEmailQueued('https://base-saas.test/email/verify/1/hash')],
+            'email-aktiválás' => [fn () => new VerifyEmailQueued('https://monitoring.test/email/verify/1/hash')],
             'jelszó-visszaállítás' => [fn () => new ResetPasswordQueued('reset-token')],
-            'email-csere' => [fn () => new ConfirmEmailChangeNotification('https://base-saas.test/account/email/confirm', 'Teszt Elek')],
+            'email-csere' => [fn () => new ConfirmEmailChangeNotification('https://monitoring.test/account/email/confirm', 'Teszt Elek')],
         ];
     }
 

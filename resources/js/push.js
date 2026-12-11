@@ -27,7 +27,7 @@ export function isPushConfigured() {
 
 // Service Worker (és ezzel az FCM web push) csak "secure context"-ben
 // érhető el - https://, vagy http://localhost. Egy egyedi hosztnév (pl.
-// http://base-saas.test:70, a projekt dokumentált lokális "egyszerűbb" módja,
+// http://monitoring.test:70, a projekt dokumentált lokális "egyszerűbb" módja,
 // lásd /admin/docs/deploy-local 6. pont) NEM számít biztonságosnak, még akkor sem,
 // ha /etc/hosts 127.0.0.1-re mutatja - ilyenkor `navigator.serviceWorker`
 // egyáltalán nincs jelen, a Firebase `isSupported()` ezért false-t ad
@@ -80,7 +80,7 @@ async function obtainToken(messaging) {
 
 /**
  * Engedélyt kér az értesítésekhez, és ha megadták, regisztrálja az FCM
- * tokent a base-saas Laravel POST /push/subscribe végpontján.
+ * tokent a monitoring Laravel POST /push/subscribe végpontján.
  *
  * @returns {Promise<'subscribed'|'unsupported'|'denied'|'error'>}
  */

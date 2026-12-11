@@ -1,7 +1,7 @@
 <p>Környezetenkénti becsült havi AWS-költség. A számok <strong>becslések</strong> (eu-central-1 / Frankfurt, 2026. szeptemberi árlista, USD, 730 óra/hónap) - a tényleges számlát az <a href="{{ route('admin.aws-cost.index') }}">AWS költség</a> admin oldal mutatja (Cost Explorer), a pontos ajánlathoz az <a href="https://calculator.aws/" target="_blank" rel="noopener">AWS Pricing Calculator</a> való. A részletes forrásfájlok az infra repókban vannak (<code class="doc-ref" title="booker-infra/PRICES.md">booker-infra/PRICES.md</code>, <code class="doc-ref" title="booker-infra-dev/README.md">booker-infra-dev/README.md</code>), ezek nem a webalkalmazás részei, ezért nem linkelhetők - a lényegük itt található.</p>
 
 <blockquote class="doc-note">
-<p><strong>Preprod nincs külön.</strong> Három környezet létezik: <code>local</code>, <code>development</code> (ez a <code>base-saas-dev</code> teszt-/pre-prod környezet) és <code>production</code>. Külön preprod stack jelenleg nincs, a <code>development</code> tölti be ezt a szerepet. Lásd: <a href="{{ route('admin.docs.aws') }}#aws-environments">{{ __('admin-docs.pages.aws.title', [], 'hu') }}</a>.</p>
+<p><strong>Preprod nincs külön.</strong> Három környezet létezik: <code>local</code>, <code>development</code> (ez a <code>monitoring-dev</code> teszt-/pre-prod környezet) és <code>production</code>. Külön preprod stack jelenleg nincs, a <code>development</code> tölti be ezt a szerepet. Lásd: <a href="{{ route('admin.docs.aws') }}#aws-environments">{{ __('admin-docs.pages.aws.title', [], 'hu') }}</a>.</p>
 </blockquote>
 
 <h2 id="costs-summary">Összefoglaló</h2>
@@ -14,7 +14,7 @@
 </tbody>
 </table></div>
 
-<p><strong>Megjegyzés (base-saas váz):</strong> az összegek a korábbi (booker) stack mérete szerinti becslések, és még tartalmazzák a PostgreSQL/PostGIS (helyadat) és a real-time szolgáltatás költségét. A base-saas váz ezek nélkül fut: development kb. $15, starter/growth kb. $44-58, scale kb. $90-115 (+ a Postgres RDS Proxy-ja) alacsonyabb, és a real-time Fargate task is elmarad. Az összegek újramérése nyitott feladat.</p>
+<p><strong>Megjegyzés (monitoring váz):</strong> az összegek a korábbi (booker) stack mérete szerinti becslések, és még tartalmazzák a PostgreSQL/PostGIS (helyadat) és a real-time szolgáltatás költségét. A monitoring váz ezek nélkül fut: development kb. $15, starter/growth kb. $44-58, scale kb. $90-115 (+ a Postgres RDS Proxy-ja) alacsonyabb, és a real-time Fargate task is elmarad. Az összegek újramérése nyitott feladat.</p>
 
 <h2 id="costs-development">Development ($95-105/hó)</h2>
 <div class="table-responsive"><table class="table">

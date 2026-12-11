@@ -236,7 +236,7 @@ class JwtService
             throw new RuntimeException('Sem JWT_SECRET, sem APP_KEY nincs beállítva a JWT aláírásához.');
         }
 
-        return hash_hkdf('sha256', $appKey, self::MINIMUM_SECRET_BYTES, 'base-saas-api-access-token-hs256');
+        return hash_hkdf('sha256', $appKey, self::MINIMUM_SECRET_BYTES, 'monitoring-api-access-token-hs256');
     }
 
     private static function decodeKey(string $key, string $source): string

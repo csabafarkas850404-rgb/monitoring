@@ -14,7 +14,7 @@ technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
 
 1. **Először az `AGENTS.md`-t és a `.ai/guidelines/` tartalmát olvasd el**, és tartsd be őket. A legfontosabbak:
    - Minden artisan/composer/phpunit/pint parancs a konténerben fut. **Ebben a projektben a konténer neve
-     `monitoring-php-container`**, nem `base-saas-php-container` (az APP_SLUG=monitoring miatt).
+     `monitoring-php-container`**, (korábban, a base-saas alapnévvel `base-saas-php-container` volt; 2026-12-11 óta a service-ek is `monitoring-*` nevűek).
      Példa: `docker exec monitoring-php-container php artisan test --compact tests/Feature/Monitoring/MonitorCrudTest.php`
    - Kommentek és docblockok magyarul, tesztmetódus-nevek angolul.
    - Minden felhasználói szöveg `__()`-n megy át, és mind a hat nyelvi fájlban szerepel (`lang/{hu,en,de,fr,es,ar}`).
@@ -294,7 +294,7 @@ A számok a `App\Enums\SubscriptionPlan` metódusaiban vannak (ez az egyetlen fo
 **Állapot:** a kód kész, a Stripe-kulcsok üresek (`.env`: `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STANDARD/PREMIUM/PLATINUM`), ezért nem tudtam végigpróbálni. Ellenőrzőlista:
 1. Stripe **teszt módú** kulcsok a `.env`-be (`STRIPE_KEY`, `STRIPE_SECRET`).
 2. Az árak jóváhagyása a `config/stripe-products.php`-ban (alapérték: 3 990 / 12 900 / 29 990 Ft), majd `docker exec monitoring-php-container php artisan stripe:sync-plan-prices --dry-run`, és ha rendben: `--force` (létrehozza a hiányzó Product + Price-okat, és kitölti a pénznem-opciókat); a kapott price ID-k a `STRIPE_PRICE_*` env-ekbe.
-3. `docker compose up -d base-saas-stripe-cli` (a webhook-fogadáshoz; a `STRIPE_WEBHOOK_SECRET` a CLI-tól jön).
+3. `docker compose up -d monitoring-stripe-cli` (a webhook-fogadáshoz; a `STRIPE_WEBHOOK_SECRET` a CLI-tól jön).
 4. Végigpróba teszt kártyával (`4242 4242 4242 4242`): Free -> Standard (a limit 2 -> 10, a gyakoriság-választó kibővül) -> Premium -> lemondás -> visszaesés Free-re (`monitors:enforce-plan-limits` szünetelteti a 2 fölötti monitorokat, e-mail megy). Csomagváltás után az újraindulás a következő óránál (vagy kézzel: `php artisan monitors:enforce-plan-limits`).
 5. A Billingo számla (base funkció) teszt módban.
 

@@ -13,7 +13,7 @@
 
 <h3>Hogyan kell használni</h3>
 <ol>
-<li>A listában a legutóbb előfordult hiba van legelöl (egy régi, de percenként ismétlődő hiba is felül marad): azonosító, forrás (<code>base-saas</code> vagy <code>booker-node</code>), útvonal-név, kivétel-osztály, előfordulások száma, utolsó előfordulás, feliratkozók száma és állapot.</li>
+<li>A listában a legutóbb előfordult hiba van legelöl (egy régi, de percenként ismétlődő hiba is felül marad): azonosító, forrás (<code>monitoring</code> vagy <code>booker-node</code>), útvonal-név, kivétel-osztály, előfordulások száma, utolsó előfordulás, feliratkozók száma és állapot.</li>
 <li>A <em>Részletek megtekintése</em> gombbal megnyílik a hiba: kivétel-osztály, fájl és sor (az első saját kódsor), kérés-azonosító (trace id; az alkalmazás saját azonosítója, megegyezik a CloudWatch-naplósorokéval), előfordulások, a hibaüzenet és a hívási lánc (stack trace, argumentumok nélkül).</li>
 <li><strong>Csak lezárás:</strong> ha a hibát megoldottad vagy nem releváns, nyomd meg a <em>Hiba feloldása</em> gombot.</li>
 <li><strong>Lezárás és értesítés:</strong> a feliratkozók nyelvei szerint megjelennek szövegmezők; írd meg mindegyik nyelven az értesítő szöveget (pl. "a hibát kijavítottuk"), majd nyomd meg a <em>Hiba feloldása és értesítések küldése</em> gombot. Akinek a nyelvéhez nem írtál szöveget, az az angol szöveget kapja (az angol mező mindig megjelenik; ha az is üres, az első kitöltött szöveg a tartalék), így senki sem marad ki csendben. Ha még vannak nem értesített feliratkozók, de minden szövegmező üres, a hiba <strong>nem záródik le</strong>, hanem hibaüzenetet kapsz (különben a hiba lezárulna értesítés nélkül, és utólag nem lehetne pótolni). Csak a még nem értesített feliratkozók kapnak levelet.</li>

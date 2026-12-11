@@ -202,7 +202,7 @@ async function initPushSettings() {
 
     // Service Worker (és ezzel az FCM push) hiánya oldalbetöltéskor
     // kideríthető - jellemzően "secure context" hiánya miatt (pl.
-    // http://base-saas.test:70, lásd resources/js/push.js docblockja) - ezt
+    // http://monitoring.test:70, lásd resources/js/push.js docblockja) - ezt
     // eleve jelezzük, ahelyett hogy a user hiába próbálná a gombot.
     let supported = true;
     if (isPushConfigured()) {

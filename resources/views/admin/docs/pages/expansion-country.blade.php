@@ -111,7 +111,7 @@
 <h3>4.3 Új nyelv (ha kell)</h3>
 <p>Külön, nagyobb feladat, nem országonkénti rutin:</p>
 <ul>
-<li><code>lang/&lt;új nyelv&gt;/</code>: minden fordítási fájl. A projekt szabálya ma hat nyelvet ír elő (hu, en, de, fr, es, ar); az új nyelvet ebbe a szabályba (<code class="doc-ref" title=".ai/guidelines/base-saas.md">.ai/guidelines/base-saas.md</code>, AGENTS.md) és a nyelvi tesztekbe is fel kell venni.</li>
+<li><code>lang/&lt;új nyelv&gt;/</code>: minden fordítási fájl. A projekt szabálya ma hat nyelvet ír elő (hu, en, de, fr, es, ar); az új nyelvet ebbe a szabályba (<code class="doc-ref" title=".ai/guidelines/monitoring.md">.ai/guidelines/monitoring.md</code>, AGENTS.md) és a nyelvi tesztekbe is fel kell venni.</li>
 <li><code class="doc-ref" title="config/language-selector.php">config/language-selector.php</code>: <code>locales</code> és <code>labels</code>. A jogi ország alapértelmezett nyelve csak innen választható.</li>
 <li>GYIK seed (<code class="doc-ref" title="database/seeders/faq">database/seeders/faq/</code>) és az admin GYIK-tartalom; az e-mailek és az impresszum a fordítási fájlokból jönnek.</li>
 <li>Jogi dokumentumok szövege az új nyelven; a számla nyelve angol, ha a Billingo nem ismeri a nyelvet.</li>

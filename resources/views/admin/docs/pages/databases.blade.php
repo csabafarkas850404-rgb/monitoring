@@ -180,7 +180,7 @@ a kulcs+érték 152 bájt volt), és az <code>APP_NAME</code> javítása csendbe
 rövidek és explicitek, és <strong>minden taskban és régióban azonosnak kell lenniük</strong> (a <code>region_*</code>
 kapcsolatok az <code>options.prefix</code>-et öröklik, a <code>pubsub</code> és a <code>region_*_pubsub</code> prefix nélküli). Módosításuk mindenkit kijelentkeztet (a session a Redisben él),
 eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a cache-t. A session-süti neve
-(<code>SESSION_COOKIE</code>, alapból <code>base_saas_session</code>) szintén explicit. Beállítás: Terraform
+(<code>SESSION_COOKIE</code>, alapból <code>monitoring_session</code>) szintén explicit. Beállítás: Terraform
 <code>redis_key_prefix</code>, <code>cache_key_prefix</code>, <code>session_cookie_name</code>, a <code>deploy.sh</code>-ban
 <code>REDIS_PREFIX</code>, <code>CACHE_PREFIX</code>, <code>SESSION_COOKIE</code>.</p>
 <h3>5.3 Redis-kulcs katalógus (2026-11-28)</h3>
@@ -536,7 +536,7 @@ célállapotnak megfelelően frissítve.</li>
 vagy entitás szerint oszlanak el. Az alábbiakat javítottuk.</p>
 <h3>8.1 Discover (Postgres) (megszűnt)</h3>
 <p>A Felfedezés és a hozzá tartozó PostGIS-alapú helyadat-tárolás (KNN-lekérdezés, <code>locations</code> connection)
-a base-saas vázból kikerült; az itteni korábbi javítások már nem relevánsak. A számozás a hivatkozások miatt változatlan.</p>
+a monitoring vázból kikerült; az itteni korábbi javítások már nem relevánsak. A számozás a hivatkozások miatt változatlan.</p>
 <h3>8.2 <code>audit_logs</code> napi GSI: hot partition</h3>
 <p>A <code>day_bucket-index</code> hash kulcsa a napi dátum volt: a nap összes
 audit-írása egyetlen GSI-kulcsra ment (kulcsonként max. ~1000 WCU/s,

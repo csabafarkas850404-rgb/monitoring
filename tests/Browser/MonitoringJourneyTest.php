@@ -27,6 +27,8 @@ class MonitoringJourneyTest extends DuskTestCase
             $browser->assertSee(__('monitoring.dashboard.empty_title'))
                 ->clickLink(__('monitoring.dashboard.add_button'))
                 ->waitForText(__('monitoring.form.create_title'))
+                // A Turbo-oldalcsere után a mező egy pillanatra még hiányozhat (a cím a régi oldalon is szerepelhet).
+                ->waitFor('input[name="name"]')
                 ->type('name', 'Dusk Shop')
                 ->type('url', 'https://example.com/')
                 ->assertMissing('option[value="60"]')

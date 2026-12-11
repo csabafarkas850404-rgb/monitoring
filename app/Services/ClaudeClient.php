@@ -14,7 +14,7 @@ use Throwable;
 
 /**
  * Vékony wrapper az Anthropic Messages API-hoz - futásidőben, közvetlenül a
- * base-saas appból hívott AI-funkciókhoz (support chatbot, moderációs jelentés
+ * monitoring appból hívott AI-funkciókhoz (support chatbot, moderációs jelentés
  * triázs, admin-válasz draft/fordítás, support ticket fordítás,
  * üzemeltetési összefoglaló, AWS infrastruktúra tanácsadó - lásd
  * App\Enums\AiUsageFeature és /admin/docs/ai-integrations). Lásd

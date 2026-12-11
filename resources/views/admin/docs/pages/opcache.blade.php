@@ -58,8 +58,8 @@ bind mount-tal változik, lásd <code>docker-compose.yml</code> <code>.:/var/www
 <li><code class="doc-ref" title="docker/production/Dockerfile">docker/production/Dockerfile</code> - éles
 alapértékek: ugyanaz, de <strong><code>validate_timestamps=0</code></strong> (lásd 0. pont
 indoklása).</li>
-<li><code class="doc-ref" title="docker-compose.yml">docker-compose.yml</code> - a <code>base-saas-php</code> és
-<code>base-saas-queue-worker</code> service-ek <code>environment:</code> blokkja a Dockerfile-beli
+<li><code class="doc-ref" title="docker-compose.yml">docker-compose.yml</code> - a <code>monitoring-php</code> és
+<code>monitoring-queue-worker</code> service-ek <code>environment:</code> blokkja a Dockerfile-beli
 alapértékeket a <code>.env</code>-ből felülírhatóvá teszi, image-újraépítés nélkül
 (lásd 2. pont).</li>
 </ul>
@@ -68,7 +68,7 @@ alapértékeket a <code>.env</code>-ből felülírhatóvá teszi, image-újraép
 scheduler, egyszeri parancsok) <strong>két különböző SAPI/folyamat</strong>, saját,
 egymástól független OPcache-példánnyal - az <code>opcache.enable</code> csak a
 web-SAPI-ra vonatkozik, a CLI-re az <code>opcache.enable_cli</code> külön. Ez a
-projektben kifejezetten releváns, mert a <code>base-saas-queue-worker</code> (lásd
+projektben kifejezetten releváns, mert a <code>monitoring-queue-worker</code> (lásd
 <code>docker-compose.yml</code>, éles: külön ECS service, lásd
 <a href="{{ route('admin.docs.deploy-production') }}#s3">{{ __('admin-docs.pages.deploy-production.title', [], 'hu') }}</a> 3. pont) egy <strong>hosszan futó</strong>
 <code>php artisan queue:work</code> folyamat - ugyanúgy profitál az OPcache-ből, mint
@@ -88,18 +88,18 @@ ez fut</strong>, csak eddig nem volt explicit/hangolható.</p>
 <p><code>.env</code>:</p>
 <pre class="doc-code"><code class="language-dotenv">OPCACHE_ENABLE=0
 </code></pre>
-<p>majd a <code>base-saas-php</code> (és ha a queue workert is érinti, a
-<code>base-saas-queue-worker</code>) konténer újraindítása - <strong>image-újraépítés NEM
+<p>majd a <code>monitoring-php</code> (és ha a queue workert is érinti, a
+<code>monitoring-queue-worker</code>) konténer újraindítása - <strong>image-újraépítés NEM
 kell</strong>, mert az <code>environment:</code> blokk <code>docker compose up</code>/<code>restart</code> alatt is
 újraolvassa a <code>.env</code>-et:</p>
-<pre class="doc-code"><code class="language-bash">docker compose up -d base-saas-php base-saas-queue-worker
+<pre class="doc-code"><code class="language-bash">docker compose up -d monitoring-php monitoring-queue-worker
 </code></pre>
 <h3>2.2 Ellenőrzés</h3>
-<pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php -i | grep -i "opcache.enable\|opcache.memory\|opcache.validate"
+<pre class="doc-code"><code class="language-bash">docker compose exec monitoring-php php -i | grep -i "opcache.enable\|opcache.memory\|opcache.validate"
 </code></pre>
 <p>Vagy alkalmazásból (pl. <code>php artisan tinker</code> - ez a CLI SAPI-t, tehát az
 <code>OPCACHE_ENABLE_CLI</code> értékét tükrözi):</p>
-<pre class="doc-code"><code class="language-bash">docker compose exec base-saas-php php artisan tinker --execute="var_dump(function_exists('opcache_get_status') ? opcache_get_status(false) : null);"
+<pre class="doc-code"><code class="language-bash">docker compose exec monitoring-php php artisan tinker --execute="var_dump(function_exists('opcache_get_status') ? opcache_get_status(false) : null);"
 </code></pre>
 <p>Ha az OPcache be van kapcsolva, a <code>opcache_get_status()</code> egy tömböt ad
 vissza (<code>opcache_enabled =&gt; true</code>, <code>memory_usage</code>, <code>opcache_statistics</code> -

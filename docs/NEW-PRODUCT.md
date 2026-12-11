@@ -20,7 +20,7 @@ git diff --name-status 638e570..HEAD | less        # A = új fájl, M = módosí
 2. `.env`: `APP_SLUG` (kisbetű, kötőjel), `DB_DATABASE` (snake_case), `SESSION_COOKIE`, `APP_URL`. Az `.env.example` végén a
    **host-portok** (`HOST_PORT_*`) minden projektnél mások legyenek, így több projekt futhat egyszerre.
 3. Hosts-bejegyzés és mkcert-tanúsítvány a `<slug>.test` névre (`start-docker.sh`, `docker/nginx/default.conf`, `docker/certs`), a MySQL
-   adatbázis a `docker/mysql/init.sql`-ben. A `docker-compose.yml` service-nevei (`base-saas-php` stb.) belső DNS-nevek, szándékosan fixek.
+   adatbázis a `docker/mysql/init.sql`-ben. A `docker-compose.yml` service-nevei (`monitoring-php` stb.) belső DNS-nevek és a termék nevét viselik: új terméknél repó-szintű keresés-csere (`monitoring-` → `<slug>-`, `monitoring_` → `<slug_snake>_`, `Monitoring` → a termék neve), majd `docker compose down --remove-orphans` és `docker network rm <slug>` (a régi hálózat címkéje miatt).
 4. `docker compose up -d`, `php artisan migrate`, `npm install && npm run build`. Dusk előtt: `make test-dusk`.
 5. A `composer.json` `conflict` szabálya a `symfony/console` 8.2-t tiltja (a Dusk nem működik vele): maradjon, amíg egy új Dusk ezt nem javítja.
 

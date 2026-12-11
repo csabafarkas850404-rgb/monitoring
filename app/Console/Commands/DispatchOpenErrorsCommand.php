@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
  * Minden OPEN, még nem dispatchelt hibabejelentő (reported_errors) hibához
  * repository_dispatch jelzést küld a booker-commands repónak, hogy a
  * .github/workflows/auto-fix-reported-error.yml workflow Claude Code-dal
- * javítást készítsen és PR-t nyisson a base-saas main branch-ére - lásd
+ * javítást készítsen és PR-t nyisson a monitoring main branch-ére - lásd
  * App\Services\ErrorDispatchService docblockja.
  *
  * Amíg a GITHUB_DISPATCH_TOKEN env nincs beállítva, csendben no-op

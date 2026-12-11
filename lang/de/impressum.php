@@ -14,7 +14,7 @@ return [
 
     'provider_heading' => 'Diensteanbieter',
     'provider_name_label' => 'Firmenname',
-    'provider_name_value' => 'Base SaaS Digital Services Ltd. (fiktive Daten)',
+    'provider_name_value' => 'Monitoring Digital Services Ltd. (fiktive Daten)',
     'seat_label' => 'Sitz',
     'seat_value' => '1000 Budapest, Beispielstraße 1., Ungarn (fiktive Daten)',
     'company_registration_label' => 'Handelsregisternummer',

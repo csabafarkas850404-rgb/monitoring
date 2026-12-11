@@ -4,9 +4,9 @@
 nem azonnal futnak le, hanem egy queue-ba kerülnek (jellemzően Redis - lásd
 lent) - ezeket a
 <code class="doc-ref" title="docker-compose.yml">docker-compose.yml</code>-ben definiált
-<code>base-saas-queue-worker</code> szolgáltatás dolgozza fel a háttérben
+<code>monitoring-queue-worker</code> szolgáltatás dolgozza fel a háttérben
 (<code>php artisan queue:work --queue=mail,default,audit-logs,external --sleep=3 --tries=3 --timeout=120</code>).
-Ugyanazt a PHP image-et használja, mint a <code>base-saas-php</code>, csak ezt a parancsot
+Ugyanazt a PHP image-et használja, mint a <code>monitoring-php</code>, csak ezt a parancsot
 futtatja php-fpm helyett - lásd <code class="doc-ref" title="start-docker.sh">start-docker.sh</code> 4.
 lépését.</p>
 <p>Négy queue-ja van (a nevek egy helyen: <code class="doc-ref" title="app/Support/Queues.php">App\Support\Queues</code>):</p>
@@ -36,30 +36,30 @@ visszatérítések helyesbítése - <code>DocumentExternalRefundsJob</code>): eg
 <h2>Fut-e, feldolgozza-e a sort?</h2>
 <p><strong>Élő log-folyam</strong> (a legegyszerűbb - minden feldolgozott jobot mutat
 RUNNING/DONE párral, ahogy megérkeznek):</p>
-<pre class="doc-code"><code class="language-bash">docker logs -f base-saas-queue-worker-container
+<pre class="doc-code"><code class="language-bash">docker logs -f monitoring-queue-worker-container
 </code></pre>
 <p><strong>Gyors állapot-ellenőrzés</strong> (fut-e a konténer, hányszor indult újra):</p>
-<pre class="doc-code"><code class="language-bash">docker ps --filter "name=base-saas-queue-worker"
+<pre class="doc-code"><code class="language-bash">docker ps --filter "name=monitoring-queue-worker"
 </code></pre>
 <p>Ha ez <code>Restarting</code> státuszt mutatna, vagy magas restart-számot, az azt
 jelzi, hogy a worker folyamatosan elszáll.</p>
-<p><strong>Bentről, ha bementél a konténerbe</strong> (<code>docker exec -it base-saas-queue-worker-container bash</code>):</p>
+<p><strong>Bentről, ha bementél a konténerbe</strong> (<code>docker exec -it monitoring-queue-worker-container bash</code>):</p>
 <pre class="doc-code"><code class="language-bash">ps aux | grep artisan
 </code></pre>
 <p>Ez mutatja, hogy ténylegesen fut-e a <code>php artisan queue:work</code> process.</p>
 <p><strong>Mennyi vár feldolgozásra</strong> (ha ez folyamatosan nő, a worker nem tartja a
 lépést, vagy le van állva):</p>
-<pre class="doc-code"><code class="language-bash">docker exec base-saas-redis-container redis-cli LLEN bk:queues:mail
-docker exec base-saas-redis-container redis-cli LLEN bk:queues:default
-docker exec base-saas-redis-container redis-cli LLEN bk:queues:audit-logs
-docker exec base-saas-redis-container redis-cli LLEN bk:queues:external
+<pre class="doc-code"><code class="language-bash">docker exec monitoring-redis-container redis-cli LLEN bk:queues:mail
+docker exec monitoring-redis-container redis-cli LLEN bk:queues:default
+docker exec monitoring-redis-container redis-cli LLEN bk:queues:audit-logs
+docker exec monitoring-redis-container redis-cli LLEN bk:queues:external
 </code></pre>
 <p>A leghasznosabb a <code>docker logs -f</code> - ha nyitva hagyod egy terminálban
 munka közben, valós időben látod, ahogy a jobok érkeznek és lefutnak.</p>
-<h2>Miért külön konténer, nem a base-saas-php-ba építve?</h2>
+<h2>Miért külön konténer, nem a monitoring-php-ba építve?</h2>
 <ul>
 <li><strong>Egy konténer = egy fő folyamat</strong> a Docker idiomatikus mintája. A
-<code>base-saas-php</code> CMD-je a php-fpm masterfolyamat; ha emellé egy háttérben
+<code>monitoring-php</code> CMD-je a php-fpm masterfolyamat; ha emellé egy háttérben
 futó <code>queue:work</code>-öt is beraknánk (pl. <code>&amp;</code>-fal egy entrypoint script
 végén), az a folyamat semmilyen felügyelet alatt nem lenne - ha elszáll,
 a konténer maga életben marad, a <code>docker ps</code>/healthcheck semmit nem venne
@@ -67,14 +67,14 @@ a konténer maga életben marad, a <code>docker ps</code>/healthcheck semmit nem
 <li><strong>Eltérő élettartam-igény</strong>: a php-fpm gyors, stateless kérés-válasz
 folyamat, egy restart ártalmatlan. A queue worker hosszan futó - ha épp
 egy job közepén állítanád le (pl. kód-deploy miatt restartolva a
-<code>base-saas-php</code>-t), az a job félbeszakadna. Külön konténerben a kettő
+<code>monitoring-php</code>-t), az a job félbeszakadna. Külön konténerben a kettő
 függetlenül újraindítható.</li>
-<li><strong>Log-elkülönítés</strong>: a <code>docker logs base-saas-queue-worker-container</code> tisztán
+<li><strong>Log-elkülönítés</strong>: a <code>docker logs monitoring-queue-worker-container</code> tisztán
 a job-feldolgozást mutatja, nem keveredik a nginx/php-fpm
 access/error logokkal.</li>
 </ul>
 <p>Extra build-költsége nincs, mert ugyanazt a Dockerfile-t/image-et
-használja, amit a <code>base-saas-php</code> már úgyis buildel - csak a <code>command:</code> más.</p>
+használja, amit a <code>monitoring-php</code> már úgyis buildel - csak a <code>command:</code> más.</p>
 <h2>Melyik queue connection-t használja?</h2>
 <p>A <code>QUEUE_CONNECTION</code> <strong>keretrendszer-alapértelmezése <code>database</code></strong>
 (<code class="doc-ref" title="config/queue.php">config/queue.php</code>, <code>.env.example</code>) - a fenti

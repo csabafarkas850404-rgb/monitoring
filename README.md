@@ -1,4 +1,4 @@
-# Base SaaS
+# Monitoring
 
 Újrahasznosítható alap (közös váz) SaaS-projektekhez: regisztráció és belépés (e-mail/jelszó, belépési link, telefon/SMS,
 Google/Facebook/Apple, MFA), onboarding és profil, előfizetéses csomagok (Stripe), számlázás (Billingo), támogatás
@@ -30,16 +30,16 @@ belül van: **`/admin/docs/deploy-local`** (Superadmin belépés kell). A lénye
 ```bash
 cp .env.example .env                       # majd APP_URL és a szükséges kulcsok
 ./start-docker.sh                          # MySQL primary/replica, Redis, DynamoDB Local, nginx, PHP
-docker compose exec base-saas-php composer install
+docker compose exec monitoring-php composer install
 npm ci && npm run build
-docker compose exec base-saas-php php artisan key:generate
-docker compose exec base-saas-php php artisan migrate
-docker compose exec base-saas-php php artisan dynamodb:create-tables
-docker compose exec base-saas-php php artisan db:seed
+docker compose exec monitoring-php php artisan key:generate
+docker compose exec monitoring-php php artisan migrate
+docker compose exec monitoring-php php artisan dynamodb:create-tables
+docker compose exec monitoring-php php artisan db:seed
 ```
 
-Az artisan-parancsok és a tesztek a `base-saas-php-container` konténerben futnak (a hoston nincs MySQL/PostgreSQL driver).
-A `base-saas` előtag az `.env` `APP_SLUG` kulcsából jön (alapérték: `base-saas`), lásd lent az "Új termék indítása" szakaszt.
+Az artisan-parancsok és a tesztek a `monitoring-php-container` konténerben futnak (a hoston nincs MySQL/PostgreSQL driver).
+A `monitoring` előtag az `.env` `APP_SLUG` kulcsából jön (alapérték: `monitoring`), lásd lent az "Új termék indítása" szakaszt.
 A `make help` listázza a gyakori parancsokat.
 
 ## Tesztek
@@ -51,25 +51,25 @@ make test-dusk      # böngészőtesztek (Selenium), ~11 perc
 make test-js        # Vitest (a hoston)
 ```
 
-Egy fájl: `docker exec base-saas-php-container php artisan test --compact tests/Feature/SomeTest.php`.
+Egy fájl: `docker exec monitoring-php-container php artisan test --compact tests/Feature/SomeTest.php`.
 
 ## Dokumentáció
 
 A projekt dokumentációja a **`/admin/docs`** oldalakon él (forrás: `resources/views/admin/docs/pages`, jegyzék:
 `config/admin-docs.php`): üzemeltetés és telepítés, adatbázisok, AWS, modulok (belépés, értesítések, fizetés,
 számlázás, kimenő levelek), jogi ellenőrzőlisták és a nyitott teendők. A fejlesztői és AI-asszisztens
-konvenciókat az `AGENTS.md` foglalja össze (a projekt-specifikus rész forrása: `.ai/guidelines/base-saas.md`).
+konvenciókat az `AGENTS.md` foglalja össze (a projekt-specifikus rész forrása: `.ai/guidelines/monitoring.md`).
 
 ## Új termék indítása
 
-A projektnév egyetlen forrása az `.env` `APP_SLUG` kulcsa (kebab-case, idézőjel nélkül; alapérték: `base-saas`),
+A projektnév egyetlen forrása az `.env` `APP_SLUG` kulcsa (kebab-case, idézőjel nélkül; alapérték: `monitoring`),
 a megjelenített név az `APP_NAME`. PHP-ban `config('app.slug')` / `config('app.slug_snake')`, a Docker-,
 Makefile- és shell-oldalon ugyanez a kulcs adja a konténer- és network-neveket.
 
 1. Klónozd a bázist, és nevezd át a remote-ot, hogy a későbbi frissítések behúzhatók maradjanak:
 
    ```bash
-   git clone <base-saas-repo-url> my-product && cd my-product
+   git clone <monitoring-repo-url> my-product && cd my-product
    git remote rename origin upstream
    git remote add origin <a-termek-sajat-repoja>     # a saját repo az origin
    ```
@@ -80,7 +80,8 @@ Makefile- és shell-oldalon ugyanez a kulcs adja a konténer- és network-neveke
 3. Fájlok, amiket kézzel át kell írni (a Docker/nginx nem tud változót behelyettesíteni): `docker/nginx/default.conf`
    (`server_name` és a tanúsítvány fájlnevei), `docker/mysql/init.sql` (adatbázisnév), valamint a `/etc/hosts`
    bejegyzés és az mkcert tanúsítvány a `<slug>.test` névre. A `docker-compose.yml` service-nevei
-   (`base-saas-php`, `base-saas-mysql` stb.) belső DNS-nevek, szándékosan fixek, ezeket nem kell átírni.
+   (`monitoring-php`, `monitoring-mysql` stb.) belső DNS-nevek, a termék nevét viselik (a compose nem interpolálja őket):
+   új terméknél egyetlen keresés-csere kell a repóban (`monitoring-` → `<slug>-`, `monitoring_` → `<slug_snake>_`), lásd `docs/NEW-PRODUCT.md`.
 4. Új termék indításához a monitoring kódja az alap: lásd `docs/NEW-PRODUCT.md` (mit kell kivenni, mit kell átírni).
 5. Bázis-frissítés behúzása:
 

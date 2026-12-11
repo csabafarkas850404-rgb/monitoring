@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
  * handshake, a tanúsítvány ellenőrzése nélkül - csak a dátum kell, egy
  * helyi mkcert tanúsítványnál is). Az 'expirations.tls_connect_address'
  * megadásával a kapcsolat máshová mehet, mint a host (pl. helyben a
- * base-saas-nginx konténerre, ahol a /etc/hosts-beli fejlesztői domain nem
+ * monitoring-nginx konténerre, ahol a /etc/hosts-beli fejlesztői domain nem
  * oldható fel) - a SNI ilyenkor is a host marad.
  */
 class TlsCertificateInspector

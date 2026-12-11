@@ -13,14 +13,14 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Base SaaS'),
+    'name' => env('APP_NAME', 'Monitoring'),
 
     /*
     |--------------------------------------------------------------------------
     | Application Slug
     |--------------------------------------------------------------------------
     |
-    | A projekt gépi azonosítója (kebab-case, pl. "base-saas"): ebből képződik a
+    | A projekt gépi azonosítója (kebab-case, pl. "monitoring"): ebből képződik a
     | JWT audience, a session cookie neve, az errors/logs "source" alapértéke
     | stb. A Docker/Makefile/shell oldal ugyanezt az APP_SLUG kulcsot olvassa az
     | .env-ből. A megjelenített név külön van (APP_NAME). Új terméknél csak az
@@ -30,9 +30,9 @@ return [
     |
     */
 
-    'slug' => env('APP_SLUG', 'base-saas'),
+    'slug' => env('APP_SLUG', 'monitoring'),
 
-    'slug_snake' => str_replace('-', '_', (string) env('APP_SLUG', 'base-saas')),
+    'slug_snake' => str_replace('-', '_', (string) env('APP_SLUG', 'monitoring')),
 
     /*
     |--------------------------------------------------------------------------

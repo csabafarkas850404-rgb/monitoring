@@ -1,4 +1,4 @@
-<p>A <strong>monitoring</strong> termék (weboldal-/API-figyelés, audit, státuszoldal, riasztás) a base-saas fölé épült: a termékkód a szokásos
+<p>A <strong>monitoring</strong> termék (weboldal-/API-figyelés, audit, státuszoldal, riasztás) a monitoring fölé épült: a termékkód a szokásos
 <code>app/</code> mappákban él (modellek <code>app/Models</code>, ellenőrzések <code>app/Services/Checks</code>, audit <code>app/Services/Audit</code>, kézbesítés <code>app/Services/Delivery</code>, parancsok <code>app/Console/Commands</code> stb.), a route-ok a <code>routes/monitoring.php</code>-ban (a <code>routes/web.php</code> végén töltődik be), a termék új projekt-alapként való kivételéhez lásd a <code>docs/NEW-PRODUCT.md</code>-t. A terv és az állapotnapló a projekt gyökerének <code>ROADMAP.md</code>-jében van.</p>
 
 <h2 id="architektura">Architektúra röviden</h2>
@@ -30,7 +30,7 @@
 </table>
 
 <h2 id="queue-worker">Queue és worker</h2>
-<p>Az ellenőrző és audit jobok a <code>checks</code> queue-ra mennek (<code>App\Support\MonitoringQueues</code>); a riasztás-kézbesítő job (<code>SendChannelAlertJob</code>) az <code>external</code> queue-ra. Helyben a <code>base-saas-queue-worker</code> minden queue-t feldolgoz. Élesben a <code>checks</code> kapjon <strong>saját SQS queue-t és saját, skálázható worker-szolgáltatást</strong>, hogy a sok, lassú hálózati hívás ne tartsa fel a leveleket és a többi jobot (ROADMAP 9/8. döntés). Az ellenőrző job <code>tries = 1</code> (nem próbálkozik újra: a következő ciklus úgyis jön), monitoronként egyedi (<code>ShouldBeUnique</code>), időkorlátja 120 mp.</p>
+<p>Az ellenőrző és audit jobok a <code>checks</code> queue-ra mennek (<code>App\Support\MonitoringQueues</code>); a riasztás-kézbesítő job (<code>SendChannelAlertJob</code>) az <code>external</code> queue-ra. Helyben a <code>monitoring-queue-worker</code> minden queue-t feldolgoz. Élesben a <code>checks</code> kapjon <strong>saját SQS queue-t és saját, skálázható worker-szolgáltatást</strong>, hogy a sok, lassú hálózati hívás ne tartsa fel a leveleket és a többi jobot (ROADMAP 9/8. döntés). Az ellenőrző job <code>tries = 1</code> (nem próbálkozik újra: a következő ciklus úgyis jön), monitoronként egyedi (<code>ShouldBeUnique</code>), időkorlátja 120 mp.</p>
 <p>Méretezés: egy worker-folyamat az ellenőrzések nagy részét a hálózatra várva tölti, ezért egy task több párhuzamos folyamatot is futtasson (<code>queue:work --queue=checks</code> folyamatonként). Hogy mennyi kell, a <a href="#terheles">terheléses próba</a> méri ki.</p>
 
 <h2 id="infra-terv">Infrastruktúra-terv (production)</h2>

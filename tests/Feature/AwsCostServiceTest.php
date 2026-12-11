@@ -157,7 +157,7 @@ class AwsCostServiceTest extends TestCase
     public function test_it_adds_the_tag_filter_when_configured(): void
     {
         config()->set('aws-cost.tag_key', 'Project');
-        config()->set('aws-cost.tag_value', 'base-saas');
+        config()->set('aws-cost.tag_value', 'monitoring');
 
         $sentFilter = null;
         $this->costMock->append(function (CommandInterface $command) use (&$sentFilter) {
@@ -168,7 +168,7 @@ class AwsCostServiceTest extends TestCase
 
         $this->service->refresh(CarbonImmutable::parse('2026-09-01'));
 
-        $this->assertSame(['Tags' => ['Key' => 'Project', 'Values' => ['base-saas'], 'MatchOptions' => ['EQUALS']]], $sentFilter);
+        $this->assertSame(['Tags' => ['Key' => 'Project', 'Values' => ['monitoring'], 'MatchOptions' => ['EQUALS']]], $sentFilter);
     }
 
     public function test_viewing_never_calls_aws_and_returns_the_last_stored_result(): void
@@ -226,7 +226,7 @@ class AwsCostServiceTest extends TestCase
         $this->service->refresh($september);
 
         config()->set('aws-cost.tag_key', 'Project');
-        config()->set('aws-cost.tag_value', 'base-saas');
+        config()->set('aws-cost.tag_value', 'monitoring');
 
         $this->assertNull($this->service->storedCost($september));
     }

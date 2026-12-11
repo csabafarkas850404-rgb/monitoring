@@ -38,7 +38,7 @@ class TlsCertificateInspectorTest extends TestCase
         $port = $this->startTlsServer($this->pemWithValidity(30));
         config(['expirations.tls_connect_address' => "127.0.0.1:{$port}"]);
 
-        $expiresAt = (new TlsCertificateInspector)->expiresAt('base-saas.test');
+        $expiresAt = (new TlsCertificateInspector)->expiresAt('monitoring.test');
 
         $this->assertInstanceOf(CarbonImmutable::class, $expiresAt);
         $this->assertSame(now()->addDays(30)->toDateString(), $expiresAt->toDateString());
@@ -58,7 +58,7 @@ class TlsCertificateInspectorTest extends TestCase
         $port = $this->startTlsServer($this->pemWithValidity(0));
         config(['expirations.tls_connect_address' => "127.0.0.1:{$port}"]);
 
-        $expiresAt = (new TlsCertificateInspector)->expiresAt('base-saas.test');
+        $expiresAt = (new TlsCertificateInspector)->expiresAt('monitoring.test');
 
         $this->assertNotNull($expiresAt);
         // 0 napos érvényesség: a lejárat a kiállítás pillanata, azaz nem a jövőben van.
@@ -73,7 +73,7 @@ class TlsCertificateInspectorTest extends TestCase
         fclose($socket);
         config(['expirations.tls_connect_address' => "127.0.0.1:{$port}"]);
 
-        $this->assertNull((new TlsCertificateInspector)->expiresAt('base-saas.test'));
+        $this->assertNull((new TlsCertificateInspector)->expiresAt('monitoring.test'));
     }
 
     public function test_a_server_that_does_not_speak_tls_returns_null(): void
@@ -81,7 +81,7 @@ class TlsCertificateInspectorTest extends TestCase
         $port = $this->startServer('tcp', null);
         config(['expirations.tls_connect_address' => "127.0.0.1:{$port}"]);
 
-        $this->assertNull((new TlsCertificateInspector)->expiresAt('base-saas.test'));
+        $this->assertNull((new TlsCertificateInspector)->expiresAt('monitoring.test'));
     }
 
     /**

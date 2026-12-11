@@ -23,7 +23,7 @@ class AdminReportedErrorsControllerTest extends TestCase
         foreach (['OlderFailureException', 'NewerFailureException'] as $exceptionClass) {
             ReportedError::create([
                 'signature' => md5($exceptionClass),
-                'source' => 'base-saas',
+                'source' => 'monitoring',
                 'exception_class' => $exceptionClass,
                 'message' => 'x',
                 'file' => 'x.php',
@@ -42,7 +42,7 @@ class AdminReportedErrorsControllerTest extends TestCase
     {
         $error = ReportedError::create([
             'signature' => md5('resolve'),
-            'source' => 'base-saas',
+            'source' => 'monitoring',
             'exception_class' => 'RuntimeException',
             'message' => 'x',
             'file' => 'x.php',

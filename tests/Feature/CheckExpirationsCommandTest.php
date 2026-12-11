@@ -80,9 +80,9 @@ class CheckExpirationsCommandTest extends TestCase
     public function test_it_keeps_the_tls_certificate_expiry_up_to_date(): void
     {
         Mail::fake();
-        config()->set('expirations.tls_hosts', ['base-saas.example.com', 'down.example.com']);
+        config()->set('expirations.tls_hosts', ['monitoring.example.com', 'down.example.com']);
         $this->mock(TlsCertificateInspector::class, function (MockInterface $mock): void {
-            $mock->shouldReceive('expiresAt')->with('base-saas.example.com')->andReturn(CarbonImmutable::parse('2027-01-31'));
+            $mock->shouldReceive('expiresAt')->with('monitoring.example.com')->andReturn(CarbonImmutable::parse('2027-01-31'));
             $mock->shouldReceive('expiresAt')->with('down.example.com')->andReturnNull();
         });
 
@@ -92,7 +92,7 @@ class CheckExpirationsCommandTest extends TestCase
         $this->artisan('expirations:check')->assertSuccessful();
 
         $expiration = Expiration::sole();
-        $this->assertSame('tls:base-saas.example.com', $expiration->auto_key);
+        $this->assertSame('tls:monitoring.example.com', $expiration->auto_key);
         $this->assertSame('2027-01-31', $expiration->expires_on->toDateString());
     }
 }

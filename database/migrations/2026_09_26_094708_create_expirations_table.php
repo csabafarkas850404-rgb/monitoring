@@ -15,7 +15,7 @@ return new class extends Migration
             $table->date('expires_on')->index();
             $table->text('notes')->nullable();
             // Automatikusan (App\Services\ExpirationService) frissített
-            // tételnél egyedi azonosító (pl. "tls:base-saas.example.com"), kézi
+            // tételnél egyedi azonosító (pl. "tls:monitoring.example.com"), kézi
             // tételnél null.
             $table->string('auto_key')->nullable()->unique();
             // Mely "lejárat előtt N nappal" emlékeztetők mentek már ki

@@ -49,4 +49,4 @@ if stripe listen --help 2>&1 | grep -q -- '--all-snapshot'; then
 fi
 
 # shellcheck disable=SC2086
-exec stripe listen --api-key "$STRIPE_SECRET" $EXTRA_FLAGS --forward-to http://base-saas-nginx:80/stripe/webhook
+exec stripe listen --api-key "$STRIPE_SECRET" $EXTRA_FLAGS --forward-to http://monitoring-nginx:80/stripe/webhook

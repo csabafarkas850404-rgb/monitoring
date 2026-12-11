@@ -21,7 +21,7 @@
 | függetlenül attól, hol futnak a többi erőforrások.
 |
 | Opcionális szűrés: ha az AWS-fiókban más projekt is fut, a költség egy
-| aktivált cost allocation taggel (pl. Project=base-saas) szűkíthető
+| aktivált cost allocation taggel (pl. Project=monitoring) szűkíthető
 | ('tag_key' + 'tag_value').
 */
 

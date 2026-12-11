@@ -21,7 +21,7 @@ class EnforceMinimumAppVersionTest extends TestCase
             'mobile.platforms.ios.minimum_version' => '1.4.0',
             'mobile.platforms.ios.store_url' => 'https://apps.apple.com/app/booker',
             'mobile.platforms.android.minimum_version' => '2.0.0',
-            'mobile.platforms.android.store_url' => 'https://play.google.com/store/apps/details?id=base-saas',
+            'mobile.platforms.android.store_url' => 'https://play.google.com/store/apps/details?id=monitoring',
         ]);
     }
 
@@ -49,7 +49,7 @@ class EnforceMinimumAppVersionTest extends TestCase
     {
         $this->postJson('/api/v1/auth/login', [], $this->app('android', '1.9.0'))
             ->assertStatus(426)
-            ->assertJsonPath('store_url', 'https://play.google.com/store/apps/details?id=base-saas');
+            ->assertJsonPath('store_url', 'https://play.google.com/store/apps/details?id=monitoring');
         $this->postJson('/api/v1/auth/login', [], $this->app('android', '2.0.0'))->assertUnprocessable();
     }
 

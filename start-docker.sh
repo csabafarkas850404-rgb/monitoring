@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 #
-# Elindítja a base-saas docker-compose stack-et a helyes sorrendben, figyelembe
+# Elindítja a monitoring docker-compose stack-et a helyes sorrendben, figyelembe
 # véve a MySQL primary -> replica (Aurora writer/reader endpoint local
 # megfelelője, lásd /admin/docs/aurora) függőségeket:
 #
-#   1. base-saas-mysql (primary) + base-saas-mysql-replica felhúzása, megvárva,
+#   1. monitoring-mysql (primary) + monitoring-mysql-replica felhúzása, megvárva,
 #      amíg mindkettő healthy
-#   2. base-saas-mysql-replica-init lefuttatása és bevárása (ez állítja be/
+#   2. monitoring-mysql-replica-init lefuttatása és bevárása (ez állítja be/
 #      indítja a tényleges replikációt - amíg ez le nem fut, a replica
 #      olvasásra használhatatlan, PHP-nek nem szabad előtte elindulnia)
-#   3. base-saas-redis / base-saas-dynamodb (nincs bennük semmi MySQL-függés,
+#   3. monitoring-redis / monitoring-dynamodb (nincs bennük semmi MySQL-függés,
 #      a primary/replica indulásával párhuzamosan mennek)
-#   4. base-saas-php + base-saas-queue-worker (csak ezután, hogy a DB_READ_HOST
+#   4. monitoring-php + monitoring-queue-worker (csak ezután, hogy a DB_READ_HOST
 #      már valódi replikált adatot szolgáljon ki)
-#   5. base-saas-nginx + base-saas-dynamodb-admin
-#   6. base-saas-stripe-cli (Stripe webhook-fogadás helyben, lásd
+#   5. monitoring-nginx + monitoring-dynamodb-admin
+#   6. monitoring-stripe-cli (Stripe webhook-fogadás helyben, lásd
 #      /admin/docs/payment 2.4 pont) - csak akkor, ha a .env-ben már ki van
 #      töltve a STRIPE_SECRET, különben nincs értelme elindítani (a konténer
 #      hitelesítő adat nélkül úgyis csak hibázna és restart-loopolna).
 #
-# A base-saas-selenium (Dusk böngésző-tesztekhez) szándékosan NINCS ebben - azt
-# csak teszteléskor érdemes külön felhúzni: `docker compose up -d base-saas-selenium`.
+# A monitoring-selenium (Dusk böngésző-tesztekhez) szándékosan NINCS ebben - azt
+# csak teszteléskor érdemes külön felhúzni: `docker compose up -d monitoring-selenium`.
 
 set -euo pipefail
 
@@ -30,12 +30,12 @@ cd "$SCRIPT_DIR"
 COMPOSE=(docker compose)
 
 # A projekt azonosítója: környezeti változó, különben az .env APP_SLUG sora,
-# különben base-saas (lásd README "Új termék indítása"). Konténer- és network-nevek
-# ebből képződnek; a compose service-nevek ("base-saas-mysql" stb.) fixek.
+# különben monitoring (lásd README "Új termék indítása"). Konténer- és network-nevek
+# ebből képződnek; a compose service-nevek ("monitoring-mysql" stb.) fixek.
 if [ -z "${APP_SLUG:-}" ] && [ -f .env ]; then
     APP_SLUG="$(grep -E '^APP_SLUG=' .env | tail -n 1 | cut -d= -f2- | tr -d "\"' \r" || true)"
 fi
-APP_SLUG="${APP_SLUG:-base-saas}"
+APP_SLUG="${APP_SLUG:-monitoring}"
 
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -93,17 +93,17 @@ require_running() {
 }
 
 log "[1/6] MySQL primary + replica, valamint Redis/DynamoDB indítása..."
-"${COMPOSE[@]}" up -d base-saas-mysql base-saas-mysql-replica base-saas-redis base-saas-dynamodb
+"${COMPOSE[@]}" up -d monitoring-mysql monitoring-mysql-replica monitoring-redis monitoring-dynamodb
 
 wait_healthy "${APP_SLUG}-mysql-container" 180
 wait_healthy "${APP_SLUG}-mysql-replica-container" 180
 
-log "[2/6] Replikáció beállítása/ellenőrzése (base-saas-mysql-replica-init)..."
-"${COMPOSE[@]}" up -d base-saas-mysql-replica-init
+log "[2/6] Replikáció beállítása/ellenőrzése (monitoring-mysql-replica-init)..."
+"${COMPOSE[@]}" up -d monitoring-mysql-replica-init
 
 exit_code="$(docker wait "${APP_SLUG}-mysql-replica-init-container")"
 if [ "$exit_code" != "0" ]; then
-    err "A base-saas-mysql-replica-init sikertelenül futott le (exit code: ${exit_code}). Log:"
+    err "A monitoring-mysql-replica-init sikertelenül futott le (exit code: ${exit_code}). Log:"
     docker logs "${APP_SLUG}-mysql-replica-init-container"
     exit 1
 fi
@@ -114,17 +114,17 @@ require_running "${APP_SLUG}-redis-container"
 require_running "${APP_SLUG}-dynamodb-container"
 
 log "[4/6] PHP-FPM + queue worker indítása..."
-"${COMPOSE[@]}" up -d base-saas-php base-saas-queue-worker
+"${COMPOSE[@]}" up -d monitoring-php monitoring-queue-worker
 
 log "[5/6] nginx + dynamodb-admin indítása..."
-"${COMPOSE[@]}" up -d base-saas-nginx base-saas-dynamodb-admin
+"${COMPOSE[@]}" up -d monitoring-nginx monitoring-dynamodb-admin
 
 log "[6/6] Stripe CLI indítása (webhook-fogadás helyben)..."
 if [ -f .env ] && grep -q '^STRIPE_SECRET=sk_' .env; then
-    "${COMPOSE[@]}" up -d base-saas-stripe-cli
+    "${COMPOSE[@]}" up -d monitoring-stripe-cli
 else
-    warn "STRIPE_SECRET nincs kitöltve a .env-ben - base-saas-stripe-cli kihagyva."
-    warn "Állítsd be (Stripe Dashboard > Developers > API keys, teszt mód), majd: docker compose up -d base-saas-stripe-cli"
+    warn "STRIPE_SECRET nincs kitöltve a .env-ben - monitoring-stripe-cli kihagyva."
+    warn "Állítsd be (Stripe Dashboard > Developers > API keys, teszt mód), majd: docker compose up -d monitoring-stripe-cli"
 fi
 
 log "Kész. Elérhetőségek:"

@@ -66,7 +66,7 @@ return [
              * - tehát ez a felosztás alapból, konfiguráció nélkül no-op, csak
              * akkor lép életbe, ha explicit megadunk egy külön olvasási
              * endpointet (pl. Aurora reader endpoint, vagy lokálban a
-             * base-saas-mysql-replica konténer).
+             * monitoring-mysql-replica konténer).
              *
              * 'sticky' => true: ha egy request-en belül már történt írás,
              * az azutáni olvasások IS az író kapcsolatot használják (nem a

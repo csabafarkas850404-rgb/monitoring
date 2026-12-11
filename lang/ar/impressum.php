@@ -14,7 +14,7 @@ return [
 
     'provider_heading' => 'مزود الخدمة',
     'provider_name_label' => 'اسم الشركة',
-    'provider_name_value' => 'شركة Base SaaS للخدمات الرقمية المحدودة (بيانات وهمية)',
+    'provider_name_value' => 'شركة Monitoring للخدمات الرقمية المحدودة (بيانات وهمية)',
     'seat_label' => 'المقر المسجل',
     'seat_value' => '1000 بودابست، شارع المثال 1، المجر (بيانات وهمية)',
     'company_registration_label' => 'رقم السجل التجاري',

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
  * Jelzi a booker-commands repo GitHub Actions workflow-jának
  * (repository_dispatch), hogy egy rögzített (reported_errors) OPEN hibához
  * Claude Code-dal készítsen javítást és nyisson PR-t a hiba forrás-repójának
- * (reported_errors.source - "base-saas" vagy "booker-node") main branch-ére -
+ * (reported_errors.source - "monitoring" vagy "booker-node") main branch-ére -
  * lásd App\Console\Commands\DispatchOpenErrorsCommand és
  * booker-commands/.github/workflows/auto-fix-reported-error*.yml.
  * A booker-node a saját, belső hibáit a
@@ -72,10 +72,10 @@ readonly class ErrorDispatchService
 
     /**
      * A hiba forrása (reported_errors.source) dönti el, melyik
-     * booker-commands workflow-t kell aktiválni - a base-saas hibái a
-     * base-saas repót, a booker-node hibái a booker-node repót checkoutolják
+     * booker-commands workflow-t kell aktiválni - a monitoring hibái a
+     * monitoring repót, a booker-node hibái a booker-node repót checkoutolják
      * (lásd booker-commands/.github/workflows/auto-fix-reported-error*.yml).
-     * Ismeretlen source-nál a base-saas ág az alapértelmezett (visszafelé
+     * Ismeretlen source-nál a monitoring ág az alapértelmezett (visszafelé
      * kompatibilis a source oszlop bevezetése előtti sorokkal).
      */
     private function eventTypeFor(ReportedError $error): string

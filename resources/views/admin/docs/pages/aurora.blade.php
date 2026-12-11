@@ -12,9 +12,9 @@ Ha a <code>DB_READ_HOST</code> env nincs beállítva, az olvasás is a <code>DB_
 vissza - tehát ez a változtatás <strong>konfiguráció nélkül teljesen no-op</strong>,
 ugyanúgy viselkedik, mint korábban.</li>
 <li><code class="doc-ref" title=".env">.env</code> / <code class="doc-ref" title=".env.example">.env.example</code> - új <code>DB_READ_HOST</code> változó.</li>
-<li><code class="doc-ref" title="docker-compose.yml">docker-compose.yml</code> - a <code>base-saas-mysql</code> (primary)
+<li><code class="doc-ref" title="docker-compose.yml">docker-compose.yml</code> - a <code>monitoring-mysql</code> (primary)
 GTID-módban indul (<code>--server-id=1 --gtid-mode=ON --enforce-gtid-consistency=ON</code>),
-és van egy új <code>base-saas-mysql-replica</code> + <code>base-saas-mysql-replica-init</code> szolgáltatás,
+és van egy új <code>monitoring-mysql-replica</code> + <code>monitoring-mysql-replica-init</code> szolgáltatás,
 ami valódi MySQL replikációt állít be lokálban - lásd lent.</li>
 </ul>
 <p><strong>Ami NEM változott/nem kellett hozzá:</strong> semmi az <code>app/</code> alatt. Az Eloquent
@@ -23,12 +23,12 @@ automatikusan a megfelelő (olvasó vagy - <code>sticky</code> miatt írás utá
 kapcsolatot használja, nem kellett egyetlen Controller/Service/Model kódját
 sem módosítani ehhez.</p>
 <h2>2. Hogyan teszteld lokálban</h2>
-<pre class="doc-code"><code class="language-bash">docker compose up -d base-saas-mysql base-saas-mysql-replica
+<pre class="doc-code"><code class="language-bash">docker compose up -d monitoring-mysql monitoring-mysql-replica
 # várd meg, amíg mindkettő healthy (docker ps), utána:
-docker compose up -d base-saas-mysql-replica-init
-docker logs -f base-saas-mysql-replica-init-container
+docker compose up -d monitoring-mysql-replica-init
+docker logs -f monitoring-mysql-replica-init-container
 </code></pre>
-<p>A <code>base-saas-mysql-replica-init</code> egy egyszeri (nem újrainduló) job
+<p>A <code>monitoring-mysql-replica-init</code> egy egyszeri (nem újrainduló) job
 (<code class="doc-ref" title="docker/mysql/setup-replica.sh">docker/mysql/setup-replica.sh</code>): dump-ot vesz
 a primary-ról (GTID pozícióval együtt, a <strong>meglévő</strong> adatod törlése NÉLKÜL),
 betölti a replicába, majd beállítja és elindítja a tényleges replikációt.
@@ -36,20 +36,20 @@ Idempotens - <code>docker compose up</code> bármikor újrafuttatható, ha a rep
 fut, nem csinál semmit.</p>
 <p>Ellenőrzés, hogy tényleg működik:</p>
 <pre class="doc-code"><code class="language-bash"># írás a primary-n
-docker exec base-saas-mysql-container mysql -uroot -proot base-saas -e \
+docker exec monitoring-mysql-container mysql -uroot -proot monitoring -e \
   "INSERT INTO users (name, email, password, created_at, updated_at) VALUES ('teszt', 'teszt&#64;example.com', 'x', NOW(), NOW());"
 
 # pár másodperc múlva megjelenik a replicán is
-docker exec base-saas-mysql-replica-container mysql -uroot -proot -e \
-  "SELECT * FROM base_saas.users ORDER BY id DESC LIMIT 1;"
+docker exec monitoring-mysql-replica-container mysql -uroot -proot -e \
+  "SELECT * FROM monitoring.users ORDER BY id DESC LIMIT 1;"
 
 # a replica NEM fogad írást közvetlenül (super_read_only)
-docker exec base-saas-mysql-replica-container mysql -uroot -proot base-saas -e \
+docker exec monitoring-mysql-replica-container mysql -uroot -proot monitoring -e \
   "INSERT INTO users (name, email, password, created_at, updated_at) VALUES ('x','x&#64;x.hu','x',NOW(),NOW());"
 # -&gt; ERROR 1290: --super-read-only
 
 # Laravel oldalról: friss olvasás a replicáról, írás utáni olvasás (sticky) a primary-ról
-docker exec base-saas-php-container php artisan tinker --execute="
+docker exec monitoring-php-container php artisan tinker --execute="
   echo DB::selectOne('select &#64;&#64;server_id as id')-&gt;id . PHP_EOL; // 2 (replica)
   DB::insert(\"insert into users (name, email, password, created_at, updated_at) values ('x', 'x&#64;x.hu', 'x', now(), now())\");
   echo DB::selectOne('select &#64;&#64;server_id as id')-&gt;id . PHP_EOL; // 1 (primary, sticky miatt)

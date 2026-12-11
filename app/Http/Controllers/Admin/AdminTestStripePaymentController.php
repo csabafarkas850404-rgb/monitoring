@@ -253,7 +253,7 @@ class AdminTestStripePaymentController extends Controller
      * futtatjuk le a teljes HTTP kernelen (routing + middleware, TEHÁT a
      * Cashier VerifyWebhookSignature-je is ténylegesen lefut) - nem egy
      * kimenő hálózati HTTP hívással (ami docker-hálózati topológiafüggő
-     * lenne, lásd base-saas-nginx-container elérhetőségét a php konténerből),
+     * lenne, lásd monitoring-nginx-container elérhetőségét a php konténerből),
      * hanem in-process Kernel::handle()-lel, pontosan úgy, ahogy Laravel
      * saját tesztkliense ($this->post()) is teszi. A szimulált kérés
      * szándékosan cookie/session nélküli (akárcsak egy valódi Stripe

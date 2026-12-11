@@ -68,22 +68,22 @@ AWS_COST_EXPLORER_REGION=us-east-1
 melyik régióban futnak a többi erőforrás.)</li>
 </ol>
 <h3>2.2 Production/pre-production - a meglévő ECS task role-on</h3>
-<p>Élesben a base-saas már task role-lal fut, statikus kulcs nélkül (lásd
+<p>Élesben a monitoring már task role-lal fut, statikus kulcs nélkül (lásd
 <code class="doc-ref" title="booker-infra/AWS.md">booker-infra/AWS.md</code> 1.1 pont,
 <code>booker-app-task-role</code>) - itt <strong>nem</strong> kell új IAM user, csak a fenti két
 action hozzáadása a meglévő <code>booker-app-task-policy</code>-hoz (a booker-infra
 Terraform configjában egy sor módosítás - a Terraform state-et nézd át,
 mielőtt kézzel a konzolon módosítanád).</p>
 <h2>3. (Opcionális) Cost allocation tag, ha az AWS fiók TÖBB projektet is futtat</h2>
-<p>Ha az AWS fiókban a Base SaaS-en kívül más projekt/alkalmazás is fut, a
+<p>Ha az AWS fiókban a Monitoring-en kívül más projekt/alkalmazás is fut, a
 szolgáltatás-szintű bontás (pl. "Amazon DynamoDB") NEM különíti el, hogy
-abból mennyi a base-saas saját költsége - ehhez minden erőforrást (ECS
+abból mennyi a monitoring saját költsége - ehhez minden erőforrást (ECS
 service/task definition, Aurora cluster, DynamoDB táblák) egy közös taggel
-(pl. <code>Project=base-saas</code>) kell megjelölni, ÉS a Billing konzolban
+(pl. <code>Project=monitoring</code>) kell megjelölni, ÉS a Billing konzolban
 (Billing → Cost Allocation Tags) ezt a taget aktiválni - ez is kb. 24 órát
 vesz igénybe, mire a Cost Explorerben <code>GroupBy: TAG</code> dimenzióként
 megjelenik.</p>
-<p>Ha a fiókban csak a base-saas fut, ez a lépés kihagyható - elég a
+<p>Ha a fiókban csak a monitoring fut, ez a lépés kihagyható - elég a
 szolgáltatás-szintű (<code>SERVICE</code>) bontás.</p>
 <h2>4. Mit ad vissza az API, milyen granularitásban</h2>
 <ul>

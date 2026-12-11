@@ -1,18 +1,18 @@
-# A projekt neve az .env APP_SLUG kulcsából jön (alapérték: base-saas). Ez adja a
+# A projekt neve az .env APP_SLUG kulcsából jön (alapérték: monitoring). Ez adja a
 # konténerek ("<slug>-php-container" stb.), a docker network és a nginx
-# hálózati alias ("<slug>.test") nevét. A service-kulcsok ("base-saas-php",
-# "base-saas-mysql" stb.) SZÁNDÉKOSAN fixek: a compose nem interpolálja őket,
+# hálózati alias ("<slug>.test") nevét. A service-kulcsok ("monitoring-php",
+# "monitoring-mysql" stb.) SZÁNDÉKOSAN fixek: a compose nem interpolálja őket,
 # és belső DNS-névként (DB_HOST, nginx fastcgi_pass) is ezeken érhetők el -
 # új terméknél is maradhatnak. Lásd README "Új termék indítása".
 # A hálózatot a compose maga hozza létre (nem external), így friss gépen
 # sem kell előtte kézzel `docker network create`-et futtatni.
 networks:
-    base-saas:
-        name: '${APP_SLUG:-base-saas}'
+    monitoring:
+        name: '${APP_SLUG:-monitoring}'
 services:
-    base-saas-nginx:
+    monitoring-nginx:
         image: 'nginx:1.28.0'
-        container_name: '${APP_SLUG:-base-saas}-nginx-container'
+        container_name: '${APP_SLUG:-monitoring}-nginx-container'
         ports:
             - '${HOST_PORT_HTTP:-70}:80'
             - '${HOST_PORT_HTTPS:-443}:443'
@@ -21,8 +21,8 @@ services:
             - '.:/var/www/html'
             - './docker/certs:/etc/nginx/certs:ro'
         networks:
-            base-saas:
-                # A "base-saas.test" néven is elérhető legyen a base-saas hálózat
+            monitoring:
+                # A "monitoring.test" néven is elérhető legyen a monitoring hálózat
                 # BÁRMELYIK konténeréből (nem csak a hosztról, ahol ezt az
                 # /etc/hosts adja) - ez kell a mkcert tanúsítvány helyes SNI-
                 # egyezéséhez (lásd docker/certs, docker/nginx/default.conf
@@ -30,11 +30,11 @@ services:
                 # anélkül, hogy mindegyikben kézzel kellene /etc/hosts-ot
                 # írni.
                 aliases:
-                    - '${APP_SLUG:-base-saas}.test'
+                    - '${APP_SLUG:-monitoring}.test'
         depends_on:
-            - base-saas-php
-    base-saas-php:
-        container_name: '${APP_SLUG:-base-saas}-php-container'
+            - monitoring-php
+    monitoring-php:
+        container_name: '${APP_SLUG:-monitoring}-php-container'
         build:
             dockerfile: ./docker/php/Dockerfile
         volumes:
@@ -57,44 +57,44 @@ services:
             OPCACHE_MEMORY_CONSUMPTION: '${OPCACHE_MEMORY_CONSUMPTION:-128}'
             OPCACHE_VALIDATE_TIMESTAMPS: '${OPCACHE_VALIDATE_TIMESTAMPS:-1}'
         networks:
-            - base-saas
+            - monitoring
         depends_on:
-            - base-saas-mysql
-            - base-saas-redis
-            - base-saas-dynamodb
+            - monitoring-mysql
+            - monitoring-redis
+            - monitoring-dynamodb
     # A ShouldQueue Mail/Notification/Job osztályok (pl. InvoiceReconciliationAlert,
     # RecordHybridAuditLogJob) csak akkor kerülnek ténylegesen kiküldésre/
     # feldolgozásra, ha fut egy queue:work worker - enélkül a Redis-queue-ban
     # csendben felhalmozódnak. Ugyanazt a php image-et használja, mint a
-    # base-saas-php, csak az artisan queue:work parancsot futtatja php-fpm helyett.
+    # monitoring-php, csak az artisan queue:work parancsot futtatja php-fpm helyett.
     # Lokálisan EGY worker hallgatja az összes queue-t (lásd App\Support\Queues) -
     # élesben ezek külön konténerekben futnak (booker-commands deploy.sh).
-    base-saas-queue-worker:
-        container_name: '${APP_SLUG:-base-saas}-queue-worker-container'
+    monitoring-queue-worker:
+        container_name: '${APP_SLUG:-monitoring}-queue-worker-container'
         build:
             dockerfile: ./docker/php/Dockerfile
         command: php artisan queue:work --queue=mail,default,audit-logs,external,checks --sleep=3 --tries=3 --timeout=120
         volumes:
             - '.:/var/www/html'
             - './docker/php/opcache.ini:/usr/local/etc/php/conf.d/opcache.ini:ro'
-        # Lásd a base-saas-php service azonos blokkjának kommentjét fent.
+        # Lásd a monitoring-php service azonos blokkjának kommentjét fent.
         environment:
             OPCACHE_ENABLE: '${OPCACHE_ENABLE:-1}'
             OPCACHE_ENABLE_CLI: '${OPCACHE_ENABLE_CLI:-1}'
             OPCACHE_MEMORY_CONSUMPTION: '${OPCACHE_MEMORY_CONSUMPTION:-128}'
             OPCACHE_VALIDATE_TIMESTAMPS: '${OPCACHE_VALIDATE_TIMESTAMPS:-1}'
         networks:
-            - base-saas
+            - monitoring
         depends_on:
-            - base-saas-mysql
-            - base-saas-redis
-            - base-saas-dynamodb
+            - monitoring-mysql
+            - monitoring-redis
+            - monitoring-dynamodb
         restart: unless-stopped
-    base-saas-mysql:
-        container_name: '${APP_SLUG:-base-saas}-mysql-container'
+    monitoring-mysql:
+        container_name: '${APP_SLUG:-monitoring}-mysql-container'
         image: mysql:8.0.33
         # server-id/gtid-mode/log-bin: ezek nélkül nem lehet replikát indítani
-        # erről a szerverről (lásd base-saas-mysql-replica + /admin/docs/aurora) -
+        # erről a szerverről (lásd monitoring-mysql-replica + /admin/docs/aurora) -
         # ez a "write"/primary oldal az Aurora writer endpoint local
         # megfelelője.
         command: >
@@ -107,7 +107,7 @@ services:
             - '${HOST_PORT_MYSQL:-3296}:3306'
         environment:
             MYSQL_ROOT_PASSWORD: root
-            MYSQL_DATABASE: '${DB_DATABASE:-base_saas}'
+            MYSQL_DATABASE: '${DB_DATABASE:-monitoring}'
             MYSQL_USER: admin
             MYSQL_PASSWORD: admin
             TZ: Europe/Budapest
@@ -117,17 +117,17 @@ services:
             timeout: 5s
             retries: 20
         networks:
-            - base-saas
+            - monitoring
         volumes:
             - './docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql'
             - './docker/mysql/data:/var/lib/mysql'
     # A "reader endpoint" local megfelelője (lásd /admin/docs/aurora) - valódi
     # MySQL primary -> replica replikáció, NEM csak egy második, üres
-    # adatbázis - a base-saas-mysql-replica-init konténer (lásd lent) tölti fel
+    # adatbázis - a monitoring-mysql-replica-init konténer (lásd lent) tölti fel
     # kezdeti adatokkal és állítja be a replikációt, hogy a DB_READ_HOST-ra
     # irányuló olvasások ténylegesen ugyanazt az adatot lássák, mint az írás.
-    base-saas-mysql-replica:
-        container_name: '${APP_SLUG:-base-saas}-mysql-replica-container'
+    monitoring-mysql-replica:
+        container_name: '${APP_SLUG:-monitoring}-mysql-replica-container'
         image: mysql:8.0.33
         # read-only/super-read-only SZÁNDÉKOSAN NINCS itt induláskor: a
         # mysql image saját entrypoint-init folyamata (root jelszó,
@@ -153,7 +153,7 @@ services:
             timeout: 5s
             retries: 20
         networks:
-            - base-saas
+            - monitoring
         volumes:
             - './docker/mysql/replica-data:/var/lib/mysql'
     # Egyszeri (nem restartoló) job: megvárja, hogy mindkét MySQL healthy
@@ -161,32 +161,32 @@ services:
     # primary-ról (GTID pozícióval együtt) és beállítja a replikációt. Már
     # futó replikáció esetén no-op, tehát nyugodtan lehet `docker compose up`-ot
     # újra futtatni. Lásd docker/mysql/setup-replica.sh.
-    base-saas-mysql-replica-init:
-        container_name: '${APP_SLUG:-base-saas}-mysql-replica-init-container'
+    monitoring-mysql-replica-init:
+        container_name: '${APP_SLUG:-monitoring}-mysql-replica-init-container'
         image: mysql:8.0.33
         entrypoint: ["bash", "/scripts/setup-replica.sh"]
         environment:
             TZ: Europe/Budapest
         networks:
-            - base-saas
+            - monitoring
         volumes:
             - './docker/mysql/setup-replica.sh:/scripts/setup-replica.sh:ro'
         depends_on:
-            base-saas-mysql:
+            monitoring-mysql:
                 condition: service_healthy
-            base-saas-mysql-replica:
+            monitoring-mysql-replica:
                 condition: service_healthy
         restart: "no"
-    base-saas-redis:
+    monitoring-redis:
         image: redis:7.4
-        container_name: '${APP_SLUG:-base-saas}-redis-container'
+        container_name: '${APP_SLUG:-monitoring}-redis-container'
         ports:
             - "${HOST_PORT_REDIS:-6369}:6379"
         networks:
-            - base-saas
-    base-saas-dynamodb:
+            - monitoring
+    monitoring-dynamodb:
         image: 'amazon/dynamodb-local:2.5.2'
-        container_name: '${APP_SLUG:-base-saas}-dynamodb-container'
+        container_name: '${APP_SLUG:-monitoring}-dynamodb-container'
         user: root
         working_dir: /home/dynamodblocal
         command: '-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data'
@@ -195,34 +195,34 @@ services:
         volumes:
             - './docker/dynamodb/data:/home/dynamodblocal/data'
         networks:
-            - base-saas
+            - monitoring
     # A userek utolsó ismert GPS-koordinátáját tároló régiónkénti Aurora
     # Valódi (headless) Chromium a Dusk (böngésző-)tesztekhez - lásd
     # tests/DuskTestCase.php (DUSK_DRIVER_URL) és .env.dusk.local. Külön
-    # konténer, nem a base-saas-php-ba telepített Chrome, mert (a) nem akarjuk
+    # konténer, nem a monitoring-php-ba telepített Chrome, mert (a) nem akarjuk
     # a fő app image-et megnövelni egy csak teszteléskor kellő browserrel,
     # (b) a hivatalos Selenium image már eleve tartalmazza a driver+browser
     # párost egymáshoz illő verzióban.
-    base-saas-selenium:
+    monitoring-selenium:
         image: 'selenium/standalone-chromium:126.0'
-        container_name: '${APP_SLUG:-base-saas}-selenium-container'
+        container_name: '${APP_SLUG:-monitoring}-selenium-container'
         shm_size: 2gb
         networks:
-            - base-saas
-    base-saas-dynamodb-admin:
+            - monitoring
+    monitoring-dynamodb-admin:
         image: 'aaronshaf/dynamodb-admin:latest'
-        container_name: '${APP_SLUG:-base-saas}-dynamodb-admin-container'
+        container_name: '${APP_SLUG:-monitoring}-dynamodb-admin-container'
         environment:
-            DYNAMO_ENDPOINT: 'http://base-saas-dynamodb:8000'
+            DYNAMO_ENDPOINT: 'http://monitoring-dynamodb:8000'
             AWS_REGION: stub
             AWS_ACCESS_KEY_ID: dynamodblocal
             AWS_SECRET_ACCESS_KEY: secret
         ports:
             - '${HOST_PORT_DYNAMODB_ADMIN:-8001}:8001'
         networks:
-            - base-saas
+            - monitoring
         depends_on:
-            - base-saas-dynamodb
+            - monitoring-dynamodb
     # Stripe CLI, hogy a Stripe webhook-eseményeket (checkout.session.completed
     # stb.) host gépre telepítés nélkül lehessen a /stripe/webhook route-ra
     # (StripeWebhookController) továbbítani - lásd /admin/docs/payment 2.4 pont.
@@ -233,9 +233,9 @@ services:
     # STRIPE_WEBHOOK_SECRET sorába, mielőtt elindítaná a tényleges
     # forward-olást - így nincs kézi másolgatás. A .env-nek léteznie kell a
     # projekt gyökerében, mielőtt ezt a konténert elindítod.
-    base-saas-stripe-cli:
+    monitoring-stripe-cli:
         image: 'stripe/stripe-cli:latest'
-        container_name: '${APP_SLUG:-base-saas}-stripe-cli-container'
+        container_name: '${APP_SLUG:-monitoring}-stripe-cli-container'
         entrypoint: ['/bin/sh', '/scripts/stripe-entrypoint.sh']
         environment:
             STRIPE_SECRET: '${STRIPE_SECRET:-}'
@@ -249,31 +249,31 @@ services:
             # mount-pontot nem lehet felülírni egy renamevel belülről.
             - '.:/app'
         networks:
-            - base-saas
+            - monitoring
         depends_on:
-            - base-saas-nginx
+            - monitoring-nginx
         restart: unless-stopped
     # Lokális pentest-eszköztár (nmap, sqlmap, ffuf, nuclei, testssl.sh - lásd
     # docker/pentest/Dockerfile). Csak explicit
     # `docker compose --profile pentest up -d` indítja el, a sima
     # `./start-docker.sh`/`docker compose up` NEM - "profiles" nélkül a compose
-    # ezt a service-t teljesen kihagyja. Csak a base-saas hálózaton lévő saját
-    # konténereket (base-saas-nginx stb.) célozza, külső géphez nincs hozzáférése.
-    base-saas-pentest-toolbox:
-        container_name: '${APP_SLUG:-base-saas}-pentest-toolbox-container'
+    # ezt a service-t teljesen kihagyja. Csak a monitoring hálózaton lévő saját
+    # konténereket (monitoring-nginx stb.) célozza, külső géphez nincs hozzáférése.
+    monitoring-pentest-toolbox:
+        container_name: '${APP_SLUG:-monitoring}-pentest-toolbox-container'
         profiles: ["pentest"]
         build:
             dockerfile: ./docker/pentest/Dockerfile
         volumes:
             - './docker/pentest/reports:/reports'
         networks:
-            - base-saas
+            - monitoring
     # OWASP ZAP daemon - automatizált aktív/passzív webscanhez (spider,
     # baseline/active scan a ZAP REST API-n keresztül). Ugyanúgy csak a
     # "pentest" profil mögött.
-    base-saas-pentest-zap:
+    monitoring-pentest-zap:
         image: 'zaproxy/zap-stable:latest'
-        container_name: '${APP_SLUG:-base-saas}-pentest-zap-container'
+        container_name: '${APP_SLUG:-monitoring}-pentest-zap-container'
         profiles: ["pentest"]
         command: >
             zap.sh -daemon -host 0.0.0.0 -port 8090
@@ -283,6 +283,6 @@ services:
         volumes:
             - './docker/pentest/zap-reports:/zap/wrk:rw'
         networks:
-            - base-saas
+            - monitoring
         ports:
             - '${HOST_PORT_PENTEST:-8090}:8090'

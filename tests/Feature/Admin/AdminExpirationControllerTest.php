@@ -45,7 +45,7 @@ class AdminExpirationControllerTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $expiration = Expiration::factory()->create();
-        $expiration->auto_key = 'tls:base-saas.example.com';
+        $expiration->auto_key = 'tls:monitoring.example.com';
         $expiration->save();
 
         $this->actingAs($admin)->get(route('admin.expirations.edit', $expiration))->assertForbidden();

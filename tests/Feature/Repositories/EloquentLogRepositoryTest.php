@@ -31,7 +31,7 @@ class EloquentLogRepositoryTest extends TestCase
 
     private function data(string $signature = 'sig-1', string $level = 'error', string $origin = 'console', array $context = []): LogEventData
     {
-        return new LogEventData($level, 'db', 'Something failed', $context, 'app/Foo.php', 12, $signature, 'base-saas', $origin);
+        return new LogEventData($level, 'db', 'Something failed', $context, 'app/Foo.php', 12, $signature, 'monitoring', $origin);
     }
 
     public function test_a_repeated_signature_increments_the_counter_instead_of_duplicating(): void

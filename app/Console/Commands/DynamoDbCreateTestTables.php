@@ -6,7 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 
 /**
- * A DynamoDB Local (lásd docker-compose.yml "base-saas-dynamodb") -sharedDb
+ * A DynamoDB Local (lásd docker-compose.yml "monitoring-dynamodb") -sharedDb
  * módban fut - AWS dokumentáció szerint ez MINDEN klienst ugyanarra a
  * fizikai adatbázis-fájlra köt, a hitelesítő adattól/régiótól FÜGGETLENÜL.
  * Emiatt a teszt-suite (phpunit.xml) - ami eddig egyáltalán nem is
@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Artisan;
  * elveszik, pl. friss docker volume) lefuttatni --env=testing-gel, hogy a
  * "_test" táblák ténylegesen létrejöjjenek:
  *
- *   docker exec base-saas-php-container php artisan dynamodb:create-test-tables --env=testing
+ *   docker exec monitoring-php-container php artisan dynamodb:create-test-tables --env=testing
  *
  * FONTOS: ez SZÁNDÉKOSAN NEM fut automatikusan a tests/TestCase::setUp()-ban -
  * ott kipróbálva a beágyazott Artisan::call() ütközött a RefreshDatabase

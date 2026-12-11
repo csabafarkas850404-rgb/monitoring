@@ -6,7 +6,7 @@ return [
 
     'provider_heading' => 'Proveedor del servicio',
     'provider_name_label' => 'Nombre de la empresa',
-    'provider_name_value' => 'Base SaaS Digital Services Ltd. (datos ficticios)',
+    'provider_name_value' => 'Monitoring Digital Services Ltd. (datos ficticios)',
     'seat_label' => 'Domicilio social',
     'seat_value' => '1000 Budapest, Calle Ejemplo 1., Hungría (datos ficticios)',
     'company_registration_label' => 'Número de registro mercantil',

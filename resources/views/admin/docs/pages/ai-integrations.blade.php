@@ -1,5 +1,5 @@
 @include('admin.docs.partials.aws-ref', ['services' => ['secrets']])
-<p>A base-saas appban <strong>két, egymástól teljesen független</strong> Claude-integráció van.
+<p>A monitoring appban <strong>két, egymástól teljesen független</strong> Claude-integráció van.
 Ha valahol "az AI nem válaszol" / "kikapcsolva viselkedik" hibát látsz, előbb
 azonosítsd, melyikről van szó - a két integráció más env-változót, más
 konfigot és más hibamódot használ.</p>
@@ -8,7 +8,7 @@ konfigot és más hibamódot használ.</p>
 <tr>
 <th></th>
 <th>A) Build-idejű: Claude auto-fix pipeline</th>
-<th>B) Futásidejű: Anthropic API hívások a base-saas appból</th>
+<th>B) Futásidejű: Anthropic API hívások a monitoring appból</th>
 </tr>
 </thead>
 <tbody>
@@ -41,8 +41,8 @@ konfigot és más hibamódot használ.</p>
 </table></div>
 <hr>
 <h2>A) Build-idejű: Claude auto-fix pipeline</h2>
-<p><strong>Ez NEM ide, a base-saas repóba van bekötve, hanem a <code>booker-commands</code> repo
-GitHub Actions workflow-jaiba.</strong> A base-saas oldala csak egy <code>repository_dispatch</code>
+<p><strong>Ez NEM ide, a monitoring repóba van bekötve, hanem a <code>booker-commands</code> repo
+GitHub Actions workflow-jaiba.</strong> A monitoring oldala csak egy <code>repository_dispatch</code>
 jelzést küld oda - maga a Claude Code futás (és annak Anthropic-hitelesítése)
 a <code>booker-commands</code> repóban, a <code>.github/workflows/auto-fix-reported-error*.yml</code>
 workflow-kban történik, ott külön be van állítva
@@ -50,7 +50,7 @@ workflow-kban történik, ott külön be van állítva
 bemenete - lásd <code>booker-commands/.github/workflows/auto-fix-reported-error.yml</code>,
 <code>auto-fix-reported-error-node.yml</code>, mindkettő ugyanazt a GitHub Actions
 secretet használja).</p>
-<p><strong>Ez a kulcs MÁR ELEVE két külön HELYEN van tárolva</strong>, mint a lenti B) integráció <code>ANTHROPIC_API_KEY</code>-je (ami a base-saas repo saját <code>.env</code>-jében/Secrets Managerében van): a <code>booker-commands</code> repo GitHub Actions secretjei teljesen elkülönülnek a base-saas app konfigjától. <strong>JAVASOLT ellenőrizni</strong>, hogy tényleg két külön kulcsról van-e szó:</p>
+<p><strong>Ez a kulcs MÁR ELEVE két külön HELYEN van tárolva</strong>, mint a lenti B) integráció <code>ANTHROPIC_API_KEY</code>-je (ami a monitoring repo saját <code>.env</code>-jében/Secrets Managerében van): a <code>booker-commands</code> repo GitHub Actions secretjei teljesen elkülönülnek a monitoring app konfigjától. <strong>JAVASOLT ellenőrizni</strong>, hogy tényleg két külön kulcsról van-e szó:</p>
 <p>@include('admin.docs.partials.anthropic-separate-keys')</p>
 <h3>Hogyan működik</h3>
 <ol>
@@ -70,15 +70,15 @@ dispatch.</li>
 <code class="doc-ref" title="app/Services/ErrorDispatchService.php">App\Services\ErrorDispatchService</code>
 <ul>
 <li><strong>Védelem:</strong> a GitHubra kerülő üzenet és hívási lánc maszkolt (SQL-literálok, e-mail, telefonszám, token: <code>SensitiveDataMasker</code>) és csonkolt (<code>GITHUB_DISPATCH_MESSAGE_MAX_CHARS</code>, alapból 1500); a sikertelen küldés számolt (<code>dispatch_attempts</code>), a <code>GITHUB_DISPATCH_MAX_ATTEMPTS</code> után a hiba kimarad, így nem akasztja meg a többit; napi felső korlát: <code>GITHUB_DISPATCH_DAILY_LIMIT</code> (alapból 10, 0 = nincs). A kizárási lista (<code>GITHUB_DISPATCH_EXCLUDE_EXCEPTIONS</code> osztály szerint, <code>GITHUB_DISPATCH_EXCLUDE_MESSAGES</code> üzenetrész szerint) az átmeneti Stripe-, HTTP-, Redis-, levélküldő-, DynamoDB-korlátozási és adatbázis-kapcsolati hibákat zárja ki. A payload a hívási láncot is hordozza (<code>stack_trace</code>).</li>
-<li><code>event_type: reported-error-open</code> (base-saas forrás) vagy
+<li><code>event_type: reported-error-open</code> (monitoring forrás) vagy
 <code>reported-error-open-node</code> (booker-node forrás) - a <code>booker-commands</code>
-repóban ez dönti el, melyik repót (base-saas vs. booker-node) checkoutolja
+repóban ez dönti el, melyik repót (monitoring vs. booker-node) checkoutolja
 és cél-repóként használja a PR-hez.</li>
 </ul>
 </li>
 <li>A <code>booker-commands</code> repo megfelelő workflow-ja (<code>auto-fix-reported-error.yml</code>
 / <code>-node.yml</code>) Claude Code-dal megpróbál javítást írni, és PR-t nyit a
-hiba forrás-repójának (base-saas vagy booker-node) <code>main</code> branch-ére. A workflow
+hiba forrás-repójának (monitoring vagy booker-node) <code>main</code> branch-ére. A workflow
 <strong>két jobra van bontva</strong>, lásd lent: "Az auto-fix workflow biztonsági felépítése".
 A booker-node a hibához hívási láncot (<code>stack_trace</code>, legfeljebb 30 keret / 8000
 karakter, a projektgyökérhez képest relatív útvonalakkal) is küld, a hiba helye pedig az
@@ -151,7 +151,7 @@ a PR megnyitása már nem deployol semmit). A workflow-k működését a GitHubo
 <td><code>event_type</code></td>
 <td>-</td>
 <td><code>reported-error-open</code></td>
-<td>base-saas-forrású <code>reported_errors</code> hibák.</td>
+<td>monitoring-forrású <code>reported_errors</code> hibák.</td>
 </tr>
 <tr>
 <td><code>event_type_node</code></td>
@@ -187,7 +187,7 @@ a PR megnyitása már nem deployol semmit). A workflow-k működését a GitHubo
 <li><code class="doc-ref" title="routes/console.php">routes/console.php</code> - az ütemezés (5 percenként)</li>
 </ul>
 <hr>
-<h2>B) Futásidejű: Anthropic API hívások a base-saas appból</h2>
+<h2>B) Futásidejű: Anthropic API hívások a monitoring appból</h2>
 <p>Egyetlen közös, vékony klienst használ mind a 7 hely:
 <code class="doc-ref" title="app/Services/ClaudeClient.php">App\Services\ClaudeClient</code> - a
 <code>services.anthropic.api_key</code> / <code>.model</code> konfigot olvassa
@@ -361,7 +361,7 @@ küszöböt, emailt küld (<code>App\Mail\AiTokenUsageAlert</code>) a
 <code>MAIL_ERROR_ADDRESSES</code> címzetteknek - havonta legfeljebb egyszer.</li>
 </ul>
 <p>Mivel az Anthropic API NEM ad vissza lekérdezhető kredit-egyenleget, ez egy
-SAJÁT, a base-saas oldalán definiált havi token-keret (nem a tényleges
+SAJÁT, a monitoring oldalán definiált havi token-keret (nem a tényleges
 Anthropic-fiók egyenlege) - lásd <code class="doc-ref" title="config/ai-usage.php">config/ai-usage.php</code>
 (<code>AI_MONTHLY_TOKEN_BUDGET</code>, <code>AI_USAGE_ALERT_THRESHOLD_PERCENT</code>) a pontos
 indoklásért és beállításokért.</p>
@@ -378,7 +378,7 @@ tartalmazza az Anthropic API válasz státuszkódját és body-ját is
 <ul>
 <li><code>401</code> - érvénytelen/lejárt API kulcs.</li>
 <li><code>400 invalid_request_error, "Your credit balance is too low..."</code> -
-<strong>az Anthropic fiók kreditje elfogyott</strong> - ez NEM base-saas-oldali hiba,
+<strong>az Anthropic fiók kreditje elfogyott</strong> - ez NEM monitoring-oldali hiba,
 a fiók feltöltése (console.anthropic.com → Plans &amp; Billing) oldja meg,
 kódmódosítás nem szükséges.</li>
 <li><code>429</code> / <code>5xx</code> (pl. 529 overloaded) / kapcsolati hiba - átmeneti hiba:

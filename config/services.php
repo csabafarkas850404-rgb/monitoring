@@ -46,7 +46,7 @@ return [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
         'region' => env('AWS_SNS_REGION', 'eu-central-1'),
-        // Alfanumerikus feladó (pl. "Base SaaS") - nem minden ország támogatja.
+        // Alfanumerikus feladó (pl. "Monitoring") - nem minden ország támogatja.
         'sender_id' => env('AWS_SNS_SENDER_ID'),
         // Az SNS-kliens HTTP-timeoutjai (mp): az SDK alapból nem ad timeoutot, a belépési
         // kód küldése pedig web-kérésben fut - egy beragadt hívás a php-fpm
@@ -255,7 +255,7 @@ return [
     | ezzel jelzi a booker-commands repo .github/workflows/
     | auto-fix-reported-error.yml workflow-jának, hogy egy hibabejelentő (reported_errors)
     | OPEN hibájához Claude Code-dal készítsen javítást és nyisson PR-t a
-    | base-saas main branch-ére.
+    | monitoring main branch-ére.
     |
     | "token": fine-grained GitHub PAT, KIZÁRÓLAG a booker-commands repóra,
     | "Contents: Read and write" joggal (ezt igényli a repository_dispatch
@@ -271,7 +271,7 @@ return [
         // A booker-node (reported_errors.source = 'booker-node') hibáihoz
         // külön event_type - a booker-commands repóban egy külön workflow
         // (auto-fix-reported-error-node.yml) figyeli, ami a booker-node
-        // repót checkoutolja/PR-ezi, nem a base-saas-t - lásd
+        // repót checkoutolja/PR-ezi, nem a monitoring-t - lásd
         // App\Services\ErrorDispatchService.
         'event_type_node' => env('GITHUB_DISPATCH_EVENT_TYPE_NODE', 'reported-error-open-node'),
         'batch_size' => (int) env('GITHUB_DISPATCH_BATCH_SIZE', 3),
@@ -325,7 +325,7 @@ return [
     | fenti github_dispatch (ami a booker-commands GitHub Actions
     | workflow-ját triggereli, SAJÁT, ettől független ANTHROPIC_API_KEY
     | GitHub Actions secret-tel - lásd booker-commands/.github/workflows/
-    | auto-fix-*.yml "anthropic_api_key" bemenete): itt maga a base-saas app
+    | auto-fix-*.yml "anthropic_api_key" bemenete): itt maga a monitoring app
     | hívja közvetlenül a Claude API-t, futásidőben (support chatbot,
     | moderációs jelentés triázs, admin fellebbezés-válasz draft/fordítás,
     | support ticket fordítás, napi üzemeltetési összefoglaló, AWS

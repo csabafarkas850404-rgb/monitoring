@@ -14,7 +14,7 @@ return [
 
     'provider_heading' => 'Service provider',
     'provider_name_label' => 'Company name',
-    'provider_name_value' => 'Base SaaS Digital Services Ltd. (fake data)',
+    'provider_name_value' => 'Monitoring Digital Services Ltd. (fake data)',
     'seat_label' => 'Registered seat',
     'seat_value' => '1000 Budapest, Example street 1., Hungary (fake data)',
     'company_registration_label' => 'Company registration number',

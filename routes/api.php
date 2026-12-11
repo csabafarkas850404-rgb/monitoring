@@ -37,7 +37,7 @@ Route::get('/', function () {
     return redirect('/');
 });
 
-// Nem user-facing, szolgáltatás-közötti végpontok (külső szolgáltatás -> base-saas) -
+// Nem user-facing, szolgáltatás-közötti végpontok (külső szolgáltatás -> monitoring) -
 // lásd App\Http\Middleware\VerifyInternalServiceSecret.
 Route::middleware('internal.secret')->prefix('internal')->name('internal.')->group(function () {
 

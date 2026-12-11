@@ -15,7 +15,7 @@
 | automatikusan kiolvassa és tételként felveszi/frissíti (alapból az
 | APP_URL hostja). Vesszővel elválasztott lista az EXPIRATION_TLS_HOSTS
 | env-ben. 'tls_connect_address' (EXPIRATION_TLS_CONNECT_ADDRESS, pl.
-| "base-saas-nginx:443"): ha a host a szerverről nem oldható fel (helyben a
+| "monitoring-nginx:443"): ha a host a szerverről nem oldható fel (helyben a
 | csak /etc/hosts-ban szereplő fejlesztői domain), ide csatlakozik.
 |
 */

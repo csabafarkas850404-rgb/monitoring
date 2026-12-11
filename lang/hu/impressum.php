@@ -13,7 +13,7 @@ return [
 
     'provider_heading' => 'Szolgáltató adatai',
     'provider_name_label' => 'Cégnév',
-    'provider_name_value' => 'Base SaaS Digitális Szolgáltató Kft. (fiktív adat)',
+    'provider_name_value' => 'Monitoring Digitális Szolgáltató Kft. (fiktív adat)',
     'seat_label' => 'Székhely',
     'seat_value' => '1000 Budapest, Példa utca 1. (fiktív adat)',
     'company_registration_label' => 'Cégjegyzékszám',

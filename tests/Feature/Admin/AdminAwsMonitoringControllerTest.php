@@ -48,16 +48,16 @@ class AdminAwsMonitoringControllerTest extends TestCase
     {
         config()->set('aws-monitoring.enabled', true);
         config()->set('aws-monitoring.region', 'eu-central-1');
-        config()->set('aws-monitoring.ecs_cluster', 'base-saas');
-        config()->set('aws-monitoring.components.web.dimensions', ['ClusterName' => 'base-saas', 'ServiceName' => 'base-saas-web']);
-        config()->set('aws-monitoring.components.web.ecs_service', 'base-saas-web');
+        config()->set('aws-monitoring.ecs_cluster', 'monitoring');
+        config()->set('aws-monitoring.components.web.dimensions', ['ClusterName' => 'monitoring', 'ServiceName' => 'monitoring-web']);
+        config()->set('aws-monitoring.components.web.ecs_service', 'monitoring-web');
 
         $clientConfig = ['version' => 'latest', 'region' => 'eu-central-1', 'credentials' => ['key' => 'test', 'secret' => 'test']];
         $this->app->instance(CloudWatchClient::class, new CloudWatchClient($clientConfig + ['handler' => new MockHandler([
             new Result(['MetricDataResults' => [['Id' => 'm0', 'Values' => [40, 92.5]], ['Id' => 'm1', 'Values' => [50]]]]),
         ])]));
         $this->app->instance(EcsClient::class, new EcsClient($clientConfig + ['handler' => new MockHandler([
-            new Result(['services' => [['serviceName' => 'base-saas-web', 'runningCount' => 2, 'desiredCount' => 2, 'pendingCount' => 0]]]),
+            new Result(['services' => [['serviceName' => 'monitoring-web', 'runningCount' => 2, 'desiredCount' => 2, 'pendingCount' => 0]]]),
         ])]));
 
         $admin = User::factory()->admin()->create();

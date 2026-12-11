@@ -153,7 +153,7 @@
 
 <h3>6.5 CI/CD és deploy</h3>
 <ul>
-<li><input disabled type="checkbox"> A <code>deploy-production.yml</code> ma egy <code>AWS_REGION</code>-t és egy <code>ECS_CLUSTER</code>-t ismer: régiónkénti futás kell (mátrix), a base-saas és a booker-node repóban is.</li>
+<li><input disabled type="checkbox"> A <code>deploy-production.yml</code> ma egy <code>AWS_REGION</code>-t és egy <code>ECS_CLUSTER</code>-t ismer: régiónkénti futás kell (mátrix), a monitoring és a booker-node repóban is.</li>
 <li><input disabled type="checkbox"> <code>deploy.sh</code>: migráció csak az elsődleges régióban (<code>RUN_MIGRATIONS=false</code> a másodlagosnál), a másodlagos utána deployol; a másodlagos régió adatbázis-végpontja a Global Database másodlagos clustere.</li>
 <li><input disabled type="checkbox"> A development stack (<code>booker-infra-dev</code>) egy régiós; a multi-region felállást egy ideiglenes próba-stacken érdemes végigpróbálni.</li>
 </ul>

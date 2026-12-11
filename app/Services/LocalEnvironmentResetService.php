@@ -151,7 +151,7 @@ class LocalEnvironmentResetService
     private function truncateMysqlTables(): int
     {
         // A schema-szűrés nélküli getTables() MySQL-en az összes adatbázis
-        // (base_saas_test, base_saas_dusk is) tábláit visszaadná.
+        // (monitoring_test, monitoring_dusk is) tábláit visszaadná.
         $tables = collect(Schema::getTables(schema: DB::connection()->getDatabaseName()))
             ->pluck('name')
             ->reject(fn (string $table) => in_array($table, self::PRESERVED_TABLES, true))

@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * Az üzemeltetési levelek tárgyának előtagja a márkanévből (APP_NAME) jön,
- * nem beégetett "[Base SaaS]".
+ * nem beégetett "[Monitoring]".
  */
 class OpsMailSubjectBrandTest extends TestCase
 {

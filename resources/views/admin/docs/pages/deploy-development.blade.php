@@ -43,26 +43,26 @@ ElastiCache, IAM, CloudWatch, Secrets Manager, S3), valamint a state bucketet
 <p><strong>a) IAM Identity Center (SSO) - ajánlott, ha van beállítva:</strong></p>
 <pre class="doc-code"><code class="language-bash">aws configure sso
 # Kérdezi: SSO start URL, SSO régió, majd böngészőben jóváhagyod,
-# utána kiválasztod az accountot és a role-t. Profilnévnek adj pl.: base-saas
-aws sso login --profile base-saas
-export AWS_PROFILE=base-saas
+# utána kiválasztod az accountot és a role-t. Profilnévnek adj pl.: monitoring
+aws sso login --profile monitoring
+export AWS_PROFILE=monitoring
 </code></pre>
 <p><strong>b) IAM user access key-jel (ha nincs SSO):</strong></p>
 <p>Az AWS konzolban: IAM → Users → (a user) → Security credentials → Create
 access key → "Command Line Interface (CLI)". Utána:</p>
-<pre class="doc-code"><code class="language-bash">aws configure --profile base-saas
+<pre class="doc-code"><code class="language-bash">aws configure --profile monitoring
 # AWS Access Key ID:     &lt;a konzolban kapott kulcs&gt;
 # AWS Secret Access Key: &lt;a konzolban kapott titok&gt;
 # Default region name:   eu-central-1
 # Default output format: json
-export AWS_PROFILE=base-saas
+export AWS_PROFILE=monitoring
 </code></pre>
 <p>A kulcsot soha ne írd be fájlba a repóban, és ne küldd el chatben sem.</p>
 <h3>3.3 Ellenőrzés</h3>
 <pre class="doc-code"><code class="language-bash">aws sts get-caller-identity
 </code></pre>
 <p>Ha kiírja az account ID-t és az ARN-t, a hitelesítés működik. Az
-<code>export AWS_PROFILE=base-saas</code>-t minden új terminálban újra meg kell adni (vagy
+<code>export AWS_PROFILE=monitoring</code>-t minden új terminálban újra meg kell adni (vagy
 tedd be a <code>~/.bashrc</code>-be).</p>
 <hr>
 <h2>4. Backend (state tárolás) beállítása</h2>
@@ -125,7 +125,7 @@ cp terraform.tfvars.example terraform.tfvars
 és állítsd be:</p>
 <pre class="doc-code"><code class="language-hcl">aws_region   = "eu-central-1"
 environment  = "development"
-project_name = "base-saas"
+project_name = "monitoring"
 
 # Szűkítsd a saját IP-dre (lekérdezés: curl -s https://checkip.amazonaws.com):
 dev_allowed_cidr = "0.0.0.0/0"
@@ -191,7 +191,7 @@ kihagyja (<code>*.tfplan</code>, <code>*-plan.txt</code>), de ha nem kell, tör�
 <tbody>
 <tr>
 <td><code>No valid credential sources found</code></td>
-<td>Nincs AWS-hitelesítés - 3. pont, és <code>export AWS_PROFILE=base-saas</code>.</td>
+<td>Nincs AWS-hitelesítés - 3. pont, és <code>export AWS_PROFILE=monitoring</code>.</td>
 </tr>
 <tr>
 <td><code>Backend initialization required</code></td>
@@ -207,7 +207,7 @@ kihagyja (<code>*.tfplan</code>, <code>*-plan.txt</code>), de ha nem kell, tör�
 </tr>
 <tr>
 <td><code>ExpiredToken</code> (SSO)</td>
-<td>Lejárt a bejelentkezés: <code>aws sso login --profile base-saas</code>.</td>
+<td>Lejárt a bejelentkezés: <code>aws sso login --profile monitoring</code>.</td>
 </tr>
 </tbody>
 </table></div>

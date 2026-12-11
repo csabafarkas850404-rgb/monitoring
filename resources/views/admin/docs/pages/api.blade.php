@@ -1,4 +1,4 @@
-<p>A base-saas natív Android/iOS appjait kiszolgáló API: alapelvek, kötelező fejlécek, az egységes hibaformátum és a hibakódok, a
+<p>A monitoring natív Android/iOS appjait kiszolgáló API: alapelvek, kötelező fejlécek, az egységes hibaformátum és a hibakódok, a
 hozzáférési kapuk, valamint a végpontok listája. A belépés és a tokenek részletei az
 <a href="{{ route('admin.docs.auth') }}">{{ __('admin-docs.pages.auth.title', [], 'hu') }}</a> oldalon vannak. Az oldal fázisonként bővül: új
 végpont mellé ide kerül a sora.</p>

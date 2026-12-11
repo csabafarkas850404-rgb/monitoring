@@ -12,7 +12,7 @@
 # amit ez az image szintén biztosít.
 #
 # Build (repo gyökeréből):
-#   docker build -f docker/production/Dockerfile -t base-saas:local .
+#   docker build -f docker/production/Dockerfile -t monitoring:local .
 
 # ---------------------------------------------------------------------------
 # Stage 1: Composer függőségek (--no-dev, optimalizált autoloader)
@@ -132,15 +132,15 @@ COPY --from=vendor /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 
 # Az image megépítése hibával áll le, ha a php:8.5-fpm alap régebbi PHP-t ad,
-# mint a composer.json extra.base-saas.minimum-php-version (ismert biztonsági
+# mint a composer.json extra.monitoring.minimum-php-version (ismert biztonsági
 # javítások hiányoznának) - a layer-cache miatt `--pull` nélkül előfordulhat.
-RUN php -r '$m = json_decode(file_get_contents("composer.json"), true)["extra"]["base-saas"]["minimum-php-version"]; echo "PHP ".PHP_VERSION.", minimum: ".$m."\n"; exit(version_compare(PHP_VERSION, $m, "<") ? 1 : 0);'
+RUN php -r '$m = json_decode(file_get_contents("composer.json"), true)["extra"]["monitoring"]["minimum-php-version"]; echo "PHP ".PHP_VERSION.", minimum: ".$m."\n"; exit(version_compare(PHP_VERSION, $m, "<") ? 1 : 0);'
 
 COPY docker/production/nginx.conf /etc/nginx/sites-enabled/default
 COPY docker/production/start.sh /usr/local/bin/start.sh
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY docker/production/php.ini /usr/local/etc/php/conf.d/zz-production.ini
-COPY docker/production/php-fpm.conf /usr/local/etc/php-fpm.d/zz-base-saas.conf
+COPY docker/production/php-fpm.conf /usr/local/etc/php-fpm.d/zz-monitoring.conf
 
 RUN chmod +x /usr/local/bin/start.sh \
     && chown -R www-data:www-data storage bootstrap/cache \

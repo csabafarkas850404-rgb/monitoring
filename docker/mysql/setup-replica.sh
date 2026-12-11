@@ -15,8 +15,8 @@
 
 set -euo pipefail
 
-PRIMARY_HOST="base-saas-mysql"
-REPLICA_HOST="base-saas-mysql-replica"
+PRIMARY_HOST="monitoring-mysql"
+REPLICA_HOST="monitoring-mysql-replica"
 ROOT_USER="root"
 ROOT_PASSWORD="root"
 REPL_USER="repl"
@@ -63,7 +63,7 @@ echo "[replica-init] Replika GTID/replikációs állapotának törlése (tiszta 
 mysql_replica -e "SET GLOBAL super_read_only = OFF; SET GLOBAL read_only = OFF; STOP REPLICA; RESET REPLICA ALL; RESET MASTER;" || true
 
 echo "[replica-init] Dump vétele a primary-ról (GTID pozícióval együtt)..."
-DUMP_FILE="/tmp/base-saas-primary-dump.sql"
+DUMP_FILE="/tmp/monitoring-primary-dump.sql"
 mysqldump -h "$PRIMARY_HOST" -u"$ROOT_USER" -p"$ROOT_PASSWORD" --protocol=TCP \
     --all-databases \
     --single-transaction \

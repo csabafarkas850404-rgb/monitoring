@@ -94,7 +94,7 @@
         "laravel": {
             "dont-discover": []
         },
-        "base-saas": {
+        "monitoring": {
             "minimum-php-version": "8.5.12"
         }
     },

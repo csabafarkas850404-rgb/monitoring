@@ -44,7 +44,7 @@ class CreateInvoiceJob implements ShouldQueue
 
     /**
      * Exponenciálisan növekvő backoff a tranziens provider hibákra (10s,
-     * 30s, 2perc, 10perc, 30perc, 1óra, 3óra, 6óra) - a base-saas-queue-worker
+     * 30s, 2perc, 10perc, 30perc, 1óra, 3óra, 6óra) - a monitoring-queue-worker
      * konténer (docker-compose.yml) folyamatosan fut (restart: unless-
      * stopped), tehát a több órás késleltetésű újrapróbálkozások is
      * ténylegesen le fognak futni, nem vesznek el.
