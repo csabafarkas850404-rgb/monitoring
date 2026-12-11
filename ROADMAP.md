@@ -344,6 +344,7 @@ Megvalósítás: `referral_codes` (felhasználónként egy 8 karakteres kód) é
 - **Infrastruktúra:** a base Terraform/ECS (`booker-infra` mintára) új környezete a `monitoring` termékhez: web, queue-worker
   (külön worker a `checks` queue-ra, skálázható), scheduler task, SQS queue a `checks`-hez, RDS, Redis, DynamoDB táblák.
   **Ez a tulajdonossal közös munka**, az asszisztens csak a terveket és a konfigurációt készíti elő.
+  A részletes terv (közös platform-repó több SaaS-nak, a booker infrája érintetlen): `docs/SHARED-INFRA-PLAN.md`.
 - **Kimenő IP:** a felhasználók tűzfalai miatt érdemes fix kimenő IP-ket (NAT Gateway, Elastic IP) használni, és ezeket
   dokumentálni egy publikus oldalon („Ezekről az IP-kről ellenőrzünk”).
 - **Saját magunk monitorozása:** a scheduler és a queue-worker életjel (heartbeat), riasztás, ha a `checks` queue
