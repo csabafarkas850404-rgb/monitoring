@@ -22,7 +22,7 @@
 - Database schema: the project is pre-launch, every table has exactly one create migration. Change that file instead of adding an alter migration, and sync the local databases by hand.
 - `suspended_at`, `restricted_at` and similar fields are not mass assignable. Update them with `forceFill()->save()` on a model instance, so the `User::booted()` cache-invalidation hooks run.
 - Driver- or flag-selectable code paths (for example the DynamoDB legal-acceptance store) are not dead code. Do not delete them without asking.
-- A new DynamoDB table needs: a `dynamodb:create-*-table` command, an entry in `DynamoDbCreateTables::COMMANDS` and in `DynamoDbTableProtection::tables()`, the `_dusk` cleanup in `tests/DuskTestCase.php`, and updates to the databases, deploy and request-io docs pages and to booker-infra.
+- A new DynamoDB table needs: a `dynamodb:create-*-table` command, an entry in `DynamoDbCreateTables::COMMANDS` and in `DynamoDbTableProtection::tables()`, the `_dusk` cleanup in `tests/DuskTestCase.php`, and updates to the databases, deploy and request-io docs pages. No infra change is needed: the platform IAM policy covers the whole `DYNAMODB_TABLE_PREFIX`, and the deploy creates missing tables (`DEPLOY_CREATE_DYNAMODB_TABLES=true`, see docs/DEPLOY-ENV.md).
 
 ## Documentation
 

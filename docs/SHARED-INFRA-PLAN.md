@@ -254,9 +254,9 @@ Három appnál ez kb. $280-380 (közös) a kb. $630-720 (külön stackek) helyet
 
 | Fázis | Tartalom | Ki | AWS-költség |
 |---|---|---|---|
-| 0. Felkészítés | A monitoring app előkészítése: `REDIS_PREFIX` javítása, `.github/` workflow-k (teszt + deploy), a deploy-hoz szükséges env-ek felsorolása, `base-saas` sablon frissítése | **asszisztens** | nincs |
+| 0. Felkészítés (**kész**) | A monitoring app előkészítése: `REDIS_PREFIX` javítva (`mon:`), `.github/` workflow-k (`tests.yml`, `security-audit.yml`, `deploy-production.yml`), a deploy env-ek felsorolása (`docs/DEPLOY-ENV.md`); a `base-saas` sablon frissítése még hátra | **asszisztens** | nincs |
 | 1. Repó váz | `saas-platform-infra` váz: bootstrap, `modules/saas-app`, `stacks/shared`, `deploy/`, `scripts/`, tiers; `terraform validate`/`plan` helyben, AWS hozzáférés nélkül | **asszisztens** | nincs |
-| 1b. Lite váz | `stacks/lite` + `modules/lite-host`: EC2, Elastic IP, IAM instance profile, security group, RDS MySQL (`db.t4g.micro`, appenkénti DB/felhasználó szkript), S3/DynamoDB/SES erőforrások, mentési szkriptek, Compose + Caddy sablonok, GitHub Actions deploy SSM-en át | **asszisztens** | nincs |
+| 1b. Lite váz (**kész**, nem alkalmazva) | A `saas-platform-infra` repó (a `booker-infra` mellett, `~/Home/www/saas-platform-infra`): `stacks/lite` (EC2, EIP, RDS, S3, IAM, riasztások), `modules/lite-app`, `host/` (Compose, Caddy, deploy/db/mentés szkriptek), `scripts/new-app.sh`, deploy workflow-sablon; `terraform validate` és shellcheck zöld, AWS-en nem futott | **asszisztens** | nincs |
 | 2. Lite dev/próba | A Lite gép + kis RDS felállítása (dev/próba domainen, `t4g.small`), első deploy, smoke teszt, időpontra visszaállítás kipróbálása, SES hozzáférés kérése | **közösen** (apply a tulajdonosé) | kb. $40-48/hó |
 | 3. Lite éles | A monitoring élesítése a Lite gépen (`t4g.small`, szükség esetén `t4g.medium`), Elastic IP a `/bot` oldalra, külső figyelő, terheléses próba | **közösen** | kb. $40-63/hó |
 | 3b. (később) Teljes stack | A shared ECS + Aurora stack a növekedési lépcsőn (1.6), a dev/próba gép kiváltható vele | **közösen** | kb. $200-240/hó + appenként $40-70 |
