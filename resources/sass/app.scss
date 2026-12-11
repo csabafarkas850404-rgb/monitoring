@@ -356,6 +356,62 @@ h3 {
     color: $page-title-color;
 }
 
+// Globális finomhangolás: élsimított szöveg, teal kijelölés, számok egyenletes szélességgel.
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background-color: rgba(var(--bs-primary-rgb), .25);
+}
+
+// Összesítő (statisztika) kártya (pl. a monitorlista állapot-összesítője): címke balra, nagy, félkövér érték
+// alatta, jobbra az állapot ikonja halvány, az ikon színéből számolt körben. Ha a kártya <a>, hoverre kiemelődik.
+.stat-card {
+    color: inherit;
+
+    .card-body {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+    }
+
+    &__label {
+        font-size: tokens.$font-size-80;
+        font-weight: 600;
+        color: var(--bs-secondary-color);
+    }
+
+    &__value {
+        margin-top: .1rem;
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: tokens.$type-tracking-tight;
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-emphasis-color);
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: tokens.$radius-75;
+        font-size: tokens.$font-size-110;
+        background-color: color-mix(in srgb, currentColor 13%, transparent);
+    }
+}
+
+a.stat-card:hover {
+    border-color: rgba(var(--bs-primary-rgb), .45);
+}
+
 // A .btn-primary az elsődleges (mély teal) szín; a hover/active állapot sötétebb
 // árnyalat. Az egyedi színű (.btn-admin-tile-N) és az átlátszó hátterű
 // (pl. .btn-outline-*) gombok szándékosan kimaradnak. A nyers szín fehér

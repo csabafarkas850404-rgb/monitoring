@@ -41,25 +41,25 @@
                 ['paused', 'pause-circle-fill', 'text-secondary', 'paused'],
             ] as [$key, $icon, $color, $linkFilter])
                 <div class="col">
-                    <a href="{{ route('monitors.index', ['filter' => $linkFilter]) }}" class="card h-100 text-decoration-none">
+                    <a href="{{ route('monitors.index', ['filter' => $linkFilter]) }}" class="card stat-card h-100 text-decoration-none">
                         <div class="card-body py-3">
-                            <div class="d-flex align-items-center gap-2 text-body-secondary small">
-                                <i class="bi bi-{{ $icon }} {{ $color }}" aria-hidden="true"></i>
-                                {{ __('monitoring.status.'.$key) }}
+                            <div>
+                                <div class="stat-card__label">{{ __('monitoring.status.'.$key) }}</div>
+                                <div class="stat-card__value">{{ $summary[$key] }}</div>
                             </div>
-                            <div class="fs-2 fw-semibold text-body-emphasis">{{ $summary[$key] }}</div>
+                            <span class="stat-card__icon {{ $color }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i></span>
                         </div>
                     </a>
                 </div>
             @endforeach
             <div class="col">
-                <div class="card h-100">
+                <div class="card stat-card h-100">
                     <div class="card-body py-3">
-                        <div class="d-flex align-items-center gap-2 text-body-secondary small">
-                            <i class="bi bi-lightning-charge-fill text-danger" aria-hidden="true"></i>
-                            {{ __('monitoring.dashboard.open_incidents') }}
+                        <div>
+                            <div class="stat-card__label">{{ __('monitoring.dashboard.open_incidents') }}</div>
+                            <div class="stat-card__value">{{ $summary['open_incidents'] }}</div>
                         </div>
-                        <div class="fs-2 fw-semibold text-body-emphasis">{{ $summary['open_incidents'] }}</div>
+                        <span class="stat-card__icon text-danger"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
                     </div>
                 </div>
             </div>

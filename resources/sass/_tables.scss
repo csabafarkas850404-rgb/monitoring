@@ -25,11 +25,16 @@
 
 .table thead th {
     border: none;
-    border-bottom: 2px solid tokens.$divider-color;
-    padding: 1.25rem;
+    border-bottom: 1px solid tokens.$divider-color;
+    padding: .85rem 1.25rem;
+    // Profi dashboard-fejléc: kicsi, kapitális, halvány címke (nem hangsúlyos fekete szöveg).
+    font-size: tokens.$font-size-75;
     font-weight: 700;
-    color: tokens.$color-black;
-    background: transparent;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+    background: rgba(var(--bs-emphasis-color-rgb), .025);
+    white-space: nowrap;
 }
 
 // A Bootstrap a háttérszínt nem a sorra, hanem a CELLÁKRA teszi
@@ -44,8 +49,15 @@
 
 .table tbody tr {
     background: transparent !important;
-    border-bottom: 2px solid tokens.$divider-color;
-    transition: .3s;
+    border-bottom: 1px solid tokens.$divider-color;
+    transition: background-color tokens.$transition-fast ease-in-out;
+}
+
+// Hover-kiemelés a kattintható soroknak (és a .table-hover táblázatoknak): halvány teal árnyalat.
+// A specificitás magasabb a fenti `background: transparent !important`-nál, ezért az !important itt is kell.
+.table tbody tr.clickable-row:hover,
+.table.table-hover tbody tr:hover {
+    background: rgba(var(--bs-primary-rgb), .05) !important;
 }
 
 // Az utolsó sor után nem kell elválasztó vonal - a táblázat saját alsó
@@ -62,8 +74,9 @@
 .table tbody td,
 .table tbody th {
     border: none;
-    padding: 1.25rem;
+    padding: 1rem 1.25rem;
     vertical-align: middle;
+    font-variant-numeric: tabular-nums;
 }
 
 [data-bs-theme="dark"] {
@@ -72,13 +85,10 @@
     }
 
     .table thead th {
-        color: var(--bs-body-color);
-        background: transparent;
         border-bottom-color: tokens.$divider-color-dark;
     }
 
     .table tbody tr {
-        background: transparent !important;
         border-bottom-color: tokens.$divider-color-dark;
     }
 }

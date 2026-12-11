@@ -41,13 +41,31 @@
         </div>
 
         <div class="col-12 col-lg-5" aria-hidden="true">
+            {{-- Díszítő "élő állapot" mock-kártya (CSS-only, aria-hidden, nyelvfüggetlen: csak domainek és számok). --}}
+            @php
+                $mockRows = [
+                    ['example.com', 'up', '99.98%', [5, 6, 5, 7, 6, 6, 8, 7, 6, 7, 6, 7, 8, 7]],
+                    ['api.example.com', 'up', '99.95%', [4, 5, 6, 5, 7, 8, 6, 5, 6, 7, 6, 5, 6, 6]],
+                    ['shop.example.com', 'down', '97.40%', [6, 7, 6, 8, 2, 2, 7, 6, 7, 6, 6, 5, 7, 6]],
+                ];
+            @endphp
             <div class="welcome-visual">
-                <div class="welcome-visual__card welcome-visual__card--back"><i class="bi bi-broadcast-pin"></i></div>
-                <div class="welcome-visual__card welcome-visual__card--front">
-                    <i class="bi bi-activity"></i>
-                    <span class="welcome-visual__line"></span>
-                    <span class="welcome-visual__line welcome-visual__line--short"></span>
+                <div class="welcome-mock">
+                    <div class="welcome-mock__bar"><span></span><span></span><span></span></div>
+                    @foreach ($mockRows as [$host, $state, $percent, $heights])
+                        <div class="welcome-mock__row">
+                            <span class="welcome-mock__dot welcome-mock__dot--{{ $state }}"></span>
+                            <span class="welcome-mock__host">{{ $host }}</span>
+                            <span class="welcome-mock__spark">
+                                @foreach ($heights as $height)
+                                    <i class="@if($height <= 2) is-bad @endif" style="height: {{ $height * 11 }}%"></i>
+                                @endforeach
+                            </span>
+                            <span class="welcome-mock__pct">{{ $percent }}</span>
+                        </div>
+                    @endforeach
                 </div>
+                <div class="welcome-chip"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> 99.9%</div>
             </div>
         </div>
     </section>
