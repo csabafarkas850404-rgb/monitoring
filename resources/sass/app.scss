@@ -185,11 +185,10 @@ $glow-shadow-dark: surfaces.$glow-shadow-dark;
     gap: .5rem;
 }
 
-// Tágas változat (a /monitors, /alert-channels, /status-pages és /profile oldalon): nagyobb hely a fejléc alatt.
+// Tágas változat (a /monitors, /alert-channels, /status-pages és /profile oldalon): a fejléc alatti hely az
+// alapértelmezett (.page-header) marad.
 .page-header--spacious {
-    margin-bottom: 2.75rem;
-
-    // A cím (h1) és a leírás között is nagyobb a hely.
+    // A cím (h1) és a leírás között nagyobb a hely.
     .page-header__description {
         margin-top: .9rem;
     }
@@ -207,10 +206,6 @@ $glow-shadow-dark: surfaces.$glow-shadow-dark;
 @media (max-width: 575.98px) {
     .page-header {
         margin-bottom: 1.25rem;
-    }
-
-    .page-header--spacious {
-        margin-bottom: 2rem;
     }
 
     .page-header__title,

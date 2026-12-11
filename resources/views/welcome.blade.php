@@ -86,6 +86,10 @@
                     @foreach ($showcaseSlides as $index => $slide)
                         <div class="carousel-item @if ($loop->first) active @endif" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ $loop->count }}">
                             <div class="showcase-slide">
+                                <div class="showcase-caption">
+                                    <h3 class="showcase-caption__title">{{ __('pages.welcome.showcase_'.$slide.'_title') }}</h3>
+                                    <p class="showcase-caption__text">{{ __('pages.welcome.showcase_'.$slide.'_text') }}</p>
+                                </div>
                                 <div class="showcase-shots">
                                     <div class="showcase-browser">
                                         <div class="showcase-browser__bar" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -94,10 +98,6 @@
                                     <div class="showcase-phone" aria-hidden="true">
                                         <img src="{{ $showcaseImage($slide, 'mobile') }}" width="390" height="844" alt="" decoding="async">
                                     </div>
-                                </div>
-                                <div class="showcase-caption">
-                                    <h3 class="showcase-caption__title">{{ __('pages.welcome.showcase_'.$slide.'_title') }}</h3>
-                                    <p class="showcase-caption__text">{{ __('pages.welcome.showcase_'.$slide.'_text') }}</p>
                                 </div>
                             </div>
                         </div>

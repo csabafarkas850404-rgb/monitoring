@@ -90,6 +90,29 @@ services:
             - monitoring-redis
             - monitoring-dynamodb
         restart: unless-stopped
+    # Lokális ütemező: az 1/5 perces monitor-ellenőrzések, a riportok és a takarítás a scheduler-től függnek
+    # (élesben egyetlen ECS scheduler task fut). Nélküle a monitorok állapota beragad.
+    monitoring-scheduler:
+        container_name: '${APP_SLUG:-monitoring}-scheduler-container'
+        build:
+            dockerfile: ./docker/php/Dockerfile
+        command: php artisan schedule:work
+        volumes:
+            - '.:/var/www/html'
+            - './docker/php/opcache.ini:/usr/local/etc/php/conf.d/opcache.ini:ro'
+        # Lásd a monitoring-php service azonos blokkjának kommentjét fent.
+        environment:
+            OPCACHE_ENABLE: '${OPCACHE_ENABLE:-1}'
+            OPCACHE_ENABLE_CLI: '${OPCACHE_ENABLE_CLI:-1}'
+            OPCACHE_MEMORY_CONSUMPTION: '${OPCACHE_MEMORY_CONSUMPTION:-128}'
+            OPCACHE_VALIDATE_TIMESTAMPS: '${OPCACHE_VALIDATE_TIMESTAMPS:-1}'
+        networks:
+            - monitoring
+        depends_on:
+            - monitoring-mysql
+            - monitoring-redis
+            - monitoring-dynamodb
+        restart: unless-stopped
     monitoring-mysql:
         container_name: '${APP_SLUG:-monitoring}-mysql-container'
         image: mysql:8.0.33

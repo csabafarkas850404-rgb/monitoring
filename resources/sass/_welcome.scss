@@ -202,6 +202,8 @@
 // ---------------------------------------------------------------------------
 .showcase-carousel {
     position: relative;
+    max-width: 62rem;
+    margin-inline: auto;
     padding-inline: 0;
 }
 
@@ -222,14 +224,10 @@
     background-color: var(--bs-body-bg);
     box-shadow: 0 2rem 4rem -2.25rem rgba(var(--bs-emphasis-color-rgb), .5), 0 2px 8px rgba(var(--bs-emphasis-color-rgb), .06);
 
-    // A képernyőkép alját levágjuk (felülről igazítva), hogy a széles carousel ne legyen túl magas.
     img {
         display: block;
         width: 100%;
         height: auto;
-        aspect-ratio: 2.1 / 1;
-        object-fit: cover;
-        object-position: top;
     }
 }
 
@@ -271,6 +269,7 @@
 .showcase-caption {
     max-width: 40rem;
     margin-inline: auto;
+    margin-bottom: 1.75rem;
     text-align: center;
 }
 
@@ -292,10 +291,10 @@
     color: tokens.$page-title-strong-dark;
 }
 
-// Léptető nyilak a kép két oldalán (a képterület magasságának közepén), kerek, halvány gombok.
+// Léptető nyilak a kép két oldalán (a felirat alatti képterület magasságának közepén), kerek, halvány gombok.
 .showcase-nav {
     position: absolute;
-    top: 38%;
+    top: 55%;
     z-index: 3;
     display: inline-flex;
     align-items: center;

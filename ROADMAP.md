@@ -53,15 +53,14 @@ technikai ellenőrzések) egy dashboardon, ügynökségi nézettel.**
 ### 1.0 Helyi környezet befejezése — KÉSZ (2026-12-07)
 **Állapot:** a DynamoDB-táblák létrehozva (`dynamodb:create-tables`, és a tesztekhez `dynamodb:create-test-tables --env=testing`),
 a `db:seed` lefutott (jogi dokumentumok, GYIK, a `TestUserSeeder` teszt-felhasználója és a `test@example.com` user),
-a scheduler kézzel fut (`schedule:work`, konténer-újraindítás után újra kell indítani).
+a scheduler a `monitoring-scheduler` compose-service-ként fut (`schedule:work`, a `start-docker.sh` indítja; 2026-12-11 óta nem kell kézzel).
 **Ismert, nem monitoring-hiba:** az üres `AWS_BUCKET`/`AWS_AVATARS_BUCKET` miatt a `tests/Feature/Api/ProfileControllerTest.php` bukik.
-A base-saasba javasolt: scheduler service a docker-compose-ba.
+A scheduler service a docker-compose-ban már megvan (2026-12-11).
 
 - `docker exec monitoring-php-container php artisan dynamodb:create-tables` (a DynamoDB Local táblák még nincsenek létrehozva)
 - `docker exec monitoring-php-container php artisan db:seed` (előtte nézd meg, mit seedel, és kérdezd meg a tulajdonost)
 - Lokálisan nincs scheduler-konténer (élesben ECS scheduler task fut). Az 1 perces ellenőrzésekhez kell egy
-  `schedule:work`-öt futtató service a compose-ban. **Ezt a base-saasba javasold felvenni** (3. szabály), addig
-  kézzel: `docker exec -d monitoring-php-container php artisan schedule:work`.
+  `schedule:work`-öt futtató service a compose-ban: ez a `monitoring-scheduler` (2026-12-11 óta, a `start-docker.sh` indítja).
 - **Kész, ha:** a `/home` belépés után betölt, a DynamoDB-táblák léteznek, a scheduler lokálisan fut.
 
 ### 1.1 Adatmodell (migrációk, modellek, factoryk) — KÉSZ (2026-12-07)
@@ -412,6 +411,7 @@ Az infrastruktúra (`saas-platform-infra`) és a CI/deploy workflow-k ettől fü
 
 ## Állapotnapló
 
+- 2026-12-11: lokális scheduler: `monitoring-scheduler` compose-service (`schedule:work`), a `start-docker.sh` indítja, a docs `deploy-local` oldala frissítve; nem kell kézzel `schedule:work`-öt indítani.
 - 2026-12-11: profil a monitoring-termékhez igazítva: fióktípus (magánszemély/cég), cégnév, weboldal, cégméret, beosztás, felhasználási cél és saját időzóna a `profiles` táblában (a `/billing` ebből tölti elő a típust és a nevet); a megjelenített időpontok és a riasztások a felhasználó időzónájában, a havi riport hónaphatárai a globális `MONITORING_TIMEZONE`-on. A születési dátum és a korellenőrzés (`AdultBirthdate`, `AdultAgeService`) teljesen kivezetve (a `config/adult-age.php` az ismert országok forrásaként marad). A `/notifications`, `/monitors`, `/alert-channels`, `/status-pages` oldalak magyarázó szövege bővítve.
 - 2026-12-11: döntés az új termékek alapjáról (hibrid újraépítés a 2. termék előtt, lásd fent); közös infra terve (`docs/SHARED-INFRA-PLAN.md`, Lite profil) és az infra-repó váza (`saas-platform-infra`) kész, AWS-en semmi nem jött létre; CI workflow-k (`.github/workflows`), `REDIS_PREFIX=mon:`.
 - 2026-12-10: az alapból örökölt maradékok tisztítása kész: webes és API profilkapu + onboarding kivéve, Facebook/Apple belépés alapból kikapcsolva, fióktörlés a monitoring-adatokra is, havi riport kikapcsolható + megjelenítési időzóna (`MONITORING_TIMEZONE`), user-user tiltás/bejelentés kivéve (a felfüggesztés + fellebbezés marad), a mobil API egyelőre marad (`docs/NEW-PRODUCT.md` 7. pont).

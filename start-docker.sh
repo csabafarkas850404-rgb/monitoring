@@ -11,7 +11,7 @@
 #      olvasásra használhatatlan, PHP-nek nem szabad előtte elindulnia)
 #   3. monitoring-redis / monitoring-dynamodb (nincs bennük semmi MySQL-függés,
 #      a primary/replica indulásával párhuzamosan mennek)
-#   4. monitoring-php + monitoring-queue-worker (csak ezután, hogy a DB_READ_HOST
+#   4. monitoring-php + monitoring-queue-worker + monitoring-scheduler (csak ezután, hogy a DB_READ_HOST
 #      már valódi replikált adatot szolgáljon ki)
 #   5. monitoring-nginx + monitoring-dynamodb-admin
 #   6. monitoring-stripe-cli (Stripe webhook-fogadás helyben, lásd
@@ -113,8 +113,8 @@ log "[3/6] Redis/DynamoDB állapotának ellenőrzése..."
 require_running "${APP_SLUG}-redis-container"
 require_running "${APP_SLUG}-dynamodb-container"
 
-log "[4/6] PHP-FPM + queue worker indítása..."
-"${COMPOSE[@]}" up -d monitoring-php monitoring-queue-worker
+log "[4/6] PHP-FPM + queue worker + scheduler indítása..."
+"${COMPOSE[@]}" up -d monitoring-php monitoring-queue-worker monitoring-scheduler
 
 log "[5/6] nginx + dynamodb-admin indítása..."
 "${COMPOSE[@]}" up -d monitoring-nginx monitoring-dynamodb-admin

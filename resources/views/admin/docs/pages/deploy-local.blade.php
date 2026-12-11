@@ -96,7 +96,7 @@ fájlnevekkel, hogy az nginx config ne igényeljen módosítást:</li>
 @include('admin.docs.partials.mkcert')
 <h2>7. Docker build + a MySQL/Redis/DynamoDB stack indítása</h2>
 <p>A <code class="doc-ref" title="start-docker.sh">start-docker.sh</code> a helyes sorrendben (network →
-MySQL primary+replica+Redis+DynamoDB → replikáció beállítása → PHP/queue →
+MySQL primary+replica+Redis+DynamoDB → replikáció beállítása → PHP/queue/scheduler →
 nginx) húzza fel a teljes stacket, és megvárja, amíg minden healthy:</p>
 <pre class="doc-code"><code class="language-bash">./start-docker.sh
 </code></pre>
@@ -160,6 +160,9 @@ ezekkel tudsz először bejelentkezni. Demó adatokhoz (több user, matchek) lá
 seeder forrását a pontos email/jelszóért).</li>
 <li>Queue worker logja: <code>docker logs -f monitoring-queue-worker-container</code>
 (lásd <a href="{{ route('admin.docs.queue') }}">{{ __('admin-docs.pages.queue.title', [], 'hu') }}</a>).</li>
+<li>Scheduler logja: <code>docker logs -f monitoring-scheduler-container</code>. A <code>monitoring-scheduler</code>
+service a <code>php artisan schedule:work</code>-öt futtatja (monitor-ellenőrzések, riportok, takarítás), és a
+<code>start-docker.sh</code> indítja; nélküle a monitorok állapota nem frissül.</li>
 </ul>
 <h2>12.5 Csatlakozás a MySQL-hez grafikus klienssel (MySQL Workbench)</h2>
 <p>A MySQL a hostról a compose által kitett porton érhető el (a stack futnia kell: <code>./start-docker.sh</code>). A bejegyzés a <code>New Connection</code> ablakban:</p>
