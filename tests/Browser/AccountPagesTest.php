@@ -102,7 +102,7 @@ class AccountPagesTest extends DuskTestCase
             $browser->loginAs($admin)->visit('/mfa');
             $this->acceptCookies($browser);
 
-            $browser->assertSee(__('mfa.title'))
+            $browser->waitForText(__('mfa.title'))
                 ->press(__('mfa.send_email'))
                 ->waitForText(__('mfa.email_sent', ['email' => $admin->email]));
 

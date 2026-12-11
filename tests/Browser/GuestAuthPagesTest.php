@@ -119,7 +119,7 @@ class GuestAuthPagesTest extends DuskTestCase
             $browser->loginAs($user)->visit('/email/verify');
             $this->acceptCookies($browser);
 
-            $browser->assertSee(__('auth.verify_email.check_inbox'))
+            $browser->waitForText(__('auth.verify_email.check_inbox'))
                 ->press(__('auth.form_aside.verify_resend_button'))
                 ->waitForText(__('auth.verify_email.resent'))
                 ->assertPathIs('/email/verify');

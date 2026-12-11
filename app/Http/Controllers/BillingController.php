@@ -33,7 +33,7 @@ class BillingController extends Controller
         // Még nincs számlázási fiók: a típust és a nevet/cégnevet a profilból előtöltjük
         // (a Profile::$account_type ugyanaz az enum, mint a BillingAccount::$customer_type).
         $profile = $billingAccount === null ? Profile::cachedByUserId($user->id) : null;
-        $defaultCustomerType = $profile?->account_type?->value ?? BillingCustomerType::Individual->value;
+        $defaultCustomerType = $profile?->account_type->value ?? BillingCustomerType::Individual->value;
         $defaultName = $profile?->account_type === BillingCustomerType::Company && filled($profile->company_name)
             ? $profile->company_name
             : $user->name;

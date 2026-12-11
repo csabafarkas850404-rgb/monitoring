@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\Storage;
  * Az account_type a BillingCustomerType enumot használja (individual/company), így a /billing oldal
  * számlázási adatainak előtöltése (típus, név/cégnév) közvetlenül a profilból történhet. A számlázási
  * adatok maguk a BillingAccount-ban maradnak.
+ *
+ * @property BillingCustomerType|null $account_type
+ * @property CompanySize|null $company_size
+ * @property ProfileUseCase|null $use_case
  */
 class Profile extends Model
 {

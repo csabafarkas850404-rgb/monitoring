@@ -55,6 +55,18 @@ class NotificationControllerTest extends TestCase
         $response->assertSee(__('notifications.push_title'));
     }
 
+    public function test_index_uses_the_form_section_layout_with_explanatory_notes(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/notifications')
+            ->assertOk()
+            ->assertSee('form-section', false)
+            ->assertSee(__('notifications.aside_what_title'))
+            ->assertSee(__('notifications.aside_what_text'))
+            ->assertSee(__('notifications.aside_alerts_title'))
+            ->assertSee('id="push-settings-card"', false)
+            ->assertSee('id="push-settings-unavailable"', false);
+    }
+
     public function test_read_marks_a_single_notification_as_read(): void
     {
         $user = User::factory()->create();
