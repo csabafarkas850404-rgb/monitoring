@@ -149,8 +149,8 @@ ez a fix rész **egyszer** fizetendő.
   A DB-szám azért kell, mert a Laravel `cache:clear` Redis-en `FLUSHDB`-t hív: közös DB-n ez más appok session-jeit és számlálóit is törölné.
 - Egy nem-cluster ElastiCache 16 logikai DB-t ad: appenként 2 (alap + cache) DB-vel **kb. 7 app fér egy csoportra**. Utána új Redis csoport
   jön, vagy áttérés Redis ACL/RBAC felhasználókra (appenként előtag-korlátozott felhasználó, a `FLUSHDB` tiltva).
-- **Ismert hiba a monitoring `.env.example`-ben:** `REDIS_PREFIX=bk:` a booker előtagja maradt benne. Ezt `mon:`-ra kell cserélni, mielőtt
-  bármi közös Redisre kerül (és a futó local `.env`-ben is).
+- **Javítva (0. fázis):** a monitoring `REDIS_PREFIX`-e a booker örökölt `bk:`-járól `mon:`-ra változott (`.env.example`, `config/database.php`
+  alapérték, docs). Minden új appnak saját, rövid előtag jár (`new-app.sh` állítja).
 
 ### 5.3 Hálózat és hozzáférés
 - Security group-ok appenként a task-oknak; a DB és a Redis csak az appok task SG-iből érhető el.

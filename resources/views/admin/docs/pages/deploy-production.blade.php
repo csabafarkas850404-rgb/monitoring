@@ -43,7 +43,7 @@ Az <code>APP_NAME</code> nélkül a Laravel "Laravel" alapértéke látszana az 
 emailek aláírásában/láblécében, az oldal <code>&lt;title&gt;</code>-jében és az <code>og:site_name</code>-ben.
 Terraform: <code>app_name</code> (alapból "Monitoring"; a <code>mail_from_name</code> üresen ezt követi), a deploy-ban
 az <code>APP_NAME</code> GitHub repository variable (üresen "Monitoring"). A Redis-kulcs előtagja
-(<code>REDIS_PREFIX=bk:</code>), a cache-előtag (<code>CACHE_PREFIX=c:</code>) és a session-süti neve
+(<code>REDIS_PREFIX=mon:</code>), a cache-előtag (<code>CACHE_PREFIX=c:</code>) és a session-süti neve
 (<code>SESSION_COOKIE=monitoring_session</code>) <strong>szándékosan nem az <code>APP_NAME</code>-ből</strong> származik:
 minden taskban és régióban azonosnak kell lennie (<code>App\Support\CrossRegionCache</code> mindkét régióban
 ugyanazt a cache-kulcsot használja), és későbbi módosításuk mindenkit kijelentkeztet és kiüríti a cache-t.

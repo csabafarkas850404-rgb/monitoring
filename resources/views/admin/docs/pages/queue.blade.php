@@ -49,10 +49,10 @@ jelzi, hogy a worker folyamatosan elszáll.</p>
 <p>Ez mutatja, hogy ténylegesen fut-e a <code>php artisan queue:work</code> process.</p>
 <p><strong>Mennyi vár feldolgozásra</strong> (ha ez folyamatosan nő, a worker nem tartja a
 lépést, vagy le van állva):</p>
-<pre class="doc-code"><code class="language-bash">docker exec monitoring-redis-container redis-cli LLEN bk:queues:mail
-docker exec monitoring-redis-container redis-cli LLEN bk:queues:default
-docker exec monitoring-redis-container redis-cli LLEN bk:queues:audit-logs
-docker exec monitoring-redis-container redis-cli LLEN bk:queues:external
+<pre class="doc-code"><code class="language-bash">docker exec monitoring-redis-container redis-cli LLEN mon:queues:mail
+docker exec monitoring-redis-container redis-cli LLEN mon:queues:default
+docker exec monitoring-redis-container redis-cli LLEN mon:queues:audit-logs
+docker exec monitoring-redis-container redis-cli LLEN mon:queues:external
 </code></pre>
 <p>A leghasznosabb a <code>docker logs -f</code> - ha nyitva hagyod egy terminálban
 munka közben, valós időben látod, ahogy a jobok érkeznek és lefutnak.</p>
@@ -78,7 +78,7 @@ használja, amit a <code>monitoring-php</code> már úgyis buildel - csak a <cod
 <h2>Melyik queue connection-t használja?</h2>
 <p>A <code>QUEUE_CONNECTION</code> <strong>keretrendszer-alapértelmezése <code>database</code></strong>
 (<code class="doc-ref" title="config/queue.php">config/queue.php</code>, <code>.env.example</code>) - a fenti
-<code>redis-cli LLEN bk:queues:*</code> alapú ellenőrzés csak akkor ad
+<code>redis-cli LLEN mon:queues:*</code> alapú ellenőrzés csak akkor ad
 értelmes eredményt, ha a konkrét környezet <code>.env</code>-je ezt felülírja
 <code>QUEUE_CONNECTION=redis</code>-re (ez a projekt lokál/dev <code>.env</code>-jében jelenleg
 így van beállítva). Ha <code>database</code>-en maradsz, a várakozó jobok a <code>jobs</code>

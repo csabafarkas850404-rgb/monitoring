@@ -202,7 +202,7 @@ return [
             // minden Redis-kulcs hordozza, a márkanév változása pedig csendben
             // átírná. Minden taskban és régióban azonos (a region_* kapcsolatok
             // is ezt öröklik), módosítása eldobja a számlálókat/sessiont.
-            'prefix' => env('REDIS_PREFIX', 'bk:'),
+            'prefix' => env('REDIS_PREFIX', 'mon:'),
             // Élesben (REDIS_PERSISTENT=true, lásd booker-infra data.tf) a
             // php-fpm worker a kérések között megtartja a kapcsolatot - enélkül
             // minden kérés kapcsolatonként új TCP+TLS kézfogással kezdett

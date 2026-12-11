@@ -130,7 +130,7 @@ return [
     */
 
     // Rövid, explicit előtag (nem az APP_NAME-ből): a Redis-kulcs a REDIS_PREFIX
-    // ("bk:") MÖGÖTT viseli, így a teljes előtag "bk:c:". Minden taskban és
+    // ("mon:") MÖGÖTT viseli, így a teljes előtag "mon:c:". Minden taskban és
     // régióban azonos (App\Support\CrossRegionCache), módosítása kiüríti a cache-t.
     'prefix' => env('CACHE_PREFIX', 'c:'),
 

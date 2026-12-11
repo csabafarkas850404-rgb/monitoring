@@ -172,9 +172,9 @@ az ablak vége + 1 perc időpontra). A közös <code>{sms-global}</code> hash-ta
 <code>sms_global_limit_reported:{hourly|daily}</code> (1 óra) és <code>app_check_reported:{mód}:{ok}</code> (1 óra): az óránkénti riasztás/jelentés zárjai
 (<code>Cache::add</code>). A Firebase App Check Google-kulcsai (JWKS) nem Redisben, hanem fájlban élnek:
 <code>storage/framework/cache/firebase-app-check</code> (<code>config('mobile.app_check.key_cache_path')</code>), így Redis-kiesés esetén is elérhetők.</p>
-<p><strong>Kulcs-előtagok.</strong> A phpredis globális előtagja a <code>REDIS_PREFIX</code> (alapból <code>bk:</code>),
+<p><strong>Kulcs-előtagok.</strong> A phpredis globális előtagja a <code>REDIS_PREFIX</code> (alapból <code>mon:</code>),
 a cache-kulcsok ezen belül még a <code>CACHE_PREFIX</code>-et (alapból <code>c:</code>) viselik, tehát egy cache-kulcs
-előtagja <code>bk:c:</code>. Korábban mindkettő az <code>APP_NAME</code>-ből képződött
+előtagja <code>mon:c:</code>. Korábban mindkettő az <code>APP_NAME</code>-ből képződött
 (<code>laravel-database-laravel-cache-</code>, 31 bájt minden kulcson: egy 1 bájtos értékű throttle-számláló kulcsa 94 bájt,
 a kulcs+érték 152 bájt volt), és az <code>APP_NAME</code> javítása csendben átírta volna az összes kulcsot. Ezért az értékek
 rövidek és explicitek, és <strong>minden taskban és régióban azonosnak kell lenniük</strong> (a <code>region_*</code>
@@ -184,7 +184,7 @@ eldobja a throttle-számlálókat és a Redis-queue tartalmát, és kiüríti a 
 <code>redis_key_prefix</code>, <code>cache_key_prefix</code>, <code>session_cookie_name</code>, a <code>deploy.sh</code>-ban
 <code>REDIS_PREFIX</code>, <code>CACHE_PREFIX</code>, <code>SESSION_COOKIE</code>.</p>
 <h3>5.3 Redis-kulcs katalógus (2026-11-28)</h3>
-<p>Az alkalmazás minden Redis/cache-kulcsa. <strong>Elnevezési szabály:</strong> <code>snake_case</code> szavak, szegmensek között <code>:</code> (pl. <code>phone_challenge:{hash}</code>, <code>auth_user:{id}</code>); kötőjel és NAGYBETŰ nincs. A cache-kulcsok a <code>bk:c:</code>, a közvetlen <code>default</code>-kulcsok a <code>bk:</code> előtagot viselik (lásd fent); a <code>pubsub</code> kulcsai prefix nélküliek. Külső szolgáltatással (booker-node) közös kulcs ma nincs: a real-time réteg eltávolítása óta a katalógus minden kulcsát csak az alkalmazás használja. Az <code>auth_user:</code> átnevezése (2026-11-28) mindenkit újratölt a cache-ből (nem jelentkeztet ki, a session külön kulcs). A méretek becsültek (érték + a kulcs kb. 40-90 B).</p>
+<p>Az alkalmazás minden Redis/cache-kulcsa. <strong>Elnevezési szabály:</strong> <code>snake_case</code> szavak, szegmensek között <code>:</code> (pl. <code>phone_challenge:{hash}</code>, <code>auth_user:{id}</code>); kötőjel és NAGYBETŰ nincs. A cache-kulcsok a <code>mon:c:</code>, a közvetlen <code>default</code>-kulcsok a <code>mon:</code> előtagot viselik (lásd fent); a <code>pubsub</code> kulcsai prefix nélküliek. Külső szolgáltatással (booker-node) közös kulcs ma nincs: a real-time réteg eltávolítása óta a katalógus minden kulcsát csak az alkalmazás használja. Az <code>auth_user:</code> átnevezése (2026-11-28) mindenkit újratölt a cache-ből (nem jelentkeztet ki, a session külön kulcs). A méretek becsültek (érték + a kulcs kb. 40-90 B).</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>
