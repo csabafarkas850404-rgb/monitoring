@@ -1,0 +1,46 @@
+name: Security audit
+
+# Sérülékeny függőség- és PHP-verziók kiszűrése. Három helyről fut:
+#  - a tests.yml hívja (workflow_call), így egy sérülékeny függőséggel vagy
+#    elavult PHP-val sem push/PR, sem deploy nem megy át;
+#  - naponta egyszer ütemezve, mert egy új advisory attól még megjelenik,
+#    hogy a kódhoz nem nyúlt senki - ilyenkor a futás hibája az értesítés.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  audit:
+    name: Composer + npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # setup-php a legfrissebb 8.5.x-et adja; ha a php.net közben újabb
+      # biztonsági kiadást hozott, a minimum emelése után a lépés elbukik,
+      # amíg a runner/image nem követi.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: PHP minimum verzió
+        run: php .github/scripts/check-php-version.php
+
+      # --locked: a composer.lock-ban rögzített verziókat auditálja (azt,
+      # ami éles buildbe kerül); --abandoned=fail: elhagyott csomag is hiba.
+      - name: Composer audit
+        run: composer audit --locked --abandoned=fail
+
+      # A dev-függőségek is számítanak: a Vite/Tailwind buildet a CI-ben és
+      # az éles image építésekor is futtatjuk.
+      - name: npm audit
+        run: npm audit --audit-level=low

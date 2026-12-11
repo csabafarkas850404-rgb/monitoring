@@ -1,0 +1,283 @@
+name: Tests
+
+# A teljes tesztcsomag - minden main push-ra és PR-re lefut, és a későbbi
+# deploy workflow-k is ezt hívják meg (workflow_call) a deploy előtt, hogy
+# egyetlen helyen legyen leírva.
+#
+# A tesztek egy része valódi infrastruktúrát használ (DynamoDB Local "_test"
+# táblák, Redis) - ezeket a lenti service-konténerek adják, ugyanazokkal az
+# image-verziókkal, mint a docker-compose.yml. A fő adatbázis MySQL (mint
+# élesben): a phpunit.xml SQLite alapértéke csak a gyors helyi futtatáshoz van
+# (lásd a make test-mysql célt a helyi MySQL-es futtatáshoz).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A composer a GitHub-API rate limitjét a workflow tokenjével kerüli el.
+  COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
+
+jobs:
+  # Sérülékeny függőség vagy elavult PHP esetén nincs teszt/deploy.
+  security-audit:
+    name: Security audit
+    uses: ./.github/workflows/security-audit.yml
+
+  phpunit:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    # A GitHub alapértéke 6 óra - egy beragadt futás addig fogyasztja a havi
+    # Actions-keretet. A korlát a normál futásidő többszöröse.
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.0.33
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: monitoring_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -proot" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7.4
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      dynamodb:
+        image: amazon/dynamodb-local:2.5.2
+        ports: ["8000:8000"]
+
+    # Valódi env változóként felülírják a .env (a .env.example másolata)
+    # helyi fejlesztésre szánt hostjait.
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_READ_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: monitoring_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      DYNAMODB_CONNECTION: local
+      DYNAMODB_LOCAL_ENDPOINT: http://127.0.0.1:8000
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, intl, pdo, pdo_mysql, pdo_sqlite, bcmath, gd, zip, redis
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # A kódstílus (pint.json) - lokálisan a `make pint` javítja.
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      # Az oldalakat renderelő tesztekhez kell a Vite manifest
+      # (public/build nincs a repóban).
+      - name: Frontend build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Környezet előkészítése
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan dynamodb:create-test-tables --env=testing
+
+      # Statikus elemzés (Larastan, phpstan.neon): új hibára bukik, a korábbi
+      # állapotot a phpstan-baseline.neon rögzíti - lokálisan a `make stan`
+      # futtatja. Az .env-et az előző lépés hozza létre (az elemző bootolja
+      # az alkalmazást).
+      - name: Static analysis (Larastan)
+        run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+
+      # A teljes csomaghoz 2G memória kell (lásd a Makefile test célját).
+      - name: Run tests
+        run: php -d memory_limit=2G vendor/bin/phpunit
+
+  # Az éles image (docker/production/Dockerfile) megépítése, elindítása és
+  # egy valódi oldal lekérése belőle. A többi job dev-függőségekkel és
+  # `php artisan serve`-vel fut, ezért az a hibaosztály, ami csak az éles
+  # image-ben jön elő (require-dev csomagra hivatkozó middleware, hibás
+  # php-fpm/nginx config, elbukó `artisan optimize`) csak itt bukik ki. A /up
+  # önmagában nem elég: az a web middleware-ek nélkül fut. Szándékosan külső
+  # szolgáltatások (MySQL, Redis) nélkül: a vendég login-oldal ezek nélkül is
+  # renderelhető.
+  production-image:
+    name: Production image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/production/Dockerfile
+          load: true
+          tags: monitoring:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test
+        run: |
+          docker run -d --name monitoring-smoke -p 8080:80 \
+            -e APP_ENV=production \
+            -e APP_DEBUG=false \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e APP_URL=http://localhost:8080 \
+            -e LOG_CHANNEL=stderr \
+            -e SESSION_DRIVER=array \
+            -e CACHE_STORE=array \
+            -e QUEUE_CONNECTION=sync \
+            monitoring:ci
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:8080/up; then break; fi
+            sleep 2
+          done
+
+          status=0
+          for path in /up /login; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080${path}")"
+            echo "${path} -> ${code}"
+            if [ "$code" != "200" ]; then status=1; fi
+          done
+
+          if ! curl -fsS http://localhost:8080/login | grep -q 'name="_token"'; then
+            echo "A login oldal nem renderelte a formot."
+            status=1
+          fi
+
+          # A hash-es Vite assetek tömörítve és egy évre cache-elhetően
+          # mennek ki (docker/production/nginx.conf).
+          asset="$(curl -fsS http://localhost:8080/build/manifest.json | jq -r '[.[] | .file | select(endswith(".css"))][0]')"
+          headers="$(curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' "http://localhost:8080/build/${asset}")"
+          echo "$headers"
+          if ! echo "$headers" | grep -qi 'cache-control: public, max-age=31536000, immutable'; then status=1; fi
+          if ! echo "$headers" | grep -qi 'content-encoding: gzip'; then status=1; fi
+
+          docker logs monitoring-smoke
+          exit "$status"
+
+  # A JS-modulok unit-tesztjei (tests/js, Vitest + jsdom) - nincs szükségük
+  # service-konténerre, és nem építenek a Vite buildre.
+  vitest:
+    name: Vitest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run JS tests
+        run: npm test
+
+  # Böngészőtesztek (tests/Browser, Laravel Dusk) - a phpunit jobbal
+  # párhuzamosan. Az alkalmazást a `php artisan serve` szolgálja ki, a
+  # böngésző a runner saját Chrome-ja (headless), a hozzá illő ChromeDriver-t
+  # a dusk:chrome-driver --detect tölti le. A .env a .env.example-ből és a
+  # tests/Browser/env/ci.env eltéréseiből épül (ugyanaz a mechanizmus, mint
+  # helyben a make dusk-env). A képernyőkép-generátor (ShowcaseScreenshotsTest)
+  # SHOWCASE_SCREENSHOTS nélkül kihagyja magát.
+  dusk:
+    name: Dusk
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.0.33
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: monitoring_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -proot" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7.4
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      dynamodb:
+        image: amazon/dynamodb-local:2.5.2
+        ports: ["8000:8000"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, intl, pdo, pdo_mysql, pdo_sqlite, bcmath, gd, zip, redis
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Frontend build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Környezet előkészítése
+        run: |
+          tests/Browser/env/build-env.sh .env tests/Browser/env/ci.env
+          php artisan dynamodb:create-test-tables --env=dusk.local
+          php artisan dusk:chrome-driver --detect
+
+      - name: Alkalmazás indítása
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php artisan serve --host=127.0.0.1 --port=8080 > storage/logs/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8080/login && exit 0; sleep 1; done
+          echo "::error::Az alkalmazás nem indult el a 8080-as porton."; cat storage/logs/serve.log; exit 1
+
+      - name: Run Dusk tests
+        run: php artisan dusk
+
+      - name: Hibakereső fájlok feltöltése
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dusk-debug
+          path: |
+            tests/Browser/screenshots
+            tests/Browser/console
+            tests/Browser/source
+            storage/logs
+          if-no-files-found: ignore

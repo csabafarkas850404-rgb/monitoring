@@ -4,8 +4,6 @@ namespace Tests\Browser;
 
 use App\Models\FaqCategory;
 use App\Models\SupportTicket;
-use App\Models\User;
-use Illuminate\Support\Facades\URL;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -108,5 +106,4 @@ class SupportJourneyTest extends DuskTestCase
 
         $this->assertSame(0, SupportTicket::count());
     }
-
 }
