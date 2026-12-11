@@ -287,7 +287,7 @@
         {{-- data-turbo="false": lásd a navbar dropdown-menük kommentjét - a footer
              linkjei (jogi dokumentumok, impresszum, GYIK, support) is a Turbo-körön
              KÍVÜLI oldalakra visznek. --}}
-        <footer class="app-footer mt-auto" data-turbo="false">
+        <footer class="app-footer mt-auto" data-turbo="false" data-bs-theme="dark">
             <div class="container app-footer__inner">
                 <nav class="app-footer__nav" aria-label="{{ __('common.footer_navigation') }}">
                     {{-- Két csoport: jogi információk és segítség. A csoportok között vékony elválasztó, mobilon külön sorba törnek. --}}

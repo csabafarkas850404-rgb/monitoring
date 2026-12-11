@@ -50,14 +50,17 @@ $glow-shadow-dark: surfaces.$glow-shadow-dark;
     }
 }
 
-// Az oldal lábléce (layouts/app.blade.php): vékony felső elválasztó, két csoportba rendezett linkek (jogi / segítség),
-// jobbra a nyelvválasztó. Kisebb betűméret és halk szín; mobilon a csoportok külön sorba törnek, a nyelvválasztó
-// alájuk kerül. A .btn (Süti beállítások gomb) saját font-size-ét is felül kell írni.
+// Az oldal lábléce (layouts/app.blade.php): sötét sáv világos betűkkel, két csoportba rendezett linkek (jogi /
+// segítség), jobbra a nyelvválasztó. A <footer> data-bs-theme="dark" attribútuma miatt a Bootstrap minden
+// belső eleme (link, select, gomb) a sötét téma változóit használja - a világos és a sötét oldaltémában is.
+// Mobilon a csoportok külön sorba törnek, a nyelvválasztó alájuk kerül. A .btn (Süti beállítások gomb) saját
+// font-size-ét is felül kell írni.
 .app-footer {
-    margin-top: 2.5rem;
-    padding: 1.25rem 0 1.5rem;
-    border-top: 1px solid var(--bs-border-color);
-    background-color: transparent;
+    margin-top: 3rem;
+    padding: 1.75rem 0 2rem;
+    border-top: 3px solid var(--bs-primary);
+    background-color: tokens.$footer-bg;
+    color: tokens.$footer-text;
     font-size: tokens.$type-small;
 
     .btn {
@@ -93,20 +96,20 @@ $glow-shadow-dark: surfaces.$glow-shadow-dark;
     & + & {
         margin-inline-start: 1.25rem;
         padding-inline-start: 1.25rem;
-        border-inline-start: 1px solid var(--bs-border-color);
+        border-inline-start: 1px solid rgba(var(--bs-emphasis-color-rgb), .18);
     }
 }
 
-// A lábléc linkjei ugyanazt a hover/aktív viselkedést kapják, mint a felső navbar linkjei (lásd _navbar.scss). A szín
-// a szöveg-emphasis szín 75%-a: világos és sötét módban is AA kontraszt.
+// A lábléc linkjei: halvány, világos szöveg a sötét sávon (AA kontraszt), hoverre/aktívan a sötét téma világos
+// teal link-színe.
 .app-footer-link {
-    color: rgba(var(--bs-emphasis-color-rgb), .75);
+    color: tokens.$footer-link;
     transition: color tokens.$transition-fast ease-in-out;
 
     &:hover,
     &:focus-visible,
     &.active {
-        color: var(--bs-link-color);
+        color: tokens.$footer-link-hover;
     }
 }
 

@@ -6,11 +6,23 @@
 // szöveg (.app-nav-link-text) tűnik el, az ikon marad, így minden elfér
 // egy sorban hamburger nélkül is (lásd layouts/app.blade.php).
 .app-navbar {
-    padding-top: 1.2rem;
+    // Kiemelt, tapadó fejléc: az oldal tetején marad görgetéskor, a háttere a téma testszíne enyhén
+    // áttetszően (a mögötte elhaladó tartalom elmosódik), alul vékony elválasztóval és finom árnyékkal,
+    // felül vékony teal akcentus-sávval. A z-index a Bootstrap sticky-top (1020) fölött, de az offcanvas
+    // menü (1045) és a modalok alatt van.
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    padding-top: .55rem;
+    padding-bottom: .55rem;
     --bs-navbar-color: rgba(var(--bs-emphasis-color-rgb), 0.80);
-    box-shadow: none;
-    border: none;
-    background-color: transparent;
+    border: 0;
+    border-top: 3px solid var(--bs-primary);
+    border-bottom: 1px solid var(--bs-border-color);
+    background-color: rgba(var(--bs-body-bg-rgb), .88);
+    box-shadow: 0 4px 14px -10px rgba(var(--bs-emphasis-color-rgb), .35);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
 }
 
 .app-navbar-inner {
@@ -25,13 +37,13 @@
     flex-direction: row !important;
     align-items: center;
     flex-wrap: wrap;
-    gap: .75rem;
+    gap: .25rem;
 
     // A .nav-link saját, beépített vízszintes paddingje eddig
     // egyenetlen rést adott a sima linkek (van padding) és az egyéb elemek
     // (theme-toggle gomb, nyelvválasztó select - nincs .nav-link padding)
     // között. Egységesen a flex gap adja a teret, a linkek paddingje 0.
-    .nav-link {
+    .nav-link:not(.app-nav-link) {
         padding-left: 0;
         padding-right: 0;
     }
@@ -65,6 +77,10 @@
     align-items: center;
     gap: .4rem;
     white-space: nowrap;
+    // "Pirula" forma: a linkek lekerekített, halvány hátteret kapnak hoverre/aktív állapotban - a fejléc
+    // így tagoltabb, a mostani oldal pedig jól látszik.
+    padding: .45rem .75rem;
+    border-radius: tokens.$radius-60;
 
     // A Bootstrap .nav-link saját, --bs-nav-link-* CSS-változókon alapuló
     // font-méretet/színt/vastagságot ad - itt egységesítve, hogy a bal
@@ -79,6 +95,7 @@
     &:hover,
     &:focus {
         color: var(--bs-link-color);
+        background-color: rgba(var(--bs-primary-rgb), .08);
     }
 
     // Az aktuális oldalhoz tartozó link megkülönböztetése (lásd
@@ -86,6 +103,8 @@
     // `active` osztály) - csak az elsődleges szövegszínnel, aláhúzás nélkül.
     &.active {
         color: var(--bs-link-color);
+        font-weight: 600;
+        background-color: rgba(var(--bs-primary-rgb), .12);
     }
 
     // Az ikonok a linkszövegnél nagyobbak legyenek - mobil nézetben (lásd
@@ -158,7 +177,7 @@
 // a Főoldal link tölti be, külön név-felirat nincs.
 .app-brand-mark {
     flex-shrink: 0;
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.9rem;
+    height: 1.9rem;
     filter: drop-shadow(0 2px 6px rgba(15, 118, 110, .30));
 }

@@ -39,6 +39,12 @@ $card-corner-color-dark: $card-bg-dark;
 // Elválasztó vonalak (lásd app.scss .admin-dashboard-group-title,
 // _tables.scss .table thead th / tbody tr) - világos/sötét pár.
 $divider-color: #e7e5e4;
+
+// A lábléc (lásd app.scss .app-footer): mindkét oldaltémában sötét sáv, világos betűkkel.
+$footer-bg: #0f1c19;
+$footer-text: #b9c6c1;
+$footer-link: #d3ded9;
+$footer-link-hover: #5eead4;
 $divider-color-dark: rgba(255, 255, 255, .1);
 
 // Másodlagos/meta szöveg szürkéje (lásd chat.scss időbélyegek,
