@@ -928,7 +928,7 @@ $btn-primary-color-active: variables.$brand-primary-active;
 }
 
 // Belépő animáció a main-en belüli, árnyékolt kártyákhoz - oldalbetöltéskor
-// fentről (100px-ről) esnek be, fokozatosan előtűnve. Szándékosan csak a
+// fentről (12px-ről) esnek be, fokozatosan előtűnve. Szándékosan csak a
 // .card maga animál, a benne lévő elemek (pl. táblázat) nem - egy .card
 // .table szelektor a beágyazott táblázatot KÜLÖN, a kártyától független
 // animációval mozgatná, ami két, egymástól függetlenül csúszó elemként
@@ -937,7 +937,7 @@ $btn-primary-color-active: variables.$brand-primary-active;
 @keyframes content-fade-in-down {
     from {
         opacity: 0;
-        transform: translateY(-100px);
+        transform: translateY(-12px);
     }
 
     to {
