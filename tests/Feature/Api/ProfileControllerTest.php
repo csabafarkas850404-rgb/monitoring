@@ -31,16 +31,21 @@ class ProfileControllerTest extends TestCase
         Storage::fake(Profile::AVATAR_DISK);
 
         $user = User::factory()->create(['name' => 'Anna']);
-        $user->profile->forceFill(['birthdate' => '1995-04-03', 'avatar_path' => 'avatars/anna.webp'])->save();
+        $user->profile->forceFill(['account_type' => 'company', 'company_name' => 'Anna Kft.', 'website' => 'https://anna.example', 'company_size' => '2_10', 'job_title' => 'Vezető', 'use_case' => 'saas_product', 'timezone' => 'Europe/Vienna', 'avatar_path' => 'avatars/anna.webp'])->save();
 
         $this->getJson('/api/v1/profile', $this->bearer($user))
             ->assertOk()
             ->assertExactJson(['data' => [
                 'id' => $user->id,
                 'name' => 'Anna',
-                'birthdate' => '1995-04-03',
+                'account_type' => 'company',
+                'company_name' => 'Anna Kft.',
+                'website' => 'https://anna.example',
+                'company_size' => '2_10',
+                'job_title' => 'Vezető',
+                'use_case' => 'saas_product',
+                'timezone' => 'Europe/Vienna',
                 'avatar_url' => $user->profile->fresh()->avatarUrl(),
-                'birthdate_editable' => false,
             ]]);
     }
 
@@ -50,7 +55,8 @@ class ProfileControllerTest extends TestCase
 
         $this->getJson('/api/v1/profile', $this->bearer($user))
             ->assertOk()
-            ->assertJsonPath('data.birthdate_editable', true)
+            ->assertJsonPath('data.account_type', null)
+            ->assertJsonMissingPath('data.birthdate')
             ->assertJsonPath('data.avatar_url', null);
     }
 
@@ -81,19 +87,6 @@ class ProfileControllerTest extends TestCase
         $this->assertSame('Új név', $user->fresh()->name);
     }
 
-    public function test_it_sets_the_birthdate_while_it_is_missing(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-
-        $this->patchJson('/api/v1/profile', ['name' => 'Béla', 'birthdate' => '1990-01-02'], $this->bearer($user))
-            ->assertOk()
-            ->assertJsonPath('data.birthdate', '1990-01-02')
-            ->assertJsonPath('data.birthdate_editable', false);
-
-        $profile = Profile::where('user_id', $user->id)->first();
-        $this->assertSame('1990-01-02', $profile->birthdate->toDateString());
-    }
-
     public function test_a_name_only_update_does_not_create_an_empty_profile_row(): void
     {
         $user = User::factory()->withoutProfile()->create();
@@ -103,26 +96,13 @@ class ProfileControllerTest extends TestCase
         $this->assertDatabaseMissing('profiles', ['user_id' => $user->id]);
     }
 
-    public function test_an_already_set_birthdate_cannot_be_changed_but_the_same_value_is_accepted(): void
-    {
-        $user = User::factory()->create();
-        $user->profile->forceFill(['birthdate' => '1995-04-03'])->save();
-
-        $this->patchJson('/api/v1/profile', ['birthdate' => '1990-01-01'], $this->bearer($user))
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['birthdate'])
-            ->assertJsonPath('error', 'validation_failed');
-
-        $this->patchJson('/api/v1/profile', ['birthdate' => '1995-04-03'], $this->bearer($user))->assertOk();
-    }
-
     public function test_it_validates_the_fields(): void
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->patchJson('/api/v1/profile', ['name' => '', 'birthdate' => now()->subYears(10)->toDateString()], $this->bearer($user))
+        $this->patchJson('/api/v1/profile', ['name' => ''], $this->bearer($user))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'birthdate']);
+            ->assertJsonValidationErrors(['name']);
     }
 
     public function test_profile_updates_are_throttled_like_the_web_route(): void

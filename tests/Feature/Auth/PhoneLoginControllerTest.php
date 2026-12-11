@@ -541,7 +541,6 @@ class PhoneLoginControllerTest extends TestCase
         return $this->post(route('phone.complete.store'), array_merge([
             'name' => 'Teszt Elek',
             'email' => 'teszt.elek@example.com',
-            'birthdate' => '1990-01-01',
             'country_code' => 'HU',
             'privacy_policy' => 1,
             'terms' => 1,

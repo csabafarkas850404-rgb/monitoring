@@ -400,7 +400,6 @@ class PhoneLoginControllerTest extends TestCase
             'registration_token' => $registrationToken,
             'name' => 'Teszt Elek',
             'email' => 'teszt.elek@example.com',
-            'birthdate' => '1990-01-01',
             'country_code' => 'HU',
             'privacy_policy' => 1,
             'terms' => 1,
@@ -468,10 +467,8 @@ class PhoneLoginControllerTest extends TestCase
 
         $this->postJson('/api/v1/auth/phone/complete', $this->completePayload($token, ['email' => 'foglalt@example.com']))
             ->assertUnprocessable()->assertJsonValidationErrors(['email' => __('auth.phone_login.email_exists')]);
-        $this->postJson('/api/v1/auth/phone/complete', $this->completePayload($token, ['birthdate' => now()->subYears(10)->toDateString()]))
-            ->assertUnprocessable()->assertJsonValidationErrors(['birthdate']);
         $this->postJson('/api/v1/auth/phone/complete', ['registration_token' => $token])
-            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'birthdate', 'country_code']);
+            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'country_code']);
 
         $this->postJson('/api/v1/auth/phone/complete', $this->completePayload($token))->assertCreated();
     }

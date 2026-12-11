@@ -55,12 +55,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     use HasFactory, HasQueuedAudits, Notifiable, SoftDeletes;
 
     /**
-     * A legalacsonyabb nagykorúsági korhatár - a tényleges, ország/állam
-     * szerinti ellenőrzést az App\Rules\AdultBirthdate végzi (lásd
-     * config/adult-age.php); ez csak a dátumválasztók felső korlátjához és a
-     * factory-khoz kell.
+     * A user megjelenítési időzónája: a profilban megadott, egyébként a rendszer alapértelmezése
+     * (config('monitoring.timezone')). A profil a cache-ből jön (Profile::cachedByUserId()), nincs külön lekérdezés.
      */
-    public const int MINIMUM_AGE_YEARS = 18;
+    public function displayTimezone(): string
+    {
+        return Profile::cachedByUserId($this->id)->timezone ?? (string) config('monitoring.timezone');
+    }
 
     /**
      * Az adatbázis-oszlop default(0)-ja csak az INSERT-kor alkalmazott,

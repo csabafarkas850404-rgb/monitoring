@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Http\Controllers\Auth\SocialLoginController;
-use App\Rules\AdultBirthdate;
 use App\Rules\EmailNotBlocklisted;
 use App\Rules\NotDisposableEmail;
 use App\Services\LegalComplianceService;
@@ -56,7 +55,6 @@ class CompleteSocialRegistrationRequest extends FormRequest
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'birthdate' => ['required', 'date', new AdultBirthdate($countryCode)],
             'country_code' => ['required', 'string', 'exists:legal_countries,code', app(LegalComplianceService::class)->countryCoverageRule()],
         ];
 

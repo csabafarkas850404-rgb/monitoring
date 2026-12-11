@@ -157,7 +157,7 @@ return [
     ],
     'dashboard' => [
         'title' => 'Monitorok',
-        'description' => 'A weboldalaid és API-jaid állapota egy helyen.',
+        'description' => 'A monitor egy figyelt weboldal, API vagy TCP-port, amelyet a megadott időközönként ellenőrzünk. Itt látod az állapotát, a válaszidejét, az SSL- és domain-lejáratát, valamint a weboldal-audit eredményét.',
         'add_button' => 'Új monitor',
         'summary_label' => 'Monitorok összesítője',
         'open_incidents' => 'Nyitott incidens',
@@ -272,7 +272,7 @@ return [
     ],
     'channels' => [
         'title' => 'Riasztási csatornák',
-        'description' => 'Hová küldjünk értesítést, ha egy monitor leáll vagy újra elérhető.',
+        'description' => 'Ide érkeznek a monitor-riasztások: ha egy monitor leáll, újra elérhető lesz, vagy közeleg az SSL- vagy domain-lejárat. A fiókod címén kívül e-mail-címet, Slacket, Discordot, webhookot és (ha be van állítva) Telegramot vehetsz fel; a csatornát a monitorhoz is hozzá kell rendelned.',
         'add_title' => 'Új csatorna',
         'account_note' => 'A fiókod címére (:email) mindig küldünk értesítést. Ide azokat a további címeket vedd fel, akiknek szintén szólni kell.',
         'name_label' => 'Név',
@@ -362,7 +362,7 @@ return [
     ],
     'status_page' => [
         'title' => 'Státuszoldalak',
-        'description' => 'Publikus oldal az ügyfeleidnek: a szolgáltatásaid állapota egy helyen.',
+        'description' => 'Nyilvános (akár jelszóval védett) oldal az ügyfeleidnek és látogatóidnak: a kiválasztott monitorok állapotát mutatja, így leállásnál nem kell külön tájékoztatnod őket.',
         'add_button' => 'Új státuszoldal',
         'empty_title' => 'Még nincs státuszoldalad',
         'empty_text' => 'Hozz létre egyet, és oszd meg a címét az ügyfeleiddel: leállásnál nem kell külön tájékoztatnod őket.',

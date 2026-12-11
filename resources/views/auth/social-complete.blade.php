@@ -12,10 +12,6 @@
                 {{ __('auth.form_aside.name_text') }}
             </x-form-note>
 
-            <x-form-note icon="cake2" :title="__('auth.form_aside.birthdate_title')">
-                {{ __('auth.form_aside.birthdate_text') }}
-            </x-form-note>
-
             @unless ($pending['email'])
                 <x-form-note tone="safe" icon="envelope-check" :title="__('common.email')">
                     {{ __('auth.form_aside.social_missing_email_text', ['provider' => ucfirst($pending['provider'])]) }}
@@ -49,16 +45,10 @@
             <x-required-note />
 
             <div class="row g-3 mb-3">
-                <div class="col-md-6">
+                <div class="col-12">
                     <x-input-label for="name" class="form-label" required>{{ __('profile.name_label') }}</x-input-label>
                     <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" autofocus @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                     <x-field-error field="name" />
-                </div>
-
-                <div class="col-md-6">
-                    <x-input-label for="birthdate" class="form-label" required>{{ __('auth.birthdate') }}</x-input-label>
-                    <input id="birthdate" type="date" class="form-control @error('birthdate') is-invalid @enderror" name="birthdate" value="{{ old('birthdate') }}" required @error('birthdate') aria-invalid="true" aria-describedby="birthdate-error" @enderror>
-                    <x-field-error field="birthdate" />
                 </div>
             </div>
 

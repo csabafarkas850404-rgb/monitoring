@@ -45,11 +45,13 @@ class ShowcaseScreenshotsTest extends DuskTestCase
         [$detailMonitor, $statusPage] = $this->seedAgencyAccount($user);
 
         $pages = [
-            'monitors' => '/monitors',
-            'monitor' => '/monitors/'.$detailMonitor->id,
-            'alerts' => '/alert-channels',
-            'status-pages' => '/status-pages',
-            'status' => '/status/'.$statusPage->slug,
+            'monitors' => ['/monitors', null],
+            'monitor' => ['/monitors/'.$detailMonitor->id, null],
+            // Ugyanaz a részletoldal, de az alsó részre (incidens-előzmények + weboldal-audit) görgetve.
+            'monitor-audit' => ['/monitors/'.$detailMonitor->id, '#audit-title'],
+            'alerts' => ['/alert-channels', null],
+            'status-pages' => ['/status-pages', null],
+            'status' => ['/status/'.$statusPage->slug, null],
         ];
 
         $locales = array_values(array_filter(explode(',', (string) getenv('SHOWCASE_LOCALES')))) ?: self::LOCALES;
@@ -65,11 +67,14 @@ class ShowcaseScreenshotsTest extends DuskTestCase
                 foreach ([['desktop', 1366, 860], ['mobile', 390, 844]] as [$view, $width, $height]) {
                     $browser->resize($width, $height);
 
-                    foreach ($pages as $slug => $path) {
+                    foreach ($pages as $slug => [$path, $anchor]) {
                         $browser->visit($path)->waitFor('main, body')->pause(1800);
-                        // A hosszú oldalak (részletoldal) tetejét mutatjuk; a görgetés visszaáll.
+                        // Alapból az oldal tetejét mutatjuk; horgonynál a szakasz címéhez görgetünk (a fix fejléc ne takarja; a -110 px a szakaszkártya tetejét hagyja szabadon).
                         // A böngésző saját görgetősávjait elrejtjük, hogy ne kerüljenek a képre.
-                        $browser->script("var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); var n; while ((n = w.nextNode())) { n.nodeValue = n.nodeValue.replace('http://monitoring-nginx', 'https://status.example.com'); } window.scrollTo(0, 0); var s = document.createElement('style'); s.textContent = '::-webkit-scrollbar{display:none} html{scrollbar-width:none}'; document.head.appendChild(s);");
+                        $scroll = $anchor === null
+                            ? 'window.scrollTo(0, 0);'
+                            : 'window.scrollTo(0, document.querySelector('.json_encode($anchor).').getBoundingClientRect().top + window.pageYOffset - 110);';
+                        $browser->script("var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); var n; while ((n = w.nextNode())) { n.nodeValue = n.nodeValue.replace('http://monitoring-nginx', 'https://status.example.com'); } {$scroll} var s = document.createElement('style'); s.textContent = '::-webkit-scrollbar{display:none} html{scrollbar-width:none}'; document.head.appendChild(s);");
                         $browser->screenshot("showcase-{$locale}-{$slug}-{$view}");
                     }
                 }
@@ -144,9 +149,11 @@ class ShowcaseScreenshotsTest extends DuskTestCase
 
         // Nyitott incidens a "down" monitoron, néhány lezárt a többin.
         $down = $monitors->firstWhere('name', 'Delta Tracking');
-        $this->createIncident($down, $now->copy()->subMinutes(17), null, 'connection_failed', 'Connection timed out after 10 seconds');
-        $this->createIncident($monitors->firstWhere('name', 'Bluebird Client Portal'), $now->copy()->subDays(2)->subHours(3), $now->copy()->subDays(2)->subHours(2), 'http_status', 'HTTP 503 Service Unavailable');
-        $this->createIncident($monitors->firstWhere('name', 'Acme Webshop'), $now->copy()->subDays(9), $now->copy()->subDays(9)->addMinutes(12), 'timeout', 'Request timed out');
+        $this->createIncident($down, $now->copy()->subMinutes(17), null, 'connection_failed', 'timeout');
+        $this->createIncident($monitors->firstWhere('name', 'Bluebird Client Portal'), $now->copy()->subDays(2)->subHours(3), $now->copy()->subDays(2)->subHours(2), 'http_status', 'unexpected_status: 503');
+        $this->createIncident($monitors->firstWhere('name', 'Acme Webshop'), $now->copy()->subDays(9), $now->copy()->subDays(9)->addMinutes(12), 'timeout', 'timeout');
+        $this->createIncident($monitors->firstWhere('name', 'Acme Webshop'), $now->copy()->subDays(21), $now->copy()->subDays(21)->addMinutes(4), 'http_status', 'unexpected_status: 502');
+        $this->createIncident($monitors->firstWhere('name', 'Acme Webshop'), $now->copy()->subDays(40), $now->copy()->subDays(40)->addMinutes(31), 'connection_failed', 'connection_refused');
 
         // Riasztási csatornák.
         $channels = collect([

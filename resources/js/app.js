@@ -180,7 +180,10 @@ async function initPushSettings() {
         return;
     }
 
+    // Ha a böngésző nem támogatja az értesítéseket, a kártya rejtve marad: helyette egy rövid magyarázat látszik.
     if (!('Notification' in window)) {
+        document.getElementById('push-settings-unavailable')?.classList.remove('d-none');
+
         return;
     }
 

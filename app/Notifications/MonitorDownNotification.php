@@ -30,7 +30,7 @@ class MonitorDownNotification extends MonitorAlertNotification
     {
         return [
             'cause' => app(MonitorErrorPresenter::class)->describe($this->incident->last_error, $locale),
-            'time' => $this->incident->started_at->setTimezone(config('monitoring.timezone'))->format('Y-m-d H:i T'),
+            'time' => $this->incident->started_at->setTimezone($this->displayTimezone())->format('Y-m-d H:i T'),
         ];
     }
 }

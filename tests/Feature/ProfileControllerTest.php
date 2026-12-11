@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BillingCustomerType;
+use App\Enums\CompanySize;
+use App\Enums\ProfileUseCase;
 use App\Models\Profile;
 use App\Models\User;
 use App\Services\ProfileService;
@@ -39,72 +42,146 @@ class ProfileControllerTest extends TestCase
         $this->actingAs($user)->get('/profile')->assertOk();
     }
 
-    public function test_update_saves_the_name(): void
+    public function test_update_saves_the_name_and_creates_the_profile_row_for_an_individual(): void
     {
         $user = User::factory()->withoutProfile()->create(['name' => 'Régi Név']);
 
-        $response = $this->actingAs($user)->withSession([Profile::SESSION_BIRTHDATE_KEY => '2000-01-15'])->patch('/profile', [
+        $response = $this->actingAs($user)->patch('/profile', [
             'name' => 'Új Név',
+            'account_type' => 'individual',
+            'timezone' => 'Europe/Vienna',
         ]);
 
-        $response->assertRedirect(route('profile.edit'));
+        $response->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors();
         $this->assertSame('Új Név', $user->fresh()->name);
-        $this->assertSame('2000-01-15', $user->fresh()->profile->birthdate->toDateString());
+        $profile = $user->fresh()->profile;
+        $this->assertSame(BillingCustomerType::Individual, $profile->account_type);
+        $this->assertSame('Europe/Vienna', $profile->timezone);
+        $this->assertNull($profile->company_name);
+    }
+
+    public function test_update_saves_every_company_field(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', [
+            'name' => 'Kovács Anna',
+            'account_type' => 'company',
+            'company_name' => 'Példa Kft.',
+            'website' => 'https://pelda.example',
+            'company_size' => '11_50',
+            'job_title' => 'Ügyvezető',
+            'use_case' => 'client_websites',
+            'timezone' => 'Europe/Berlin',
+        ])->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors();
+
+        $profile = $user->fresh()->profile;
+        $this->assertSame(BillingCustomerType::Company, $profile->account_type);
+        $this->assertSame('Példa Kft.', $profile->company_name);
+        $this->assertSame('https://pelda.example', $profile->website);
+        $this->assertSame(CompanySize::Medium, $profile->company_size);
+        $this->assertSame('Ügyvezető', $profile->job_title);
+        $this->assertSame(ProfileUseCase::ClientWebsites, $profile->use_case);
+        $this->assertSame('Europe/Berlin', $profile->timezone);
+    }
+
+    public function test_switching_to_an_individual_clears_the_company_only_fields(): void
+    {
+        $user = User::factory()->create();
+        $user->profile->update(['account_type' => 'company', 'company_name' => 'Példa Kft.', 'company_size' => '2_10', 'job_title' => 'CTO', 'website' => 'https://pelda.example']);
+
+        $this->actingAs($user)->patch('/profile', [
+            'name' => 'Anna',
+            'account_type' => 'individual',
+            'company_name' => 'Példa Kft.',
+            'company_size' => '2_10',
+            'job_title' => 'CTO',
+            'website' => 'https://pelda.example',
+        ])->assertSessionHasNoErrors();
+
+        $profile = $user->fresh()->profile;
+        $this->assertSame(BillingCustomerType::Individual, $profile->account_type);
+        $this->assertNull($profile->company_name);
+        $this->assertNull($profile->company_size);
+        $this->assertNull($profile->job_title);
+        $this->assertSame('https://pelda.example', $profile->website);
+    }
+
+    public function test_the_company_name_is_required_for_a_company(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'account_type' => 'company'])
+            ->assertSessionHasErrors('company_name');
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'account_type' => 'individual'])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_invalid_profile_fields_are_rejected(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', [
+            'name' => 'Anna',
+            'account_type' => 'robot',
+            'website' => 'ftp://pelda.example',
+            'company_size' => 'sok',
+            'use_case' => 'semmi',
+            'timezone' => 'Mars/Olympus',
+        ])->assertSessionHasErrors(['account_type', 'website', 'company_size', 'use_case', 'timezone']);
+
+        $this->assertNull($user->fresh()->profile->account_type);
+    }
+
+    public function test_the_account_type_is_required(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Anna'])->assertSessionHasErrors('account_type');
     }
 
     public function test_update_toggles_the_monthly_report_email(): void
     {
         $user = User::factory()->create(['name' => 'Anna']);
         $this->assertTrue($user->fresh()->monthly_report_enabled);
+        $base = ['name' => 'Anna', 'account_type' => 'individual'];
 
-        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'monthly_report_enabled' => '0'])->assertRedirect(route('profile.edit'));
+        $this->actingAs($user)->patch('/profile', $base + ['monthly_report_enabled' => '0'])->assertRedirect(route('profile.edit'));
         $this->assertFalse($user->fresh()->monthly_report_enabled);
 
         $this->actingAs($user)->get('/profile')->assertOk()->assertSee('monthly_report_enabled');
 
-        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'monthly_report_enabled' => '1']);
+        $this->actingAs($user)->patch('/profile', $base + ['monthly_report_enabled' => '1']);
         $this->assertTrue($user->fresh()->monthly_report_enabled);
 
-        $this->actingAs($user)->patch('/profile', ['name' => 'Anna']);
+        $this->actingAs($user)->patch('/profile', $base);
         $this->assertTrue($user->fresh()->monthly_report_enabled);
     }
 
-    public function test_edit_shows_the_birthdate_still_pending_in_the_session(): void
+    public function test_edit_preselects_the_saved_values_and_the_default_timezone(): void
     {
-        $user = User::factory()->withoutProfile()->create();
+        config(['monitoring.timezone' => 'Europe/Budapest']);
+        $user = User::factory()->create();
+        $user->profile->update(['account_type' => 'company', 'company_name' => 'Mentett Kft.', 'timezone' => 'Asia/Tokyo']);
 
-        $this->actingAs($user)
-            ->withSession([Profile::SESSION_BIRTHDATE_KEY => '2000-01-15'])
-            ->get('/profile')
-            ->assertOk()
-            ->assertSee('2000.01.15.')
+        $this->actingAs($user)->get('/profile')->assertOk()
+            ->assertSee('Mentett Kft.')
+            ->assertSee('<option value="Asia/Tokyo" selected>', false)
             ->assertDontSee('name="birthdate"', false);
-    }
 
-    /**
-     * A webes felület nem kér születési dátumot: hiányzó dátumnál sincs beviteli mező, és a mentéshez sem kell.
-     */
-    public function test_a_missing_birthdate_is_not_asked_for_and_the_name_alone_saves(): void
-    {
-        $user = User::factory()->withoutProfile()->create();
-
-        $this->actingAs($user)->get('/profile')->assertOk()->assertDontSee('name="birthdate"', false);
-
-        $this->actingAs($user)->patch('/profile', ['name' => 'Új Név'])
-            ->assertRedirect(route('profile.edit'))
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame('Új Név', $user->fresh()->name);
-        $this->assertNull($user->fresh()->profile, 'Üres profilsor nem jön létre.');
+        $other = User::factory()->withoutProfile()->create();
+        $this->actingAs($other)->get('/profile')->assertOk()
+            ->assertSee('<option value="Europe/Budapest" selected>', false);
     }
 
     public function test_a_birthdate_sent_by_a_client_is_ignored_on_the_web_profile(): void
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->actingAs($user)->patch('/profile', ['name' => 'Elek', 'birthdate' => '1990-05-20'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->patch('/profile', ['name' => 'Elek', 'account_type' => 'individual', 'birthdate' => '1990-05-20'])->assertSessionHasNoErrors();
 
-        $this->assertNull($user->fresh()->profile?->birthdate);
+        $this->assertArrayNotHasKey('birthdate', $user->fresh()->profile->getAttributes());
     }
 
     public function test_the_profile_form_has_no_looking_for_field(): void
@@ -120,6 +197,7 @@ class ProfileControllerTest extends TestCase
 
         $response = $this->actingAs($user)->patch('/profile', [
             'name' => '',
+            'account_type' => 'individual',
         ]);
 
         $response->assertSessionHasErrors('name');
@@ -128,7 +206,6 @@ class ProfileControllerTest extends TestCase
     public function test_a_failed_profile_save_rolls_back_the_name_change(): void
     {
         $user = User::factory()->create(['name' => 'Régi Név']);
-        $user->profile->forceFill(['birthdate' => null])->save();
         $profile = $user->profile()->firstOrFail();
         $thrown = false;
         Profile::saving(function (): never {
@@ -136,7 +213,7 @@ class ProfileControllerTest extends TestCase
         });
 
         try {
-            app(ProfileService::class)->update($user, $profile, ['name' => 'Új Név', 'birthdate' => '1990-01-01']);
+            app(ProfileService::class)->update($user, $profile, ['name' => 'Új Név', 'account_type' => 'company']);
         } catch (RuntimeException) {
             $thrown = true;
         }
@@ -207,12 +284,12 @@ class ProfileControllerTest extends TestCase
         $this->assertSame([480, 360], [$width, $height]);
     }
 
-    public function test_the_name_validation_error_uses_the_nickname_label(): void
+    public function test_the_name_validation_error_uses_the_name_label(): void
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->patch(route('profile.update'), ['name' => ''])
-            ->assertSessionHasErrors(['name' => 'A becenév mező kitöltése kötelező.']);
+        $this->actingAs($user)->patch(route('profile.update'), ['name' => '', 'account_type' => 'individual'])
+            ->assertSessionHasErrors(['name' => 'A név mező kitöltése kötelező.']);
     }
 
     public function test_removing_the_profile_picture_deletes_the_uploaded_file_and_clears_the_avatar(): void

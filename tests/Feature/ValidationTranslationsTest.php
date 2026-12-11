@@ -50,7 +50,6 @@ class ValidationTranslationsTest extends TestCase
         $this->assertSame('A jelszó mező kitöltése kötelező.', Validator::make([], ['password' => 'required'])->errors()->first('password'));
         $this->assertSame('Az email-cím mező kitöltése kötelező.', Validator::make([], ['email' => 'required'])->errors()->first('email'));
         $this->assertSame('A becenév mező kitöltése kötelező.', Validator::make([], ['name' => 'required'], [], ['name' => 'becenév'])->errors()->first('name'));
-        $this->assertSame('A születési dátum mező kitöltése kötelező.', Validator::make([], ['birthdate' => 'required'])->errors()->first('birthdate'));
         $this->assertSame('Az ország mezőnek szövegnek kell lennie.', Validator::make(['country_code' => 1], ['country_code' => 'string'])->errors()->first('country_code'));
     }
 

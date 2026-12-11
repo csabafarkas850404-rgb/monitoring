@@ -681,8 +681,6 @@ return [
         'create_name_label' => 'Nom',
         'create_email_label' => 'E-mail',
         'create_country_label' => 'Pays',
-        'create_profile_checkbox' => 'Créer aussi un profil (en indiquant la date de naissance)',
-        'create_birthdate_label' => 'Date de naissance',
         'create_button' => 'Créer et envoyer le lien de réinitialisation du mot de passe',
         'created' => 'L\'utilisateur a été créé et un e-mail de réinitialisation du mot de passe lui a été envoyé.',
 
@@ -704,7 +702,8 @@ return [
         'none' => 'aucun',
 
         'profile_title' => 'Profil',
-        'profile_birthdate' => 'Date de naissance',
+        'profile_account_type' => 'Type de compte',
+        'profile_company_name' => 'Nom de l\'entreprise',
         'profile_none' => 'Cet utilisateur n\'a pas encore rempli de profil.',
 
         'actions_title' => 'Actions',

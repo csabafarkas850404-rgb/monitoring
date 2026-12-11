@@ -157,7 +157,7 @@ return [
     ],
     'dashboard' => [
         'title' => 'Monitors',
-        'description' => 'The status of your websites and APIs in one place.',
+        'description' => 'A monitor is a website, API or TCP port that we check at the interval you set. Here you see its status, response time, SSL and domain expiry, and the website audit results.',
         'add_button' => 'New monitor',
         'summary_label' => 'Monitor summary',
         'open_incidents' => 'Open incidents',
@@ -272,7 +272,7 @@ return [
     ],
     'channels' => [
         'title' => 'Alert channels',
-        'description' => 'Where to send notifications when a monitor goes down or comes back up.',
+        'description' => 'This is where monitor alerts go: when a monitor goes down, comes back up, or its SSL or domain expiry is approaching. Besides your account e-mail you can add e-mail addresses, Slack, Discord, webhooks and (if enabled) Telegram; you also need to assign a channel to a monitor.',
         'add_title' => 'New channel',
         'account_note' => 'Your account address (:email) always gets notifications. Add the other addresses that should be notified too.',
         'name_label' => 'Name',
@@ -362,7 +362,7 @@ return [
     ],
     'status_page' => [
         'title' => 'Status pages',
-        'description' => 'A public page for your customers: the state of your services in one place.',
+        'description' => 'A public (optionally password-protected) page for your customers and visitors that shows the status of the monitors you choose, so you do not have to inform them separately during an outage.',
         'add_button' => 'New status page',
         'empty_title' => 'You have no status pages yet',
         'empty_text' => 'Create one and share its address with your customers, so you do not have to tell them separately about an outage.',

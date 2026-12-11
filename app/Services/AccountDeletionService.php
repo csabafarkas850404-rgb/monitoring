@@ -255,7 +255,13 @@ class AccountDeletionService
             $this->anonymizeModerationRecords($user->id);
 
             $user->profile?->forceFill([
-                'birthdate' => null,
+                'account_type' => null,
+                'company_name' => null,
+                'website' => null,
+                'company_size' => null,
+                'job_title' => null,
+                'use_case' => null,
+                'timezone' => null,
                 'avatar_path' => null,
             ])->save();
 

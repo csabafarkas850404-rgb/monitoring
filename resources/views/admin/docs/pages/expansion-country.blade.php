@@ -16,7 +16,7 @@
 <tr><td>ÁSZF (régiós), adatkezelési tájékoztató és marketing-nyilatkozat (globális)</td><td>Az ország szövege a már publikált verziókhoz, verzióváltás nélkül</td><td>Admin &rarr; Jogi megfelelőség &rarr; Dokumentumok, <em>Szöveg nélküli országok</em></td></tr>
 <tr><td>Pénznem</td><td>Az ország pénzneme (ma minden EU-tagállam EUR, HU: HUF), és a pénznem a Stripe Price-okon</td><td><code class="doc-ref" title="config/pricing.php">config/pricing.php</code>, Stripe Dashboard</td></tr>
 <tr><td>ÁFA</td><td>Az ország kulcsa (EU-s magánszemélynél a vevő országáé)</td><td><code class="doc-ref" title="config/invoicing.php">config/invoicing.php</code> <code>vat_rates</code>, Stripe Tax</td></tr>
-<tr><td>Nagykorúság</td><td>Az ország korhatára (ez a lista egyben az ismert országok listája)</td><td><code class="doc-ref" title="config/adult-age.php">config/adult-age.php</code></td></tr>
+<tr><td>Ismert ország</td><td>A korhatár-értékek már nem ellenőrzés célját szolgálják (a regisztráció nem kér születési dátumot); a lista az ismert országok forrása</td><td><code class="doc-ref" title="config/adult-age.php">config/adult-age.php</code></td></tr>
 <tr><td>Nyelv</td><td>Ha az ország nyelve nincs a felület nyelvei között: új nyelv (külön projekt, lásd 4.3)</td><td><code class="doc-ref" title="config/language-selector.php">config/language-selector.php</code>, <code>lang/</code></td></tr>
 <tr><td>SMS-es belépés</td><td>Az ország felvétele az engedélyezett országok közé</td><td><code>LOGIN_SMS_ALLOWED_COUNTRIES</code> env</td></tr>
 <tr><td>Cloudflare</td><td>Az ország felvétele a WAF engedélyezett listájába (az utolsó lépés)</td><td>Cloudflare Dashboard</td></tr>
@@ -63,7 +63,7 @@
 <li><strong>Elállás és fogyasztóvédelem</strong>: a 14 napos elállás nemzeti átültetése eljárási többletet írhat elő; a kód egységes EU-képletet használ (<code>EuWithdrawalRefundPolicy</code>, <a href="{{ route('admin.docs.refund-prelaunch-legal-checklist') }}">{{ __('admin-docs.pages.refund-prelaunch-legal-checklist.title', [], 'hu') }}</a> 2. pont).</li>
 <li><strong>Előfizetés lemondása</strong>: egyes országok formai követelményt írnak elő (pl. Németországban az online kötött tartós szerződések felmondó gombja). Ellenőrizni kell, hogy az Előfizetés oldal <em>Lemondás</em> gombja megfelel-e.</li>
 <li><strong>Szolgáltatói azonosítás</strong>: egyes országokban szigorúbb (pl. a német Impressum-követelmény); az impresszum oldalt az ország nyelvén is ki kell adni.</li>
-<li><strong>Nagykorúság</strong>: a <code class="doc-ref" title="config/adult-age.php">config/adult-age.php</code> értéke tájékoztató jellegű, jogász ellenőrizze.</li>
+<li><strong>Nagykorúság</strong>: nincs korellenőrzés (a születési dátum kivezetésre került), a <code class="doc-ref" title="config/adult-age.php">config/adult-age.php</code> értéke már csak az ország szerepeltetését jelenti. Az ÁSZF korhatár-kikötését jogász ellenőrizze.</li>
 <li><strong>Adatvédelem</strong>: a GDPR közös, de az illetékes helyi felügyeleti hatóság és a tájékoztató nyelve országonként változik.</li>
 <li><strong>Marketing</strong>: az e-mail- és push-marketing nemzeti szabályai; a hozzájárulás az alkalmazásban mindenhol önkéntes és alapból ki nem pipált.</li>
 <li><strong>Hirdetés</strong>: a társkereső-hirdetések helyi szabályai (lásd a Reklámozás útmutatót).</li>
@@ -90,7 +90,7 @@
 </tr>
 </thead>
 <tbody>
-<tr><td><code class="doc-ref" title="config/adult-age.php">config/adult-age.php</code> <code>countries</code></td><td>Az ország korhatára. Ez az ismert országok egyetlen forrása (<code>App\Support\Countries</code>): az admin csak innen vehet fel jogi országot.</td><td>Ha az ország hiányzik (ma Európa, Amerika és Óceánia országai szerepelnek). Ha a korhatár államonként eltér, a <code>subdivisions</code> is.</td></tr>
+<tr><td><code class="doc-ref" title="config/adult-age.php">config/adult-age.php</code> <code>countries</code></td><td>Az ország korhatára (már nem ellenőrzés célját szolgálja). Ez az ismert országok egyetlen forrása (<code>App\Support\Countries</code>): az admin csak innen vehet fel jogi országot.</td><td>Ha az ország hiányzik (ma Európa, Amerika és Óceánia országai szerepelnek). A <code>subdivisions</code> az államok listája (az amerikai államok egyezését a <code>CountryListConsistencyTest</code> ellenőrzi).</td></tr>
 <tr><td><code class="doc-ref" title="database/data/cities.php">database/data/cities.php</code></td><td>A Platinum kézi helyzet városlistája, csak az ismert országokból</td><td>Ha az ország új a fenti listában: <code>php artisan locations:build-city-list cities15000.txt</code> (GeoNames-export, a forrásfájl nincs verziókezelve)</td></tr>
 <tr><td><code class="doc-ref" title="config/pricing.php">config/pricing.php</code> <code>currency_by_country</code></td><td>Az ország megjelenített pénzneme</td><td>Ha az ország hiányzik (ma EU-27, US, AU). Hiányában a <code>config('invoicing.currency')</code> (HUF) jelenik meg.</td></tr>
 <tr><td><code class="doc-ref" title="config/pricing.php">config/pricing.php</code> <code>locale_by_currency</code>, <code>zero_decimal_currencies</code></td><td>Formázás</td><td>Új pénznemnél. A <code>zero_decimal_currencies</code> előtt ellenőrizd a pénznem <code>minorUnit</code> értékét (a fájl docblockja).</td></tr>
@@ -142,7 +142,7 @@
 
 <h2>7. Tesztelés</h2>
 <ul>
-<li>VPN-nel az országból: a <code>/payment</code> oldalon a helyes pénznem, a regisztrációnál a régió ÁSZF-je az ország nyelvén, a korhatár-ellenőrzés.</li>
+<li>VPN-nel az országból: a <code>/payment</code> oldalon a helyes pénznem, a regisztrációnál a régió ÁSZF-je az ország nyelvén.</li>
 <li>Stripe teszt módban fizetés az ország számlázási címével: a számlán a helyes ÁFA-kulcs és pénznem, a számla nyelve.</li>
 <li>Az Előfizetés oldalon az <em>Elállok</em> gomb megjelenik (EU-s jogosultság).</li>
 <li>SMS-teszt az ország egy számára (<a href="{{ route('admin.docs.admin-test-sms') }}">{{ __('admin-docs.pages.admin-test-sms.title', [], 'hu') }}</a>).</li>

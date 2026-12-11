@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\BillingAddressData;
+use App\Enums\BillingCustomerType;
 use App\Http\Requests\CheckoutPlanRequest;
 use App\Http\Requests\CheckoutSubscriptionRequest;
 use App\Http\Requests\UpdateBillingAddressRequest;
 use App\Models\Invoice;
 use App\Models\LegalCountry;
+use App\Models\Profile;
 use App\Services\LocalizedPriceService;
 use App\Services\PaymentRecordService;
 use App\Services\TaxNumberValidator;
@@ -28,7 +30,15 @@ class BillingController extends Controller
         $countryCodes = LegalCountry::getCountryCodes();
         $usStates = config('us-states');
 
-        return response()->view('billing.edit', compact('billingAccount', 'countryCodes', 'usStates'));
+        // Még nincs számlázási fiók: a típust és a nevet/cégnevet a profilból előtöltjük
+        // (a Profile::$account_type ugyanaz az enum, mint a BillingAccount::$customer_type).
+        $profile = $billingAccount === null ? Profile::cachedByUserId($user->id) : null;
+        $defaultCustomerType = $profile?->account_type?->value ?? BillingCustomerType::Individual->value;
+        $defaultName = $profile?->account_type === BillingCustomerType::Company && filled($profile->company_name)
+            ? $profile->company_name
+            : $user->name;
+
+        return response()->view('billing.edit', compact('billingAccount', 'countryCodes', 'usStates', 'defaultCustomerType', 'defaultName'));
     }
 
     public function update(UpdateBillingAddressRequest $request, PaymentRecordService $paymentRecordService): RedirectResponse

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Profile;
 use App\Models\StatusPage;
 use App\Services\StatusPageData;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +27,10 @@ class PublicStatusPageController extends Controller
             return view('monitoring.public.unlock', ['page' => $page]);
         }
 
-        return view('monitoring.public.status', ['page' => $page, 'status' => $data->for($page)]);
+        // Az időpontok a státuszoldal tulajdonosának időzónájában jelennek meg (a profil cache-ből jön).
+        $ownerTimezone = Profile::cachedByUserId($page->user_id)?->timezone;
+
+        return view('monitoring.public.status', ['page' => $page, 'status' => $data->for($page), 'ownerTimezone' => $ownerTimezone]);
     }
 
     public function unlock(Request $request, string $slug): RedirectResponse

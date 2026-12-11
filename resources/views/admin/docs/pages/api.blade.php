@@ -278,7 +278,7 @@ az app ezekkel jut el odáig, hogy a kapu hibakódját egyáltalán lássa. Az a
 <td><code>api.v1.auth.phone.complete</code></td>
 <td>a <code>registration_token</code></td>
 <td><code>throttle.light:5,1</code> (mint a webes <code>/register/phone/complete</code>)</td>
-<td>A telefonos regisztráció befejezése: <code>registration_token</code> + a webes űrlap mezői (<code>name</code>, <code>email</code>, <code>birthdate</code>, <code>country_code</code>, jogi mezők). 201 <code>verification_required</code> <code>activation_token</code>-nel, token-pár nélkül.</td>
+<td>A telefonos regisztráció befejezése: <code>registration_token</code> + a webes űrlap mezői (<code>name</code>, <code>email</code>, <code>country_code</code>, jogi mezők; születési dátumot nem kér, a korellenőrzés megszűnt). 201 <code>verification_required</code> <code>activation_token</code>-nel, token-pár nélkül.</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/auth/link/send</code></td>
@@ -488,7 +488,7 @@ Felfüggesztett fióknál 403, nincs levél. Kikapcsolt belépő linknél a web 
 <li><strong>Új user:</strong> 200 <code>{status: registration_incomplete, registration_token, registration_token_expires_in, email, email_required, name}</code>. Az <code>email</code> a provider
 címe (<code>null</code> és <code>email_required: true</code>, ha nem adott). A token véletlen, 15 percig érvényes (<code>login.social_app.registration_ttl_minutes</code>), a Redis cache-ben
 titkosítva él (a webes session megfelelője), egyszer használható.</li>
-<li><strong>Befejezés</strong> (<code>POST /auth/social/complete</code>): <code>registration_token</code>, <code>name</code>, <code>birthdate</code>, <code>country_code</code>, a jogi
+<li><strong>Befejezés</strong> (<code>POST /auth/social/complete</code>): <code>registration_token</code>, <code>name</code>, <code>country_code</code>, a jogi
 mezők, és <code>email</code>, ha a provider nem adott. 201. Igazolt cím esetén <code>status: authenticated</code> (token-pár), ha a user adta meg a címet: <code>verification_required</code>, token nélkül
 (aktiváló levél megy). Lejárt/ismeretlen/felhasznált token: 410 <code>registration_expired</code>. A hibás beküldés nem emészti fel a tokent.</li>
 </ul>
@@ -587,14 +587,14 @@ az utolsó belépési mód nem törölhető (<code>User::hasSignInMethodBesides(
 <td><code>api.v1.profile.show</code></td>
 <td>strict</td>
 <td><code>throttle.light:60,1</code> (profile-show)</td>
-<td>A saját profil: <code>id</code>, <code>name</code>, <code>birthdate</code> (YYYY-MM-DD), <code>avatar_url</code>, <code>birthdate_editable</code>. Profil nélkül is válaszol (üres mezők).</td>
+<td>A saját profil: <code>id</code>, <code>name</code>, <code>account_type</code> (<code>individual</code>/<code>company</code>), <code>company_name</code>, <code>website</code>, <code>company_size</code>, <code>job_title</code>, <code>use_case</code>, <code>timezone</code>, <code>avatar_url</code>. Profil nélkül is válaszol (üres mezők). Születési dátum nincs.</td>
 </tr>
 <tr>
 <td><code>PATCH /api/v1/profile</code></td>
 <td><code>api.v1.profile.update</code></td>
 <td>strict</td>
 <td><code>throttle.light:30,10</code> (profile-update)</td>
-<td>Részleges módosítás: <code>name</code>, <code>birthdate</code>. A születési dátum <strong>csak egyszer</strong> adható meg (<code>birthdate_editable</code>); a webbel ellentétben az utólagos módosítási kísérlet 422 (a mezőn), nem csendes figyelmen kívül hagyás - az azonos érték elfogadott. Az 1. fázis kor-szabálya (<code>AdultBirthdate</code>) él. Csak a nevet módosító kérés nem hoz létre üres profilsort.</td>
+<td>Részleges módosítás: jelenleg csak a <code>name</code> (a profilmezők az API-n csak olvashatók). Csak a nevet módosító kérés nem hoz létre üres profilsort.</td>
 </tr>
 <tr>
 <td><code>POST /api/v1/profile/avatar</code></td>

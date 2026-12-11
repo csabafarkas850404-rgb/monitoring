@@ -107,7 +107,7 @@ final class AccountResidualDataService
             return $this->row(__('admin.deleted_data.store.profile'), 'MySQL profiles', self::KIND_ANONYMIZED, 0, true, __('admin.deleted_data.detail.profile_none'));
         }
 
-        $leftovers = collect(['birthdate', 'avatar_path'])
+        $leftovers = collect(['account_type', 'company_name', 'website', 'company_size', 'job_title', 'use_case', 'timezone', 'avatar_path'])
             ->filter(fn (string $field) => $profile->{$field} !== null)
             ->values();
 

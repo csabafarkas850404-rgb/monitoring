@@ -64,7 +64,6 @@ class SocialLoginControllerTest extends TestCase
         return array_merge([
             'registration_token' => $registrationToken,
             'name' => 'Teszt Elek',
-            'birthdate' => '1990-05-17',
             'country_code' => 'HU',
             'terms' => 1,
         ], $overrides);
@@ -199,9 +198,7 @@ class SocialLoginControllerTest extends TestCase
 
         $this->postJson('/api/v1/auth/social/complete', ['registration_token' => $token])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'birthdate', 'country_code']);
-        $this->postJson('/api/v1/auth/social/complete', $this->completePayload($token, ['birthdate' => now()->subYears(10)->toDateString()]))
-            ->assertJsonValidationErrors('birthdate');
+            ->assertJsonValidationErrors(['name', 'country_code']);
         $payload = $this->completePayload($token);
         unset($payload['terms']);
         $this->postJson('/api/v1/auth/social/complete', $payload)->assertJsonValidationErrors('terms');

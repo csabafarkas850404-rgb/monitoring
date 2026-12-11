@@ -16,10 +16,6 @@ return [
                 'question' => 'L’utilisation est-elle gratuite ?',
                 'answer' => 'Oui, l’inscription et les fonctionnalités de base sont gratuites (formule Free). Si vous avez besoin de plus, vous pouvez choisir une formule payante (Standard, Premium ou Platinum) avec des limites plus élevées et des fonctionnalités supplémentaires. Vous pouvez voir les prix dans votre devise sur la page des formules.',
             ],
-            'minimum-age' => [
-                'question' => 'Quel âge faut-il avoir pour utiliser le site ?',
-                'answer' => 'Seules les personnes majeures peuvent s’inscrire. L’âge minimum est de :min_age ans par défaut, mais il est plus élevé dans certains pays ou États (par exemple 19 ou 21 ans) : nous le vérifions lors de l’inscription selon les règles du pays choisi. Si vous croisez un utilisateur qui semble mineur, signalez-le avec le motif « Utilisateur mineur » : un tel signalement restreint immédiatement le compte jusqu’à ce que nous l’ayons examiné.',
-            ],
             'devices' => [
                 'question' => 'Sur quels appareils et navigateurs le site fonctionne-t-il ?',
                 'answer' => 'Le site fonctionne dans un navigateur web sur ordinateur, tablette et téléphone. Nous recommandons une version à jour d’un navigateur moderne (Chrome, Firefox, Safari, Edge) avec JavaScript et les cookies activés. Les notifications push nécessitent aussi l’autorisation de votre navigateur : il la demande lors de la première activation.',
@@ -56,23 +52,11 @@ return [
         'items' => [
             'how-to-register' => [
                 'question' => 'Comment m’inscrire ?',
-                'answer' => 'Cliquez sur le menu <strong>« Inscription »</strong>. Vous pouvez choisir :<ul><li>un compte Google ou Facebook (<strong>« Connexion Google »</strong>, <strong>« Connexion Facebook »</strong>),</li><li>votre numéro de téléphone, si vous voyez le bouton <strong>« S’inscrire avec un numéro de téléphone »</strong>,</li><li>ou une adresse e-mail et un mot de passe via le formulaire.</li></ul>Dans tous les cas, vous indiquez votre nom, votre date de naissance et le pays dont vous acceptez les documents juridiques. Après une inscription par e-mail, vous devez activer votre compte avec le lien contenu dans l’e-mail que nous vous envoyons.',
+                'answer' => 'Cliquez sur le menu <strong>« Inscription »</strong>. Vous pouvez choisir :<ul><li>un compte Google ou Facebook (<strong>« Connexion Google »</strong>, <strong>« Connexion Facebook »</strong>),</li><li>votre numéro de téléphone, si vous voyez le bouton <strong>« S’inscrire avec un numéro de téléphone »</strong>,</li><li>ou une adresse e-mail et un mot de passe via le formulaire.</li></ul>Dans tous les cas, vous indiquez votre nom et le pays dont vous acceptez les documents juridiques. Après une inscription par e-mail, vous devez activer votre compte avec le lien contenu dans l’e-mail que nous vous envoyons.',
             ],
             'password-rules' => [
                 'question' => 'Quel mot de passe dois-je choisir ?',
                 'answer' => 'Au moins 8 caractères, dont une minuscule, une majuscule, un chiffre et un caractère spécial (par exemple !, @, #). Nous stockons votre mot de passe sous forme chiffrée : même nous ne pouvons pas le voir.',
-            ],
-            'why-birthdate' => [
-                'question' => 'Pourquoi dois-je indiquer ma date de naissance ?',
-                'answer' => 'Pour vérifier que vous êtes majeur. Les autres utilisateurs ne voient pas votre date de naissance. Elle ne peut pas être modifiée par la suite, saisissez-la donc avec soin.',
-            ],
-            'wrong-birthdate' => [
-                'question' => 'J’ai saisi une mauvaise date de naissance. Peut-elle être corrigée ?',
-                'answer' => 'Pas depuis le site, car la date de naissance ne peut plus être modifiée après l’inscription. Écrivez-nous via la page <strong>« Signaler un problème »</strong> (catégorie « Profil ») et nous la corrigerons après justification de la bonne date.',
-            ],
-            'minimum-age-error' => [
-                'question' => 'Pourquoi est-il indiqué que je dois avoir au moins X ans ?',
-                'answer' => 'Pour vous inscrire, vous devez avoir atteint l’âge de la majorité du pays (ou de l’État) choisi. Il est de :min_age ans par défaut, mais plus élevé à certains endroits, par exemple 19 ou 21 ans dans certains États américains et provinces canadiennes. Si vous ne l’avez pas encore atteint, vous ne pouvez malheureusement pas vous inscrire.',
             ],
             'which-country' => [
                 'question' => 'Quel pays choisir lors de l’inscription ?',
@@ -88,7 +72,7 @@ return [
             ],
             'social-registration' => [
                 'question' => 'Puis-je m’inscrire avec un compte Google ou Facebook ?',
-                'answer' => 'Oui. Google ou Facebook ne nous transmettent que votre identifiant et votre adresse e-mail, pas votre nom ni votre photo de profil, et nous ne publions jamais rien en votre nom. Après la connexion, il vous reste à indiquer votre nom, votre date de naissance et votre pays et à accepter les documents ; si le fournisseur n’a pas transmis votre adresse e-mail, nous vous la demandons également. Si vous avez déjà un compte confirmé avec la même adresse e-mail, nous y associons automatiquement le compte Google ou Facebook.',
+                'answer' => 'Oui. Google ou Facebook ne nous transmettent que votre identifiant et votre adresse e-mail, pas votre nom ni votre photo de profil, et nous ne publions jamais rien en votre nom. Après la connexion, il vous reste à indiquer votre nom et votre pays et à accepter les documents ; si le fournisseur n’a pas transmis votre adresse e-mail, nous vous la demandons également. Si vous avez déjà un compte confirmé avec la même adresse e-mail, nous y associons automatiquement le compte Google ou Facebook.',
             ],
             'social-email-exists' => [
                 'question' => 'Lors de l’inscription avec Google ou Facebook, il est indiqué qu’un compte existe déjà pour l’adresse e-mail. Pourquoi ?',
@@ -96,7 +80,7 @@ return [
             ],
             'phone-registration' => [
                 'question' => 'Puis-je m’inscrire avec mon numéro de téléphone ?',
-                'answer' => 'Oui, si vous voyez le bouton du numéro de téléphone sur la page de connexion ou d’inscription. Saisissez votre numéro de mobile et le code reçu par SMS ; si vous n’avez pas encore de compte, indiquez ensuite votre nom, votre date de naissance, votre adresse e-mail et votre pays. Vous devez confirmer l’adresse e-mail avec le lien que nous envoyons. Pour le moment, nous ne pouvons envoyer des SMS qu’aux numéros mobiles de certains pays (par exemple la Hongrie).',
+                'answer' => 'Oui, si vous voyez le bouton du numéro de téléphone sur la page de connexion ou d’inscription. Saisissez votre numéro de mobile et le code reçu par SMS ; si vous n’avez pas encore de compte, indiquez ensuite votre nom, votre adresse e-mail et votre pays. Vous devez confirmer l’adresse e-mail avec le lien que nous envoyons. Pour le moment, nous ne pouvons envoyer des SMS qu’aux numéros mobiles de certains pays (par exemple la Hongrie).',
             ],
             'robot-check' => [
                 'question' => 'L’inscription échoue avec une erreur « vous n’êtes pas un robot » ou à cause de trop nombreuses tentatives. Que faire ?',
@@ -235,10 +219,6 @@ return [
             'photo-rules' => [
                 'question' => 'Quel type de photo puis-je télécharger ?',
                 'answer' => 'Uniquement une photo convenable de vous-même. Les images montrant de la nudité, de la violence ou un contenu choquant, ainsi que les photos d’autres personnes, sont interdites. Les utilisateurs peuvent signaler de tels profils, et une infraction aux règles peut entraîner la suspension du compte.',
-            ],
-            'change-birthdate' => [
-                'question' => 'Puis-je modifier ma date de naissance ?',
-                'answer' => 'Non, la date de naissance ne peut pas être modifiée après l’inscription. Si vous vous êtes trompé, écrivez-nous via la page <strong>« Signaler un problème »</strong>, catégorie « Profil ».',
             ],
         ],
     ],

@@ -159,7 +159,6 @@ class FaqSeeder extends Seeder
     {
         $values = [
             'notification_ttl_days' => config('notifications.ttl_days'),
-            'min_age' => config('adult-age.default'),
             'session_minutes' => config('session.lifetime'),
             'verify_link_minutes' => config('auth.verification.expire'),
             'reset_link_minutes' => config('auth.passwords.users.expire'),

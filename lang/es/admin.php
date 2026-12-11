@@ -681,8 +681,6 @@ return [
         'create_name_label' => 'Nombre',
         'create_email_label' => 'Correo electrónico',
         'create_country_label' => 'País',
-        'create_profile_checkbox' => 'Crear también un perfil (indicando la fecha de nacimiento)',
-        'create_birthdate_label' => 'Fecha de nacimiento',
         'create_button' => 'Crear y enviar enlace de restablecimiento de contraseña',
         'created' => 'El usuario se ha creado y se le ha enviado un correo de restablecimiento de contraseña.',
 
@@ -704,7 +702,8 @@ return [
         'none' => 'ninguno',
 
         'profile_title' => 'Perfil',
-        'profile_birthdate' => 'Fecha de nacimiento',
+        'profile_account_type' => 'Tipo de cuenta',
+        'profile_company_name' => 'Nombre de la empresa',
         'profile_none' => 'Este usuario aún no ha completado ningún perfil.',
 
         'actions_title' => 'Acciones',

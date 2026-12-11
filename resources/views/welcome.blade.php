@@ -77,7 +77,7 @@
     @guest
         @php
             $showcaseLocale = in_array(app()->getLocale(), ['en', 'hu', 'de', 'fr', 'es'], true) ? app()->getLocale() : 'en';
-            $showcaseSlides = ['monitors', 'monitor', 'alerts', 'status_pages', 'status'];
+            $showcaseSlides = ['monitors', 'monitor', 'monitor_audit', 'alerts', 'status_pages', 'status'];
             $showcaseImage = fn (string $slide, string $view): string => asset('images/showcase/'.$showcaseLocale.'/'.str_replace('_', '-', $slide).'-'.$view.'.webp');
         @endphp
         <section class="welcome-showcase" aria-labelledby="showcase-title">

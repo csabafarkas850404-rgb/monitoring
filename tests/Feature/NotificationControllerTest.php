@@ -33,6 +33,14 @@ class NotificationControllerTest extends TestCase
         $this->get('/notifications')->assertRedirect(route('login'));
     }
 
+    public function test_index_links_to_the_alert_channels_for_monitor_alert_recipients(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/notifications')->assertOk()
+            ->assertSee('href="'.route('alert-channels.index').'"', false);
+    }
+
     /**
      * A /notifications oldal NEM az értesítések listáját mutatja (azt a
      * harang-legördülő adja, lásd recent()) - a push beállításait rendereli, lásd resources/views/notifications/index.blade.php.

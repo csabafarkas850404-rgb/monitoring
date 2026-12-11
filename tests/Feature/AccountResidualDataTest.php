@@ -50,7 +50,7 @@ class AccountResidualDataTest extends TestCase
         $other = User::factory()->create();
 
         $user->profile ?? Profile::factory()->create(['user_id' => $user->id]);
-        $user->profile()->update(['birthdate' => '1990-05-15']);
+        $user->profile()->update(['account_type' => 'company', 'company_name' => 'Valódi Kft.']);
         SocialAccount::create(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'g-1']);
         RefreshToken::factory()->create(['user_id' => $user->id]);
         UserRegion::create(['user_id' => $user->id, 'region_code' => 'EU', 'switched_at' => now()]);

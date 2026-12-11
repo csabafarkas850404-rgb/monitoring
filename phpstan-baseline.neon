@@ -78,11 +78,6 @@ parameters:
 			count: 1
 			path: app/Http/Controllers/PaymentController.php
 
-		-
-			message: '#^Using nullsafe property access "\?\-\>birthdate" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/ProfileController.php
 
 		-
 			message: '#^Call to function method_exists\(\) with Symfony\\Component\\HttpFoundation\\Response and ''getContent'' will always evaluate to true\.$#'
@@ -450,11 +445,6 @@ parameters:
 			count: 3
 			path: app/Services/PaymentRecordService.php
 
-		-
-			message: '#^Property App\\Models\\Profile\:\:\$birthdate \(Carbon\\Carbon\|null\) does not accept string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ProfileService.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\DynamoFcmToken\>\:\:withIndex\(\)\.$#'

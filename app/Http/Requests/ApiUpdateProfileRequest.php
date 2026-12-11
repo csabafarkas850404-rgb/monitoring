@@ -3,18 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Models\Profile;
-use App\Rules\AdultBirthdate;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * A profil módosítása a mobil API-n (PATCH /api/v1/profile): becenév, és - amíg
- * még nincs megadva - a születési dátum. Részleges módosítás: csak a
- * küldött mezők számítanak. A webes UpdateProfileRequest-től eltérően nincs
- * session (a regisztrációkor bekért dátum nem várakozik benne), és az egyszer
- * megadott születési dátum megváltoztatási kísérlete hibát ad a
- * csendes figyelmen kívül hagyás helyett (az app lássa, hogy nem módosítható);
- * az azonos érték elfogadott.
+ * A profil módosítása a mobil API-n (PATCH /api/v1/profile): jelenleg csak a név. Részleges módosítás: csak a
+ * küldött mezők számítanak. Az új profilmezők (fióktípus, cégadatok stb.) az API-n csak olvashatók.
  */
 class ApiUpdateProfileRequest extends FormRequest
 {
@@ -32,7 +25,6 @@ class ApiUpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'birthdate' => ['sometimes', 'required', 'date', new AdultBirthdate($this->user()->default_country_code)],
         ];
     }
 
@@ -51,19 +43,5 @@ class ApiUpdateProfileRequest extends FormRequest
     public function profile(): Profile
     {
         return $this->profile ??= $this->user()->profile()->firstOrNew();
-    }
-
-    /**
-     * A már megadott születési dátum nem módosítható.
-     */
-    public function after(): array
-    {
-        return [function (Validator $validator): void {
-            $profile = $this->profile();
-
-            if ($profile->birthdate !== null && $this->filled('birthdate') && $this->date('birthdate')?->toDateString() !== $profile->birthdate->toDateString()) {
-                $validator->errors()->add('birthdate', __('api-features.birthdate_locked'));
-            }
-        }];
     }
 }

@@ -7,9 +7,7 @@ use App\Enums\Role;
 use App\Exceptions\AccountDeletionInProgressException;
 use App\Listeners\Concerns\DispatchesAuthAudit;
 use App\Models\LegalCountry;
-use App\Models\Profile;
 use App\Models\User;
-use App\Rules\AdultBirthdate;
 use App\Services\AccountDeletionService;
 use App\Services\AccountResidualDataService;
 use App\Services\UserCacheClearingService;
@@ -120,13 +118,11 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'country_code' => ['required', 'string', 'exists:legal_countries,code'],
-            'create_profile' => ['nullable', 'boolean'],
-            'birthdate' => ['nullable', 'date', new AdultBirthdate($request->input('country_code'))],
         ]);
 
         $regionCode = LegalCountry::getRegionsForCountries()[$validated['country_code']];
 
-        $user = DB::transaction(function () use ($validated, $regionCode, $request): User {
+        $user = DB::transaction(function () use ($validated, $regionCode): User {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -142,13 +138,6 @@ class AdminUserController extends Controller
                 // logikát egy meglévő userre alkalmazva.
                 'email_verified_at' => now(),
             ]);
-
-            if ($request->boolean('create_profile')) {
-                Profile::create([
-                    'user_id' => $user->id,
-                    'birthdate' => $validated['birthdate'] ?? null,
-                ]);
-            }
 
             return $user;
         });

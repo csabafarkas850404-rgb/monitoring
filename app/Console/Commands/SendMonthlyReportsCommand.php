@@ -17,6 +17,10 @@ use Illuminate\Console\Command;
  * Platinum) tulajdonosainak: egy levél csoportonként, plusz egy a csoport nélküli monitorokról.
  * A részletes, nyomtatható riportra a levélben link mutat. Üres csoportról nem küld levelet. Akinél a
  * profilon kikapcsolták (users.monthly_report_enabled), nem kap levelet.
+ *
+ * A riport HÓNAPHATÁRAI (az ütemezés időpontja és az időszak számítása) a globális időzónán maradnak
+ * (config('monitoring.timezone')), nem a felhasználó profil-időzónáján - így minden címzett ugyanarra a
+ * hónapra kapja az összefoglalót. Csak a megjelenített időpontok követik a felhasználó időzónáját.
  */
 class SendMonthlyReportsCommand extends Command
 {

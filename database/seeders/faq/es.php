@@ -16,10 +16,6 @@ return [
                 'question' => '¿Es gratis usarlo?',
                 'answer' => 'Sí, el registro y las funciones básicas son gratuitos (plan Free). Si necesitas más, puedes elegir un plan de pago (Standard, Premium o Platinum) con límites más altos y funciones adicionales. Puedes ver los precios en tu moneda en la página de planes.',
             ],
-            'minimum-age' => [
-                'question' => '¿Qué edad hay que tener para usar el sitio?',
-                'answer' => 'Solo pueden registrarse personas mayores de edad. La edad mínima es de :min_age años por defecto, pero en algunos países o estados es mayor (por ejemplo, 19 o 21 años); la comprobamos al registrarte según las normas del país elegido. Si te encuentras con un usuario que parece menor de edad, denúncialo con el motivo «Usuario menor de edad»: una denuncia así restringe la cuenta de inmediato hasta que la revisemos.',
-            ],
             'devices' => [
                 'question' => '¿En qué dispositivos y navegadores funciona?',
                 'answer' => 'El sitio funciona en un navegador web en ordenadores, tabletas y móviles. Recomendamos una versión actualizada de un navegador moderno (Chrome, Firefox, Safari, Edge) con JavaScript y cookies activados. Las notificaciones push también necesitan el permiso de tu navegador: lo solicita la primera vez que las activas.',
@@ -56,23 +52,11 @@ return [
         'items' => [
             'how-to-register' => [
                 'question' => '¿Cómo me registro?',
-                'answer' => 'Haz clic en el menú <strong>«Registrarse»</strong>. Puedes elegir:<ul><li>una cuenta de Google o Facebook (<strong>«Acceso con Google»</strong>, <strong>«Acceso con Facebook»</strong>),</li><li>tu número de teléfono, si ves el botón <strong>«Registrarse con número de teléfono»</strong>,</li><li>o un correo electrónico y una contraseña mediante el formulario.</li></ul>En todos los casos indicas tu nombre, tu fecha de nacimiento y el país cuyos documentos legales aceptas. Tras registrarte por correo electrónico, debes activar tu cuenta con el enlace del correo que te enviamos.',
+                'answer' => 'Haz clic en el menú <strong>«Registrarse»</strong>. Puedes elegir:<ul><li>una cuenta de Google o Facebook (<strong>«Acceso con Google»</strong>, <strong>«Acceso con Facebook»</strong>),</li><li>tu número de teléfono, si ves el botón <strong>«Registrarse con número de teléfono»</strong>,</li><li>o un correo electrónico y una contraseña mediante el formulario.</li></ul>En todos los casos indicas tu nombre y el país cuyos documentos legales aceptas. Tras registrarte por correo electrónico, debes activar tu cuenta con el enlace del correo que te enviamos.',
             ],
             'password-rules' => [
                 'question' => '¿Qué contraseña debo elegir?',
                 'answer' => 'Al menos 8 caracteres, con una minúscula, una mayúscula, un número y un carácter especial (por ejemplo, !, @, #). Guardamos tu contraseña cifrada, así que ni siquiera nosotros podemos verla.',
-            ],
-            'why-birthdate' => [
-                'question' => '¿Por qué tengo que indicar mi fecha de nacimiento?',
-                'answer' => 'Para comprobar que eres mayor de edad. Los demás usuarios no ven tu fecha de nacimiento. No se puede cambiar más adelante, así que introdúcela con cuidado.',
-            ],
-            'wrong-birthdate' => [
-                'question' => 'He introducido una fecha de nacimiento incorrecta. ¿Se puede corregir?',
-                'answer' => 'Desde el sitio no, porque la fecha de nacimiento no se puede modificar después del registro. Escríbenos desde la página <strong>«Reportar un problema»</strong> (categoría «Perfil») y la corregiremos tras acreditar la fecha correcta.',
-            ],
-            'minimum-age-error' => [
-                'question' => '¿Por qué dice que debo tener al menos X años?',
-                'answer' => 'Para registrarte debes haber alcanzado la mayoría de edad del país (o estado) elegido. Por defecto es de :min_age años, pero en algunos lugares es mayor, por ejemplo 19 o 21 años en ciertos estados de EE. UU. y provincias de Canadá. Si aún no la has alcanzado, lamentablemente no puedes registrarte.',
             ],
             'which-country' => [
                 'question' => '¿Qué país debo elegir al registrarme?',
@@ -88,7 +72,7 @@ return [
             ],
             'social-registration' => [
                 'question' => '¿Puedo registrarme con una cuenta de Google o Facebook?',
-                'answer' => 'Sí. De Google o Facebook solo recibimos tu identificador y tu correo electrónico, no tu nombre ni tu foto de perfil, y nunca publicamos nada en tu nombre. Tras acceder, todavía tienes que indicar tu nombre, tu fecha de nacimiento y tu país y aceptar los documentos; si el proveedor no nos facilitó tu correo, también te lo pedimos. Si ya tienes una cuenta confirmada con el mismo correo, vinculamos automáticamente la cuenta de Google o Facebook a ella.',
+                'answer' => 'Sí. De Google o Facebook solo recibimos tu identificador y tu correo electrónico, no tu nombre ni tu foto de perfil, y nunca publicamos nada en tu nombre. Tras acceder, todavía tienes que indicar tu nombre y tu país y aceptar los documentos; si el proveedor no nos facilitó tu correo, también te lo pedimos. Si ya tienes una cuenta confirmada con el mismo correo, vinculamos automáticamente la cuenta de Google o Facebook a ella.',
             ],
             'social-email-exists' => [
                 'question' => 'Al registrarme con Google o Facebook dice que ya existe una cuenta con ese correo. ¿Por qué?',
@@ -96,7 +80,7 @@ return [
             ],
             'phone-registration' => [
                 'question' => '¿Puedo registrarme con mi número de teléfono?',
-                'answer' => 'Sí, si ves el botón del número de teléfono en la página de inicio de sesión o de registro. Introduce tu número de móvil y el código que recibas por SMS; si todavía no tienes cuenta, indica después tu nombre, tu fecha de nacimiento, tu correo electrónico y tu país. Debes confirmar el correo con el enlace que te enviamos. Por ahora solo podemos enviar SMS a números móviles de ciertos países (por ejemplo, Hungría).',
+                'answer' => 'Sí, si ves el botón del número de teléfono en la página de inicio de sesión o de registro. Introduce tu número de móvil y el código que recibas por SMS; si todavía no tienes cuenta, indica después tu nombre, tu correo electrónico y tu país. Debes confirmar el correo con el enlace que te enviamos. Por ahora solo podemos enviar SMS a números móviles de ciertos países (por ejemplo, Hungría).',
             ],
             'robot-check' => [
                 'question' => 'El registro falla con un error de «no eres un robot» o por demasiados intentos. ¿Qué hago?',
@@ -235,10 +219,6 @@ return [
             'photo-rules' => [
                 'question' => '¿Qué tipo de foto puedo subir?',
                 'answer' => 'Solo una foto apropiada de ti mismo. Están prohibidas las imágenes con desnudos, violencia o contenido ofensivo, así como las fotos de otras personas. Los usuarios pueden denunciar estos perfiles, y saltarse las normas puede llevar a la suspensión de la cuenta.',
-            ],
-            'change-birthdate' => [
-                'question' => '¿Puedo cambiar mi fecha de nacimiento?',
-                'answer' => 'No, la fecha de nacimiento no se puede modificar después del registro. Si te equivocaste, escríbenos desde la página <strong>«Reportar un problema»</strong> en la categoría «Perfil».',
             ],
         ],
     ],

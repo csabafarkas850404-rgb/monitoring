@@ -2,6 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\BillingCustomerType;
+use App\Enums\CompanySize;
+use App\Enums\ProfileUseCase;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -20,8 +23,23 @@ class ProfileFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'birthdate' => fake()->dateTimeBetween('-60 years', '-'.User::MINIMUM_AGE_YEARS.' years')->format('Y-m-d'),
             'avatar_path' => null,
         ];
+    }
+
+    /**
+     * Cégként kitöltött profil.
+     */
+    public function company(): static
+    {
+        return $this->state(fn (): array => [
+            'account_type' => BillingCustomerType::Company,
+            'company_name' => fake()->company(),
+            'website' => 'https://'.fake()->domainName(),
+            'company_size' => CompanySize::Small,
+            'job_title' => fake()->jobTitle(),
+            'use_case' => ProfileUseCase::ClientWebsites,
+            'timezone' => 'Europe/Budapest',
+        ]);
     }
 }

@@ -132,7 +132,6 @@ class AppleWebLoginTest extends TestCase
 
         $this->post('/register/social/complete', [
             'name' => 'Teszt Elek',
-            'birthdate' => '1990-05-17',
             'country_code' => 'HU',
             'terms' => 1,
         ])->assertRedirect('/home');

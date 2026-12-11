@@ -16,10 +16,6 @@ return [
                 'question' => 'Is it free to use?',
                 'answer' => 'Yes, registration and the basic features are free (Free plan). If you need more, you can choose a paid plan (Standard, Premium or Platinum) with higher limits and additional features. You can see the prices in your own currency on the plans page.',
             ],
-            'minimum-age' => [
-                'question' => 'How old do I have to be to use the site?',
-                'answer' => 'Only adults can register. The age limit is :min_age years by default, but it is higher in some countries or states (for example 19 or 21) - we check it at registration based on the rules of the country you select. If you come across a user who seems to be a minor, report them with the “Underage user” reason: such a report restricts the account immediately until we have reviewed it.',
-            ],
             'devices' => [
                 'question' => 'Which devices and browsers does it work on?',
                 'answer' => 'The site works in a web browser on computers, tablets and phones. We recommend an up-to-date version of a modern browser (Chrome, Firefox, Safari, Edge) with JavaScript and cookies enabled. Push notifications also need your browser’s permission - it asks for this the first time you turn them on.',
@@ -56,23 +52,11 @@ return [
         'items' => [
             'how-to-register' => [
                 'question' => 'How do I register?',
-                'answer' => 'Click the <strong>“Register”</strong> menu item. You can choose:<ul><li>a Google or Facebook account (<strong>“Google login”</strong>, <strong>“Facebook login”</strong>),</li><li>your phone number, if you see the <strong>“Sign up with phone number”</strong> button,</li><li>or an email address and password using the form.</li></ul>In every case you enter your name, your date of birth and the country whose legal documents you accept. After registering by email, you need to activate your account with the link in the email we send you.',
+                'answer' => 'Click the <strong>“Register”</strong> menu item. You can choose:<ul><li>a Google or Facebook account (<strong>“Google login”</strong>, <strong>“Facebook login”</strong>),</li><li>your phone number, if you see the <strong>“Sign up with phone number”</strong> button,</li><li>or an email address and password using the form.</li></ul>In every case you enter your name and the country whose legal documents you accept. After registering by email, you need to activate your account with the link in the email we send you.',
             ],
             'password-rules' => [
                 'question' => 'What kind of password do I need?',
                 'answer' => 'At least 8 characters, including a lowercase letter, an uppercase letter, a number and a special character (for example !, @, #). We store your password encrypted, so not even we can see it.',
-            ],
-            'why-birthdate' => [
-                'question' => 'Why do I have to give my date of birth?',
-                'answer' => 'To check that you are an adult. Other users cannot see your date of birth. It cannot be changed later, so please enter it carefully.',
-            ],
-            'wrong-birthdate' => [
-                'question' => 'I entered the wrong date of birth. Can it be corrected?',
-                'answer' => 'Not on the site, because the date of birth cannot be changed after registration. Write to us on the <strong>“Report an issue”</strong> page (in the “Profile” category), and we will correct it once you have proven the correct date.',
-            ],
-            'minimum-age-error' => [
-                'question' => 'Why does it say I must be at least X years old?',
-                'answer' => 'To register, you must have reached the age of majority of the selected country (or state). This is :min_age years by default, but it is higher in some places, for example 19 or 21 in certain US states and Canadian provinces. If you have not reached it yet, unfortunately you cannot register.',
             ],
             'which-country' => [
                 'question' => 'Which country should I choose when registering?',
@@ -88,7 +72,7 @@ return [
             ],
             'social-registration' => [
                 'question' => 'Can I register with a Google or Facebook account?',
-                'answer' => 'Yes. From Google or Facebook we only receive your ID and your email address - not your name or profile picture - and we never post on your behalf. After logging in you still need to enter your name, date of birth and country and accept the documents; if the provider did not share your email address, we ask for that too. If you already have a confirmed account with the same email address, we link the Google or Facebook account to it automatically.',
+                'answer' => 'Yes. From Google or Facebook we only receive your ID and your email address - not your name or profile picture - and we never post on your behalf. After logging in you still need to enter your name and country and accept the documents; if the provider did not share your email address, we ask for that too. If you already have a confirmed account with the same email address, we link the Google or Facebook account to it automatically.',
             ],
             'social-email-exists' => [
                 'question' => 'When registering with Google or Facebook, it says an account already exists for the email address. Why?',
@@ -96,7 +80,7 @@ return [
             ],
             'phone-registration' => [
                 'question' => 'Can I register with my phone number?',
-                'answer' => 'Yes, if you see the phone number button on the login or registration page. Enter your mobile number and the code you receive by SMS; then, if you do not have an account yet, enter your name, date of birth, email address and country. You need to confirm the email address with the link we send. At the moment we can only send SMS to mobile numbers from certain countries (for example Hungary).',
+                'answer' => 'Yes, if you see the phone number button on the login or registration page. Enter your mobile number and the code you receive by SMS; then, if you do not have an account yet, enter your name, email address and country. You need to confirm the email address with the link we send. At the moment we can only send SMS to mobile numbers from certain countries (for example Hungary).',
             ],
             'robot-check' => [
                 'question' => 'Registration fails with a “not a robot” error or because of too many attempts. What should I do?',
@@ -235,10 +219,6 @@ return [
             'photo-rules' => [
                 'question' => 'What kind of picture can I upload?',
                 'answer' => 'Only an appropriate picture of yourself. Pictures showing nudity, violence or offensive content, and photos of other people, are not allowed. Users can report such profiles, and breaking the rules can lead to the account being suspended.',
-            ],
-            'change-birthdate' => [
-                'question' => 'Can I change my date of birth?',
-                'answer' => 'No, the date of birth cannot be changed after registration. If you made a mistake, write to us on the <strong>“Report an issue”</strong> page in the “Profile” category.',
             ],
         ],
     ],

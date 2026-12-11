@@ -157,7 +157,7 @@ return [
     ],
     'dashboard' => [
         'title' => 'Moniteurs',
-        'description' => 'L\'état de tes sites web et de tes API au même endroit.',
+        'description' => 'Un moniteur est un site web, une API ou un port TCP que nous vérifions à l\'intervalle choisi. Tu y vois son état, son temps de réponse, l\'expiration du SSL et du domaine, ainsi que les résultats de l\'audit du site.',
         'add_button' => 'Nouveau moniteur',
         'summary_label' => 'Résumé des moniteurs',
         'open_incidents' => 'Incidents ouverts',
@@ -272,7 +272,7 @@ return [
     ],
     'channels' => [
         'title' => 'Canaux d\'alerte',
-        'description' => 'Où envoyer les notifications lorsqu\'un moniteur tombe en panne ou redevient disponible.',
+        'description' => 'C\'est ici que vont les alertes des moniteurs : lorsqu\'un moniteur tombe, redevient disponible ou que l\'expiration du SSL ou du domaine approche. Outre l\'adresse de ton compte, tu peux ajouter des adresses e-mail, Slack, Discord, des webhooks et (si activé) Telegram ; il faut aussi affecter le canal à un moniteur.',
         'add_title' => 'Nouveau canal',
         'account_note' => 'L\'adresse de ton compte (:email) reçoit toujours les notifications. Ajoute ici les autres adresses à prévenir.',
         'name_label' => 'Nom',
@@ -362,7 +362,7 @@ return [
     ],
     'status_page' => [
         'title' => 'Pages de statut',
-        'description' => 'Une page publique pour tes clients : l\'état de tes services au même endroit.',
+        'description' => 'Une page publique (éventuellement protégée par mot de passe) pour tes clients et visiteurs, qui affiche l\'état des moniteurs choisis, afin de ne pas avoir à les informer séparément en cas de panne.',
         'add_button' => 'Nouvelle page de statut',
         'empty_title' => 'Tu n\'as pas encore de page de statut',
         'empty_text' => 'Crée-en une et partage son adresse avec tes clients : en cas de panne, tu n\'as pas à les prévenir séparément.',

@@ -12,7 +12,13 @@ return [
         'email' => 'email',
         'phone' => 'telefonszam',
         'language' => 'nyelv',
-        'birthdate' => 'szuletesi_datum',
+        'account_type' => 'fioktipus',
+        'company_name' => 'cegnev',
+        'website' => 'weboldal',
+        'company_size' => 'cegmeret',
+        'job_title' => 'beosztas',
+        'use_case' => 'felhasznalasi_cel',
+        'timezone' => 'idozona',
         'registered_at' => 'regisztracio_datuma',
         'social_accounts' => 'social_fiokok',
         'provider' => 'szolgaltato',
@@ -63,7 +69,7 @@ return [
 
     'audit_types' => [
         'user' => 'Felhasználó (saját adatlap)',
-        'profile' => 'Profil adatok (születési dátum, profilkép)',
+        'profile' => 'Profil adatok (fióktípus, cégnév, weboldal, cégméret, beosztás, felhasználási cél, időzóna, profilkép)',
         'billing_account' => 'Számlázási profil',
         'invoices' => 'Számlák',
         'invoice_items' => 'Számlatételek',

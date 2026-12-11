@@ -3,7 +3,7 @@
 return [
 
     'title' => 'Perfil',
-    'page_description' => 'Los datos públicos de tu perfil y tu foto de perfil.',
+    'page_description' => 'Tus datos básicos (nombre, tipo de cuenta, empresa, uso previsto, zona horaria) y tu foto de perfil.',
     'nav_label' => 'Mi perfil',
 
     'avatar_title' => 'Foto de perfil',
@@ -19,8 +19,35 @@ return [
     'avatar_removed' => 'Se ha eliminado tu foto de perfil.',
 
     'name_label' => 'Nombre',
+    'account_type_label' => 'Tipo de cuenta',
+    'account_type_individual' => 'Particular',
+    'account_type_company' => 'Empresa',
+    'company_name_label' => 'Nombre de la empresa',
+    'website_label' => 'Sitio web',
+    'website_company_label' => 'Sitio web de la empresa',
+    'website_hint' => 'Dirección completa, p. ej. https://ejemplo.es',
+    'company_size_label' => 'Tamaño de la empresa',
+    'job_title_label' => 'Cargo',
+    'use_case_label' => 'Uso previsto',
+    'timezone_label' => 'Zona horaria',
+    'timezone_hint' => 'Las horas (caídas, notificaciones, comprobaciones) se muestran en esta zona horaria. Por defecto está preseleccionada la del sistema (:default). Los límites de mes del informe mensual siguen la zona horaria del sistema.',
+    'not_specified' => '– Sin especificar –',
 
-    'birthdate_label' => 'Fecha de nacimiento',
+    'company_size' => [
+        '1' => 'Solo yo',
+        '2_10' => '2–10 personas',
+        '11_50' => '11–50 personas',
+        '51_200' => '51–200 personas',
+        '201_plus' => 'Más de 200 personas',
+    ],
+
+    'use_case' => [
+        'own_websites' => 'Mis propios sitios web',
+        'client_websites' => 'Sitios web de clientes',
+        'saas_product' => 'Producto SaaS',
+        'ecommerce' => 'Tienda online',
+        'other' => 'Otro',
+    ],
 
     'save_button' => 'Guardar',
     'profile_updated' => 'Su perfil se ha actualizado.',

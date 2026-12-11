@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\BillingCustomerType;
+use App\Enums\CompanySize;
+use App\Enums\ProfileUseCase;
 use App\Models\Concerns\CachedByUserId;
 use App\Traits\HasQueuedAudits;
 use Database\Factories\ProfileFactory;
@@ -12,26 +15,17 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * A user demográfiai/megjelenítési adatai (születési dátuma, profilképe) -
- * külön modell, hogy a User ne tartalmazzon opcionális, regisztráció UTÁN
- * kitöltendő adatokat.
+ * A user "ki vagy" adatai (fióktípus, cégadatok, felhasználási cél, saját időzóna) és a profilképe -
+ * külön modell, hogy a User ne tartalmazzon opcionális, regisztráció UTÁN kitöltendő adatokat.
  *
- * A születési dátum a social és a telefonos regisztrációkor azonnal ide kerül
- * (lásd a CreatesRegisteredUser trait); egyébként a profil oldalon adható meg.
- * A SESSION_BIRTHDATE_KEY a korábbi (profil-oldalon véglegesített) folyamat
- * maradványa: a még nyitott, régi session-ök miatt a
- * App\Http\Controllers\ProfileController::update() továbbra is kezeli.
+ * Az account_type a BillingCustomerType enumot használja (individual/company), így a /billing oldal
+ * számlázási adatainak előtöltése (típus, név/cégnév) közvetlenül a profilból történhet. A számlázási
+ * adatok maguk a BillingAccount-ban maradnak.
  */
 class Profile extends Model
 {
     /** @use HasFactory<ProfileFactory> */
     use CachedByUserId, HasFactory, HasQueuedAudits;
-
-    /**
-     * A régi folyamatban a profil-oldal mentésekor ide-mentendő születési
-     * dátum session-kulcsa (a regisztráció már közvetlenül ír, lásd fent).
-     */
-    public const string SESSION_BIRTHDATE_KEY = 'pending_profile_birthdate';
 
     /**
      * 1:1 a userrel: a user_id az elsődleges kulcs (nincs külön id oszlop) -
@@ -45,14 +39,22 @@ class Profile extends Model
 
     protected $fillable = [
         'user_id',
-        'birthdate',
+        'account_type',
+        'company_name',
+        'website',
+        'company_size',
+        'job_title',
+        'use_case',
+        'timezone',
         'avatar_path',
     ];
 
     protected function casts(): array
     {
         return [
-            'birthdate' => 'date',
+            'account_type' => BillingCustomerType::class,
+            'company_size' => CompanySize::class,
+            'use_case' => ProfileUseCase::class,
         ];
     }
 

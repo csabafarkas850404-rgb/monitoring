@@ -10,7 +10,13 @@ return [
         'email' => 'email',
         'phone' => 'telephone',
         'language' => 'langue',
-        'birthdate' => 'date_naissance',
+        'account_type' => 'type_compte',
+        'company_name' => 'nom_entreprise',
+        'website' => 'site_web',
+        'company_size' => 'taille_entreprise',
+        'job_title' => 'fonction',
+        'use_case' => 'usage',
+        'timezone' => 'fuseau_horaire',
         'registered_at' => 'date_inscription',
         'social_accounts' => 'comptes_sociaux',
         'provider' => 'fournisseur',
@@ -61,7 +67,7 @@ return [
 
     'audit_types' => [
         'user' => 'Utilisateur (fiche personnelle)',
-        'profile' => 'Données de profil (date de naissance, photo de profil)',
+        'profile' => 'Données de profil (type de compte, nom de l\'entreprise, site web, taille de l\'entreprise, fonction, usage, fuseau horaire, photo de profil)',
         'billing_account' => 'Profil de facturation',
         'invoices' => 'Factures',
         'invoice_items' => 'Postes de facture',

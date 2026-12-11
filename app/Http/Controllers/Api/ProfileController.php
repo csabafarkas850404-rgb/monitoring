@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 
 /**
  * A saját profil a mobil API-n (a webes ProfileController megfelelője): olvasás,
- * becenév / születési dátum módosítása, profilkép feltöltése és a kép törlése. A mentés logikája közös a weben
+ * név módosítása, profilkép feltöltése és a kép törlése. A mentés logikája közös a weben
  * (App\Services\ProfileService, App\Services\AvatarService).
  *
  * A profil-végpontok az onboardingot is szolgálják (mint a weben), ezért a

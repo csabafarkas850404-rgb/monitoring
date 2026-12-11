@@ -942,8 +942,6 @@ return [
         'create_name_label' => 'Name',
         'create_email_label' => 'Email',
         'create_country_label' => 'Country',
-        'create_profile_checkbox' => 'Also create a profile (by providing the date of birth)',
-        'create_birthdate_label' => 'Date of birth',
         'create_button' => 'Create and send password reset link',
         'created' => 'The user has been created and a password reset email has been sent to them.',
 
@@ -965,7 +963,8 @@ return [
         'none' => 'none',
 
         'profile_title' => 'Profile',
-        'profile_birthdate' => 'Birthdate',
+        'profile_account_type' => 'Account type',
+        'profile_company_name' => 'Company name',
         'profile_none' => 'This user has not filled in a profile yet.',
 
         'actions_title' => 'Actions',

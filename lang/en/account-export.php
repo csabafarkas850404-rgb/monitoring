@@ -10,7 +10,13 @@ return [
         'email' => 'email',
         'phone' => 'phone',
         'language' => 'language',
-        'birthdate' => 'birthdate',
+        'account_type' => 'account_type',
+        'company_name' => 'company_name',
+        'website' => 'website',
+        'company_size' => 'company_size',
+        'job_title' => 'job_title',
+        'use_case' => 'use_case',
+        'timezone' => 'timezone',
         'registered_at' => 'registered_at',
         'social_accounts' => 'social_accounts',
         'provider' => 'provider',
@@ -61,7 +67,7 @@ return [
 
     'audit_types' => [
         'user' => 'User (own record)',
-        'profile' => 'Profile data (birthdate, profile picture)',
+        'profile' => 'Profile data (account type, company name, website, company size, job title, use case, time zone, profile picture)',
         'billing_account' => 'Billing profile',
         'invoices' => 'Invoices',
         'invoice_items' => 'Invoice items',

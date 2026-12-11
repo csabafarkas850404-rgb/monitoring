@@ -38,7 +38,7 @@ class UserFactory extends Factory
 
     /**
      * Alapértelmezetten minden factory-val létrehozott user egy
-     * kitöltött (születési dátumos) profillal jön létre. Lásd withoutProfile()
+     * (üres) profilsorral jön létre. Lásd withoutProfile()
      * azoknak a teszteknek, amik a profil nélküli esetet fedik le.
      */
     public function configure(): static
@@ -79,7 +79,7 @@ class UserFactory extends Factory
     /**
      * A configure()-ban automatikusan hozzáadott profilt törli - azoknak a
      * teszteknek, amik kifejezetten azt az állapotot fedik le, amikor a
-     * usernek MÉG nincs kitöltve a profilja.
+     * usernek MÉG nincs profilsora.
      */
     public function withoutProfile(): static
     {

@@ -11,8 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * avatar-végpontok válasza). A teljes (a webes guarddal azonos módon betöltött)
  * userből épül; a profil hiányában is válaszol (üres mezők).
  *
- * A birthdate_editable jelzi, hogy a mező még megadható (az egyszer megadott
- * születési dátum nem módosítható).
+ * A profilmezők (fióktípus, cégadatok, felhasználási cél, időzóna) az API-n csak olvashatók.
  *
  * @mixin User
  */
@@ -28,9 +27,14 @@ class ProfileResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'birthdate' => $profile?->birthdate?->toDateString(),
+            'account_type' => $profile?->account_type?->value,
+            'company_name' => $profile?->company_name,
+            'website' => $profile?->website,
+            'company_size' => $profile?->company_size?->value,
+            'job_title' => $profile?->job_title,
+            'use_case' => $profile?->use_case?->value,
+            'timezone' => $profile?->timezone,
             'avatar_url' => $profile?->avatarUrl(),
-            'birthdate_editable' => $profile?->birthdate === null,
         ];
     }
 }

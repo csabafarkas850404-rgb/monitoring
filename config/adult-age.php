@@ -5,9 +5,11 @@
 | Nagykorúsági korhatár országonként / államonként
 |--------------------------------------------------------------------------
 |
-| A regisztrációs (és minden más születési dátumot bekérő) életkor-
-| ellenőrzés ebből dolgozik - lásd App\Services\AdultAgeService,
-| App\Rules\AdultBirthdate. Az országkód ISO 3166-1 alpha-2 (ugyanaz, mint a
+| FIGYELEM: a korhatár-ellenőrzés (születési dátum, AdultBirthdate szabály,
+| AdultAgeService) kivezetésre került, a korhatár-értékek már nem
+| ellenőrzés célját szolgálják. A fájl az App\Support\Countries az ismert
+| országok forrása (a 'countries' kulcsai, a 'subdivisions' az államok),
+| ezért marad; az átnevezése egyelőre nem cél. Az országkód ISO 3166-1 alpha-2 (ugyanaz, mint a
 | legal_countries.code / X-Country-Code fejléc), az állam/tartomány kód
 | ISO 3166-2 második fele (pl. US-MS -> 'MS').
 |

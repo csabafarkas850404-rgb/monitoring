@@ -54,6 +54,51 @@ class BillingControllerTest extends TestCase
         $response->assertViewHas('billingAccount', null);
     }
 
+    public function test_edit_prefills_the_company_type_and_name_from_the_profile_without_a_billing_account(): void
+    {
+        $user = User::factory()->compliant()->create(['name' => 'Kovács Anna']);
+        $user->profile->update(['account_type' => 'company', 'company_name' => 'Példa Kft.']);
+
+        $this->actingAs($user)->get('/billing')->assertOk()
+            ->assertSee('value="Példa Kft."', false)
+            ->assertSee('id="customer_type_company" value="company" checked', false);
+    }
+
+    public function test_edit_prefills_the_users_name_for_an_individual_profile(): void
+    {
+        $user = User::factory()->compliant()->create(['name' => 'Kovács Anna']);
+        $user->profile->update(['account_type' => 'individual', 'company_name' => 'Régi Kft.']);
+
+        $this->actingAs($user)->get('/billing')->assertOk()
+            ->assertSee('value="Kovács Anna"', false)
+            ->assertDontSee('Régi Kft.');
+    }
+
+    public function test_edit_loads_for_a_profile_without_an_account_type(): void
+    {
+        $user = User::factory()->compliant()->create(['name' => 'Kovács Anna']);
+        $user->profile->update(['account_type' => null]);
+
+        $this->actingAs($user)->get('/billing')->assertOk()
+            ->assertSee('value="Kovács Anna"', false)
+            ->assertSee('id="customer_type_individual" value="individual" checked', false);
+    }
+
+    public function test_edit_prefers_the_existing_billing_account_over_the_profile(): void
+    {
+        $user = User::factory()->compliant()->create();
+        $user->profile->update(['account_type' => 'company', 'company_name' => 'Profil Kft.']);
+        BillingAccount::create([
+            'user_id' => $user->id,
+            'name' => 'Számlázási Név',
+            'billing_address' => new BillingAddressData('HU', '1010', 'Budapest', 'Fő utca 1.'),
+        ]);
+
+        $this->actingAs($user)->get('/billing')->assertOk()
+            ->assertSee('value="Számlázási Név"', false)
+            ->assertDontSee('Profil Kft.');
+    }
+
     public function test_edit_renders_the_users_existing_billing_account(): void
     {
         $user = User::factory()->compliant()->create();

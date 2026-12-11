@@ -33,6 +33,16 @@ abstract class MonitorAlertNotification extends Notification implements ShouldQu
     abstract protected function key(): string;
 
     /**
+     * A megjelenített időpontok időzónája: a monitor tulajdonosának profil-időzónája (a levél, a harang és a
+     * további csatornák is a tulajdonosnak szólnak, ugyanazzal a szöveggel), a config('monitoring.timezone') helyett.
+     * Profil nélkül a config érvényes.
+     */
+    protected function displayTimezone(): string
+    {
+        return ($this->monitor->user_id ? $this->monitor->user?->displayTimezone() : null) ?? (string) config('monitoring.timezone');
+    }
+
+    /**
      * @return array<string, string|int>
      */
     abstract protected function replacements(string $locale): array;

@@ -157,7 +157,7 @@ return [
     ],
     'dashboard' => [
         'title' => 'Monitore',
-        'description' => 'Der Status deiner Websites und APIs an einem Ort.',
+        'description' => 'Ein Monitor ist eine Webseite, eine API oder ein TCP-Port, die wir im eingestellten Intervall prüfen. Hier siehst du Status, Antwortzeit, SSL- und Domain-Ablauf sowie die Ergebnisse des Webseiten-Audits.',
         'add_button' => 'Neuer Monitor',
         'summary_label' => 'Übersicht der Monitore',
         'open_incidents' => 'Offene Vorfälle',
@@ -272,7 +272,7 @@ return [
     ],
     'channels' => [
         'title' => 'Benachrichtigungskanäle',
-        'description' => 'Wohin Benachrichtigungen gehen, wenn ein Monitor ausfällt oder wieder erreichbar ist.',
+        'description' => 'Hierhin gehen die Monitor-Warnungen: wenn ein Monitor ausfällt, wieder erreichbar ist oder der SSL- bzw. Domain-Ablauf naht. Neben der Adresse deines Kontos kannst du E-Mail-Adressen, Slack, Discord, Webhooks und (falls aktiviert) Telegram hinzufügen; den Kanal musst du außerdem dem Monitor zuweisen.',
         'add_title' => 'Neuer Kanal',
         'account_note' => 'Die Adresse deines Kontos (:email) erhält immer Benachrichtigungen. Füge hier weitere Adressen hinzu, die ebenfalls informiert werden sollen.',
         'name_label' => 'Name',
@@ -362,7 +362,7 @@ return [
     ],
     'status_page' => [
         'title' => 'Statusseiten',
-        'description' => 'Eine öffentliche Seite für deine Kunden: der Zustand deiner Dienste an einem Ort.',
+        'description' => 'Eine öffentliche (auf Wunsch passwortgeschützte) Seite für deine Kunden und Besucher, die den Status der ausgewählten Monitore zeigt, sodass du sie bei einem Ausfall nicht gesondert informieren musst.',
         'add_button' => 'Neue Statusseite',
         'empty_title' => 'Du hast noch keine Statusseiten',
         'empty_text' => 'Erstelle eine und teile ihre Adresse mit deinen Kunden, damit du sie bei einem Ausfall nicht gesondert informieren musst.',

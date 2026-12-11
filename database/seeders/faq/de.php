@@ -16,10 +16,6 @@ return [
                 'question' => 'Ist die Nutzung kostenlos?',
                 'answer' => 'Ja, die Registrierung und die Grundfunktionen sind kostenlos (Free-Tarif). Wenn du mehr brauchst, kannst du einen kostenpflichtigen Tarif (Standard, Premium oder Platinum) mit höheren Limits und zusätzlichen Funktionen wählen. Die Preise in deiner Währung siehst du auf der Tarifseite.',
             ],
-            'minimum-age' => [
-                'question' => 'Wie alt muss ich sein, um die Seite zu nutzen?',
-                'answer' => 'Nur Volljährige können sich registrieren. Die Altersgrenze liegt grundsätzlich bei :min_age Jahren, in einigen Ländern oder Bundesstaaten ist sie höher (zum Beispiel 19 oder 21 Jahre) - wir prüfen sie bei der Registrierung nach den Regeln des gewählten Landes. Wenn du auf jemanden triffst, der minderjährig zu sein scheint, melde ihn mit dem Grund „Minderjährige Person“: Eine solche Meldung schränkt das Konto sofort ein, bis wir sie geprüft haben.',
-            ],
             'devices' => [
                 'question' => 'Auf welchen Geräten und in welchen Browsern funktioniert es?',
                 'answer' => 'Die Website funktioniert im Webbrowser auf Computern, Tablets und Smartphones. Wir empfehlen eine aktuelle Version eines modernen Browsers (Chrome, Firefox, Safari, Edge) mit aktiviertem JavaScript und Cookies. Für Push-Benachrichtigungen ist außerdem die Erlaubnis deines Browsers nötig - er fragt beim ersten Einschalten danach.',
@@ -56,23 +52,11 @@ return [
         'items' => [
             'how-to-register' => [
                 'question' => 'Wie kann ich mich registrieren?',
-                'answer' => 'Klicke auf den Menüpunkt <strong>„Registrieren“</strong>. Du kannst wählen:<ul><li>mit einem Google- oder Facebook-Konto (<strong>„Google-Anmeldung“</strong>, <strong>„Facebook-Anmeldung“</strong>),</li><li>mit deiner Telefonnummer, wenn du die Schaltfläche <strong>„Mit Telefonnummer registrieren“</strong> siehst,</li><li>oder mit E-Mail-Adresse und Passwort über das Formular.</li></ul>In jedem Fall gibst du deinen Namen, dein Geburtsdatum und das Land an, dessen rechtliche Dokumente du akzeptierst. Nach der Registrierung per E-Mail musst du dein Konto über den Link in der zugesandten E-Mail aktivieren.',
+                'answer' => 'Klicke auf den Menüpunkt <strong>„Registrieren“</strong>. Du kannst wählen:<ul><li>mit einem Google- oder Facebook-Konto (<strong>„Google-Anmeldung“</strong>, <strong>„Facebook-Anmeldung“</strong>),</li><li>mit deiner Telefonnummer, wenn du die Schaltfläche <strong>„Mit Telefonnummer registrieren“</strong> siehst,</li><li>oder mit E-Mail-Adresse und Passwort über das Formular.</li></ul>In jedem Fall gibst du deinen Namen und das Land an, dessen rechtliche Dokumente du akzeptierst. Nach der Registrierung per E-Mail musst du dein Konto über den Link in der zugesandten E-Mail aktivieren.',
             ],
             'password-rules' => [
                 'question' => 'Welches Passwort muss ich wählen?',
                 'answer' => 'Mindestens 8 Zeichen, darunter ein Kleinbuchstabe, ein Großbuchstabe, eine Ziffer und ein Sonderzeichen (zum Beispiel !, @, #). Wir speichern dein Passwort verschlüsselt, sodass nicht einmal wir es sehen können.',
-            ],
-            'why-birthdate' => [
-                'question' => 'Warum muss ich mein Geburtsdatum angeben?',
-                'answer' => 'Um deine Volljährigkeit zu prüfen. Andere Nutzer sehen dein Geburtsdatum nicht. Es kann später nicht geändert werden, gib es also sorgfältig ein.',
-            ],
-            'wrong-birthdate' => [
-                'question' => 'Ich habe ein falsches Geburtsdatum angegeben. Kann es korrigiert werden?',
-                'answer' => 'Nicht auf der Seite selbst, da das Geburtsdatum nach der Registrierung nicht geändert werden kann. Schreib uns über die Seite <strong>„Problem melden“</strong> (Kategorie „Profil“); nach einem Nachweis des richtigen Datums korrigieren wir es.',
-            ],
-            'minimum-age-error' => [
-                'question' => 'Warum steht dort, dass ich mindestens X Jahre alt sein muss?',
-                'answer' => 'Für die Registrierung musst du die Volljährigkeitsgrenze des gewählten Landes (bzw. Bundesstaates) erreicht haben. Sie liegt grundsätzlich bei :min_age Jahren, an manchen Orten ist sie höher, zum Beispiel 19 oder 21 Jahre in einigen US-Bundesstaaten und kanadischen Provinzen. Wenn du sie noch nicht erreicht hast, kannst du dich leider nicht registrieren.',
             ],
             'which-country' => [
                 'question' => 'Welches Land soll ich bei der Registrierung wählen?',
@@ -88,7 +72,7 @@ return [
             ],
             'social-registration' => [
                 'question' => 'Kann ich mich mit einem Google- oder Facebook-Konto registrieren?',
-                'answer' => 'Ja. Von Google oder Facebook erhalten wir nur deine Kennung und deine E-Mail-Adresse - nicht deinen Namen oder dein Profilbild -, und wir posten nie in deinem Namen. Nach der Anmeldung gibst du noch deinen Namen, dein Geburtsdatum und dein Land an und akzeptierst die Dokumente; falls der Anbieter deine E-Mail-Adresse nicht übermittelt hat, fragen wir auch danach. Wenn du bereits ein bestätigtes Konto mit derselben E-Mail-Adresse hast, verknüpfen wir das Google- oder Facebook-Konto automatisch damit.',
+                'answer' => 'Ja. Von Google oder Facebook erhalten wir nur deine Kennung und deine E-Mail-Adresse - nicht deinen Namen oder dein Profilbild -, und wir posten nie in deinem Namen. Nach der Anmeldung gibst du noch deinen Namen und dein Land an und akzeptierst die Dokumente; falls der Anbieter deine E-Mail-Adresse nicht übermittelt hat, fragen wir auch danach. Wenn du bereits ein bestätigtes Konto mit derselben E-Mail-Adresse hast, verknüpfen wir das Google- oder Facebook-Konto automatisch damit.',
             ],
             'social-email-exists' => [
                 'question' => 'Bei der Registrierung mit Google oder Facebook heißt es, zur E-Mail-Adresse gibt es bereits ein Konto. Warum?',
@@ -96,7 +80,7 @@ return [
             ],
             'phone-registration' => [
                 'question' => 'Kann ich mich mit meiner Telefonnummer registrieren?',
-                'answer' => 'Ja, wenn du auf der Anmelde- oder Registrierungsseite die Telefonnummer-Schaltfläche siehst. Gib deine Handynummer und den per SMS erhaltenen Code ein; wenn du noch kein Konto hast, gibst du anschließend deinen Namen, dein Geburtsdatum, deine E-Mail-Adresse und dein Land an. Die E-Mail-Adresse musst du über den zugesandten Link bestätigen. Derzeit können wir nur an Handynummern bestimmter Länder (zum Beispiel Ungarn) SMS senden.',
+                'answer' => 'Ja, wenn du auf der Anmelde- oder Registrierungsseite die Telefonnummer-Schaltfläche siehst. Gib deine Handynummer und den per SMS erhaltenen Code ein; wenn du noch kein Konto hast, gibst du anschließend deinen Namen, deine E-Mail-Adresse und dein Land an. Die E-Mail-Adresse musst du über den zugesandten Link bestätigen. Derzeit können wir nur an Handynummern bestimmter Länder (zum Beispiel Ungarn) SMS senden.',
             ],
             'robot-check' => [
                 'question' => 'Die Registrierung scheitert mit einem „Kein Roboter“-Fehler oder wegen zu vieler Versuche. Was tun?',
@@ -235,10 +219,6 @@ return [
             'photo-rules' => [
                 'question' => 'Welche Bilder darf ich hochladen?',
                 'answer' => 'Nur angemessene Bilder von dir selbst. Bilder mit Nacktheit, Gewalt oder anstößigen Inhalten sowie Fotos anderer Personen sind verboten. Solche Profile können gemeldet werden, und Regelverstöße können zur Sperrung des Kontos führen.',
-            ],
-            'change-birthdate' => [
-                'question' => 'Kann ich mein Geburtsdatum ändern?',
-                'answer' => 'Nein, das Geburtsdatum kann nach der Registrierung nicht geändert werden. Wenn du dich vertippt hast, schreib uns über <strong>„Problem melden“</strong> in der Kategorie „Profil“.',
             ],
         ],
     ],

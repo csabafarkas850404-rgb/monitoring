@@ -7,7 +7,13 @@ return [
         'email' => 'email',
         'phone' => 'telefonnummer',
         'language' => 'sprache',
-        'birthdate' => 'geburtsdatum',
+        'account_type' => 'kontotyp',
+        'company_name' => 'firmenname',
+        'website' => 'webseite',
+        'company_size' => 'firmengroesse',
+        'job_title' => 'position',
+        'use_case' => 'verwendungszweck',
+        'timezone' => 'zeitzone',
         'registered_at' => 'registriert_am',
         'social_accounts' => 'social_konten',
         'provider' => 'anbieter',
@@ -58,7 +64,7 @@ return [
 
     'audit_types' => [
         'user' => 'Benutzer (eigener Datensatz)',
-        'profile' => 'Profildaten (Geburtsdatum, Profilbild)',
+        'profile' => 'Profildaten (Kontotyp, Firmenname, Webseite, Unternehmensgröße, Position, Verwendungszweck, Zeitzone, Profilbild)',
         'billing_account' => 'Rechnungsprofil',
         'invoices' => 'Rechnungen',
         'invoice_items' => 'Rechnungspositionen',

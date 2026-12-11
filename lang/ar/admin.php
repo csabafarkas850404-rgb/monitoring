@@ -681,8 +681,6 @@ return [
         'create_name_label' => 'الاسم',
         'create_email_label' => 'البريد الإلكتروني',
         'create_country_label' => 'الدولة',
-        'create_profile_checkbox' => 'إنشاء ملف شخصي أيضًا (بتحديد تاريخ الميلاد)',
-        'create_birthdate_label' => 'تاريخ الميلاد',
         'create_button' => 'إنشاء وإرسال رابط إعادة تعيين كلمة المرور',
         'created' => 'تم إنشاء المستخدم وإرسال بريد إعادة تعيين كلمة المرور إليه.',
 
@@ -704,7 +702,8 @@ return [
         'none' => 'لا يوجد',
 
         'profile_title' => 'الملف الشخصي',
-        'profile_birthdate' => 'تاريخ الميلاد',
+        'profile_account_type' => 'نوع الحساب',
+        'profile_company_name' => 'اسم الشركة',
         'profile_none' => 'لم يملأ هذا المستخدم ملفه الشخصي بعد.',
 
         'actions_title' => 'الإجراءات',

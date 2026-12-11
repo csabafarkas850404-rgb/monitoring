@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Exceptions\AvatarUploadFailedException;
 use App\Http\Requests\UpdateAvatarRequest;
 use App\Http\Requests\UpdateProfileRequest;
-use App\Models\Profile;
-use App\Models\User;
 use App\Services\AvatarService;
 use App\Services\ProfileService;
-use Carbon\CarbonImmutable;
+use DateTimeZone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,38 +16,24 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
-     * A /profile önálló oldal a profil (név, születési dátum, profilkép)
-     * kezelésére, elkülönítve a fiókbeállításoktól (/account).
-     *
-     * A születési dátum, ha a regisztráció során megadták, csak olvasható
-     * (az első mentésig még csak a session-ben van, lásd
-     * Profile::SESSION_BIRTHDATE_KEY); a webes felület nem kér újat.
+     * A /profile önálló oldal a profil (név, fióktípus, cégadatok, felhasználási cél, időzóna,
+     * profilkép) kezelésére, elkülönítve a fiókbeállításoktól (/account).
      */
     public function edit(): View
     {
-        $profile = auth()->user()->profile;
-        $pendingBirthdate = session(Profile::SESSION_BIRTHDATE_KEY);
-
         return view('profile.edit', [
-            'profile' => $profile,
-            'birthdate' => $profile?->birthdate ?? ($pendingBirthdate ? CarbonImmutable::parse($pendingBirthdate) : null),
+            'profile' => auth()->user()->profile,
+            'timezones' => DateTimeZone::listIdentifiers(),
+            'defaultTimezone' => (string) config('monitoring.timezone'),
         ]);
     }
 
     /**
-     * A regisztrációkor bekért születési dátum a session-ben várta ezt a
-     * mentést (lásd Profile::SESSION_BIRTHDATE_KEY,
-     * App\Http\Controllers\Auth\RegisterController és
-     * App\Http\Controllers\Auth\SocialLoginController) - itt íródik be
-     * véglegesen a Profile-ba. A születési dátum csak egyszer állítható be:
-     * ha már meg van adva, a UI-on nem is szerkeszthető (lásd
-     * profile/edit.blade.php).
+     * A profil mentése (lásd ProfileService::update()).
      */
     public function update(UpdateProfileRequest $request, ProfileService $profiles): RedirectResponse
     {
-        $profiles->update($request->user(), $request->profile(), $request->validated(), session(Profile::SESSION_BIRTHDATE_KEY));
-
-        session()->forget(Profile::SESSION_BIRTHDATE_KEY);
+        $profiles->update($request->user(), $request->profile(), $request->validated());
 
         return redirect()->route('profile.edit')->with('success', __('profile.profile_updated'));
     }

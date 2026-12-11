@@ -157,7 +157,7 @@ return [
     ],
     'dashboard' => [
         'title' => 'Monitores',
-        'description' => 'El estado de tus sitios web y APIs en un solo lugar.',
+        'description' => 'Un monitor es un sitio web, una API o un puerto TCP que comprobamos con el intervalo que indiques. Aquí ves su estado, el tiempo de respuesta, el vencimiento del SSL y del dominio y los resultados de la auditoría web.',
         'add_button' => 'Nuevo monitor',
         'summary_label' => 'Resumen de monitores',
         'open_incidents' => 'Incidentes abiertos',
@@ -272,7 +272,7 @@ return [
     ],
     'channels' => [
         'title' => 'Canales de alerta',
-        'description' => 'Adónde enviar las notificaciones cuando un monitor se cae o vuelve a estar disponible.',
+        'description' => 'Aquí llegan las alertas de los monitores: cuando un monitor se cae, vuelve a estar disponible o se acerca el vencimiento del SSL o del dominio. Además del correo de tu cuenta, puedes añadir direcciones de correo, Slack, Discord, webhooks y (si está activado) Telegram; también debes asignar el canal a un monitor.',
         'add_title' => 'Nuevo canal',
         'account_note' => 'La dirección de tu cuenta (:email) siempre recibe notificaciones. Añade aquí las demás direcciones que también deban recibirlas.',
         'name_label' => 'Nombre',
@@ -362,7 +362,7 @@ return [
     ],
     'status_page' => [
         'title' => 'Páginas de estado',
-        'description' => 'Una página pública para tus clientes: el estado de tus servicios en un solo lugar.',
+        'description' => 'Una página pública (opcionalmente protegida con contraseña) para tus clientes y visitantes que muestra el estado de los monitores elegidos, para que no tengas que informarles por separado durante una caída.',
         'add_button' => 'Nueva página de estado',
         'empty_title' => 'Aún no tienes páginas de estado',
         'empty_text' => 'Crea una y comparte su dirección con tus clientes: en una caída no tendrás que avisarles por separado.',

@@ -29,7 +29,7 @@
                         <x-required-note />
 
                         @php
-                            $selectedType = old('customer_type', $billingAccount?->customer_type?->value ?? 'individual');
+                            $selectedType = old('customer_type', $billingAccount?->customer_type?->value ?? $defaultCustomerType);
                         @endphp
                         <fieldset class="row mb-3">
                             <legend class="col-md-4 col-form-label text-md-end fs-6 fw-normal">{{ __('billing.customer_type_label') }}</legend>
@@ -49,7 +49,7 @@
                             <x-input-label for="name" class="col-md-4 col-form-label text-md-end" required><span id="name-label" data-individual="{{ __('billing.name_label_individual') }}" data-company="{{ __('billing.name_label_company') }}">{{ $selectedType === 'company' ? __('billing.name_label_company') : __('billing.name_label_individual') }}</span></x-input-label>
                             <div class="col-md-6">
                                 <input id="name" type="text" class="form-control @error('name') is-invalid @enderror"
-                                       name="name" value="{{ old('name', $billingAccount?->name ?? '') }}" required autofocus @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+                                       name="name" value="{{ old('name', $billingAccount?->name ?? $defaultName) }}" required autofocus @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                                 <x-field-error field="name" />
                             </div>
                         </div>

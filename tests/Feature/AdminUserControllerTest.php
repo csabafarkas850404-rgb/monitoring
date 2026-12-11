@@ -6,7 +6,6 @@ use App\Enums\SubscriptionPlan;
 use App\Jobs\RecordHybridAuditLogJob;
 use App\Models\LegalCountry;
 use App\Models\LegalRegion;
-use App\Models\Profile;
 use App\Models\User;
 use App\Models\UserRegion;
 use App\Notifications\ResetPasswordQueued;
@@ -73,31 +72,12 @@ class AdminUserControllerTest extends TestCase
         Notification::assertSentTo($user, ResetPasswordQueued::class);
     }
 
-    public function test_store_creates_the_profile_when_requested(): void
-    {
-        Notification::fake();
-        $this->seedHungary();
-
-        $this->actingAs($this->euAdmin())->post('/admin/users', [
-            'name' => 'Profilos Pál',
-            'email' => 'pal@example.com',
-            'country_code' => 'HU',
-            'create_profile' => '1',
-            'birthdate' => '1990-05-17',
-        ]);
-
-        $profile = User::where('email', 'pal@example.com')->firstOrFail()->profile;
-        $this->assertInstanceOf(Profile::class, $profile);
-        $this->assertSame('1990-05-17', $profile->birthdate->toDateString());
-    }
-
     /**
      * @return array<string, array{0: array<string, string>, 1: string}>
      */
     public static function invalidStorePayloads(): array
     {
         return [
-            'underage birthdate' => [['birthdate' => now()->subYears(10)->toDateString()], 'birthdate'],
             'country without a legal setup' => [['country_code' => 'XX'], 'country_code'],
         ];
     }
@@ -156,12 +136,13 @@ class AdminUserControllerTest extends TestCase
     {
         $admin = $this->admin();
         $target = User::factory()->create(['name' => 'Cél Elek']);
+        $target->profile->update(['account_type' => 'company', 'company_name' => 'Cél Kft.']);
 
         $response = $this->actingAs($admin)->get('/admin/users?user_query='.urlencode($target->email));
 
         $response->assertOk();
         $response->assertSee('Cél Elek');
-        $response->assertSee($target->profile->birthdate->format('Y.m.d.'));
+        $response->assertSee('Cél Kft.');
     }
 
     public function test_search_result_shows_the_clear_cache_button(): void

@@ -151,8 +151,8 @@ funkciót nem érint.</p>
 <p><input disabled type="checkbox"> <strong>Két külön Anthropic kulcs.</strong> @include('admin.docs.partials.anthropic-separate-keys') Lásd <a href="{{ route('admin.docs.ai-integrations') }}">{{ __('admin-docs.pages.ai-integrations.title', [], 'hu') }}</a> A) pontja.</p>
 </li>
 <li>
-<p><input disabled type="checkbox"> <strong>A kérés országa (X-Country-Code).</strong> A jogi régió, a pénznem és a
-nagykorúsági szabály a fejlécből jön, de az app csak akkor fogadja el,
+<p><input disabled type="checkbox"> <strong>A kérés országa (X-Country-Code).</strong> A jogi régió és a pénznem a
+fejlécből jön, de az app csak akkor fogadja el,
 ha <code>TRUST_COUNTRY_HEADER=true</code> (config/legal-compliance.php) - ezt
 élesben CSAK bekapcsolt Cloudflare mellett szabad (booker-infra
 <code>enable_cloudflare</code>: ilyenkor az ALB is csak a Cloudflare IP-iről

@@ -798,6 +798,7 @@ csak egyediség-védelem.</li>
 </tbody>
 </table></div>
 <h4><code>profiles</code></h4>
+<p>Oszlopok: <code>user_id</code> (elsődleges kulcs), <code>account_type</code> (<code>individual</code>/<code>company</code>, a <code>BillingCustomerType</code> értékei), <code>company_name</code>, <code>website</code>, <code>company_size</code> (<code>CompanySize</code>), <code>job_title</code>, <code>use_case</code> (<code>ProfileUseCase</code>), <code>timezone</code> (IANA azonosító; üresen a <code>MONITORING_TIMEZONE</code> érvényes), <code>avatar_path</code>, időbélyegek. Születési dátum nincs (kivezetve). A számlázási adatok a <code>billing_accounts</code> táblában maradnak; a <code>/billing</code> oldal csak előtölti a típust és a nevet a profilból, ha még nincs számlázási fiók.</p>
 <div class="table-responsive"><table class="table table-sm align-middle doc-table">
 <thead>
 <tr>

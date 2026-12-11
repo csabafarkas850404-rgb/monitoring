@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Http\Controllers\Auth\PhoneLoginController;
-use App\Rules\AdultBirthdate;
 use App\Rules\EmailNotBlocklisted;
 use App\Rules\NotDisposableEmail;
 use App\Services\LegalComplianceService;
@@ -51,7 +50,6 @@ class CompletePhoneRegistrationRequest extends FormRequest
         return array_merge([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users', new NotDisposableEmail, new EmailNotBlocklisted],
-            'birthdate' => ['required', 'date', new AdultBirthdate(is_string($countryCode) ? $countryCode : null)],
             'country_code' => ['required', 'string', 'exists:legal_countries,code', app(LegalComplianceService::class)->countryCoverageRule()],
         ], app(LegalComplianceService::class)->getCheckboxRulesForValidation((string) $countryCode));
     }

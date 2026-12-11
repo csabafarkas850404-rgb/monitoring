@@ -176,7 +176,6 @@ return [
         'password' => 'Passwort',
         'password_confirmation' => 'Passwort bestätigen',
         'current_password' => 'Aktuelles Passwort',
-        'birthdate' => 'Geburtsdatum',
         'avatar' => 'Profilbild',
         'country_code' => 'Land',
         'post_code' => 'Postleitzahl',

@@ -681,8 +681,6 @@ return [
         'create_name_label' => 'Name',
         'create_email_label' => 'E-Mail',
         'create_country_label' => 'Land',
-        'create_profile_checkbox' => 'Auch ein Profil anlegen (durch Angabe des Geburtsdatums)',
-        'create_birthdate_label' => 'Geburtsdatum',
         'create_button' => 'Anlegen und Link zum Zurücksetzen des Passworts senden',
         'created' => 'Der Benutzer wurde angelegt und eine E-Mail zum Zurücksetzen des Passworts wurde an ihn gesendet.',
 
@@ -704,7 +702,8 @@ return [
         'none' => 'keine',
 
         'profile_title' => 'Profil',
-        'profile_birthdate' => 'Geburtsdatum',
+        'profile_account_type' => 'Kontotyp',
+        'profile_company_name' => 'Firmenname',
         'profile_none' => 'Dieser Nutzer hat noch kein Profil ausgefüllt.',
 
         'actions_title' => 'Aktionen',

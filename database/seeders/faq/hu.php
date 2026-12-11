@@ -7,7 +7,7 @@
  * tartalmaznia (lásd Database\Seeders\FaqSeeder, Tests\Feature\FaqSeederTest).
  *
  * A ":placeholder" alakú értékeket a seeder a futáskori konfigurációból tölti
- * ki (pl. :min_age, :session_minutes, :withdrawal_days) - így a szöveg mindig az
+ * ki (pl. :session_minutes, :withdrawal_days) - így a szöveg mindig az
  * aktuális beállításokat mutatja. A válaszokban csak a Trix-szerkesztő és a
  * App\Services\LegalDocumentSanitizer által is elfogadott HTML szerepelhet
  * (strong, em, ul, ol, li, a[href]), hogy az admin felületen szerkeszthető
@@ -24,10 +24,6 @@ return [
             'is-it-free' => [
                 'question' => 'Ingyenes a használat?',
                 'answer' => 'Igen, a regisztráció és az alapfunkciók ingyenesek (Free csomag). Ha többre van szükséged, fizetős csomagot (Standard, Premium vagy Platinum) választhatsz, magasabb korlátokkal és további funkciókkal. Az árakat a saját pénznemedben a csomagválasztó oldalon láthatod.',
-            ],
-            'minimum-age' => [
-                'question' => 'Hány évesen használhatom az oldalt?',
-                'answer' => 'Csak nagykorúak regisztrálhatnak. A korhatár alapesetben :min_age év, de néhány országban vagy államban magasabb (például 19 vagy 21 év) - a regisztrációkor a kiválasztott ország szabálya alapján ellenőrizzük. Ha kiskorúnak tűnő felhasználóval találkozol, jelentsd be a „Kiskorú felhasználó” indokkal: az ilyen bejelentés azonnal korlátozza a fiókot, amíg meg nem vizsgáljuk.',
             ],
             'devices' => [
                 'question' => 'Milyen eszközön és böngészőben működik?',
@@ -65,23 +61,11 @@ return [
         'items' => [
             'how-to-register' => [
                 'question' => 'Hogyan tudok regisztrálni?',
-                'answer' => 'Kattints a <strong>„Regisztráció”</strong> menüpontra. Választhatsz:<ul><li>Google- vagy Facebook-fiókkal (<strong>„Google belépés”</strong>, <strong>„Facebook belépés”</strong>),</li><li>telefonszámmal, ha az oldalon látod a <strong>„Regisztráció telefonszámmal”</strong> gombot,</li><li>vagy e-mail címmel és jelszóval az űrlapon.</li></ul>Mindegyik esetben megadod a becenevedet, a születési dátumodat és azt az országot, amelynek jogi dokumentumait elfogadod. E-mailes regisztráció után a fiókodat a kiküldött levélben lévő linkkel kell aktiválnod.',
+                'answer' => 'Kattints a <strong>„Regisztráció”</strong> menüpontra. Választhatsz:<ul><li>Google- vagy Facebook-fiókkal (<strong>„Google belépés”</strong>, <strong>„Facebook belépés”</strong>),</li><li>telefonszámmal, ha az oldalon látod a <strong>„Regisztráció telefonszámmal”</strong> gombot,</li><li>vagy e-mail címmel és jelszóval az űrlapon.</li></ul>Mindegyik esetben megadod a nevedet és azt az országot, amelynek jogi dokumentumait elfogadod. E-mailes regisztráció után a fiókodat a kiküldött levélben lévő linkkel kell aktiválnod.',
             ],
             'password-rules' => [
                 'question' => 'Milyen jelszót kell megadnom?',
                 'answer' => 'Legalább 8 karakter, amelyben van kisbetű, nagybetű, szám és speciális karakter (például !, @, #). A jelszavadat titkosítva tároljuk, így még mi sem látjuk.',
-            ],
-            'why-birthdate' => [
-                'question' => 'Miért kell megadnom a születési dátumomat?',
-                'answer' => 'A nagykorúságod ellenőrzéséhez. A születési dátumot más felhasználók nem látják. Később nem módosítható, ezért figyelmesen add meg.',
-            ],
-            'wrong-birthdate' => [
-                'question' => 'Rossz születési dátumot adtam meg. Javítható?',
-                'answer' => 'A felületen nem, mert a születési dátum a regisztráció után nem módosítható. Írj nekünk a <strong>„Hibabejelentés”</strong> oldalon (a „Profil” kategóriában), és a helyes dátum igazolása után javítjuk.',
-            ],
-            'minimum-age-error' => [
-                'question' => 'Miért írja, hogy legalább X évesnek kell lennem?',
-                'answer' => 'A regisztrációhoz el kell érned a kiválasztott ország (illetve állam) nagykorúsági korhatárát. Ez alapesetben :min_age év, de néhány helyen magasabb, például egyes amerikai államokban és kanadai tartományokban 19 vagy 21 év. Ha még nem érted el, sajnos nem regisztrálhatsz.',
             ],
             'which-country' => [
                 'question' => 'Melyik országot válasszam a regisztrációnál?',
@@ -97,7 +81,7 @@ return [
             ],
             'social-registration' => [
                 'question' => 'Regisztrálhatok Google- vagy Facebook-fiókkal?',
-                'answer' => 'Igen. A Google-től vagy a Facebooktól csak az azonosítódat és az e-mail címedet kapjuk meg, a nevedet és a profilképedet nem, és a nevedben sosem posztolunk. A belépés után még meg kell adnod a becenevedet, a születési dátumodat és az országodat, és el kell fogadnod a dokumentumokat; ha a szolgáltató nem adta át az e-mail címedet, azt is bekérjük. Ha már van megerősített fiókod ugyanezzel az e-mail címmel, a Google- vagy Facebook-fiókot automatikusan hozzákapcsoljuk.',
+                'answer' => 'Igen. A Google-től vagy a Facebooktól csak az azonosítódat és az e-mail címedet kapjuk meg, a nevedet és a profilképedet nem, és a nevedben sosem posztolunk. A belépés után még meg kell adnod a nevedet és az országodat, és el kell fogadnod a dokumentumokat; ha a szolgáltató nem adta át az e-mail címedet, azt is bekérjük. Ha már van megerősített fiókod ugyanezzel az e-mail címmel, a Google- vagy Facebook-fiókot automatikusan hozzákapcsoljuk.',
             ],
             'social-email-exists' => [
                 'question' => 'Google- vagy Facebook-regisztrációnál azt írja, hogy az e-mail címhez már tartozik fiók. Miért?',
@@ -105,7 +89,7 @@ return [
             ],
             'phone-registration' => [
                 'question' => 'Regisztrálhatok telefonszámmal?',
-                'answer' => 'Ha a bejelentkezési vagy regisztrációs oldalon látod a telefonszámos gombot, igen. Add meg a mobilszámodat, beírod az SMS-ben kapott kódot, majd ha még nincs fiókod, megadod a becenevedet, a születési dátumodat, az e-mail címedet és az országodat. Az e-mail címet a kiküldött linkkel meg kell erősítened. Jelenleg csak bizonyos országok (például Magyarország) mobilszámaira tudunk SMS-t küldeni.',
+                'answer' => 'Ha a bejelentkezési vagy regisztrációs oldalon látod a telefonszámos gombot, igen. Add meg a mobilszámodat, beírod az SMS-ben kapott kódot, majd ha még nincs fiókod, megadod a nevedet, az e-mail címedet és az országodat. Az e-mail címet a kiküldött linkkel meg kell erősítened. Jelenleg csak bizonyos országok (például Magyarország) mobilszámaira tudunk SMS-t küldeni.',
             ],
             'robot-check' => [
                 'question' => 'A regisztráció „nem vagy robot” hibával vagy túl sok próbálkozás miatt nem sikerül. Mit tegyek?',
@@ -230,8 +214,8 @@ return [
         'title' => 'Profil',
         'items' => [
             'change-nickname' => [
-                'question' => 'Hogyan változtathatom meg a becenevemet?',
-                'answer' => 'Kattints a nevedre, majd a <strong>„Profilom”</strong> menüpontra, írd át a <strong>„Becenév”</strong> mezőt, és kattints a <strong>„Mentés”</strong> gombra. Bármikor módosíthatod.',
+                'question' => 'Hogyan változtathatom meg a nevemet?',
+                'answer' => 'Kattints a nevedre, majd a <strong>„Profilom”</strong> menüpontra, írd át a <strong>„Név”</strong> mezőt, és kattints a <strong>„Mentés”</strong> gombra. Bármikor módosíthatod.',
             ],
             'upload-photo' => [
                 'question' => 'Hogyan tölthetek fel profilképet?',
@@ -244,10 +228,6 @@ return [
             'photo-rules' => [
                 'question' => 'Milyen képet tölthetek fel?',
                 'answer' => 'Csak saját magadról készült, vállalható képet. Tilos a meztelenséget, erőszakot vagy sértő tartalmat ábrázoló kép, valamint más ember fényképe. Az ilyen profilokat a felhasználók bejelenthetik, és a szabályszegés a fiók felfüggesztésével járhat.',
-            ],
-            'change-birthdate' => [
-                'question' => 'Megváltoztathatom a születési dátumomat?',
-                'answer' => 'Nem, a születési dátum a regisztráció után nem módosítható. Ha elírtad, írj nekünk a <strong>„Hibabejelentés”</strong> oldalon a „Profil” kategóriában.',
             ],
         ],
     ],

@@ -298,7 +298,7 @@ Schedule::command('monitors:enforce-plan-limits')
     ->onOneServer();
 
 // Minden hónap elsején az előző havi riport összefoglalója az ügynökségi csomagok tulajdonosainak - lásd
-// SendMonthlyReportsCommand.
+// SendMonthlyReportsCommand. Az ütemezés és a hónaphatárok a globális időzónán maradnak (nem a felhasználók profil-időzónáján).
 Schedule::command('monitors:send-monthly-reports')
     ->when($primaryOnly)
     ->monthlyOn(1, '06:00')

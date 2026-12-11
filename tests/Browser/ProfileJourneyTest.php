@@ -8,7 +8,7 @@ use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 /**
- * Egy user a saját profilját alakítja: becenév és profilkép (feltöltés,
+ * Egy user a saját profilját alakítja: név, fióktípus (cég/magánszemély), cégadatok és profilkép (feltöltés,
  * eltávolítás).
  */
 class ProfileJourneyTest extends DuskTestCase
@@ -21,7 +21,7 @@ class ProfileJourneyTest extends DuskTestCase
             $browser->loginAs($user)->visit('/profile');
             $this->acceptCookies($browser);
 
-            // A születési dátum nem módosítható.
+            // Születési dátumot a profil már nem kér.
             $browser->assertMissing('input[name="birthdate"]');
 
             // Üres becenév: a natív required helyett a szerver-oldali szabály látszik.
@@ -50,6 +50,34 @@ class ProfileJourneyTest extends DuskTestCase
         });
 
         $this->assertSame('Új Név', $user->fresh()->name);
+    }
+
+    public function test_switching_to_a_company_shows_the_company_fields_and_requires_the_company_name(): void
+    {
+        $user = $this->createCompliantUser(['name' => 'Cég Elek']);
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $browser->loginAs($user)->visit('/profile');
+            $this->acceptCookies($browser);
+
+            $browser->assertMissing('#company-fields')
+                ->radio('account_type', 'company')
+                ->waitFor('#company-fields')
+                ->assertVisible('#company_name');
+
+            // A natív required helyett a szerver-oldali szabály látszik.
+            $browser->script("document.getElementById('company_name').removeAttribute('required');");
+            $browser->press(__('profile.save_button'))
+                ->waitFor('#company_name.is-invalid');
+
+            $browser->type('#company_name', 'Dusk Kft.')
+                ->press(__('profile.save_button'))
+                ->waitForText(__('profile.profile_updated'));
+
+            $this->assertSame([], $this->javascriptErrors($browser));
+        });
+
+        $this->assertSame('Dusk Kft.', $user->fresh()->profile->company_name);
     }
 
     public function test_a_non_image_file_is_rejected_and_a_photo_opens_the_cropper(): void

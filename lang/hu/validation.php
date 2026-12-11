@@ -176,7 +176,6 @@ return [
         'password' => 'jelszó',
         'password_confirmation' => 'jelszó megerősítése',
         'current_password' => 'jelenlegi jelszó',
-        'birthdate' => 'születési dátum',
         'avatar' => 'profilkép',
         'country_code' => 'ország',
         'post_code' => 'irányítószám',

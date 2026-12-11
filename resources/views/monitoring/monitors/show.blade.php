@@ -2,6 +2,7 @@
 
 @section('content')
 @php
+    $displayTimezone = auth()->user()->displayTimezone();
     $errors_presenter = app(\App\Support\MonitorErrorPresenter::class);
     $expiry = function (?\Carbon\CarbonInterface $at): ?array {
         return $at === null ? null : ['date' => $at->format('Y-m-d'), 'days' => (int) now()->diffInDays($at, false), 'past' => $at->isPast()];
@@ -149,7 +150,7 @@
                     <tbody>
                         @foreach ($incidents as $incident)
                             <tr>
-                                <td class="text-nowrap">{{ \App\Support\LocalTime::of($incident->started_at)->format('Y-m-d H:i') }}</td>
+                                <td class="text-nowrap">{{ \App\Support\LocalTime::of($incident->started_at, $displayTimezone)->format('Y-m-d H:i') }}</td>
                                 <td>{{ $incident->started_at->diffForHumans($incident->resolved_at ?? now(), ['syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE, 'parts' => 2, 'join' => true]) }}</td>
                                 <td>{{ $errors_presenter->describe($incident->last_error) }}</td>
                                 <td>
@@ -174,7 +175,7 @@
                 <p class="mb-0 text-body-secondary">{{ __('monitoring.detail.audit_none') }}</p>
             @else
                 <p class="text-body-secondary small mb-3">
-                    {{ __('monitoring.detail.audit_date', ['date' => \App\Support\LocalTime::of($audit->ran_at)->format('Y-m-d H:i')]) }}
+                    {{ __('monitoring.detail.audit_date', ['date' => \App\Support\LocalTime::of($audit->ran_at, $displayTimezone)->format('Y-m-d H:i')]) }}
                     @if (($audit->summary['links_checked'] ?? 0) > 0)
                         &middot; {{ __('monitoring.detail.audit_links', ['checked' => $audit->summary['links_checked'], 'broken' => $audit->summary['broken_links'] ?? 0]) }}
                     @endif

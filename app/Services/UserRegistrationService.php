@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\LegalCountry;
-use App\Models\Profile;
 use App\Models\User;
 use App\Rules\EmailNotBlocklisted;
 use App\Rules\NotDisposableEmail;
@@ -17,8 +16,7 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Az új fiók létrehozásának közös része: régió, jogi elfogadások naplója,
- * (jelszó nélküli regisztrációnál) a profil. A webes regisztráció (App\Http\
+ * Az új fiók létrehozásának közös része: régió, jogi elfogadások naplója. A webes regisztráció (App\Http\
  * Controllers\Auth\RegisterController, SocialLoginController,
  * PhoneLoginController) és a mobil API (App\Http\Controllers\Api\
  * RegisterController, SocialLoginController) is ezt hívja.
@@ -67,9 +65,9 @@ class UserRegistrationService
      * napló nélküli fiók. Egy már beírt DynamoDB-bejegyzést a visszagörgetés
      * nem töröl, az nem létező userre mutat.
      *
-     * A becenevet az onboarding első lépése kéri be - addig a users.name NOT
+     * A nevet a profil oldal kéri be - addig a users.name NOT
      * NULL oszlop miatt az e-mail-cím helyi része áll helyette. A Profile sor
-     * (nem, születési dátum) is az onboardingon jön létre.
+     * (fióktípus, cégadatok stb.) az első profilmentéskor jön létre.
      *
      * @param  array<string, mixed>  $data  a validált űrlap (email, password, country_code, jogi checkboxok)
      */
@@ -109,13 +107,13 @@ class UserRegistrationService
     }
 
     /**
-     * Jelszó nélküli regisztráció (social, SMS). A user, a profil, a jogi
+     * Jelszó nélküli regisztráció (social, SMS). A user, a jogi
      * elfogadások naplója és a hívó saját, a regisztrációhoz tartozó írásai
      * ($completeRegistration: pl. a social kötés, a telefonszám visszaélés-jele)
      * egy tranzakcióban jönnek létre: ha bármelyik lépés elhasal, nem marad
      * félig létrejött fiók.
      *
-     * @param  array<string, mixed>  $data  a validált űrlap (name, birthdate, country_code, jogi checkboxok)
+     * @param  array<string, mixed>  $data  a validált űrlap (name, country_code, jogi checkboxok)
      * @param  string|null  $verifiedPhone  a már megerősített telefonszám (telefonos regisztráció)
      * @param  (Closure(User): void)|null  $completeRegistration  a hívó saját írásai, ugyanabban a tranzakcióban
      */
@@ -148,12 +146,6 @@ class UserRegistrationService
                 $user->setVerifiedPhone($verifiedPhone);
             }
             $user->save();
-
-            // A születési dátum azonnal a Profile-ba kerül.
-            Profile::create([
-                'user_id' => $user->id,
-                'birthdate' => $data['birthdate'],
-            ]);
 
             $this->logAcceptances($user, $published, $countryCode, $regionCode, $data);
 

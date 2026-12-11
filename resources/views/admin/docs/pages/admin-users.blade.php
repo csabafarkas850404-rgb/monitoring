@@ -2,7 +2,7 @@
 <h2>Üzleti leírás</h2>
 
 <h3>Mire jó</h3>
-<p>A Felhasználók oldal az ügyfélszolgálat (support) fő eszköze egyetlen felhasználó fiókjának kezelésére. Egy e-mail cím (vagy annak részlete) illetve egy felhasználói azonosító alapján megkeresi a fiókot, megmutatja az alapadatait és a profilját (név, e-mail, megerősítettség, regisztráció ideje, szerepkör, nyelv, jogi régió, korlátozott/felfüggesztett állapot, nem és születési dátum), és innen indíthatók a fiókon végezhető műveletek.</p>
+<p>A Felhasználók oldal az ügyfélszolgálat (support) fő eszköze egyetlen felhasználó fiókjának kezelésére. Egy e-mail cím (vagy annak részlete) illetve egy felhasználói azonosító alapján megkeresi a fiókot, megmutatja az alapadatait és a profilját (név, e-mail, megerősítettség, regisztráció ideje, szerepkör, nyelv, jogi régió, korlátozott/felfüggesztett állapot, fióktípus és cégnév), és innen indíthatók a fiókon végezhető műveletek.</p>
 <p>Ugyanitt hozható létre kézzel új fiók (pl. telefonon vagy e-mailben intézett regisztrációnál).</p>
 
 <h3>Mikor kell használni</h3>
@@ -27,7 +27,7 @@
 <li><strong>Fiók törlése</strong>: a felhasználó adatainak törlése/anonimizálása (lásd lent a következményeket).</li>
 </ul></li>
 <li>A <em>Szerepkör</em> kártyán a legördülőből válaszd ki az új szerepkört, és mentsd.</li>
-<li>Új fiók létrehozásához töltsd ki a <em>Fiók létrehozása</em> űrlapot (név, e-mail, ország, opcionálisan profil nemmel és születési dátummal); a rendszer jelszó-beállító levelet küld a címre.</li>
+<li>Új fiók létrehozásához töltsd ki a <em>Fiók létrehozása</em> űrlapot (név, e-mail, ország; profilsor nem jön létre, azt a felhasználó az első profilmentéskor hozza létre); a rendszer jelszó-beállító levelet küld a címre.</li>
 </ol>
 
 <h3>Függőségek és következmények</h3>
@@ -59,7 +59,7 @@
 <h3>Háttérfolyamatok</h3>
 <ul>
 <li><strong>Keresés:</strong> <code>User::searchByEmailOrId()</code>: szám esetén pontos e-mail vagy azonosító; egyébként pontos e-mail, ha nincs, <code>LIKE %...%</code> (a <code>%</code> és <code>_</code> escape-elve) <code>ORDER BY email LIMIT 21</code>. Egy találatnál a profil eager-load és a fiók-nézet, többnél jelöltlista (<code>candidates</code>, 20 felett <code>candidatesTruncated</code>), a jelöltek ID-re linkelnek. A részlet-keresés az e-mail-indexet olvassa végig, de 21 találatnál megáll.</li>
-<li><strong>Létrehozás (<code>store</code>):</strong> validáció (<code>unique:users</code>, <code>exists:legal_countries,code</code>, <code>AdultBirthdate</code>), a jogi régió a <code>LegalCountry::getRegionsForCountries()</code>-ből, <code>User::create()</code> véletlen jelszóval, opcionális <code>Profile::create()</code>, majd <code>Password::sendResetLink()</code>.</li>
+<li><strong>Létrehozás (<code>store</code>):</strong> validáció (<code>unique:users</code>, <code>exists:legal_countries,code</code>), a jogi régió a <code>LegalCountry::getRegionsForCountries()</code>-ből, <code>User::create()</code> véletlen jelszóval, majd <code>Password::sendResetLink()</code>.</li>
 <li><strong>Kötelező aktiválás:</strong> az <code>EnsureEmailIsVerified</code> globális web-middleware (<code>bootstrap/app.php</code>, a felfüggesztés-ellenőrzés után) minden <code>auth</code>-os route-ról az <code>/email/verify</code> oldalra irányítja az aktiválatlan usert (XHR/JSON kérésre 403). Kivételek: <code>verification.*</code>, <code>logout</code>, <code>impersonate.stop</code>, <code>appeal.*</code>, <code>mfa.*</code>, <code>password.*</code>, <code>account.*</code>, <code>support.*</code>, <code>legal-compliance::*</code>, <code>region-guard.*</code>; a háttér poll-végpontok (<code>$pollingEndpointExclusions</code>) és a publikus oldalak nem érintettek. Nincs <code>.env</code> kapcsoló. A mobil (API) belépés aktiválatlan usernek 403-at ad (<code>ApiLoginRequest</code>). A social regisztráció nem igazolt provider-címnél, és a telefonos regisztráció is megerősítő levelet küld; <code>admin:set-role</code> admin szerepkörnél automatikusan aktivál (különben az admin kizárná magát).</li>
 <li><strong>Aktiválás / aktiváló e-mail / jelszó-emlékeztető:</strong> <code>email_verified_at</code> beállítása; <code>User::sendEmailVerificationNotification()</code> (60 perces aláírt URL); <code>Password::sendResetLink()</code>. A levélküldés queue-n keresztül megy (lásd a Queue worker dokumentációt).</li>
 <li><strong>Cache ürítése:</strong> <code>UserCacheClearingService::clear()</code>: törli a <code>auth_user:{id}</code>, <code>user_name_cache:{id}</code>, <code>user_region:{id}</code>, <code>profile:{id}</code>, <code>user_acceptance:{id}</code> kulcsokat, a csomag-cache-t, a letiltottak cache-ét és az értesítés-olvasatlan számlálót (a user régiójának Redisében).</li>

@@ -62,21 +62,6 @@
                 </div>
 
                 <div class="col-12">
-                    <div class="form-check">
-                        <input type="checkbox" name="create_profile" value="1" id="create_profile" class="form-check-input"
-                               @checked(old('create_profile')) onchange="document.getElementById('create-profile-fields').classList.toggle('d-none', !this.checked)">
-                        <label for="create_profile" class="form-check-label">{{ __('admin.users.create_profile_checkbox') }}</label>
-                    </div>
-                </div>
-
-                <div id="create-profile-fields" class="col-12 row g-3 {{ old('create_profile') ? '' : 'd-none' }}">
-                    <div class="col-md-4">
-                        <x-input-label for="create_birthdate" class="form-label">{{ __('admin.users.create_birthdate_label') }}</x-input-label>
-                        <input type="date" name="birthdate" id="create_birthdate" class="form-control" value="{{ old('birthdate') }}">
-                    </div>
-                </div>
-
-                <div class="col-12">
                     <button type="submit" class="btn btn-primary">{{ __('admin.users.create_button') }}</button>
                 </div>
             </form>
@@ -195,8 +180,10 @@
                                     <img src="{{ $profile->avatarUrl() }}" alt="{{ $foundUser->name }}" class="rounded-circle mb-3" width="72" height="72" style="object-fit: cover;">
                                 @endif
                                 <dl class="row mb-0">
-                                    <dt class="col-sm-5">{{ __('admin.users.profile_birthdate') }}</dt>
-                                    <dd class="col-sm-7">{{ $profile->birthdate?->format('Y.m.d.') ?? __('admin.users.none') }}</dd>
+                                    <dt class="col-sm-5">{{ __('admin.users.profile_account_type') }}</dt>
+                                    <dd class="col-sm-7">{{ $profile->account_type ? __('billing.customer_type_'.$profile->account_type->value) : __('admin.users.none') }}</dd>
+                                    <dt class="col-sm-5">{{ __('admin.users.profile_company_name') }}</dt>
+                                    <dd class="col-sm-7">{{ $profile->company_name ?? __('admin.users.none') }}</dd>
                                 </dl>
                             @endif
                         </div>

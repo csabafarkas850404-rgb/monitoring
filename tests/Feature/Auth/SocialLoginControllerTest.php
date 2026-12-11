@@ -446,7 +446,6 @@ class SocialLoginControllerTest extends TestCase
     {
         return $this->post(route('social.complete.store'), array_merge([
             'name' => 'Teszt Elek',
-            'birthdate' => '1990-01-01',
             'country_code' => 'HU',
             'privacy_policy' => 1,
             'terms' => 1,
@@ -690,16 +689,15 @@ class SocialLoginControllerTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_complete_registration_rejects_an_underage_birthdate(): void
+    public function test_complete_registration_succeeds_without_a_birthdate(): void
     {
         $this->seedLegalCompliance();
         Socialite::fake('google', $this->fakeGoogleUser());
         $this->get('/login/google/callback');
 
-        $response = $this->submitCompleteRegistration(['birthdate' => now()->subYears(17)->toDateString()]);
+        $this->submitCompleteRegistration()->assertSessionHasNoErrors();
 
-        $response->assertSessionHasErrors('birthdate');
-        $this->assertGuest();
-        $this->assertDatabaseMissing('users', ['email' => 'teszt.elek@example.com']);
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'teszt.elek@example.com']);
     }
 }

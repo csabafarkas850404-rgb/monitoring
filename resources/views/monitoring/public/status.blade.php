@@ -82,7 +82,7 @@
                         @endif
                     </div>
                     <div class="small text-body-secondary">
-                        {{ \App\Support\LocalTime::of($started)->format('Y-m-d H:i') }}
+                        {{ \App\Support\LocalTime::of($started, $ownerTimezone)->format('Y-m-d H:i') }}
                         &middot; {{ $started->diffForHumans($resolved ?? now(), ['syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE, 'parts' => 2, 'join' => true]) }}
                     </div>
                 </li>
@@ -91,5 +91,5 @@
     @endif
 </section>
 
-<p class="small text-body-secondary text-center mt-3 mb-0">{{ __('monitoring.status_page.updated', ['time' => \App\Support\LocalTime::of(\Carbon\CarbonImmutable::parse($status['generated_at']))->format('Y-m-d H:i')]) }}</p>
+<p class="small text-body-secondary text-center mt-3 mb-0">{{ __('monitoring.status_page.updated', ['time' => \App\Support\LocalTime::of(\Carbon\CarbonImmutable::parse($status['generated_at']), $ownerTimezone)->format('Y-m-d H:i')]) }}</p>
 @endsection

@@ -942,8 +942,6 @@ return [
         'create_name_label' => 'Név',
         'create_email_label' => 'Email',
         'create_country_label' => 'Ország',
-        'create_profile_checkbox' => 'Profil is létrehozása (születési dátum megadásával)',
-        'create_birthdate_label' => 'Születési dátum',
         'create_button' => 'Létrehozás és jelszó-emlékeztető küldése',
         'created' => 'A felhasználó létrehozva, jelszó-emlékeztető email elküldve neki.',
 
@@ -965,7 +963,8 @@ return [
         'none' => 'nincs',
 
         'profile_title' => 'Profil',
-        'profile_birthdate' => 'Születési dátum',
+        'profile_account_type' => 'Fióktípus',
+        'profile_company_name' => 'Cégnév',
         'profile_none' => 'Ez a felhasználó még nem töltötte ki a profilját.',
 
         'actions_title' => 'Műveletek',

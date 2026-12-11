@@ -183,7 +183,6 @@ class GuestAuthPagesTest extends DuskTestCase
 
             $browser->type('name', 'Telefonos Teszt')
                 ->type('email', 'dusk-phone-1@example.com')
-                ->tap(fn (Browser $browser) => $this->fillDate($browser, 'birthdate', '1990-05-15'))
                 ->check('terms')
                 ->press(__('auth.social_complete.heading'))
                 // A megadott email cím még nincs igazolva (lásd PhoneLoginController::
