@@ -118,19 +118,21 @@ class StatusPageData
     }
 
     /**
-     * Az összesített állapot a nem szüneteltetett monitorokból: outage, degraded, operational, vagy unknown.
+     * Az összesített állapot a nem szüneteltetett, nem karbantartás alatti monitorokból: outage, degraded,
+     * operational, vagy unknown; ha minden aktív monitor karbantartás alatt áll, maintenance.
      *
      * @param  list<string>  $statuses
      */
     private function overall(array $statuses): string
     {
-        $active = array_values(array_filter($statuses, fn (string $status): bool => $status !== 'paused'));
+        $live = array_values(array_filter($statuses, fn (string $status): bool => ! in_array($status, ['paused', 'maintenance'], true)));
 
         return match (true) {
-            $active === [] => 'unknown',
-            in_array('down', $active, true) => 'outage',
-            in_array('degraded', $active, true) => 'degraded',
-            in_array('pending', $active, true) && ! in_array('up', $active, true) => 'unknown',
+            $live === [] && in_array('maintenance', $statuses, true) => 'maintenance',
+            $live === [] => 'unknown',
+            in_array('down', $live, true) => 'outage',
+            in_array('degraded', $live, true) => 'degraded',
+            in_array('pending', $live, true) && ! in_array('up', $live, true) => 'unknown',
             default => 'operational',
         };
     }

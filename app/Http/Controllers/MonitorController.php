@@ -75,6 +75,7 @@ class MonitorController extends Controller
             'timeout_seconds' => 10,
             'expected_status_min' => 200,
             'expected_status_max' => 399,
+            'heartbeat_grace_minutes' => MonitorRequest::DEFAULT_HEARTBEAT_GRACE_MINUTES,
         ])));
     }
 
@@ -89,6 +90,7 @@ class MonitorController extends Controller
         $monitor = new Monitor($request->validatedMonitorData());
         $monitor->user()->associate($request->user());
         $monitor->monitor_group_id = $this->resolveGroup($request)?->id;
+        $this->syncHeartbeatState($monitor);
         // A következő ciklus egy intervallummal később jön: az első ellenőrzést rögtön, külön indítjuk.
         $monitor->next_check_at = CarbonImmutable::now()->addSeconds($monitor->check_interval_seconds);
         $monitor->save();
@@ -103,11 +105,12 @@ class MonitorController extends Controller
         return redirect()->route('monitors.show', $monitor)->with('success', __('monitoring.flash.created'));
     }
 
-    public function show(Monitor $monitor, MonitorUptimeCalculator $uptime, ResponseTimeSeries $series, HealthScoreCalculator $health): View
+    public function show(Monitor $monitor, MonitorUptimeCalculator $uptime, ResponseTimeSeries $series, HealthScoreCalculator $health, MonitorPlanLimits $limits): View
     {
         Gate::authorize('view', $monitor);
 
         $audit = $monitor->latestAudit()->with('issues')->first();
+        $plan = $limits->plan($monitor->user);
 
         return view('monitoring.monitors.show', [
             'monitor' => $monitor,
@@ -117,6 +120,9 @@ class MonitorController extends Controller
             'audit' => $audit,
             'health' => $health->calculate($monitor, $audit),
             'channels' => $monitor->alertChannels()->orderBy('name')->get(),
+            'checks' => $monitor->type->usesUrl() ? $monitor->checks()->get() : collect(),
+            'checkLimit' => $plan->customCheckLimit(),
+            'plan' => $plan,
         ]);
     }
 
@@ -133,10 +139,24 @@ class MonitorController extends Controller
 
         $monitor->fill($request->validatedMonitorData());
         $monitor->monitor_group_id = $this->resolveGroup($request)?->id;
+        $this->syncHeartbeatState($monitor);
         $monitor->save();
         $monitor->alertChannels()->sync($request->alertChannelIds());
 
         return redirect()->route('monitors.show', $monitor)->with('success', __('monitoring.flash.updated'));
+    }
+
+    /**
+     * Új titkos jelzés-címet ad a heartbeat monitornak (a régi azonnal érvénytelen), pl. ha kiszivárgott.
+     */
+    public function regenerateHeartbeatToken(Monitor $monitor): RedirectResponse
+    {
+        Gate::authorize('update', $monitor);
+        abort_unless($monitor->type === MonitorType::Heartbeat, 404);
+
+        $monitor->forceFill(['heartbeat_token' => Monitor::newHeartbeatToken()])->save();
+
+        return back()->with('success', __('monitoring.heartbeat.flash_token'));
     }
 
     public function destroy(Monitor $monitor): RedirectResponse
@@ -168,10 +188,36 @@ class MonitorController extends Controller
 
         $monitor->update(['is_paused' => false]);
         $monitor->forceFill(['paused_by_plan' => false])->save();
-        // Folytatáskor a következő percben ellenőrizzük.
-        $monitor->forceFill(['next_check_at' => now()])->save();
+        // Folytatáskor a következő percben ellenőrizzük. A heartbeat monitor a szünet alatt nem kapott (vagy nem
+        // várt) jelzést: a folytatás új kezdet, különben azonnal leállna.
+        $monitor->forceFill(['next_check_at' => now()]);
+        if ($monitor->type === MonitorType::Heartbeat) {
+            $monitor->forceFill(['last_ping_at' => now()]);
+        }
+        $monitor->save();
 
         return back()->with('success', __('monitoring.flash.resumed'));
+    }
+
+    /**
+     * A heartbeat monitornak van jelzés-tokenje (létrehozáskor vagy típusváltáskor kap); más típusról a token
+     * és a jelzés ideje törlődik.
+     */
+    private function syncHeartbeatState(Monitor $monitor): void
+    {
+        if ($monitor->type === MonitorType::Heartbeat) {
+            $monitor->heartbeat_token ??= Monitor::newHeartbeatToken();
+
+            // Egy meglévő monitor heartbeattá alakítása új kezdet: a régi létrehozási idő ne okozzon azonnali hibát.
+            if ($monitor->exists && $monitor->isDirty('type')) {
+                $monitor->last_ping_at = CarbonImmutable::now();
+            }
+
+            return;
+        }
+
+        $monitor->heartbeat_token = null;
+        $monitor->last_ping_at = null;
     }
 
     /**

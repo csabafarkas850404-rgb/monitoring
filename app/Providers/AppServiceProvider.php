@@ -14,6 +14,7 @@ use App\Services\CookieConsent\ConsentCookieFactory;
 use App\Services\CookieConsent\CookieConsentManager;
 use App\Services\CookieConsent\CookieConsentViewDataFactory;
 use App\Services\JwtService;
+use App\Services\MaintenanceWindows;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SnsSmsSender;
 use App\Services\Social\AppleSocialiteProvider;
@@ -97,6 +98,8 @@ class AppServiceProvider extends ServiceProvider
         // Kérésenként egyszer származtatja az aláíró kulcsot (a middleware
         // és az Api\AuthController ugyanazt a példányt kapja).
         $this->app->singleton(JwtService::class);
+        // A karbantartási ablakok kérésenkénti memoja (egy dashboard minden sora ugyanazt a listát kérné): kérésenként/jobonként új.
+        $this->app->scoped(MaintenanceWindows::class);
 
         // A nyelvválasztó: a támogatott nyelvek és a nyelv-süti (lásd
         // App\Support\LocaleManager, ApplyWebLocale).

@@ -702,8 +702,6 @@ return [
         'none' => 'keine',
 
         'profile_title' => 'Profil',
-        'profile_account_type' => 'Kontotyp',
-        'profile_company_name' => 'Firmenname',
         'profile_none' => 'Dieser Nutzer hat noch kein Profil ausgefüllt.',
 
         'actions_title' => 'Aktionen',

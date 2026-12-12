@@ -71,6 +71,29 @@
     <x-field-error field="monitors.*" id="monitors-error" />
 </fieldset>
 
+@if ($page->exists && $page->is_public && ! $page->isPasswordProtected())
+    {{-- Beágyazható jelvények: csak a nyilvános, jelszó nélküli oldalhoz működnek (lásd StatusPageBadgeController). --}}
+    @php
+        $badges = [
+            'status' => route('status-page.badge', $page->slug),
+            'uptime' => route('status-page.uptime-badge', $page->slug),
+        ];
+    @endphp
+    <section class="mb-4" aria-labelledby="badges-title">
+        <h2 id="badges-title" class="h6">{{ __('monitoring.badge.title') }}</h2>
+        <p class="form-text mt-0">{{ __('monitoring.badge.help') }}</p>
+        @foreach ($badges as $key => $badgeUrl)
+            <div class="mb-3">
+                <img src="{{ $badgeUrl }}" alt="{{ __('monitoring.badge.'.$key, ['days' => \App\Services\StatusPageData::DAYS]) }}" class="mb-2 d-block" height="20">
+                <label for="badge-md-{{ $key }}" class="form-label small mb-1">{{ __('monitoring.badge.markdown') }}</label>
+                <input type="text" id="badge-md-{{ $key }}" class="form-control form-control-sm font-monospace mb-2" readonly value="[![{{ __('monitoring.badge.'.$key, ['days' => \App\Services\StatusPageData::DAYS]) }}]({{ $badgeUrl }})]({{ route('status-page.show', $page->slug) }})">
+                <label for="badge-html-{{ $key }}" class="form-label small mb-1">HTML</label>
+                <input type="text" id="badge-html-{{ $key }}" class="form-control form-control-sm font-monospace" readonly value='<a href="{{ route('status-page.show', $page->slug) }}"><img src="{{ $badgeUrl }}" alt="{{ __('monitoring.badge.'.$key, ['days' => \App\Services\StatusPageData::DAYS]) }}"></a>'>
+            </div>
+        @endforeach
+    </section>
+@endif
+
 <div class="d-flex flex-wrap gap-2">
     <button type="submit" class="btn btn-primary">{{ $page->exists ? __('monitoring.form.save_update') : __('monitoring.status_page.save_create') }}</button>
     <a href="{{ route('status-pages.index') }}" class="btn btn-outline-secondary">{{ __('monitoring.form.cancel') }}</a>

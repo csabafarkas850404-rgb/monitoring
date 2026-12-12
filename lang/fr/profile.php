@@ -3,7 +3,7 @@
 return [
 
     'title' => 'Profil',
-    'page_description' => 'Tes informations de base (nom, type de compte, entreprise, usage, fuseau horaire) et ta photo de profil.',
+    'page_description' => 'Tes informations de base (nom ou nom de l\'entreprise, taille de l\'entreprise, fonction, usage, fuseau horaire) et ta photo de profil.',
     'nav_label' => 'Mon profil',
 
     'avatar_title' => 'Photo de profil',
@@ -19,12 +19,8 @@ return [
     'avatar_removed' => 'Votre photo de profil a été supprimée.',
 
     'name_label' => 'Nom',
-    'account_type_label' => 'Type de compte',
-    'account_type_individual' => 'Particulier',
-    'account_type_company' => 'Entreprise',
-    'company_name_label' => 'Nom de l\'entreprise',
+    'name_company_label' => 'Nom / nom de l\'entreprise',
     'website_label' => 'Site web',
-    'website_company_label' => 'Site web de l\'entreprise',
     'website_hint' => 'Adresse complète, p. ex. https://exemple.fr',
     'company_size_label' => 'Taille de l\'entreprise',
     'job_title_label' => 'Fonction',

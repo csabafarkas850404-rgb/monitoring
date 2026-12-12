@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Jobs\RunMonitorCheckJob;
 use App\Models\AlertChannel;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Models\MonitorAudit;
+use App\Models\MonitorCheck;
 use App\Models\MonitorCheckResult;
 use App\Models\MonitorGroup;
 use App\Models\MonitorIncident;
@@ -52,6 +54,9 @@ class MonitoringAccountDataTest extends TestCase
         $monitor->forceFill(['monitor_group_id' => $group->id])->save();
         $trashed = Monitor::factory()->for($user)->create();
         $trashed->delete();
+        MonitorCheck::factory()->for($monitor)->create();
+        MaintenanceWindow::factory()->create(['user_id' => $user->id, 'monitor_id' => null]);
+        MaintenanceWindow::factory()->forMonitor($monitor)->create();
         MonitorCheckResult::factory()->for($monitor)->create();
         MonitorIncident::factory()->for($monitor)->create();
         MonitorAudit::factory()->for($monitor)->create();
@@ -73,10 +78,10 @@ class MonitoringAccountDataTest extends TestCase
         app(AccountDeletionService::class)->deleteAccount($user);
 
         $this->assertSoftDeleted('users', ['id' => $user->id]);
-        foreach (['monitors', 'monitor_groups', 'alert_channels', 'status_pages', 'report_shares', 'referral_codes', 'signup_attributions'] as $table) {
+        foreach (['monitors', 'maintenance_windows', 'monitor_groups', 'alert_channels', 'status_pages', 'report_shares', 'referral_codes', 'signup_attributions'] as $table) {
             $this->assertSame(0, DB::table($table)->where('user_id', $user->id)->count(), $table);
         }
-        foreach (['monitor_check_results', 'monitor_incidents', 'monitor_audits', 'monitor_alert_channel', 'status_page_monitor'] as $table) {
+        foreach (['monitor_checks', 'monitor_check_results', 'monitor_incidents', 'monitor_audits', 'monitor_alert_channel', 'status_page_monitor'] as $table) {
             $this->assertSame(0, DB::table($table)->count(), $table.' cascade nélkül árván maradt');
         }
     }
@@ -139,6 +144,7 @@ class MonitoringAccountDataTest extends TestCase
         $this->assertCount(1, $data['monitorok'], 'A soft-delete-elt (már törölt) monitor nem szerepel az exportban.');
         $this->assertSame('Ops', $data['riasztasi_csatornak'][0]['nev']);
         $this->assertCount(1, $data['ugyfelcsoportok']);
+        $this->assertCount(2, $data['karbantartasi_ablakok']);
         $this->assertCount(1, $data['riport_megosztasok']);
         $this->assertContains(true, array_column($data['statuszoldalak'], 'jelszavas'));
         $this->assertStringNotContainsString('titkos-jelszo', $raw);
@@ -167,6 +173,6 @@ class MonitoringAccountDataTest extends TestCase
 
         $counts = app(MonitoringAccountData::class)->remainingCounts($user->id);
 
-        $this->assertSame(['monitors' => 2, 'monitor_groups' => 1, 'alert_channels' => 1, 'status_pages' => 1, 'report_shares' => 1, 'referral_codes' => 1, 'signup_attributions' => 1], $counts);
+        $this->assertSame(['monitors' => 2, 'monitor_checks' => 1, 'maintenance_windows' => 2, 'monitor_groups' => 1, 'alert_channels' => 1, 'status_pages' => 1, 'report_shares' => 1, 'referral_codes' => 1, 'signup_attributions' => 1], $counts);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\BillingCustomerType;
 use App\Enums\CompanySize;
 use App\Enums\ProfileUseCase;
 use App\Models\Profile;
@@ -42,32 +41,27 @@ class ProfileControllerTest extends TestCase
         $this->actingAs($user)->get('/profile')->assertOk();
     }
 
-    public function test_update_saves_the_name_and_creates_the_profile_row_for_an_individual(): void
+    public function test_update_saves_the_name_and_creates_the_profile_row(): void
     {
         $user = User::factory()->withoutProfile()->create(['name' => 'Régi Név']);
 
         $response = $this->actingAs($user)->patch('/profile', [
             'name' => 'Új Név',
-            'account_type' => 'individual',
             'timezone' => 'Europe/Vienna',
         ]);
 
         $response->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors();
         $this->assertSame('Új Név', $user->fresh()->name);
         $profile = $user->fresh()->profile;
-        $this->assertSame(BillingCustomerType::Individual, $profile->account_type);
         $this->assertSame('Europe/Vienna', $profile->timezone);
-        $this->assertNull($profile->company_name);
     }
 
-    public function test_update_saves_every_company_field(): void
+    public function test_update_saves_every_profile_field(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)->patch('/profile', [
-            'name' => 'Kovács Anna',
-            'account_type' => 'company',
-            'company_name' => 'Példa Kft.',
+            'name' => 'Példa Kft.',
             'website' => 'https://pelda.example',
             'company_size' => '11_50',
             'job_title' => 'Ügyvezető',
@@ -76,46 +70,12 @@ class ProfileControllerTest extends TestCase
         ])->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors();
 
         $profile = $user->fresh()->profile;
-        $this->assertSame(BillingCustomerType::Company, $profile->account_type);
-        $this->assertSame('Példa Kft.', $profile->company_name);
+        $this->assertSame('Példa Kft.', $user->fresh()->name);
         $this->assertSame('https://pelda.example', $profile->website);
         $this->assertSame(CompanySize::Medium, $profile->company_size);
         $this->assertSame('Ügyvezető', $profile->job_title);
         $this->assertSame(ProfileUseCase::ClientWebsites, $profile->use_case);
         $this->assertSame('Europe/Berlin', $profile->timezone);
-    }
-
-    public function test_switching_to_an_individual_clears_the_company_only_fields(): void
-    {
-        $user = User::factory()->create();
-        $user->profile->update(['account_type' => 'company', 'company_name' => 'Példa Kft.', 'company_size' => '2_10', 'job_title' => 'CTO', 'website' => 'https://pelda.example']);
-
-        $this->actingAs($user)->patch('/profile', [
-            'name' => 'Anna',
-            'account_type' => 'individual',
-            'company_name' => 'Példa Kft.',
-            'company_size' => '2_10',
-            'job_title' => 'CTO',
-            'website' => 'https://pelda.example',
-        ])->assertSessionHasNoErrors();
-
-        $profile = $user->fresh()->profile;
-        $this->assertSame(BillingCustomerType::Individual, $profile->account_type);
-        $this->assertNull($profile->company_name);
-        $this->assertNull($profile->company_size);
-        $this->assertNull($profile->job_title);
-        $this->assertSame('https://pelda.example', $profile->website);
-    }
-
-    public function test_the_company_name_is_required_for_a_company(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'account_type' => 'company'])
-            ->assertSessionHasErrors('company_name');
-
-        $this->actingAs($user)->patch('/profile', ['name' => 'Anna', 'account_type' => 'individual'])
-            ->assertSessionHasNoErrors();
     }
 
     public function test_invalid_profile_fields_are_rejected(): void
@@ -124,28 +84,18 @@ class ProfileControllerTest extends TestCase
 
         $this->actingAs($user)->patch('/profile', [
             'name' => 'Anna',
-            'account_type' => 'robot',
             'website' => 'ftp://pelda.example',
             'company_size' => 'sok',
             'use_case' => 'semmi',
             'timezone' => 'Mars/Olympus',
-        ])->assertSessionHasErrors(['account_type', 'website', 'company_size', 'use_case', 'timezone']);
-
-        $this->assertNull($user->fresh()->profile->account_type);
-    }
-
-    public function test_the_account_type_is_required(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)->patch('/profile', ['name' => 'Anna'])->assertSessionHasErrors('account_type');
+        ])->assertSessionHasErrors(['website', 'company_size', 'use_case', 'timezone']);
     }
 
     public function test_update_toggles_the_monthly_report_email(): void
     {
         $user = User::factory()->create(['name' => 'Anna']);
         $this->assertTrue($user->fresh()->monthly_report_enabled);
-        $base = ['name' => 'Anna', 'account_type' => 'individual'];
+        $base = ['name' => 'Anna'];
 
         $this->actingAs($user)->patch('/profile', $base + ['monthly_report_enabled' => '0'])->assertRedirect(route('profile.edit'));
         $this->assertFalse($user->fresh()->monthly_report_enabled);
@@ -163,10 +113,10 @@ class ProfileControllerTest extends TestCase
     {
         config(['monitoring.timezone' => 'Europe/Budapest']);
         $user = User::factory()->create();
-        $user->profile->update(['account_type' => 'company', 'company_name' => 'Mentett Kft.', 'timezone' => 'Asia/Tokyo']);
+        $user->profile->update(['job_title' => 'Mentett beosztás', 'timezone' => 'Asia/Tokyo']);
 
         $this->actingAs($user)->get('/profile')->assertOk()
-            ->assertSee('Mentett Kft.')
+            ->assertSee('Mentett beosztás')
             ->assertSee('<option value="Asia/Tokyo" selected>', false)
             ->assertDontSee('name="birthdate"', false);
 
@@ -179,7 +129,7 @@ class ProfileControllerTest extends TestCase
     {
         $user = User::factory()->withoutProfile()->create();
 
-        $this->actingAs($user)->patch('/profile', ['name' => 'Elek', 'account_type' => 'individual', 'birthdate' => '1990-05-20'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->patch('/profile', ['name' => 'Elek', 'timezone' => 'Europe/Vienna', 'birthdate' => '1990-05-20'])->assertSessionHasNoErrors();
 
         $this->assertArrayNotHasKey('birthdate', $user->fresh()->profile->getAttributes());
     }
@@ -197,7 +147,6 @@ class ProfileControllerTest extends TestCase
 
         $response = $this->actingAs($user)->patch('/profile', [
             'name' => '',
-            'account_type' => 'individual',
         ]);
 
         $response->assertSessionHasErrors('name');
@@ -213,7 +162,7 @@ class ProfileControllerTest extends TestCase
         });
 
         try {
-            app(ProfileService::class)->update($user, $profile, ['name' => 'Új Név', 'account_type' => 'company']);
+            app(ProfileService::class)->update($user, $profile, ['name' => 'Új Név', 'job_title' => 'CTO']);
         } catch (RuntimeException) {
             $thrown = true;
         }
@@ -288,7 +237,7 @@ class ProfileControllerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->patch(route('profile.update'), ['name' => '', 'account_type' => 'individual'])
+        $this->actingAs($user)->patch(route('profile.update'), ['name' => ''])
             ->assertSessionHasErrors(['name' => 'A név mező kitöltése kötelező.']);
     }
 

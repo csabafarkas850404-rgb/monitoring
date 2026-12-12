@@ -57,6 +57,19 @@ enum SubscriptionPlan: string implements PurchasablePlan
     }
 
     /**
+     * Monitoring: hány egyedi ellenőrzést (saját állapot-végpontot) vehet fel egy monitorhoz.
+     */
+    public function customCheckLimit(): int
+    {
+        return match ($this) {
+            self::Free => 1,
+            self::Standard => 3,
+            self::Premium => 10,
+            self::Platinum => 25,
+        };
+    }
+
+    /**
      * Monitoring: a legsűrűbb ellenőrzési gyakoriság másodpercben (a felkínált 60/180/300-ból ennél
      * ritkább vagy egyenlő választható).
      */

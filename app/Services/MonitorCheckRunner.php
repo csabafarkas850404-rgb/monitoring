@@ -8,6 +8,7 @@ use App\Models\MonitorCheckResult;
 use App\Services\Checks\Check;
 use App\Services\Checks\CheckOutcome;
 use App\Services\Checks\DomainExpiryCheck;
+use App\Services\Checks\HeartbeatCheck;
 use App\Services\Checks\HttpCheck;
 use App\Services\Checks\SslCheck;
 use App\Services\Checks\TcpPortCheck;
@@ -33,6 +34,16 @@ class MonitorCheckRunner
             return;
         }
 
+        // Tervezett karbantartás alatt nem mérünk: nincs eredmény (így az uptime-ot sem rontja), riasztás és incidens.
+        if ($monitor->isUnderMaintenance()) {
+            return;
+        }
+
+        // Az első heartbeat-jelzésre váró (új) monitor állapota "pending" marad, amíg a határidő le nem jár.
+        if ($monitor->type === MonitorType::Heartbeat && app(HeartbeatCheck::class)->awaitingFirstPing($monitor)) {
+            return;
+        }
+
         $outcome = $this->primaryCheck($monitor)->run($monitor);
 
         MonitorCheckResult::create([
@@ -46,6 +57,16 @@ class MonitorCheckRunner
 
         $this->state->apply($monitor, $outcome);
 
+        // Az egyedi ellenőrzések (a weboldal saját állapot-végpontjai) csak elérhető weboldalnál futnak: egy
+        // leállt oldalnál mind hibás lenne, és a riasztásuk csak megismételné a leállás-riasztást.
+        if ($outcome->passed) {
+            $this->safely(function () use ($monitor): CheckOutcome {
+                app(MonitorCustomCheckRunner::class)->runAll($monitor);
+
+                return CheckOutcome::passed();
+            });
+        }
+
         $this->runSecondaryChecks($monitor);
     }
 
@@ -54,6 +75,7 @@ class MonitorCheckRunner
         return match ($monitor->type) {
             MonitorType::Http, MonitorType::Keyword => app(HttpCheck::class),
             MonitorType::TcpPort => app(TcpPortCheck::class),
+            MonitorType::Heartbeat => app(HeartbeatCheck::class),
         };
     }
 

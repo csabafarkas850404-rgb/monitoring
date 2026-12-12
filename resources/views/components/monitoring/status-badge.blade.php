@@ -2,7 +2,7 @@
 
 {{--
     A monitor állapotjelzője (szín + szöveg + ikon, hogy ne csak a színből derüljön ki).
-    A szüneteltetett monitor "paused", egyébként a tényleges állapot.
+    A szüneteltetett monitor "paused", a karbantartás alatti "maintenance", egyébként a tényleges állapot.
 --}}
 @php
     $status = $monitor->displayStatus();
@@ -11,6 +11,7 @@
         'degraded' => ['text-bg-warning', 'exclamation-triangle-fill'],
         'down' => ['text-bg-danger', 'x-octagon-fill'],
         'paused' => ['text-bg-secondary', 'pause-circle-fill'],
+        'maintenance' => ['text-bg-info', 'tools'],
         default => ['text-bg-light border', 'hourglass-split'],
     };
 @endphp

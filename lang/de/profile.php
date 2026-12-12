@@ -3,7 +3,7 @@
 return [
 
     'title' => 'Profil',
-    'page_description' => 'Deine Basisangaben (Name, Kontotyp, Firma, Verwendungszweck, Zeitzone) und dein Profilbild.',
+    'page_description' => 'Deine Basisangaben (Name oder Firmenname, Unternehmensgröße, Position, Verwendungszweck, Zeitzone) und dein Profilbild.',
     'nav_label' => 'Mein Profil',
 
     'avatar_title' => 'Profilbild',
@@ -19,12 +19,8 @@ return [
     'avatar_removed' => 'Dein Profilbild wurde entfernt.',
 
     'name_label' => 'Name',
-    'account_type_label' => 'Kontotyp',
-    'account_type_individual' => 'Privatperson',
-    'account_type_company' => 'Unternehmen',
-    'company_name_label' => 'Firmenname',
+    'name_company_label' => 'Name / Firmenname',
     'website_label' => 'Webseite',
-    'website_company_label' => 'Webseite des Unternehmens',
     'website_hint' => 'Vollständige Adresse, z. B. https://beispiel.de',
     'company_size_label' => 'Unternehmensgröße',
     'job_title_label' => 'Position',

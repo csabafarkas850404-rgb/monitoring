@@ -2,7 +2,7 @@
 <h2>Üzleti leírás</h2>
 
 <h3>Mire jó</h3>
-<p>A Felhasználók oldal az ügyfélszolgálat (support) fő eszköze egyetlen felhasználó fiókjának kezelésére. Egy e-mail cím (vagy annak részlete) illetve egy felhasználói azonosító alapján megkeresi a fiókot, megmutatja az alapadatait és a profilját (név, e-mail, megerősítettség, regisztráció ideje, szerepkör, nyelv, jogi régió, korlátozott/felfüggesztett állapot, fióktípus és cégnév), és innen indíthatók a fiókon végezhető műveletek.</p>
+<p>A Felhasználók oldal az ügyfélszolgálat (support) fő eszköze egyetlen felhasználó fiókjának kezelésére. Egy e-mail cím (vagy annak részlete) illetve egy felhasználói azonosító alapján megkeresi a fiókot, megmutatja az alapadatait és a profilját (név, e-mail, megerősítettség, regisztráció ideje, szerepkör, nyelv, jogi régió, korlátozott/felfüggesztett állapot, weboldal, cégméret, beosztás, felhasználási cél és időzóna), és innen indíthatók a fiókon végezhető műveletek.</p>
 <p>Ugyanitt hozható létre kézzel új fiók (pl. telefonon vagy e-mailben intézett regisztrációnál).</p>
 
 <h3>Mikor kell használni</h3>

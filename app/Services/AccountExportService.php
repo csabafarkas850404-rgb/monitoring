@@ -73,8 +73,6 @@ class AccountExportService
             $f('email') => $user->email,
             $f('phone') => $user->phone,
             $f('language') => $user->locale,
-            $f('account_type') => $user->profile?->account_type?->value,
-            $f('company_name') => $user->profile?->company_name,
             $f('website') => $user->profile?->website,
             $f('company_size') => $user->profile?->company_size?->value,
             $f('job_title') => $user->profile?->job_title,

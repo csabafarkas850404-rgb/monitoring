@@ -180,10 +180,16 @@
                                     <img src="{{ $profile->avatarUrl() }}" alt="{{ $foundUser->name }}" class="rounded-circle mb-3" width="72" height="72" style="object-fit: cover;">
                                 @endif
                                 <dl class="row mb-0">
-                                    <dt class="col-sm-5">{{ __('admin.users.profile_account_type') }}</dt>
-                                    <dd class="col-sm-7">{{ $profile->account_type ? __('billing.customer_type_'.$profile->account_type->value) : __('admin.users.none') }}</dd>
-                                    <dt class="col-sm-5">{{ __('admin.users.profile_company_name') }}</dt>
-                                    <dd class="col-sm-7">{{ $profile->company_name ?? __('admin.users.none') }}</dd>
+                                    <dt class="col-sm-5">{{ __('profile.website_label') }}</dt>
+                                    <dd class="col-sm-7">{{ $profile->website ?? __('admin.users.none') }}</dd>
+                                    <dt class="col-sm-5">{{ __('profile.company_size_label') }}</dt>
+                                    <dd class="col-sm-7">{{ $profile->company_size?->label() ?? __('admin.users.none') }}</dd>
+                                    <dt class="col-sm-5">{{ __('profile.job_title_label') }}</dt>
+                                    <dd class="col-sm-7">{{ $profile->job_title ?? __('admin.users.none') }}</dd>
+                                    <dt class="col-sm-5">{{ __('profile.use_case_label') }}</dt>
+                                    <dd class="col-sm-7">{{ $profile->use_case?->label() ?? __('admin.users.none') }}</dd>
+                                    <dt class="col-sm-5">{{ __('profile.timezone_label') }}</dt>
+                                    <dd class="col-sm-7">{{ $profile->timezone ?? __('admin.users.none') }}</dd>
                                 </dl>
                             @endif
                         </div>

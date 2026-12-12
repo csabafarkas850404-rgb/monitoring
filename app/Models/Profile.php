@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\BillingCustomerType;
 use App\Enums\CompanySize;
 use App\Enums\ProfileUseCase;
 use App\Models\Concerns\CachedByUserId;
@@ -15,14 +14,12 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * A user "ki vagy" adatai (fióktípus, cégadatok, felhasználási cél, saját időzóna) és a profilképe -
+ * A user "ki vagy" adatai (weboldal, cégméret, beosztás, felhasználási cél, saját időzóna) és a profilképe -
  * külön modell, hogy a User ne tartalmazzon opcionális, regisztráció UTÁN kitöltendő adatokat.
  *
- * Az account_type a BillingCustomerType enumot használja (individual/company), így a /billing oldal
- * számlázási adatainak előtöltése (típus, név/cégnév) közvetlenül a profilból történhet. A számlázási
- * adatok maguk a BillingAccount-ban maradnak.
+ * Magánszemély/cég megkülönböztetés a profilban nincs: a név (users.name) lehet cégnév is. A számlázási
+ * ügyfél típusa és adatai a BillingAccount-ban vannak (lásd customer_type).
  *
- * @property BillingCustomerType|null $account_type
  * @property CompanySize|null $company_size
  * @property ProfileUseCase|null $use_case
  */
@@ -43,8 +40,6 @@ class Profile extends Model
 
     protected $fillable = [
         'user_id',
-        'account_type',
-        'company_name',
         'website',
         'company_size',
         'job_title',
@@ -56,7 +51,6 @@ class Profile extends Model
     protected function casts(): array
     {
         return [
-            'account_type' => BillingCustomerType::class,
             'company_size' => CompanySize::class,
             'use_case' => ProfileUseCase::class,
         ];

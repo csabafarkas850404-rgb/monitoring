@@ -7,6 +7,7 @@
         'operational' => ['text-bg-success', 'check-circle-fill'],
         'degraded' => ['text-bg-warning', 'exclamation-triangle-fill'],
         'outage' => ['text-bg-danger', 'x-octagon-fill'],
+        'maintenance' => ['text-bg-info', 'tools'],
         default => ['text-bg-secondary', 'question-circle-fill'],
     };
     $dayClass = fn (?float $uptime): string => match (true) {
@@ -39,8 +40,8 @@
                 <li class="list-group-item p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
                         <span class="fw-semibold">{{ $row['name'] }}</span>
-                        <span class="small d-inline-flex align-items-center gap-1 @if ($row['status'] === 'down') text-danger @elseif ($row['status'] === 'degraded') text-warning-emphasis @elseif ($row['status'] === 'up') text-success @else text-body-secondary @endif">
-                            <i class="bi bi-{{ ['up' => 'check-circle-fill', 'down' => 'x-octagon-fill', 'degraded' => 'exclamation-triangle-fill', 'paused' => 'pause-circle-fill'][$row['status']] ?? 'hourglass-split' }}" aria-hidden="true"></i>
+                        <span class="small d-inline-flex align-items-center gap-1 @if ($row['status'] === 'down') text-danger @elseif ($row['status'] === 'degraded') text-warning-emphasis @elseif ($row['status'] === 'up') text-success @elseif ($row['status'] === 'maintenance') text-info-emphasis @else text-body-secondary @endif">
+                            <i class="bi bi-{{ ['up' => 'check-circle-fill', 'down' => 'x-octagon-fill', 'degraded' => 'exclamation-triangle-fill', 'paused' => 'pause-circle-fill', 'maintenance' => 'tools'][$row['status']] ?? 'hourglass-split' }}" aria-hidden="true"></i>
                             {{ __('monitoring.status_page.service.'.$row['status']) }}
                         </span>
                     </div>

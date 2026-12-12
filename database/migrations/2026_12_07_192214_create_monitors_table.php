@@ -39,6 +39,12 @@ return new class extends Migration
             $table->unsignedTinyInteger('health_score')->nullable();
             $table->timestamp('ssl_expires_at')->nullable();
             $table->timestamp('domain_expires_at')->nullable();
+            // Heartbeat (cron) típus: a feladat ezt a titkos tokent tartalmazó címet hívja (lásd HeartbeatController).
+            // A várt időköz és a türelmi idő percben; ha a legutóbbi jelzés óta ennél több telt el, a monitor leáll.
+            $table->string('heartbeat_token', 64)->nullable()->unique();
+            $table->unsignedInteger('heartbeat_period_minutes')->nullable();
+            $table->unsignedInteger('heartbeat_grace_minutes')->nullable();
+            $table->timestamp('last_ping_at')->nullable();
             // Mely "lejárat előtt N nappal" értesítések mentek már ki (lásd
             // config('monitoring.expiry_notify_days_before')); a lejárati dátum
             // változásakor (megújítás) újraindulnak.

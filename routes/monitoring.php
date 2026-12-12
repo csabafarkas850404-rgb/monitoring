@@ -3,6 +3,9 @@
 use App\Http\Controllers\AlertChannelController;
 use App\Http\Controllers\BotController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\HeartbeatController;
+use App\Http\Controllers\MaintenanceWindowController;
+use App\Http\Controllers\MonitorCheckController;
 use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\MonitorGroupController;
 use App\Http\Controllers\PartnerController;
@@ -13,6 +16,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportShareController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SharedReportController;
+use App\Http\Controllers\StatusPageBadgeController;
 use App\Http\Controllers\StatusPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,10 +39,35 @@ Route::middleware('auth')->prefix('monitors')->name('monitors.')->group(function
     Route::get('/{monitor}', [MonitorController::class, 'show'])->whereId('monitor')->name('show');
     Route::get('/{monitor}/edit', [MonitorController::class, 'edit'])->whereId('monitor')->name('edit');
     Route::patch('/{monitor}', [MonitorController::class, 'update'])->whereId('monitor')->middleware('throttle.light:60,10,monitor-write')->name('update');
+    Route::post('/{monitor}/heartbeat-token', [MonitorController::class, 'regenerateHeartbeatToken'])->whereId('monitor')->middleware('throttle.light:10,10,monitor-write')->name('heartbeat-token');
     Route::delete('/{monitor}', [MonitorController::class, 'destroy'])->whereId('monitor')->middleware('throttle.light:30,10,monitor-write')->name('destroy');
     Route::post('/{monitor}/pause', [MonitorController::class, 'pause'])->whereId('monitor')->middleware('throttle.light:60,10,monitor-write')->name('pause');
     Route::post('/{monitor}/resume', [MonitorController::class, 'resume'])->whereId('monitor')->middleware('throttle.light:60,10,monitor-write')->name('resume');
+
+    // Egyedi ellenőrzések: a weboldal saját állapot-végpontjai (pl. adatbázis, Redis), monitoronként.
+    Route::post('/{monitor}/checks', [MonitorCheckController::class, 'store'])->whereId('monitor')->middleware('throttle.light:30,10,monitor-write')->name('checks.store');
+    Route::get('/{monitor}/checks/{check}', [MonitorCheckController::class, 'show'])->whereId(['monitor', 'check'])->name('checks.show');
+    Route::patch('/{monitor}/checks/{check}', [MonitorCheckController::class, 'update'])->whereId(['monitor', 'check'])->middleware('throttle.light:60,10,monitor-write')->name('checks.update');
+    Route::delete('/{monitor}/checks/{check}', [MonitorCheckController::class, 'destroy'])->whereId(['monitor', 'check'])->middleware('throttle.light:30,10,monitor-write')->name('checks.destroy');
+    Route::post('/{monitor}/checks/{check}/token', [MonitorCheckController::class, 'regenerateToken'])->whereId(['monitor', 'check'])->middleware('throttle.light:10,10,monitor-write')->name('checks.token');
+    Route::post('/{monitor}/checks/{check}/run', [MonitorCheckController::class, 'run'])->whereId(['monitor', 'check'])->middleware('throttle.light:10,1,monitor-check-run')->name('checks.run');
 });
+
+// Karbantartási ablakok: a megadott időszakban a monitor(ok) nem kerülnek ellenőrzésre és riasztásra.
+Route::middleware('auth')->prefix('maintenance')->name('maintenance.')->group(function () {
+    Route::get('/', [MaintenanceWindowController::class, 'index'])->name('index');
+    Route::post('/', [MaintenanceWindowController::class, 'store'])->middleware('throttle.light:30,10,maintenance-write')->name('store');
+    Route::delete('/{window}', [MaintenanceWindowController::class, 'destroy'])->whereId('window')->middleware('throttle.light:30,10,maintenance-write')->name('destroy');
+});
+
+// A heartbeat monitor jelzés-végpontja: a figyelt feladat (cron, mentés) hívja, SZÁNDÉKOSAN nyilvános (lásd
+// RouteAuthenticationTest): a titkos token a hitelesítés. Gép-gép hívás, ezért a 'web' csoport (session, süti,
+// CSRF) nélkül fut, különben minden jelzés egy új, soha többé nem használt sessiont írna.
+Route::match(['get', 'head', 'post'], '/ping/{token}', [HeartbeatController::class, 'ping'])
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->withoutMiddleware('web')
+    ->middleware('throttle.light:300,1,heartbeat-ping')
+    ->name('heartbeat.ping');
 
 // Riasztási csatornák: jelenleg e-mail (a fiók címe mindig megkapja az értesítést, ide a
 // további címek jönnek). A megerősítő link aláírt és a tulajdonos belépését kéri,
@@ -67,6 +96,9 @@ Route::middleware('auth')->prefix('status-pages')->name('status-pages.')->group(
 // jelszó-kérés előzi meg; a jelszó-próbálkozások throttle-ozottak.
 Route::prefix('status')->name('status-page.')->group(function () {
     Route::get('/{slug}', [PublicStatusPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle.light:120,1,status-page')->name('show');
+    // Beágyazható SVG-jelvények (csak nyilvános, jelszó nélküli oldalhoz). Session és süti nélkül: képként töltődnek be.
+    Route::get('/{slug}/badge.svg', [StatusPageBadgeController::class, 'status'])->where('slug', '[a-z0-9-]+')->withoutMiddleware('web')->middleware('throttle.light:300,1,status-badge')->name('badge');
+    Route::get('/{slug}/uptime.svg', [StatusPageBadgeController::class, 'uptime'])->where('slug', '[a-z0-9-]+')->withoutMiddleware('web')->middleware('throttle.light:300,1,status-badge')->name('uptime-badge');
     Route::post('/{slug}/unlock', [PublicStatusPageController::class, 'unlock'])->where('slug', '[a-z0-9-]+')->middleware('throttle.light:10,1,status-page-unlock')->name('unlock');
 });
 

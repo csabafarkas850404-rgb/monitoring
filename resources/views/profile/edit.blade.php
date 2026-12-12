@@ -17,60 +17,36 @@
                         <x-required-note />
 
                         <div class="mb-3">
-                            <x-input-label for="name" class="form-label" required>{{ __('profile.name_label') }}</x-input-label>
+                            <x-input-label for="name" class="form-label" required>{{ __('profile.name_company_label') }}</x-input-label>
                             <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
                                    value="{{ old('name', auth()->user()->name) }}" required @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                             <x-field-error field="name" />
                         </div>
 
                         @php
-                            $selectedAccountType = old('account_type', $profile?->account_type?->value ?? 'individual');
                             $selectedTimezone = old('timezone', $profile?->timezone ?? $defaultTimezone);
-                            $isCompany = $selectedAccountType === 'company';
                         @endphp
 
-                        <fieldset class="mb-3">
-                            <legend class="form-label fs-6 fw-normal">{{ __('profile.account_type_label') }} <span class="text-danger" aria-hidden="true">*</span></legend>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="account_type" id="account_type_individual" value="individual" @checked(! $isCompany)>
-                                <label class="form-check-label" for="account_type_individual">{{ __('profile.account_type_individual') }}</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="account_type" id="account_type_company" value="company" @checked($isCompany) @error('account_type') aria-invalid="true" aria-describedby="account_type-error" @enderror>
-                                <label class="form-check-label" for="account_type_company">{{ __('profile.account_type_company') }}</label>
-                            </div>
-                            <x-field-error field="account_type" />
-                        </fieldset>
-
-                        <div id="company-fields" @if (! $isCompany) hidden @endif>
-                            <div class="mb-3">
-                                <x-input-label for="company_name" class="form-label" required>{{ __('profile.company_name_label') }}</x-input-label>
-                                <input type="text" name="company_name" id="company_name" class="form-control @error('company_name') is-invalid @enderror"
-                                       value="{{ old('company_name', $profile?->company_name) }}" maxlength="255" autocomplete="organization" @required($isCompany) @error('company_name') aria-invalid="true" aria-describedby="company_name-error" @enderror>
-                                <x-field-error field="company_name" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="company_size" class="form-label">{{ __('profile.company_size_label') }}</label>
-                                <select name="company_size" id="company_size" class="form-select @error('company_size') is-invalid @enderror" @error('company_size') aria-invalid="true" aria-describedby="company_size-error" @enderror>
-                                    <option value="">{{ __('profile.not_specified') }}</option>
-                                    @foreach (\App\Enums\CompanySize::cases() as $size)
-                                        <option value="{{ $size->value }}" @selected(old('company_size', $profile?->company_size?->value) === $size->value)>{{ $size->label() }}</option>
-                                    @endforeach
-                                </select>
-                                <x-field-error field="company_size" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="job_title" class="form-label">{{ __('profile.job_title_label') }}</label>
-                                <input type="text" name="job_title" id="job_title" class="form-control @error('job_title') is-invalid @enderror"
-                                       value="{{ old('job_title', $profile?->job_title) }}" maxlength="100" autocomplete="organization-title" @error('job_title') aria-invalid="true" aria-describedby="job_title-error" @enderror>
-                                <x-field-error field="job_title" />
-                            </div>
+                        <div class="mb-3">
+                            <label for="company_size" class="form-label">{{ __('profile.company_size_label') }}</label>
+                            <select name="company_size" id="company_size" class="form-select @error('company_size') is-invalid @enderror" @error('company_size') aria-invalid="true" aria-describedby="company_size-error" @enderror>
+                                <option value="">{{ __('profile.not_specified') }}</option>
+                                @foreach (\App\Enums\CompanySize::cases() as $size)
+                                    <option value="{{ $size->value }}" @selected(old('company_size', $profile?->company_size?->value) === $size->value)>{{ $size->label() }}</option>
+                                @endforeach
+                            </select>
+                            <x-field-error field="company_size" />
                         </div>
 
                         <div class="mb-3">
-                            <label for="website" class="form-label"><span id="website-label" data-individual="{{ __('profile.website_label') }}" data-company="{{ __('profile.website_company_label') }}">{{ $isCompany ? __('profile.website_company_label') : __('profile.website_label') }}</span></label>
+                            <label for="job_title" class="form-label">{{ __('profile.job_title_label') }}</label>
+                            <input type="text" name="job_title" id="job_title" class="form-control @error('job_title') is-invalid @enderror"
+                                   value="{{ old('job_title', $profile?->job_title) }}" maxlength="100" autocomplete="organization-title" @error('job_title') aria-invalid="true" aria-describedby="job_title-error" @enderror>
+                            <x-field-error field="job_title" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="website" class="form-label">{{ __('profile.website_label') }}</label>
                             <input type="url" name="website" id="website" class="form-control @error('website') is-invalid @enderror"
                                    value="{{ old('website', $profile?->website) }}" maxlength="255" autocomplete="url" aria-describedby="website-hint @error('website') website-error @enderror" @error('website') aria-invalid="true" @enderror>
                             <div id="website-hint" class="form-text">{{ __('profile.website_hint') }}</div>
@@ -123,27 +99,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    (function () {
-        // Magánszemély / cég: a cég-blokk megjelenítése, a cégnév kötelezősége és a weboldal címkéje.
-        var companyRadio = document.getElementById('account_type_company');
-        var typeRadios = document.querySelectorAll('input[name="account_type"]');
-        var companyFields = document.getElementById('company-fields');
-        var companyName = document.getElementById('company_name');
-        var websiteLabel = document.getElementById('website-label');
-
-        function updateCompanyFields() {
-            var isCompany = companyRadio.checked;
-
-            companyFields.hidden = ! isCompany;
-            companyName.required = isCompany;
-            websiteLabel.textContent = websiteLabel.getAttribute(isCompany ? 'data-company' : 'data-individual');
-        }
-
-        typeRadios.forEach(function (radio) { radio.addEventListener('change', updateCompanyFields); });
-        updateCompanyFields();
-    })();
-</script>
-@endpush

@@ -107,6 +107,8 @@ class ChannelDispatcher
         return match ($event) {
             'down' => 'monitor.down',
             'recovered' => 'monitor.recovered',
+            'check_down' => 'check.down',
+            'check_recovered' => 'check.recovered',
             'ssl' => 'ssl.expiring',
             'domain' => 'domain.expiring',
             default => $event,

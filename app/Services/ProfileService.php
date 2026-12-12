@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\BillingCustomerType;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -18,21 +17,13 @@ class ProfileService
      *
      * @var list<string>
      */
-    private const array PROFILE_FIELDS = ['account_type', 'company_name', 'website', 'company_size', 'job_title', 'use_case', 'timezone'];
-
-    /**
-     * Magánszemélynél nullázott, cégspecifikus mezők.
-     *
-     * @var list<string>
-     */
-    private const array COMPANY_ONLY_FIELDS = ['company_name', 'company_size', 'job_title'];
+    private const array PROFILE_FIELDS = ['website', 'company_size', 'job_title', 'use_case', 'timezone'];
 
     /**
      * A /profile mentése: név, havi riport kapcsoló és a profilmezők. Csak a $validated-ben szereplő
-     * kulcsok módosulnak (az API csak a nevet küldi). Magánszemélyre váltáskor a cégspecifikus mezők
-     * (cégnév, cégméret, beosztás) nullázódnak.
+     * kulcsok módosulnak (az API csak a nevet küldi).
      *
-     * @param  array{name?: string, account_type?: string, company_name?: ?string, website?: ?string, company_size?: ?string, job_title?: ?string, use_case?: ?string, timezone?: ?string, monthly_report_enabled?: bool|string}  $validated
+     * @param  array{name?: string, website?: ?string, company_size?: ?string, job_title?: ?string, use_case?: ?string, timezone?: ?string, monthly_report_enabled?: bool|string}  $validated
      */
     public function update(User $user, Profile $profile, array $validated): Profile
     {
@@ -49,12 +40,6 @@ class ProfileService
             foreach (self::PROFILE_FIELDS as $field) {
                 if (array_key_exists($field, $validated)) {
                     $profile->setAttribute($field, $validated[$field]);
-                }
-            }
-
-            if ($profile->account_type === BillingCustomerType::Individual) {
-                foreach (self::COMPANY_ONLY_FIELDS as $field) {
-                    $profile->setAttribute($field, null);
                 }
             }
 

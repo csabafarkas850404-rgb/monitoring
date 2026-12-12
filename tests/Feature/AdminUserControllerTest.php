@@ -136,13 +136,13 @@ class AdminUserControllerTest extends TestCase
     {
         $admin = $this->admin();
         $target = User::factory()->create(['name' => 'Cél Elek']);
-        $target->profile->update(['account_type' => 'company', 'company_name' => 'Cél Kft.']);
+        $target->profile->update(['job_title' => 'Cél beosztás']);
 
         $response = $this->actingAs($admin)->get('/admin/users?user_query='.urlencode($target->email));
 
         $response->assertOk();
         $response->assertSee('Cél Elek');
-        $response->assertSee('Cél Kft.');
+        $response->assertSee('Cél beosztás');
     }
 
     public function test_search_result_shows_the_clear_cache_button(): void

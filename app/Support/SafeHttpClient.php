@@ -28,11 +28,14 @@ class SafeHttpClient
     /**
      * @param  array<string, string>  $headers  extra kérés-fejlécek (pl. Accept, Content-Type)
      * @param  string|null  $body  a kérés törzse (pl. JSON egy webhook-hívásnál)
+     * @param  bool  $followRedirects  hamisnál az első választ adjuk vissza (az átirányítást nem követjük) - titkot
+     *                                 tartalmazó fejléc (pl. az egyedi ellenőrzés tokenje) mellett kötelező, hogy az ne
+     *                                 juthasson egy átirányítás idegen hostjára
      *
      * @throws UnsafeTargetException ha a cél (vagy egy átirányítás célja) nem biztonságos
      * @throws ConnectionException ha a kapcsolat nem jön létre
      */
-    public function send(string $method, string $url, int $timeoutSeconds = 10, array $headers = [], ?string $body = null): SafeHttpResponse
+    public function send(string $method, string $url, int $timeoutSeconds = 10, array $headers = [], ?string $body = null, bool $followRedirects = true): SafeHttpResponse
     {
         $started = hrtime(true);
         $method = strtoupper($method);
@@ -46,7 +49,7 @@ class SafeHttpClient
             $response = $this->dispatch($method, $target, $addresses, $timeoutSeconds, $headers, $body);
             $location = $response->redirect() ? $response->header('Location') : '';
 
-            if ($location === '') {
+            if ($location === '' || ! $followRedirects) {
                 return new SafeHttpResponse($response, $current, $redirects, (int) round((hrtime(true) - $started) / 1_000_000));
             }
 

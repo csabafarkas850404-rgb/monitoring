@@ -89,4 +89,18 @@ class MonitorFactory extends Factory
             'port' => $port,
         ]);
     }
+
+    /**
+     * Heartbeat (cron) monitor: nincs cél-cím, a feladat jelez a titkos tokenen.
+     */
+    public function heartbeat(int $periodMinutes = 60, int $graceMinutes = 5): static
+    {
+        return $this->state(fn (): array => [
+            'type' => MonitorType::Heartbeat,
+            'url' => null,
+            'heartbeat_token' => Monitor::newHeartbeatToken(),
+            'heartbeat_period_minutes' => $periodMinutes,
+            'heartbeat_grace_minutes' => $graceMinutes,
+        ]);
+    }
 }

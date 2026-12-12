@@ -3,7 +3,7 @@
 return [
 
     'title' => 'الملف الشخصي',
-    'page_description' => 'بياناتك الأساسية (الاسم ونوع الحساب والشركة والغرض من الاستخدام والمنطقة الزمنية) وصورة ملفك الشخصي.',
+    'page_description' => 'بياناتك الأساسية (الاسم أو اسم الشركة وحجم الشركة والمسمى الوظيفي والغرض من الاستخدام والمنطقة الزمنية) وصورة ملفك الشخصي.',
     'nav_label' => 'ملفي الشخصي',
 
     'avatar_title' => 'صورة الملف الشخصي',
@@ -19,12 +19,8 @@ return [
     'avatar_removed' => 'تمت إزالة صورة ملفك الشخصي.',
 
     'name_label' => 'الاسم',
-    'account_type_label' => 'نوع الحساب',
-    'account_type_individual' => 'فرد',
-    'account_type_company' => 'شركة',
-    'company_name_label' => 'اسم الشركة',
+    'name_company_label' => 'الاسم / اسم الشركة',
     'website_label' => 'الموقع الإلكتروني',
-    'website_company_label' => 'الموقع الإلكتروني للشركة',
     'website_hint' => 'العنوان الكامل، مثل https://example.com',
     'company_size_label' => 'حجم الشركة',
     'job_title_label' => 'المسمى الوظيفي',

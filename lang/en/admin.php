@@ -963,8 +963,6 @@ return [
         'none' => 'none',
 
         'profile_title' => 'Profile',
-        'profile_account_type' => 'Account type',
-        'profile_company_name' => 'Company name',
         'profile_none' => 'This user has not filled in a profile yet.',
 
         'actions_title' => 'Actions',

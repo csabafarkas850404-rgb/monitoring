@@ -3,7 +3,7 @@
 return [
 
     'title' => 'Profil',
-    'page_description' => 'Az alapadataid (név, fióktípus, cég, felhasználási cél, időzóna) és a profilképed.',
+    'page_description' => 'Az alapadataid (név vagy cégnév, cégméret, beosztás, felhasználási cél, időzóna) és a profilképed.',
     'nav_label' => 'Profilom',
 
     'avatar_title' => 'Profilkép',
@@ -19,12 +19,8 @@ return [
     'avatar_removed' => 'A profilképedet eltávolítottuk.',
 
     'name_label' => 'Név',
-    'account_type_label' => 'Fióktípus',
-    'account_type_individual' => 'Magánszemély',
-    'account_type_company' => 'Cég',
-    'company_name_label' => 'Cégnév',
+    'name_company_label' => 'Név / cégnév',
     'website_label' => 'Weboldal',
-    'website_company_label' => 'Cég weboldala',
     'website_hint' => 'Teljes cím, pl. https://pelda.hu',
     'company_size_label' => 'Cégméret',
     'job_title_label' => 'Beosztás',

@@ -25,6 +25,12 @@ class MonitorRequest extends FormRequest
      */
     public const array INTERVALS = [60, 180, 300];
 
+    /** A heartbeat várt időköze és türelmi ideje legfeljebb ennyi perc (egy hét). */
+    public const int MAX_HEARTBEAT_MINUTES = 10080;
+
+    /** A türelmi idő alapértéke (perc), ha a felhasználó nem ad meg másikat. */
+    public const int DEFAULT_HEARTBEAT_GRACE_MINUTES = 5;
+
     public function authorize(): bool
     {
         return true;
@@ -37,6 +43,7 @@ class MonitorRequest extends FormRequest
     {
         $usesUrl = in_array($this->input('type'), [MonitorType::Http->value, MonitorType::Keyword->value], true);
         $isTcp = $this->input('type') === MonitorType::TcpPort->value;
+        $isHeartbeat = $this->input('type') === MonitorType::Heartbeat->value;
 
         return [
             'name' => ['required', 'string', 'max:100'],
@@ -45,6 +52,8 @@ class MonitorRequest extends FormRequest
             'keyword' => [Rule::requiredIf($this->input('type') === MonitorType::Keyword->value), 'nullable', 'string', 'max:255'],
             'host' => [Rule::requiredIf($isTcp), 'nullable', 'string', 'max:253', new PublicHost],
             'port' => [Rule::requiredIf($isTcp), 'nullable', 'integer', 'between:1,65535'],
+            'heartbeat_period_minutes' => [Rule::requiredIf($isHeartbeat), 'nullable', 'integer', 'between:1,'.self::MAX_HEARTBEAT_MINUTES],
+            'heartbeat_grace_minutes' => ['nullable', 'integer', 'between:0,'.self::MAX_HEARTBEAT_MINUTES],
             'method' => ['nullable', Rule::in(['GET', 'HEAD'])],
             'check_interval_seconds' => ['required', 'integer', Rule::in(app(MonitorPlanLimits::class)->allowedIntervals($this->user()))],
             'timeout_seconds' => ['nullable', 'integer', 'between:3,30'],
@@ -111,6 +120,8 @@ class MonitorRequest extends FormRequest
             'method' => $type->usesUrl() ? ($data['method'] ?? 'GET') : 'GET',
             'check_interval_seconds' => (int) $data['check_interval_seconds'],
             'timeout_seconds' => (int) ($data['timeout_seconds'] ?? 10),
+            'heartbeat_period_minutes' => $type === MonitorType::Heartbeat ? (int) $data['heartbeat_period_minutes'] : null,
+            'heartbeat_grace_minutes' => $type === MonitorType::Heartbeat ? (int) ($data['heartbeat_grace_minutes'] ?? self::DEFAULT_HEARTBEAT_GRACE_MINUTES) : null,
             'expected_status_min' => (int) ($data['expected_status_min'] ?? 200),
             'expected_status_max' => (int) ($data['expected_status_max'] ?? 399),
         ];

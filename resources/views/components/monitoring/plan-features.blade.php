@@ -17,6 +17,7 @@
     <p class="text-muted small text-center">{{ __('monitoring.plan.description.'.$plan->value) }}</p>
     <ul class="list-unstyled small mb-0">
         <li><i class="bi bi-check2 text-success" aria-hidden="true"></i> {{ __('monitoring.plan.features.monitors', ['count' => $plan->monitorLimit()]) }}</li>
+        <li><i class="bi bi-check2 text-success" aria-hidden="true"></i> {{ __('monitoring.plan.features.custom_checks', ['count' => $plan->customCheckLimit()]) }}</li>
         <li><i class="bi bi-check2 text-success" aria-hidden="true"></i> {{ $minutes === 1 ? __('monitoring.plan.features.interval_1') : __('monitoring.plan.features.interval', ['minutes' => $minutes]) }}</li>
         <li><i class="bi bi-check2 text-success" aria-hidden="true"></i> {{ $plan->auditIntervalDays() === 1 ? __('monitoring.plan.features.audit_daily') : __('monitoring.plan.features.audit_weekly') }}</li>
         @if ($plan->auditSitemapPages() > 0)

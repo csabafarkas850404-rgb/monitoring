@@ -53,15 +53,15 @@ class AccountExportServiceTest extends TestCase
     public function test_export_includes_the_profile(): void
     {
         $user = User::factory()->create(['name' => 'Teszt Elek']);
-        $user->profile->update(['account_type' => 'company', 'company_name' => 'Teszt Kft.', 'website' => 'https://teszt.example', 'company_size' => '2_10', 'job_title' => 'Ügyvezető', 'use_case' => 'own_websites', 'timezone' => 'Europe/Vienna']);
+        $user->profile->update(['website' => 'https://teszt.example', 'company_size' => '2_10', 'job_title' => 'Ügyvezető', 'use_case' => 'own_websites', 'timezone' => 'Europe/Vienna']);
 
         $data = $this->export($user);
 
         $this->assertSame('Teszt Elek', $data['profil']['nev']);
         $this->assertSame($user->email, $data['profil']['email']);
         $this->assertArrayNotHasKey('szuletesi_datum', $data['profil']);
-        $this->assertSame('company', $data['profil']['fioktipus']);
-        $this->assertSame('Teszt Kft.', $data['profil']['cegnev']);
+        $this->assertArrayNotHasKey('fioktipus', $data['profil']);
+        $this->assertArrayNotHasKey('cegnev', $data['profil']);
         $this->assertSame('https://teszt.example', $data['profil']['weboldal']);
         $this->assertSame('2_10', $data['profil']['cegmeret']);
         $this->assertSame('Ügyvezető', $data['profil']['beosztas']);

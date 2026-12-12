@@ -53,6 +53,24 @@
         </div>
     </div>
 
+    <div class="row g-3 mb-3" data-for-types="heartbeat">
+        <div class="col-12 col-md-6">
+            <x-input-label for="heartbeat_period_minutes" class="form-label" required>{{ __('monitoring.heartbeat.period_label') }}</x-input-label>
+            <input type="number" name="heartbeat_period_minutes" id="heartbeat_period_minutes" min="1" max="{{ \App\Http\Requests\MonitorRequest::MAX_HEARTBEAT_MINUTES }}" class="form-control @error('heartbeat_period_minutes') is-invalid @enderror"
+                   value="{{ old('heartbeat_period_minutes', $monitor->heartbeat_period_minutes) }}" aria-describedby="heartbeat-period-help @error('heartbeat_period_minutes') heartbeat_period_minutes-error @enderror" @error('heartbeat_period_minutes') aria-invalid="true" @enderror>
+            <div id="heartbeat-period-help" class="form-text">{{ __('monitoring.heartbeat.period_help') }}</div>
+            <x-field-error field="heartbeat_period_minutes" />
+        </div>
+        <div class="col-12 col-md-6">
+            <x-input-label for="heartbeat_grace_minutes" class="form-label">{{ __('monitoring.heartbeat.grace_label') }}</x-input-label>
+            <input type="number" name="heartbeat_grace_minutes" id="heartbeat_grace_minutes" min="0" max="{{ \App\Http\Requests\MonitorRequest::MAX_HEARTBEAT_MINUTES }}" class="form-control @error('heartbeat_grace_minutes') is-invalid @enderror"
+                   value="{{ old('heartbeat_grace_minutes', $monitor->heartbeat_grace_minutes) }}" aria-describedby="heartbeat-grace-help @error('heartbeat_grace_minutes') heartbeat_grace_minutes-error @enderror" @error('heartbeat_grace_minutes') aria-invalid="true" @enderror>
+            <div id="heartbeat-grace-help" class="form-text">{{ __('monitoring.heartbeat.grace_help') }}</div>
+            <x-field-error field="heartbeat_grace_minutes" />
+        </div>
+        <p class="form-text mt-0 mb-0">{{ __('monitoring.heartbeat.form_note') }}</p>
+    </div>
+
     <div class="mb-3">
         <x-input-label for="check_interval_seconds" class="form-label" required>{{ __('monitoring.form.interval_label') }}</x-input-label>
         <select name="check_interval_seconds" id="check_interval_seconds" class="form-select @error('check_interval_seconds') is-invalid @enderror" required
@@ -104,7 +122,7 @@
         <x-field-error field="alert_channel_ids.*" id="alert_channel_ids-error" />
     </fieldset>
 
-    <details class="mb-4" @if ($errors->hasAny(['method', 'timeout_seconds', 'expected_status_min', 'expected_status_max'])) open @endif>
+    <details class="mb-4" data-for-types="http keyword tcp_port" @if ($errors->hasAny(['method', 'timeout_seconds', 'expected_status_min', 'expected_status_max'])) open @endif>
         <summary class="fw-semibold mb-3">{{ __('monitoring.form.advanced') }}</summary>
 
         <div class="mb-3" data-for-types="http keyword">

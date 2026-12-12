@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A profil módosítása a mobil API-n (PATCH /api/v1/profile): jelenleg csak a név. Részleges módosítás: csak a
- * küldött mezők számítanak. Az új profilmezők (fióktípus, cégadatok stb.) az API-n csak olvashatók.
+ * küldött mezők számítanak. Az új profilmezők (weboldal, cégméret stb.) az API-n csak olvashatók.
  */
 class ApiUpdateProfileRequest extends FormRequest
 {

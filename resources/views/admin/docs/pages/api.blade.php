@@ -587,7 +587,7 @@ az utolsó belépési mód nem törölhető (<code>User::hasSignInMethodBesides(
 <td><code>api.v1.profile.show</code></td>
 <td>strict</td>
 <td><code>throttle.light:60,1</code> (profile-show)</td>
-<td>A saját profil: <code>id</code>, <code>name</code>, <code>account_type</code> (<code>individual</code>/<code>company</code>), <code>company_name</code>, <code>website</code>, <code>company_size</code>, <code>job_title</code>, <code>use_case</code>, <code>timezone</code>, <code>avatar_url</code>. Profil nélkül is válaszol (üres mezők). Születési dátum nincs.</td>
+<td>A saját profil: <code>id</code>, <code>name</code>, <code>website</code>, <code>company_size</code>, <code>job_title</code>, <code>use_case</code>, <code>timezone</code>, <code>avatar_url</code>. Profil nélkül is válaszol (üres mezők). Születési dátum nincs.</td>
 </tr>
 <tr>
 <td><code>PATCH /api/v1/profile</code></td>

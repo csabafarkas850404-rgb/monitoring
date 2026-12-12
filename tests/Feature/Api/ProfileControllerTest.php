@@ -31,15 +31,13 @@ class ProfileControllerTest extends TestCase
         Storage::fake(Profile::AVATAR_DISK);
 
         $user = User::factory()->create(['name' => 'Anna']);
-        $user->profile->forceFill(['account_type' => 'company', 'company_name' => 'Anna Kft.', 'website' => 'https://anna.example', 'company_size' => '2_10', 'job_title' => 'Vezető', 'use_case' => 'saas_product', 'timezone' => 'Europe/Vienna', 'avatar_path' => 'avatars/anna.webp'])->save();
+        $user->profile->forceFill(['website' => 'https://anna.example', 'company_size' => '2_10', 'job_title' => 'Vezető', 'use_case' => 'saas_product', 'timezone' => 'Europe/Vienna', 'avatar_path' => 'avatars/anna.webp'])->save();
 
         $this->getJson('/api/v1/profile', $this->bearer($user))
             ->assertOk()
             ->assertExactJson(['data' => [
                 'id' => $user->id,
                 'name' => 'Anna',
-                'account_type' => 'company',
-                'company_name' => 'Anna Kft.',
                 'website' => 'https://anna.example',
                 'company_size' => '2_10',
                 'job_title' => 'Vezető',
@@ -55,7 +53,7 @@ class ProfileControllerTest extends TestCase
 
         $this->getJson('/api/v1/profile', $this->bearer($user))
             ->assertOk()
-            ->assertJsonPath('data.account_type', null)
+            ->assertJsonMissingPath('data.account_type')
             ->assertJsonMissingPath('data.birthdate')
             ->assertJsonPath('data.avatar_url', null);
     }

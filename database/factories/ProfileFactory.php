@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\BillingCustomerType;
 use App\Enums\CompanySize;
 use App\Enums\ProfileUseCase;
 use App\Models\Profile;
@@ -28,13 +27,11 @@ class ProfileFactory extends Factory
     }
 
     /**
-     * Cégként kitöltött profil.
+     * Minden opcionális mezőjében kitöltött profil.
      */
-    public function company(): static
+    public function filled(): static
     {
         return $this->state(fn (): array => [
-            'account_type' => BillingCustomerType::Company,
-            'company_name' => fake()->company(),
             'website' => 'https://'.fake()->domainName(),
             'company_size' => CompanySize::Small,
             'job_title' => fake()->jobTitle(),

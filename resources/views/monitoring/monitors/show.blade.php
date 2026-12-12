@@ -42,6 +42,14 @@
         &middot; {{ __('monitoring.detail.interval') }}: {{ __('monitoring.form.interval.'.$monitor->check_interval_seconds) }}
     </p>
 
+    @if ($monitor->isUnderMaintenance())
+        <div class="alert alert-info" role="status"><i class="bi bi-tools" aria-hidden="true"></i> {{ __('monitoring.maintenance.active_notice') }} <a href="{{ route('maintenance.index') }}">{{ __('monitoring.maintenance.title') }}</a></div>
+    @endif
+
+    @if ($monitor->type === \App\Enums\MonitorType::Heartbeat)
+        @include('monitoring.monitors._heartbeat')
+    @endif
+
     <section class="card mb-4" aria-labelledby="health-title">
         <div class="card-body">
             <h2 id="health-title" class="h5 text-primary">{{ __('monitoring.health.title') }}</h2>
@@ -85,12 +93,14 @@
         </div>
     </section>
 
-    <section class="card mb-4" aria-labelledby="response-title">
-        <div class="card-body">
-            <h2 id="response-title" class="h5 text-primary">{{ __('monitoring.detail.response_title') }}</h2>
-            <x-monitoring.response-chart :series="$series" />
-        </div>
-    </section>
+    @if ($monitor->type !== \App\Enums\MonitorType::Heartbeat)
+        <section class="card mb-4" aria-labelledby="response-title">
+            <div class="card-body">
+                <h2 id="response-title" class="h5 text-primary">{{ __('monitoring.detail.response_title') }}</h2>
+                <x-monitoring.response-chart :series="$series" />
+            </div>
+        </section>
+    @endif
 
     <div class="row g-4 mb-4">
         @foreach ([['ssl', $ssl, 'shield-lock', $monitor->usesHttps()], ['domain', $domain, 'globe2', $monitor->targetHost() !== null && filter_var($monitor->targetHost(), FILTER_VALIDATE_IP) === false]] as [$key, $info, $icon, $applies])
@@ -130,6 +140,10 @@
         </div>
     </section>
 
+    @if ($monitor->type->usesUrl())
+        @include('monitoring.monitors._checks')
+    @endif
+
     <section class="card mb-4" aria-labelledby="incidents-title">
         <div class="card-body pb-0">
             <h2 id="incidents-title" class="h5 text-primary">{{ __('monitoring.detail.incidents_title') }}</h2>
@@ -168,45 +182,47 @@
         @endif
     </section>
 
-    <section class="card mb-4" aria-labelledby="audit-title">
-        <div class="card-body">
-            <h2 id="audit-title" class="h5 text-primary">{{ __('monitoring.detail.audit_title') }}</h2>
-            @if ($audit === null)
-                <p class="mb-0 text-body-secondary">{{ __('monitoring.detail.audit_none') }}</p>
-            @else
-                <p class="text-body-secondary small mb-3">
-                    {{ __('monitoring.detail.audit_date', ['date' => \App\Support\LocalTime::of($audit->ran_at, $displayTimezone)->format('Y-m-d H:i')]) }}
-                    @if (($audit->summary['links_checked'] ?? 0) > 0)
-                        &middot; {{ __('monitoring.detail.audit_links', ['checked' => $audit->summary['links_checked'], 'broken' => $audit->summary['broken_links'] ?? 0]) }}
-                    @endif
-                </p>
-                @if ($audit->issues->isEmpty())
-                    <p class="mb-0 text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ __('monitoring.detail.audit_clean') }}</p>
+    @if ($monitor->type->usesUrl())
+        <section class="card mb-4" aria-labelledby="audit-title">
+            <div class="card-body">
+                <h2 id="audit-title" class="h5 text-primary">{{ __('monitoring.detail.audit_title') }}</h2>
+                @if ($audit === null)
+                    <p class="mb-0 text-body-secondary">{{ __('monitoring.detail.audit_none') }}</p>
                 @else
-                    @foreach ($audit->issues->groupBy(fn ($issue) => $issue->category->value) as $category => $issues)
-                        <h3 class="h6 mt-3">{{ \App\Enums\AuditIssueCategory::from($category)->label() }}</h3>
-                        <ul class="list-unstyled mb-0">
-                            @foreach ($issues->sortByDesc(fn ($issue) => ['critical' => 2, 'warning' => 1, 'info' => 0][$issue->severity->value]) as $issue)
-                                <li class="mb-2">
-                                    <div class="d-flex gap-2 align-items-start">
-                                        <span class="badge @if ($issue->severity->value === 'critical') text-bg-danger @elseif ($issue->severity->value === 'warning') text-bg-warning @else text-bg-secondary @endif">{{ $issue->severity->label() }}</span>
-                                        <div>
-                                            <div>{{ \Illuminate\Support\Facades\Lang::has('monitoring.audit.issues.'.$issue->code) ? __('monitoring.audit.issues.'.$issue->code, $issue->message_params ?? []) : $issue->code }}</div>
-                                            @if ($issue->url)
-                                                <div class="small text-break"><code>{{ $issue->url }}</code></div>
-                                            @endif
-                                            @if (\Illuminate\Support\Facades\Lang::has('monitoring.audit.tips.'.$issue->code))
-                                                <div class="small text-body-secondary"><i class="bi bi-lightbulb" aria-hidden="true"></i> {{ __('monitoring.detail.audit_tip') }}: {{ __('monitoring.audit.tips.'.$issue->code) }}</div>
-                                            @endif
+                    <p class="text-body-secondary small mb-3">
+                        {{ __('monitoring.detail.audit_date', ['date' => \App\Support\LocalTime::of($audit->ran_at, $displayTimezone)->format('Y-m-d H:i')]) }}
+                        @if (($audit->summary['links_checked'] ?? 0) > 0)
+                            &middot; {{ __('monitoring.detail.audit_links', ['checked' => $audit->summary['links_checked'], 'broken' => $audit->summary['broken_links'] ?? 0]) }}
+                        @endif
+                    </p>
+                    @if ($audit->issues->isEmpty())
+                        <p class="mb-0 text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ __('monitoring.detail.audit_clean') }}</p>
+                    @else
+                        @foreach ($audit->issues->groupBy(fn ($issue) => $issue->category->value) as $category => $issues)
+                            <h3 class="h6 mt-3">{{ \App\Enums\AuditIssueCategory::from($category)->label() }}</h3>
+                            <ul class="list-unstyled mb-0">
+                                @foreach ($issues->sortByDesc(fn ($issue) => ['critical' => 2, 'warning' => 1, 'info' => 0][$issue->severity->value]) as $issue)
+                                    <li class="mb-2">
+                                        <div class="d-flex gap-2 align-items-start">
+                                            <span class="badge @if ($issue->severity->value === 'critical') text-bg-danger @elseif ($issue->severity->value === 'warning') text-bg-warning @else text-bg-secondary @endif">{{ $issue->severity->label() }}</span>
+                                            <div>
+                                                <div>{{ \Illuminate\Support\Facades\Lang::has('monitoring.audit.issues.'.$issue->code) ? __('monitoring.audit.issues.'.$issue->code, $issue->message_params ?? []) : $issue->code }}</div>
+                                                @if ($issue->url)
+                                                    <div class="small text-break"><code>{{ $issue->url }}</code></div>
+                                                @endif
+                                                @if (\Illuminate\Support\Facades\Lang::has('monitoring.audit.tips.'.$issue->code))
+                                                    <div class="small text-body-secondary"><i class="bi bi-lightbulb" aria-hidden="true"></i> {{ __('monitoring.detail.audit_tip') }}: {{ __('monitoring.audit.tips.'.$issue->code) }}</div>
+                                                @endif
+                                            </div>
                                         </div>
-                                    </div>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endforeach
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+                    @endif
                 @endif
-            @endif
-        </div>
-    </section>
+            </div>
+        </section>
+    @endif
 </div>
 @endsection

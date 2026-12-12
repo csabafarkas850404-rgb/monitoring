@@ -192,8 +192,7 @@ class AccountDeletionServiceTest extends TestCase
         $this->assertNull($anonymized->password);
         $this->assertNull($anonymized->phone);
         $this->assertNull($anonymized->phone_hash);
-        $this->assertNull($anonymized->profile->company_name);
-        $this->assertNull($anonymized->profile->account_type);
+        $this->assertNull($anonymized->profile->website);
     }
 
     private function userWithAppleToken(): User

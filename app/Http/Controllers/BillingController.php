@@ -9,7 +9,6 @@ use App\Http\Requests\CheckoutSubscriptionRequest;
 use App\Http\Requests\UpdateBillingAddressRequest;
 use App\Models\Invoice;
 use App\Models\LegalCountry;
-use App\Models\Profile;
 use App\Services\LocalizedPriceService;
 use App\Services\PaymentRecordService;
 use App\Services\TaxNumberValidator;
@@ -30,13 +29,10 @@ class BillingController extends Controller
         $countryCodes = LegalCountry::getCountryCodes();
         $usStates = config('us-states');
 
-        // Még nincs számlázási fiók: a típust és a nevet/cégnevet a profilból előtöltjük
-        // (a Profile::$account_type ugyanaz az enum, mint a BillingAccount::$customer_type).
-        $profile = $billingAccount === null ? Profile::cachedByUserId($user->id) : null;
-        $defaultCustomerType = $profile?->account_type->value ?? BillingCustomerType::Individual->value;
-        $defaultName = $profile?->account_type === BillingCustomerType::Company && filled($profile->company_name)
-            ? $profile->company_name
-            : $user->name;
+        // Új számlázási fióknál magánszemély az alapértelmezett típus, a név pedig a fiók neve (cégként
+        // a felhasználó a /billing oldalon állítja át).
+        $defaultCustomerType = BillingCustomerType::Individual->value;
+        $defaultName = $user->name;
 
         return response()->view('billing.edit', compact('billingAccount', 'countryCodes', 'usStates', 'defaultCustomerType', 'defaultName'));
     }

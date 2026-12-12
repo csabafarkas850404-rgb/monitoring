@@ -184,7 +184,7 @@ class MalformedInputTest extends TestCase
             'login link' => ['POST', '/login/link', ['email' => 'tesztelo@example.com'], true],
             'guest support report' => ['POST', '/support/report', ['guest_email' => 'vendeg@example.com', 'subject' => 'Tárgy', 'body' => 'Szöveg', 'category_key' => '', 'chat_transcript' => '[{"role":"user","content":"x"}]'], true],
             'support report' => ['POST', '/support/report', ['subject' => 'Tárgy', 'body' => 'Szöveg', 'category_key' => '', 'chat_transcript' => '[{"role":"user","content":"x"}]']],
-            'profile' => ['PATCH', '/profile', ['name' => 'Elek', 'account_type' => 'individual']],
+            'profile' => ['PATCH', '/profile', ['name' => 'Elek']],
             'billing' => ['POST', '/billing', ['name' => 'Teszt Elek', 'email' => 'szamla@example.com', 'country_code' => 'HU', 'post_code' => '1011', 'city' => 'Budapest', 'address_line' => 'Fő utca 1.', 'state' => '']],
             'subscription checkout' => ['POST', '/payment/subscription', ['plan' => 'nincs-ilyen', 'immediate_performance' => 1]],
             'payment status' => ['GET', '/payment/success', ['payment_record_id' => 'x']],

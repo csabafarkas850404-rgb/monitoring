@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\AlertChannel;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
+use App\Models\MonitorCheck;
 use App\Models\MonitorGroup;
 use App\Models\Referral;
 use App\Models\ReferralCode;
@@ -22,14 +24,16 @@ class MonitoringAccountData
 {
     /**
      * A monitoring-táblák sorai a usertől: a monitorok (a soft-delete-eltek is, végleg; a mérések,
-     * incidensek, auditok, napi összesítések és a csatorna-/státuszoldal-kapcsolatok az adatbázis
-     * cascade-jével), a csoportok, a riasztási csatornák (titkosított címekkel és webhook-titkokkal), a
+     * az egyedi ellenőrzések (token is), incidensek, auditok, napi összesítések és a csatorna-/státuszoldal-kapcsolatok az adatbázis
+     * cascade-jével), a karbantartási ablakok, a csoportok, a riasztási csatornák (titkosított címekkel és webhook-titkokkal), a
      * státuszoldalak, a megosztó linkek, a meghívó-kód és a forrás-mérés. A meghívások sora a számviteli
      * elszámolás miatt megmarad, de a meghívott IP-/eszköz-hash-e törlődik. A hívó tranzakciójában fut.
      */
     public function erase(int $userId): void
     {
         Monitor::withTrashed()->where('user_id', $userId)->forceDelete();
+        MaintenanceWindow::query()->where('user_id', $userId)->delete();
+        MaintenanceWindows::forget($userId);
         MonitorGroup::query()->where('user_id', $userId)->delete();
         AlertChannel::query()->where('user_id', $userId)->delete();
         StatusPage::query()->where('user_id', $userId)->delete();
@@ -57,6 +61,20 @@ class MonitoringAccountData
                 $field('paused') => $monitor->is_paused,
                 $field('group') => $monitor->group?->name,
                 $field('created_at') => $monitor->created_at?->toIso8601String(),
+            ])->all(),
+            // A tokent nem exportáljuk (titok), csak a beállításokat és az állapotot.
+            $field('monitor_checks') => MonitorCheck::query()->with('monitor')->whereIn('monitor_id', Monitor::withTrashed()->where('user_id', $user->id)->select('id'))->orderBy('id')->get()->map(fn (MonitorCheck $check) => [
+                $field('monitor') => $check->monitor?->name,
+                $field('name') => $check->name,
+                $field('path') => $check->path,
+                $field('status') => $check->status->value,
+                $field('created_at') => $check->created_at?->toIso8601String(),
+            ])->all(),
+            $field('maintenance_windows') => MaintenanceWindow::query()->with('monitor')->where('user_id', $user->id)->orderBy('id')->get()->map(fn (MaintenanceWindow $window) => [
+                $field('monitor') => $window->monitor?->name,
+                $field('title') => $window->title,
+                $field('starts_at') => $window->starts_at->toIso8601String(),
+                $field('ends_at') => $window->ends_at->toIso8601String(),
             ])->all(),
             $field('monitor_groups') => MonitorGroup::query()->where('user_id', $user->id)->orderBy('name')->get()->map(fn (MonitorGroup $group) => [
                 $field('name') => $group->name,
@@ -92,6 +110,8 @@ class MonitoringAccountData
     {
         return [
             'monitors' => Monitor::withTrashed()->where('user_id', $userId)->count(),
+            'monitor_checks' => MonitorCheck::query()->whereIn('monitor_id', Monitor::withTrashed()->where('user_id', $userId)->select('id'))->count(),
+            'maintenance_windows' => MaintenanceWindow::query()->where('user_id', $userId)->count(),
             'monitor_groups' => MonitorGroup::query()->where('user_id', $userId)->count(),
             'alert_channels' => AlertChannel::query()->where('user_id', $userId)->count(),
             'status_pages' => StatusPage::query()->where('user_id', $userId)->count(),

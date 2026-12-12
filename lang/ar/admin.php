@@ -702,8 +702,6 @@ return [
         'none' => 'لا يوجد',
 
         'profile_title' => 'الملف الشخصي',
-        'profile_account_type' => 'نوع الحساب',
-        'profile_company_name' => 'اسم الشركة',
         'profile_none' => 'لم يملأ هذا المستخدم ملفه الشخصي بعد.',
 
         'actions_title' => 'الإجراءات',

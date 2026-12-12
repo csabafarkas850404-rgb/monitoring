@@ -963,8 +963,6 @@ return [
         'none' => 'nincs',
 
         'profile_title' => 'Profil',
-        'profile_account_type' => 'Fióktípus',
-        'profile_company_name' => 'Cégnév',
         'profile_none' => 'Ez a felhasználó még nem töltötte ki a profilját.',
 
         'actions_title' => 'Műveletek',

@@ -3,7 +3,7 @@
 return [
 
     'title' => 'Profile',
-    'page_description' => 'Your basic details (name, account type, company, use case, time zone) and your profile picture.',
+    'page_description' => 'Your basic details (name or company name, company size, job title, use case, time zone) and your profile picture.',
     'nav_label' => 'My profile',
 
     'avatar_title' => 'Profile picture',
@@ -19,12 +19,8 @@ return [
     'avatar_removed' => 'Your profile picture has been removed.',
 
     'name_label' => 'Name',
-    'account_type_label' => 'Account type',
-    'account_type_individual' => 'Individual',
-    'account_type_company' => 'Company',
-    'company_name_label' => 'Company name',
+    'name_company_label' => 'Name / company name',
     'website_label' => 'Website',
-    'website_company_label' => 'Company website',
     'website_hint' => 'Full address, e.g. https://example.com',
     'company_size_label' => 'Company size',
     'job_title_label' => 'Job title',

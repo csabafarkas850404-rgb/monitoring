@@ -702,8 +702,6 @@ return [
         'none' => 'ninguno',
 
         'profile_title' => 'Perfil',
-        'profile_account_type' => 'Tipo de cuenta',
-        'profile_company_name' => 'Nombre de la empresa',
         'profile_none' => 'Este usuario aún no ha completado ningún perfil.',
 
         'actions_title' => 'Acciones',

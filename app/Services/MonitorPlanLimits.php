@@ -34,6 +34,14 @@ class MonitorPlanLimits
     }
 
     /**
+     * Hány egyedi ellenőrzés tartozhat egy monitorhoz a tulajdonos csomagja szerint.
+     */
+    public function customCheckLimit(User $user): int
+    {
+        return $this->plan($user)->customCheckLimit();
+    }
+
+    /**
      * A felkínálható ellenőrzési gyakoriságok (mp), a legsűrűbbtől a ritkábbig: csak a csomag
      * legsűrűbb gyakoriságánál ritkábbak vagy azzal egyenlők.
      *

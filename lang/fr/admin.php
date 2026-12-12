@@ -702,8 +702,6 @@ return [
         'none' => 'aucun',
 
         'profile_title' => 'Profil',
-        'profile_account_type' => 'Type de compte',
-        'profile_company_name' => 'Nom de l\'entreprise',
         'profile_none' => 'Cet utilisateur n\'a pas encore rempli de profil.',
 
         'actions_title' => 'Actions',

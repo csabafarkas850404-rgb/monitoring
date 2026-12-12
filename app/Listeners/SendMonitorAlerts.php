@@ -4,6 +4,8 @@ namespace App\Listeners;
 
 use App\Enums\AlertChannelType;
 use App\Events\DomainExpiringSoon;
+use App\Events\MonitorCheckRecovered;
+use App\Events\MonitorCheckWentDown;
 use App\Events\MonitorRecovered;
 use App\Events\MonitorWentDown;
 use App\Events\SslExpiringSoon;
@@ -13,6 +15,8 @@ use App\Models\Monitor;
 use App\Models\User;
 use App\Notifications\DomainExpiringSoonNotification;
 use App\Notifications\MonitorAlertNotification;
+use App\Notifications\MonitorCheckDownNotification;
+use App\Notifications\MonitorCheckRecoveredNotification;
 use App\Notifications\MonitorDownNotification;
 use App\Notifications\MonitorRecoveredNotification;
 use App\Notifications\SslExpiringSoonNotification;
@@ -43,6 +47,16 @@ class SendMonitorAlerts implements ShouldQueue
     public function handleRecovered(MonitorRecovered $event): void
     {
         $this->send($event->monitor, new MonitorRecoveredNotification($event->monitor, $event->incident), 'monitor_recovered');
+    }
+
+    public function handleCheckWentDown(MonitorCheckWentDown $event): void
+    {
+        $this->send($event->check->monitor, new MonitorCheckDownNotification($event->check), 'monitor_check_down');
+    }
+
+    public function handleCheckRecovered(MonitorCheckRecovered $event): void
+    {
+        $this->send($event->check->monitor, new MonitorCheckRecoveredNotification($event->check, $event->failingSince), 'monitor_check_recovered');
     }
 
     public function handleSslExpiringSoon(SslExpiringSoon $event): void
